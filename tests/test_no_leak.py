@@ -58,3 +58,40 @@ def test_inputs_have_no_truth_columns(scen):
     for name, df in inputs.items():
         assert not (set(df.columns) & (label_cols - {"start", "end", "n_meters", "meters", "meter_id", "interval_start"})), name
         assert not (set(df.columns) & truth_cols), name
+
+
+# ---- the console's operator path never touches simulated truth (T02, finding 9) ----------------------------
+def test_only_the_evaluation_code_names_outcome_files():
+    ui = Path("ui")
+    for f in [ui / "app.py", ui / "state.py", ui / "oplog.py", *sorted((ui / "panels").glob("*.py"))]:
+        src = f.read_text(encoding="utf8")
+        if f.name in ("evaluation.py", "trust.py"):
+            continue
+        assert "_eval.json" not in src and "group_truth" not in src and "/labels/" not in src, f.name
+    trust = (ui / "panels" / "trust.py").read_text(encoding="utf8")
+    assert trust.count("= outcomes()") == 1 and "oc = outcomes() if evaluation else None" in trust
+
+
+@pytest.mark.parametrize("view", ["Situation", "Queues", "Network", "Trace", "Audit", "Trust"])
+def test_every_operator_view_is_label_free_with_the_evaluation_switches_off(view, monkeypatch, tmp_path):
+    pytest.importorskip("streamlit")
+    import io
+    from streamlit.testing.v1 import AppTest
+    seen = []
+
+    def guard(fn):
+        def wrapped(path, *a, **k):
+            seen.append(Path(str(path)).as_posix())
+            return fn(path, *a, **k)
+        return wrapped
+
+    monkeypatch.setenv("SHAHID_OPLOG", str(tmp_path / "op.jsonl"))
+    monkeypatch.setattr(builtins, "open", guard(builtins.open))
+    monkeypatch.setattr(io, "open", guard(io.open))
+    at = AppTest.from_file(str(Path("ui/app.py").resolve()), default_timeout=240)
+    at.run()
+    at.session_state["view"] = view
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    bad = [p for p in seen if p.endswith("_eval.json") or "/labels/" in p or "/truth/" in p]
+    assert not bad, bad

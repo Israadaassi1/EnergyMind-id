@@ -1,0 +1,499 @@
+{
+ "stamp": {
+  "commit": "5707340",
+  "config_hash": "702a90d53c3e",
+  "config": {
+   "protocol": "docs/process/protocols/14_tables.md",
+   "runs_present": [
+    "run_rural2.json",
+    "run_rural3.json",
+    "run_rural3_s503.json",
+    "run_semiurb4.json",
+    "run_semiurb5.json",
+    "run_urban6.json"
+   ],
+   "bootstrap_seed": 14
+  },
+  "command": "python -m shahid.p14_tables",
+  "date": "2026-11-25T13:18:57",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "label": "SIMULATED",
+ "protocol": "docs/process/protocols/14_tables.md",
+ "definition": "delay from silent onset to the decision, K + L intervals of 15 min; excludes human approval and the 8 h comms re-check; integer values, so p90 is coarse; percentile method linear",
+ "grids": {
+  "semiurb5": {
+   "source": "stored: results/records/cp7_dev_semiurb5__episodes.parquet",
+   "matched_all": {
+    "n": 262,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 158,
+     "3": 11,
+     "4": 7,
+     "5": 2,
+     "6": 84
+    }
+   },
+   "decided": {
+    "n": 182,
+    "p50_intervals": 2.0,
+    "p90_intervals": 3.0,
+    "p50_min": 30.0,
+    "p90_min": 45.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     4.0
+    ],
+    "histogram": {
+     "2": 158,
+     "3": 11,
+     "4": 7,
+     "5": 2,
+     "6": 4
+    }
+   },
+   "outage": {
+    "n": 105,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     4.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 57,
+     "3": 5,
+     "4": 1,
+     "5": 1,
+     "6": 41
+    }
+   },
+   "comms": {
+    "n": 157,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 101,
+     "3": 6,
+     "4": 6,
+     "5": 1,
+     "6": 43
+    }
+   },
+   "per_seed_median_intervals": {
+    "301": 2.0,
+    "302": 2.0,
+    "303": 2.0
+   }
+  },
+  "urban6": {
+   "source": "stored: results/records/cp7_heldout_urban6__episodes.parquet",
+   "matched_all": {
+    "n": 264,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 170,
+     "3": 11,
+     "4": 7,
+     "5": 1,
+     "6": 75
+    }
+   },
+   "decided": {
+    "n": 191,
+    "p50_intervals": 2.0,
+    "p90_intervals": 3.0,
+    "p50_min": 30.0,
+    "p90_min": 45.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     3.0
+    ],
+    "histogram": {
+     "2": 170,
+     "3": 11,
+     "4": 7,
+     "5": 1,
+     "6": 2
+    }
+   },
+   "outage": {
+    "n": 109,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 68,
+     "3": 2,
+     "4": 2,
+     "6": 37
+    }
+   },
+   "comms": {
+    "n": 155,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 102,
+     "3": 9,
+     "4": 5,
+     "5": 1,
+     "6": 38
+    }
+   },
+   "per_seed_median_intervals": {
+    "301": 2.0,
+    "302": 2.0,
+    "303": 2.0
+   }
+  },
+  "rural3": {
+   "source": "stored: results/records/rural3_eps__episodes.parquet",
+   "matched_all": {
+    "n": 176,
+    "p50_intervals": 6.0,
+    "p90_intervals": 6.0,
+    "p50_min": 90.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 81,
+     "3": 3,
+     "4": 3,
+     "6": 89
+    }
+   },
+   "decided": {
+    "n": 87,
+    "p50_intervals": 2.0,
+    "p90_intervals": 2.0,
+    "p50_min": 30.0,
+    "p90_min": 30.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     3.0
+    ],
+    "histogram": {
+     "2": 81,
+     "3": 3,
+     "4": 3
+    }
+   },
+   "outage": {
+    "n": 66,
+    "p50_intervals": 6.0,
+    "p90_intervals": 6.0,
+    "p50_min": 90.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     3.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 24,
+     "3": 2,
+     "4": 2,
+     "6": 38
+    }
+   },
+   "comms": {
+    "n": 110,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 57,
+     "3": 1,
+     "4": 1,
+     "6": 51
+    }
+   },
+   "per_seed_median_intervals": {
+    "501": 6.0,
+    "502": 3.0
+   }
+  },
+  "rural2": {
+   "source": "run R2: results/p14/run_rural2_episodes.parquet",
+   "matched_all": {
+    "n": 263,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 152,
+     "3": 9,
+     "4": 7,
+     "5": 5,
+     "6": 90
+    }
+   },
+   "decided": {
+    "n": 176,
+    "p50_intervals": 2.0,
+    "p90_intervals": 3.0,
+    "p50_min": 30.0,
+    "p90_min": 45.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     4.0
+    ],
+    "histogram": {
+     "2": 152,
+     "3": 9,
+     "4": 7,
+     "5": 5,
+     "6": 3
+    }
+   },
+   "outage": {
+    "n": 107,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 55,
+     "3": 5,
+     "4": 2,
+     "5": 1,
+     "6": 44
+    }
+   },
+   "comms": {
+    "n": 156,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 97,
+     "3": 4,
+     "4": 5,
+     "5": 4,
+     "6": 46
+    }
+   },
+   "per_seed_median_intervals": {
+    "801": 2.0,
+    "802": 2.0,
+    "803": 2.0
+   }
+  },
+  "semiurb4": {
+   "source": "run R2: results/p14/run_semiurb4_episodes.parquet",
+   "matched_all": {
+    "n": 264,
+    "p50_intervals": 5.0,
+    "p90_intervals": 6.0,
+    "p50_min": 75.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 118,
+     "3": 8,
+     "4": 3,
+     "5": 4,
+     "6": 131
+    }
+   },
+   "decided": {
+    "n": 139,
+    "p50_intervals": 2.0,
+    "p90_intervals": 3.0,
+    "p50_min": 30.0,
+    "p90_min": 45.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     5.0
+    ],
+    "histogram": {
+     "2": 118,
+     "3": 8,
+     "4": 3,
+     "5": 4,
+     "6": 6
+    }
+   },
+   "outage": {
+    "n": 108,
+    "p50_intervals": 6.0,
+    "p90_intervals": 6.0,
+    "p50_min": 90.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 46,
+     "3": 3,
+     "5": 2,
+     "6": 57
+    }
+   },
+   "comms": {
+    "n": 156,
+    "p50_intervals": 4.0,
+    "p90_intervals": 6.0,
+    "p50_min": 60.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 72,
+     "3": 5,
+     "4": 3,
+     "5": 2,
+     "6": 74
+    }
+   },
+   "per_seed_median_intervals": {
+    "801": 5.5,
+    "802": 6.0,
+    "803": 2.0
+   }
+  }
+ }
+}

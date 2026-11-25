@@ -26,3 +26,13 @@
   `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - **Report** (at most 40 lines): branch and last commit, diff summary, every command you ran with its exit
   code, the last `run_all.sh` verdict, pending ledger rows, what you did not finish and why, open questions.
+
+## Build like ponytail (team lead, 25 Nov)
+- The smallest change that fully solves the task: reuse what the codebase already has (helpers, patterns,
+  installed packages); no new abstraction, option, config or "for later" code nobody asked for; the shortest
+  diff once you know every caller, test and fixture it must reach.
+- Never cut: validation, error handling that prevents data loss, the invariants I1-I8, the protocol order,
+  anything the brief asks for. New non-trivial logic gets one small fast test.
+- A shortcut with a known limit gets a code comment `shortcut: <the limit>, <when to upgrade>`.
+- Deliver the whole feature in one dispatch (protocol, code, tests, the fast check). Stop only before a run
+  over 15 minutes; the orchestrator queues it. One review loop per feature follows.

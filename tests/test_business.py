@@ -7,16 +7,49 @@ import yaml
 from shahid import business_model as bm
 
 
-def test_null_costs_are_formulas_and_filled_costs_are_numbers():
+def test_null_costs_are_formulas_or_ranges_and_filled_costs_are_numbers():
     cfg = yaml.safe_load(open(bm.CFG_PATH, encoding="utf8"))
     c = bm.costs(cfg)
-    assert all(v["tnd"] is None and v["formula"] for v in c["one_off"].values())
+    for sect in ("one_off", "recurring_per_year"):
+        for name, v in c[sect].items():
+            assert v["formula"], name
+            if v["tnd"] is None and "tnd_low" in v:  # a range gives a low and a high case, never one number
+                assert v["tnd_low"] <= v["tnd_high"], name
+    # an entry that stays null without a range prints its formula only
+    nulls = [k for sec in cfg.values() for k, e in sec.items()
+             if isinstance(e, dict) and "value" in e and e["value"] is None and not e.get("range")]
+    for k in nulls:
+        assert cfg_has_no_number(c, k), k
     filled = copy.deepcopy(cfg)
     for k, v in {"share_substations_without_lv_meter": 0.5, "transformer_lv_meter_unit": 2.0,
                  "transformer_lv_meter_install": 1.0}.items():
         filled["unit_costs"][k]["value"] = v
     n = cfg["design"]["pilot_district_substations"]["value"]
     assert bm.costs(filled)["one_off"]["transformer_lv_meters"]["tnd"] == round(n * 0.5 * 3.0, 2)
+
+
+def cfg_has_no_number(c, key):
+    """A null entry without a range must not produce a number in the lines that use it."""
+    lines = {"transformer_lv_meter_unit": c["one_off"]["transformer_lv_meters"],
+             "operator_training_per_person": c["one_off"]["operator_training"]}
+    cell = lines.get(key)
+    return cell is None or (cell["tnd"] is None and "tnd_low" not in cell)
+
+
+def test_range_gives_low_and_high_not_one_number():
+    cfg = yaml.safe_load(open(bm.CFG_PATH, encoding="utf8"))
+    cell = bm.costs(cfg)["one_off"]["integration"]
+    d, r = cfg["unit_costs"]["integration_person_days"]["range"], cfg["unit_costs"]["engineer_day_rate"]["range"]
+    assert cell["tnd"] is None
+    assert (cell["tnd_low"], cell["tnd_high"]) == (round(d[0] * r[0], 2), round(d[1] * r[1], 2))
+
+
+def test_three_labour_rates_are_ordered_and_truck_roll_follows():
+    cfg = yaml.safe_load(open(bm.CFG_PATH, encoding="utf8"))
+    u = cfg["unit_costs"]
+    assert u["operator_hourly_cost"]["value"] < u["operator_hourly_cost_mid"]["value"] <         u["operator_hourly_cost_high"]["value"]
+    t = bm.truck_roll(cfg)["tnd_by_rate"]
+    assert t["low_legal_minimum"] < t["mid"] < t["high"]
 
 
 def test_workload_uses_the_confirmatory_rates():

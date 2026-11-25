@@ -123,12 +123,20 @@ def render(ctx, g):
                        f"({fmt_num(r['limit'], 1)}, Section VI-D): in simulation the balance gives the right cause less "
                        "than 90% of the time at this level. Treat the verdict with extra care.", icon=":material/visibility_off:")
         if final and "act" in ctx:
-            st.text_input("Reason (required to override)", key=f"reason_{g['hash']}",
-                                   placeholder="Reason (required to override)", label_visibility="collapsed")
+            last = state.acted(ctx["log"]).get(g["hash"])
+            if last == "ESCALATED":
+                st.info("Escalated to the supervisor lane. Nothing is dispatched and no customer is contacted from here.",
+                        icon=":material/supervisor_account:")
+            st.text_input("Reason", key=f"reason_{g['hash']}", label_visibility="collapsed",
+                          placeholder="Reason (required to override, defer or escalate)")
+            others = [k for k in ("OUTAGE", "COMMS_FAILURE", "UNCERTAIN") if k != g["verdict"]]
+            st.selectbox("Override: replacement cause", others, key=f"repl_{g['hash']}", format_func=lambda k: SHORT[k],
+                         help="Used only by Override: the cause you judge it to be instead")
             with st.container(horizontal=True, gap="small"):
                 for label, action, ic in ACTIONS:
                     st.button(label, icon=ic, key=f"{action}_{g['hash']}", on_click=ctx["act"],
-                              args=(g, action), kwargs={"reason_key": f"reason_{g['hash']}"},
+                              args=(g, action), kwargs={"reason_key": f"reason_{g['hash']}",
+                                                        "replacement_key": f"repl_{g['hash']}"},
                               type="primary" if action == "APPROVED" else "secondary")
             if ctx.get("act_error"):
                 st.warning(ctx["act_error"])

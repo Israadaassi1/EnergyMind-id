@@ -92,3 +92,118 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 - **Briefs and manifests are committed** (`docs/process/briefs/`, `scripts/verify/tasks/`) before the
   workers branch, so a later session can re-dispatch from the repo, and no worker can weaken its own
   contract: at merge, the orchestrator checks that the manifest is unchanged on the task branch.
+
+## Wed 25 Nov 2026 (morning): Wave 1 progress, Wave 2 started early
+
+**Decisions**
+- **Network.** Workers T03, T05 and T08 stopped on an API certificate error, and T01 on a stream stall.
+  All four were resumed with their context; no work was lost (the commits had been made).
+- **Naming.** The ledger's "v1.1" is CP11's post-hoc gate policy (rows CP11-T2b to T2f). T01's wired
+  policy is therefore **v1.2**: protocol 11, `configs/policy_v1_2.yaml`, `docs/policy_v1_2.md`.
+  Equivalence tests: profile `cp11_v1_1` reproduces CP11; v1.2 differs from it only by four named
+  switches.
+- **Protocol 11 review** (approved with one change):
+  - The primary profile `v1_2` gates 1-2-meter OUTAGE verdicts too. It closes them only on positive
+    evidence of power: every silent meter delivered its onset reading, and that reading passes the
+    no-power test. This keeps the gate's precision benefit (P2C-04: false outage verdicts about 15 to
+    0.5 per transformer-year).
+  - `v1_2_strict` (OUTAGE verdicts never gated) is reported beside it. v1_2 was declared primary a
+    priori. The price is up to 1 h of delay for small real outages, which is measured.
+  - Seeds 911-917 are reserved for T01.
+- **Protocol 14 review** (approved with 8 changes):
+  - Grid roles use the README names.
+  - v1.1 = CP11's gate.
+  - Seed 503 on rural3 is post hoc.
+  - The no-history ablation (A3) is labelled rough.
+  - Reruns R1 and R2 run in an orchestrator slot.
+- **T03 merged** (`b97177e`) after two rounds. Round 1: the orchestrator found that the claimed
+  `verify_repro` restore did not exist. Round 2 implemented it, and the orchestrator ran the real quick
+  path: 10/10 identical, tree clean. The shared venv now carries narwhals 2.27.1, as in the lock
+  (2.27.0 was yanked).
+- **Verification fixes on phase2:**
+  - `verify_repro` ignores the business timing benchmark fields (`5a01e7d`).
+  - V3 now fails a changed result whose stamp cites a `-dirty` commit, with a new selftest row
+    (`d72f728`). Found on T08's `business.json` and on T05's results: workers had generated results
+    before committing code. T08's file was restamped at a clean commit with identical values. T05's
+    results are regenerated in the slot.
+- **T08.** The done-check accepts a null price whose note sends the question to STEG. Two prices have no
+  public source. Orchestrator source spot-check: 2/2 found. Ledger rows BIZ-01 to BIZ-06 were added on
+  the task branch (`check_numbers` exit 0). The H5 rule R6 for `configs/escalation.yaml` is batched with
+  T01's table changes.
+- **Started early** (ahead of the 28 Nov plan):
+  - T02 part A, the console items that do not need T01;
+  - T09, the report skeleton. Its brief forbids `python -m shahid.build_proposal`, which would overwrite
+    the frozen Phase 1 PDF.
+- **Spec gap.** `models/` must hold every fitted artefact (noise and gap models, priors, classifiers),
+  plus the reproduce runtime and the REUSE update. This becomes a T03 follow-up in the next free slot.
+- **Compute.** T05 R3, R1 and R2 run from 25 Nov morning, one after the other, at `SHAHID_WORKERS=4`.
+  T01 stage B (about 3.5 h) follows; stage C (about 2 h) runs on 27-28 Nov.
+
+**Next actions**
+1. Merge T08 after its Haiku PASS. T05 after R1, R2 and the assembly (ledger rows P14-xx).
+2. T01 step 2 report, then stage B in the next slot. T02 part B after T01 merges.
+3. T03 follow-up: models/ completeness, reproduce runtime, REUSE.
+4. Batch the `configs/escalation.yaml` changes (T01 proposals, T08 R6) in one orchestrator edit.
+
+## Wed 25 Nov 2026 (midday): usage limit
+- **The 5-hour usage limit was hit at about 09:00** with four workers, two Haiku verifiers and the
+  orchestrator running; every agent stopped until 12:30. T05's R1 had finished at 08:36: all three
+  grids reproduce the stored verdicts (`equal: true`, clean stamps 5707340), in 25 min instead of the
+  estimated 70-90. Compute then sat idle until 12:49.
+- **Rule from now on:** at most three agents at once (Haiku included). Compute jobs are queued so they
+  do not wait for an agent turn.
+- **Merged in the morning:** T08 (`a75bb94`, ledger BIZ-01 to BIZ-06), T09 skeleton (`3708700`). V3 now
+  also accepts regenerated hash-chained logs stamped per record (`1de9e10`; selftest 19/19).
+
+## Wed 25 Nov 2026 (afternoon): disk full from page-file growth
+- **What happened.** Drive C: (476 GB, little headroom) ran out of space twice, at 13:20 and 14:38.
+  Running heavy jobs side by side pushed Windows' commit charge near its limit, so Windows extended
+  `C:\pagefile.sys` into the free space:
+  - T01 stage B at 4 workers,
+  - T07 build at 2 workers,
+  - a full pytest suite,
+  - the agents.
+
+  The consequences were:
+  - git could not write objects;
+  - T01 stage B wave 1 failed with `numpy ArrayMemoryError` (83.9 MiB) while 7.9 GB of RAM were free;
+  - free space came back (2.3 GB) as soon as the jobs were stopped.
+
+  The orchestrator broke its own one-heavy-job rule by starting T07's build next to stage B.
+- **Freed with the team lead's approval** (session scratchpad only): the uv cache (1.1 GB), the Phase 0
+  Python 3.11 venv and the Phase 0 working copies. The old locked venv in `shahid-tsyp14-main/` remains
+  (about 1.2 GB; it can go once VS Code stops using it).
+- **Rule.** Strictly one heavy job at a time (a simulation, a full pytest, or a full `run_all`), at
+  `SHAHID_WORKERS=2` unless the job is alone and short. A monitor warns below 800 MB free.
+- **Lost and to redo:** T01 stage B (both waves) and T07 build. Nothing committed was affected.
+- **T02's real bug found:** AppTest left `sys.modules["__main__"]` pointing at the console script, so
+  spawned simulator workers re-imported the console and died (`BrokenProcessPool` in `test_phase2`).
+  Fixed by an autouse fixture in `tests/conftest.py`; full suite 126 passed.
+
+## Wed 25 Nov 2026 (evening): T01 stage B results, promise 1 not met, addendum D
+- **Merged:** T02 part A (`1f65610`, C9-01 fixed); T05 (`1d6f7b9`, ledger P14-01 to P14-13).
+- **T01 stage B:** run alone at 2 workers, all 11 families. Rule S1 chose k = 3. Cross-checks passed: the
+  stored v1 verdicts are reproduced on 4099 matched episodes, and the rural2 and semiurb4 rows equal P2C-04.
+- **Promise 1 (at most 1.93 human items per transformer-day) is not met by any safe policy.** v1 / CP11
+  v1.1 / v1.2 per grid:
+  - rural2: 9.7992 / 0.015 / 4.3033;
+  - semiurb4: 4.0273 / 0.0 / 1.7951;
+  - semiurb5: 10.2295 / 0.0219 / 4.5574;
+  - urban6: 11.3443 / 0.0355 / 4.9454.
+
+  Only CP11's closing gate is under 1.93, and it closes real outages. On rural2, 4.1352 of v1.2's
+  4.3033 are 1-2-meter silences still unresolved after the 1 h watch. Safety holds: v1.2 has 0 real
+  outages and 0 outage meters in automatically closed groups (v1: up to 939). This goes into the
+  "Changes since Phase 1" table as a negative result.
+- **E2 flaw (orchestrator's own design suggestion).** The any-meter no-power test escalates whole
+  feeders when one low-consumption customer reads near zero at night. That puts 80 of 350 genuine
+  comms failures on rural2 feeder events in front of a person, and the policy-level false outage rate
+  rises to 0.2343 (v1: 0.0029). Registered as addendum C; the rule is unchanged.
+- **Decision (addendum D, before stage C):**
+  - Keep `v1_2` as registered and report it as measured.
+  - Add `v1_2m`: E2 fires only when at least half of the delivering meters show no power. It was
+    defined post hoc and is development-only on the stage B tables; the stage C scenario-1 variants are
+    its first check.
+  - Add a small-group watch-length curve (1/2/4 h), reported and not selected.
+  - The console will run v1_2m, labelled as post hoc.
+- Usage limit hit a second time at about 17:00 (reset 17:40).

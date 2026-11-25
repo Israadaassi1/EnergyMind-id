@@ -76,11 +76,14 @@ the report source) are edited by the orchestrator only; workers propose ledger r
 `phase2` only after a Haiku PASS and the orchestrator's spot-check; on any failure after a merge, revert
 first, diagnose second.
 
-**Haiku loop:** after every worker step -> `verifier-haiku` runs `run_all.sh <id>` in that worktree. FAIL
-goes back to the same worker; at most 3 rounds; on the third FAIL or any BLOCKED, the orchestrator
-diagnoses, re-scopes or takes the handbook 15.6 fallback. The orchestrator reruns 1 in 5 PASS reports and
-every report touching a headline number; one false PASS means rerunning all PASS reports from that verifier
-since the last spot-check. Every report is appended to `docs/process/verification_log.jsonl`.
+**One review loop per feature** (team lead, 25 Nov): the worker delivers the whole feature (protocol, code,
+tests, fast check `VERIFY_FAST=1 run_all.sh <id>`) in one dispatch, stopping only before a heavy run. Then
+ONE full `run_all.sh <id>` (by `verifier-haiku`, or as a job in the orchestrator's one-at-a-time compute
+queue: same script, JSON kept in the log) plus the orchestrator's spot-check, then merge. At most one fix
+round; trivial fixes the orchestrator makes itself. Ledger-only follow-ups need V2 and V3 only. Every report
+goes to `docs/process/verification_log.jsonl`, batched per merge.
+**Compute:** one heavy job at a time (simulation, full pytest, full run_all), `SHAHID_WORKERS=2`, queued back
+to back by the orchestrator; at most three agents at once (usage limit); drive C: has little headroom.
 
 ## Plugin: oh-my-claudecode (pinned v5.8.7, reviewed)
 Installed from a reviewed local clone (tag v5.8.7, local patch commit `7a6d31f` on branch

@@ -33,6 +33,7 @@ generated into [docs/RESULTS.md](../docs/RESULTS.md) by `python -m shahid.make_d
 | `p5/` | 03 split silent groups by feeder | `p5_dev.json` | P2D-04, P2D-05 |
 | `p7/` | 07a reliability of P(comms); 07b people-study item pool | `reliability.json`, `people_key.json` | P2D-09 |
 | `p8/` | 08 shared learning between simulated nodes | `shared.json` | P2D-10 |
+| `p14/` | 14 consolidated results table, seed spread, ablations, calibration, latency (post hoc, descriptive) | `results_table.json`, `ablation.json`, `calibration.json`, `latency.json`, `run_*.json` and `run_*_{episodes,groups}.parquet` (reruns R1-R3) | P14-01 to P14-13 |
 
 ## Studies, demo and diagnostics
 
@@ -55,5 +56,9 @@ generated into [docs/RESULTS.md](../docs/RESULTS.md) by `python -m shahid.make_d
   stages, described in `docs/process/`. `detector_params.json` holds the frozen parameters.
 - `check_numbers_before.txt`, `check_numbers_after.txt`: number-checker output from an earlier
   documentation pass (ledger CP11-).
+- `local/`: not tracked. `python -m shahid.verify_repro` writes its reports there; the tracked,
+  ledger-cited `repro_check*.json` change only with `--write-tracked`.
+- `business/business.json` key `compute`: a timing measurement (ledger BUS-04), kept on a cost-only
+  rerun; `python -m shahid.business_model --retime` measures it again on the current machine.
 
 Figures and tables contain information from the SimBench database, made available under the ODbL 1.0.

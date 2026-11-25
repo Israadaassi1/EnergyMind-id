@@ -76,7 +76,57 @@ facts:
     source: "La Presse, 11 October 2026, citing the Central Bank of Tunisia (interbank average rate of 8 October 2026), https://www.lapresse.tn/?p=4364398 (accessed 2026-10-14)"
     note: "the only exchange rate used; update here"
 
+  diesel_pump_price:
+    value: 2.21
+    unit: TND per litre
+    currency: TND
+    tag: FACT
+    source: "Tunisie Numerique, 8 June 2026, 'Prix des carburants en Tunisie : ou en est-on aujourd'hui', https://www.tunisienumerique.com/prix-des-carburants-en-tunisie-ou-en-est-on-aujourdhui/ (accessed 2026-11-25): 'le gazole avoisine 2,21 dinars le litre'"
+    note: "approximate pump price as stated ('avoisine'); not an official decree text"
+  employer_social_charge_rate:
+    value: 0.1707
+    unit: fraction of gross wage
+    currency: null
+    tag: FACT
+    source: "AfriCarrieres, Tunisia employer charges guide, https://africarrieres.com/tunisie/fr/guide/employeur-entreprise/charges-employeur (accessed 2026-11-25): '17,07 % du salaire brut pour le regime general des salaries non agricoles depuis le 1er janvier 2025'"
+    note: "private guide, not CNSS; the page body text disagrees (16.57% total, components summing to 17.57%) and says the work-accident share varies by sector; the page's own verified table (17.07%) is used"
+  eur_tnd_rate:
+    value: 3.3749
+    unit: TND per EUR
+    currency: TND
+    tag: FACT
+    source: "Tuniscope, 2 October 2026, 'Taux de change en Tunisie : l'euro a 3,3749 dinars, le dollar a 2,9775 dinars' (rates 'Au 30 septembre'), https://www.tuniscope.com/article/441523/business/economie/taux-de-change-en-tunisie-l-euro-a-3-3749-dinars-le-dollar-a-2-9775-dinars-351411 (accessed 2026-11-25)"
+    note: "press rate of 30 September 2026; the article does not name the Central Bank as its source; used only for the one euro-priced reference meter_reference_low_tnd. Differs in date from bct_tnd_per_usd (8 October)"
+
 design:
+  truck_roll_crew:
+    value: 2
+    unit: technicians
+    currency: null
+    tag: DESIGN CHOICE
+    source: null
+    note: "crew size of one site visit; not observed"
+  truck_roll_hours:
+    value: 4
+    unit: hours per technician
+    currency: null
+    tag: DESIGN CHOICE
+    source: null
+    note: "travel plus work for one visit to a rural substation; not observed"
+  truck_roll_km:
+    value: 60
+    unit: km round trip
+    currency: null
+    tag: DESIGN CHOICE
+    source: null
+    note: "not observed"
+  truck_roll_litres_per_100km:
+    value: 10
+    unit: litres per 100 km
+    currency: null
+    tag: DESIGN CHOICE
+    source: null
+    note: "light utility vehicle; not observed"
   days_per_year:
     value: 365
     unit: days
@@ -114,73 +164,102 @@ design:
     note: "upper bound on the compute benchmark"
 
 unit_costs:
+  # Pricing rules. A null value with a range is a derived or sourced low-high case; a null value without a
+  # range means NO public source exists (ask STEG): the model then prints the formula only.
   transformer_lv_meter_unit:
     value: null
     unit: per substation
     currency: TND
     tag: ESTIMATE
     source: null
-    note: "LV energy meter with current transformers and its communication module; needs a STEG procurement price"
-  transformer_lv_meter_install:
-    value: null
-    unit: per substation
+    note: "NO USABLE PRICE FOUND (accessed 2026-11-25). Franklin DTM-4 transformer monitors are listed by resellers as 'Price Available Upon Request'; the 3,590 USD in docs/phase2/13_BUSINESS_PRICES_DRAFT.md could not be re-opened (HTTP 403) and is NOT adopted. Only a lower reference was opened: see meter_reference_low_tnd. Ask STEG for its procurement price."
+  meter_reference_low_tnd:
+    value: 490.04
+    unit: per substation, hardware only, lower reference (not a cost line)
     currency: TND
     tag: ESTIMATE
-    source: null
-    note: "installation labour; needs STEG labour rates"
+    source: "Wattuneed, 'Compteur intelligent CHINT DTSU triphase avec CT', https://www.wattuneed.com/fr/compteurs-d-energie/27610-compteur-intelligent-chint-dtsu-triphase-avec-ct-compatible-deye-sofar-0768563820656.html (accessed 2026-11-25): '145,20 EUR TTC', '3 pinces fournies'"
+    note: "145.20 EUR x eur_tnd_rate 3.3749 = 490.04 TND. A French retail CT-connected meter with three clamps and no communication gateway: a floor, not the price of a metering-grade unit with a communication module."
+  transformer_lv_meter_install:
+    value: null
+    range: [106.4, 181.0]
+    unit: per substation
+    currency: TND
+    tag: ASSUMPTION
+    source: "derived from engineer_day_rate"
+    note: "LABOUR ONLY: 2 technicians x 1 day x engineer_day_rate range [53.2, 90.5] (crew size and one day are DESIGN CHOICES, not observed). Excludes materials, current transformers, travel and any outage permit. Ask STEG for its installation rate."
   share_substations_without_lv_meter:
     value: null
+    range: [0.0, 1.0]
     unit: fraction
     currency: null
     tag: ASSUMPTION
     source: null
-    note: "unknown; first question to STEG (ledger TN-H2: without a transformer series the method cannot decide)"
+    note: "unknown; the full span is shown because no source exists. First question to STEG (ledger TN-H2: without a transformer series the method cannot decide)."
   operator_hourly_cost:
     value: 2.713
     unit: per hour
     currency: TND
     tag: FACT
     source: "Managers, 30 April 2026, 'Voici le nouveau SMIG en Tunisie' (Decree No. 67 of 2026, 40-hour regime, retroactive to 1 January 2026), https://managers.tn/2026/04/30/voici-le-nouveau-smig-en-tunisie/ (accessed 2026-10-14)"
-    note: "LOWER BOUND: legal wage floor, excludes employer charges and qualification; a grid operator costs more."
-  integration_person_days:
-    value: null
-    unit: person-days
-    currency: null
+    note: "LOW RATE and LOWER BOUND: legal wage floor, excludes employer charges and qualification; a grid operator costs more."
+  operator_hourly_cost_mid:
+    value: 8.1
+    unit: per hour
+    currency: TND
     tag: ESTIMATE
-    source: null
-    note: "head-end export adapter, ticketing or outage-management link, GIS zone register"
+    source: "Tanitjobs, 'Salaires en Tunisie 2026', https://www.tanitjobs.com/emploi/salaire-tunisie/ (accessed 2026-11-25): 'Les candidats en ingenierie visent une mediane de l'ordre de 1 200 DT (la moitie entre 1 000 et 1 700 DT)'; 'Ce sont des souhaits de candidats, pas des salaires verses' (candidate CVs, January 2024 to 28 October 2026); the page does not separate gross from net"
+    note: "MIDDLE RATE. 1200 TND per month / 173.33 h per month (40 h x 52 / 12, DESIGN CHOICE) x (1 + employer_social_charge_rate 0.1707) = 8.105, rounded to 8.1. Engineering candidates are a proxy for a control-room operator or technician; stated expectations are not paid salaries."
+  operator_hourly_cost_high:
+    value: 11.48
+    unit: per hour
+    currency: TND
+    tag: ESTIMATE
+    source: "same page as operator_hourly_cost_mid"
+    note: "HIGH RATE. Upper quartile 1700 TND per month / 173.33 h x 1.1707 = 11.48. Same proxy and caveats as the middle rate."
   engineer_day_rate:
     value: null
+    range: [53.2, 90.5]
     unit: per person-day
     currency: TND
     tag: ESTIMATE
+    source: "same page as operator_hourly_cost_mid (Tanitjobs, accessed 2026-11-25)"
+    note: "Quartiles 1000 and 1700 TND per month / 22 working days (DESIGN CHOICE) x 1.1707 = 53.2 and 90.5. Candidate expectations, not salary grids; probably low for a software engineer. Replace with a STEG or tender rate."
+  integration_person_days:
+    value: null
+    range: [30, 90]
+    unit: person-days
+    currency: null
+    tag: ASSUMPTION
     source: null
-    note: "needs a public tender or salary grid"
+    note: "NOT SOURCED. Three interfaces (head-end export adapter, ticketing or outage-management link, GIS zone register) x 10 to 30 person-days each: a team planning assumption, to be replaced by STEG's integration estimate."
   hosting_monthly:
     value: null
+    range: [12.92, 80.5]
     unit: per month
     currency: TND
     tag: ESTIMATE
-    source: null
-    note: "one on-premise server or virtual machine; compute need is measured below"
+    source: "Low: OVHcloud Tunisia VPS page, https://www.ovhcloud.com/fr-tn/vps/ (accessed 2026-11-25): VPS-1, 2 vCores, 4 GB, 40 GB NVMe, '12,920 DT' HT per month ('a partir de'). High: whtop.com listing of ATI (Tunisie Internet), https://www.whtop.com/plans/ati.tn/157848 (accessed 2026-11-25): 'VPS OPTIMIZED', 4 vCores, 8 GB, 200 GB, 'TND 80.50/mo', excluding tax, one-year commitment; the page says the plan is discontinued"
+    note: "Both prices exclude VAT. One district runs one process (BUS-04), so a small virtual server is enough. The OVH server is abroad and interval readings are personal data (Organic Law 2004-63), so the high end is the Tunisian provider. The 44.90 TND Next Step IT price in the draft could not be re-opened and is not used."
   storage_per_gb_month:
-    value: null
+    value: 0.0
     unit: per GB-month
     currency: TND
-    tag: ESTIMATE
+    tag: DESIGN CHOICE
     source: null
-    note: "storage of readings and audit logs"
+    note: "Storage is treated as included in the hosting plan: the measured volume (BUS-05) is far below the 40 to 200 GB disks of the plans in hosting_monthly. Revisit if a district keeps many years of audit logs."
   operator_training_per_person:
     value: null
     unit: per operator
     currency: TND
     tag: ESTIMATE
     source: null
-    note: "initial and refresher training"
+    note: "NO PUBLIC PRICE FOUND (accessed 2026-11-25). A Tunisian training provider document (150 to 200 EUR per day) turned up in search but its page returned HTTP 410 and was not opened, so it is not used. Ask STEG for its internal training cost."
   pilot_operators:
     value: null
+    range: [3, 16]
     unit: operators
     currency: null
     tag: ESTIMATE
-    source: null
-    note: "operators reviewing SHAHID items in the pilot district"
+    source: "derived from ledger BUS-02"
+    note: "Review hours per day at 5 min per item divided by an 8 h operator-day (DESIGN CHOICE): low 22.2 h (semiurb4, gate that escalates) gives 3; high 121.7 h (rural2, version 1) gives 16 (rounded up). One shift only; round-the-clock cover would multiply it."
