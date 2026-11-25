@@ -19,7 +19,9 @@ PROJ = VERIFY.parents[1]
 os.chdir(PROJ)
 sys.path.insert(0, str(PROJ))
 
-EXEMPT_DOCS = ("docs/process/", "docs/phase2/")  # internal process notes
+# internal process notes; the ledger (checked by V2 LEVELs 1-3, so V7 would only flag its own ids,
+# commits and hashes); the frozen Phase 1 proposal (I1: never changed, V3 blocks any edit)
+EXEMPT_DOCS = ("docs/process/", "docs/phase2/", "docs/CLAIMS_LEDGER.md", "proposal/")
 PROTECTED = ("dataset/", "proposal/")
 PROTECTED_FILES = ("SHAHID_Phase1_Proposal.pdf",)
 IMAGE = {".png", ".jpg", ".jpeg", ".svg", ".gif", ".webp", ".pdf"}
