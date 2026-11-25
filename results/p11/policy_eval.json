@@ -1,17 +1,20 @@
 {
  "stamp": {
-  "commit": "550d4c9",
-  "config_hash": "6394c70935e2",
+  "commit": "099285f",
+  "config_hash": "a9f97d14bf2b",
   "config": {
    "protocol": "docs/process/protocols/11_policy_v1_2.md",
    "profiles": [
     "v1",
     "cp11_v1_1",
     "v1_2",
-    "v1_2_strict"
+    "v1_2_strict",
+    "v1_2_recheck_1h",
+    "v1_2_recheck_2h",
+    "v1_2_recheck_4h"
    ],
    "primary": "v1_2",
-   "config_hash": "46dddf573e1b",
+   "config_hash": "a9a2c4e47a19",
    "families": [
     "cp5",
     "cp7_dev_semiurb5",
@@ -28,7 +31,7 @@
    ]
   },
   "command": "python -m shahid.p11_policy",
-  "date": "2026-11-25T08:03:38",
+  "date": "2026-11-25T08:09:56",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
@@ -70,6 +73,64 @@
     "missed_outage_rate": 0.012285012285012284,
     "abstention_rate": 0.34901960784313724
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.0,
+      "max_h": 1.0
+     },
+     "misrouted_within_1h": 1.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 407,
@@ -120,6 +181,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -134,10 +197,21 @@
         0.2499346905594603
        ]
       },
+      "within_2h": {
+       "k": 75,
+       "n": 78,
+       "rate": 0.9615384615384616,
+       "ci95": [
+        0.8929137832970124,
+        0.9868344132191849
+       ]
+      },
       "never_reach_person": 3,
       "time_to_person": {
        "n": 75,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -207,6 +281,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 1.625,
+       "p50_h": 1.625,
+       "p90_h": 1.725,
        "max_h": 1.75
       }
      },
@@ -221,10 +297,21 @@
         0.04693945377411976
        ]
       },
+      "within_2h": {
+       "k": 10,
+       "n": 78,
+       "rate": 0.1282051282051282,
+       "ci95": [
+        0.0711524611999346,
+        0.22016149160646212
+       ]
+      },
       "never_reach_person": 38,
       "time_to_person": {
        "n": 40,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -300,6 +387,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -314,10 +403,21 @@
         0.04693945377411976
        ]
       },
+      "within_2h": {
+       "k": 13,
+       "n": 78,
+       "rate": 0.16666666666666666,
+       "ci95": [
+        0.10006850973163443,
+        0.26455779278444536
+       ]
+      },
       "never_reach_person": 3,
       "time_to_person": {
        "n": 75,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -392,6 +492,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -406,10 +508,21 @@
         0.2499346905594603
        ]
       },
+      "within_2h": {
+       "k": 14,
+       "n": 78,
+       "rate": 0.1794871794871795,
+       "ci95": [
+        0.11003815950408477,
+        0.2790255929152228
+       ]
+      },
       "never_reach_person": 3,
       "time_to_person": {
        "n": 75,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -427,6 +540,323 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 369,
+      "guard_fits_neither": 3,
+      "never_detected": 2,
+      "uncertain": 106,
+      "watch_escalated": 106,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 407,
+      "rate": 0.007371007371007371,
+      "ci95": [
+       0.002509864932296794,
+       0.021444866039445114
+      ]
+     },
+     "false_outage_rate": {
+      "k": 372,
+      "n": 613,
+      "rate": 0.6068515497553018,
+      "ci95": [
+       0.5676335119889262,
+       0.6447386756196916
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 584,
+      "n": 613,
+      "rate": 0.9526916802610114,
+      "ci95": [
+       0.9328829920885656,
+       0.9668617722074871
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 2,
+       "n": 2,
+       "rate": 1.0,
+       "ci95": [
+        0.34237195288961925,
+        1.0
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.0,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 0,
+       "n": 78,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04693945377411976
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 78,
+       "rate": 0.16666666666666666,
+       "ci95": [
+        0.10006850973163443,
+        0.26455779278444536
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 75,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 369,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 3,
+      "outage_verdict": 227,
+      "uncertain": 100,
+      "watch_escalated": 62,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 369,
+      "guard_fits_neither": 3,
+      "never_detected": 2,
+      "uncertain": 106,
+      "watch_escalated": 106,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 407,
+      "rate": 0.007371007371007371,
+      "ci95": [
+       0.002509864932296794,
+       0.021444866039445114
+      ]
+     },
+     "false_outage_rate": {
+      "k": 314,
+      "n": 613,
+      "rate": 0.5122349102773246,
+      "ci95": [
+       0.47271207474314497,
+       0.5516053513189105
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 526,
+      "n": 613,
+      "rate": 0.8580750407830342,
+      "ci95": [
+       0.828215029308922,
+       0.8834749734405684
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 0,
+       "n": 78,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04693945377411976
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 78,
+       "rate": 0.16666666666666666,
+       "ci95": [
+        0.10006850973163443,
+        0.26455779278444536
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 75,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 311,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 3,
+      "outage_verdict": 227,
+      "uncertain": 100,
+      "watch_escalated": 62,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 58,
+      "comms_unconfirmed_timeout": 311,
+      "guard_fits_neither": 3,
+      "never_detected": 2,
+      "uncertain": 106,
+      "watch_escalated": 106,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 407,
+      "rate": 0.007371007371007371,
+      "ci95": [
+       0.002509864932296794,
+       0.021444866039445114
+      ]
+     },
+     "false_outage_rate": {
+      "k": 90,
+      "n": 613,
+      "rate": 0.1468189233278956,
+      "ci95": [
+       0.12100137031652415,
+       0.17703559735880775
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 302,
+      "n": 613,
+      "rate": 0.4926590538336052,
+      "ci95": [
+       0.4532506189538205,
+       0.5321589254089462
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 0,
+       "n": 78,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04693945377411976
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 78,
+       "rate": 0.16666666666666666,
+       "ci95": [
+        0.10006850973163443,
+        0.26455779278444536
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 75,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 87,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 3,
+      "outage_verdict": 227,
+      "uncertain": 100,
+      "watch_escalated": 62,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 282,
+      "comms_unconfirmed_timeout": 87,
       "guard_fits_neither": 3,
       "never_detected": 2,
       "uncertain": 106,
@@ -471,6 +901,64 @@
     "missed_outage_rate": 0.018957345971563982,
     "abstention_rate": 0.3205882352941177
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.4,
+      "max_h": 1.5
+     },
+     "misrouted_within_1h": 0.6666666666666666,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 422,
@@ -521,6 +1009,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -535,10 +1025,21 @@
         0.2933501918342978
        ]
       },
+      "within_2h": {
+       "k": 72,
+       "n": 78,
+       "rate": 0.9230769230769231,
+       "ci95": [
+        0.842165824059759,
+        0.9642700227467552
+       ]
+      },
       "never_reach_person": 6,
       "time_to_person": {
        "n": 72,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -609,6 +1110,8 @@
       "time_to_person": {
        "n": 3,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.9,
        "max_h": 2.0
       }
      },
@@ -623,10 +1126,21 @@
         0.08875440813398978
        ]
       },
+      "within_2h": {
+       "k": 18,
+       "n": 78,
+       "rate": 0.23076923076923078,
+       "ci95": [
+        0.15125388693827768,
+        0.3355596650939407
+       ]
+      },
       "never_reach_person": 37,
       "time_to_person": {
        "n": 41,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -703,6 +1217,8 @@
       "time_to_person": {
        "n": 3,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -717,10 +1233,21 @@
         0.08875440813398978
        ]
       },
+      "within_2h": {
+       "k": 20,
+       "n": 78,
+       "rate": 0.2564102564102564,
+       "ci95": [
+        0.1725530857155662,
+        0.36313536612310743
+       ]
+      },
       "never_reach_person": 5,
       "time_to_person": {
        "n": 73,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -797,6 +1324,8 @@
       "time_to_person": {
        "n": 3,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -811,10 +1340,21 @@
         0.2933501918342978
        ]
       },
+      "within_2h": {
+       "k": 20,
+       "n": 78,
+       "rate": 0.2564102564102564,
+       "ci95": [
+        0.1725530857155662,
+        0.36313536612310743
+       ]
+      },
       "never_reach_person": 5,
       "time_to_person": {
        "n": 73,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -837,6 +1377,329 @@
       "outage_verdict": 2,
       "uncertain": 76,
       "watch_escalated": 102,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 5,
+      "n": 422,
+      "rate": 0.011848341232227487,
+      "ci95": [
+       0.005071156129328944,
+       0.027432948683352575
+      ]
+     },
+     "false_outage_rate": {
+      "k": 387,
+      "n": 598,
+      "rate": 0.6471571906354515,
+      "ci95": [
+       0.6080285570845436,
+       0.6844071934518101
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 565,
+      "n": 598,
+      "rate": 0.9448160535117057,
+      "ci95": [
+       0.9235141841934117,
+       0.9604393344732939
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 2,
+       "n": 3,
+       "rate": 0.6666666666666666,
+       "ci95": [
+        0.2076549551264879,
+        0.9385096847238394
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.4,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 2,
+       "n": 78,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.007059945446585378,
+        0.08875440813398978
+       ]
+      },
+      "within_2h": {
+       "k": 20,
+       "n": 78,
+       "rate": 0.2564102564102564,
+       "ci95": [
+        0.1725530857155662,
+        0.36313536612310743
+       ]
+      },
+      "never_reach_person": 5,
+      "time_to_person": {
+       "n": 73,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 6,
+      "comms_v1_auto_now_person_by_recheck": 379,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 5,
+      "outage_verdict": 231,
+      "uncertain": 114,
+      "watch_escalated": 57,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 379,
+      "guard_fits_neither": 6,
+      "never_detected": 6,
+      "outage_verdict": 1,
+      "uncertain": 76,
+      "watch_escalated": 102,
+      "watch_outage_escalated": 1,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 5,
+      "n": 422,
+      "rate": 0.011848341232227487,
+      "ci95": [
+       0.005071156129328944,
+       0.027432948683352575
+      ]
+     },
+     "false_outage_rate": {
+      "k": 327,
+      "n": 598,
+      "rate": 0.5468227424749164,
+      "ci95": [
+       0.5067512156223244,
+       0.5862965231846973
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 505,
+      "n": 598,
+      "rate": 0.8444816053511706,
+      "ci95": [
+       0.8132458864935108,
+       0.8713196204438627
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 2,
+       "n": 78,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.007059945446585378,
+        0.08875440813398978
+       ]
+      },
+      "within_2h": {
+       "k": 20,
+       "n": 78,
+       "rate": 0.2564102564102564,
+       "ci95": [
+        0.1725530857155662,
+        0.36313536612310743
+       ]
+      },
+      "never_reach_person": 5,
+      "time_to_person": {
+       "n": 73,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 6,
+      "comms_v1_auto_now_person_by_recheck": 319,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 5,
+      "outage_verdict": 231,
+      "uncertain": 114,
+      "watch_escalated": 57,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 60,
+      "comms_unconfirmed_timeout": 319,
+      "guard_fits_neither": 6,
+      "never_detected": 6,
+      "outage_verdict": 1,
+      "uncertain": 76,
+      "watch_escalated": 102,
+      "watch_outage_escalated": 1,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 5,
+      "n": 422,
+      "rate": 0.011848341232227487,
+      "ci95": [
+       0.005071156129328944,
+       0.027432948683352575
+      ]
+     },
+     "false_outage_rate": {
+      "k": 97,
+      "n": 598,
+      "rate": 0.16220735785953178,
+      "ci95": [
+       0.13483244203100547,
+       0.19389458514690977
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 275,
+      "n": 598,
+      "rate": 0.459866220735786,
+      "ci95": [
+       0.42030339466234123,
+       0.49994140064592585
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 2,
+       "n": 78,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.007059945446585378,
+        0.08875440813398978
+       ]
+      },
+      "within_2h": {
+       "k": 20,
+       "n": 78,
+       "rate": 0.2564102564102564,
+       "ci95": [
+        0.1725530857155662,
+        0.36313536612310743
+       ]
+      },
+      "never_reach_person": 5,
+      "time_to_person": {
+       "n": 73,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 6,
+      "comms_v1_auto_now_person_by_recheck": 89,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 5,
+      "outage_verdict": 231,
+      "uncertain": 114,
+      "watch_escalated": 57,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 290,
+      "comms_unconfirmed_timeout": 89,
+      "guard_fits_neither": 6,
+      "never_detected": 6,
+      "outage_verdict": 1,
+      "uncertain": 76,
+      "watch_escalated": 102,
+      "watch_outage_escalated": 1,
       "watch_resolved_comms": 27
      }
     }
@@ -877,6 +1740,64 @@
     "missed_outage_rate": 0.011428571428571429,
     "abstention_rate": 0.22857142857142856
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.0,
+      "max_h": 1.0
+     },
+     "misrouted_within_1h": 1.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 350,
@@ -927,6 +1848,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -941,10 +1864,21 @@
         0.9563223421687121
        ]
       },
+      "within_2h": {
+       "k": 62,
+       "n": 64,
+       "rate": 0.96875,
+       "ci95": [
+        0.8930250611770575,
+        0.9913880422874833
+       ]
+      },
       "never_reach_person": 2,
       "time_to_person": {
        "n": 62,
        "median_h": 0.5,
+       "p50_h": 0.5,
+       "p90_h": 0.75,
        "max_h": 1.5
       }
      },
@@ -1014,6 +1948,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -1028,10 +1964,21 @@
         0.056626022971156334
        ]
       },
+      "within_2h": {
+       "k": 47,
+       "n": 64,
+       "rate": 0.734375,
+       "ci95": [
+        0.615168937427648,
+        0.8270376143046224
+       ]
+      },
       "never_reach_person": 16,
       "time_to_person": {
        "n": 48,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 2.5
       }
      },
@@ -1107,6 +2054,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -1121,10 +2070,21 @@
         0.056626022971156334
        ]
       },
+      "within_2h": {
+       "k": 58,
+       "n": 64,
+       "rate": 0.90625,
+       "ci95": [
+        0.8101690141672233,
+        0.9563223421687121
+       ]
+      },
       "never_reach_person": 2,
       "time_to_person": {
        "n": 62,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.75,
        "max_h": 2.5
       }
      },
@@ -1199,6 +2159,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -1213,10 +2175,21 @@
         0.9563223421687121
        ]
       },
+      "within_2h": {
+       "k": 60,
+       "n": 64,
+       "rate": 0.9375,
+       "ci95": [
+        0.8500230335750312,
+        0.9754291963252071
+       ]
+      },
       "never_reach_person": 2,
       "time_to_person": {
        "n": 62,
        "median_h": 0.5,
+       "p50_h": 0.5,
+       "p90_h": 0.75,
        "max_h": 2.5
       }
      },
@@ -1234,6 +2207,323 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 242,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "uncertain": 53,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 7
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 244,
+      "n": 350,
+      "rate": 0.6971428571428572,
+      "ci95": [
+       0.6470771958168147,
+       0.7429278233782151
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 342,
+      "n": 350,
+      "rate": 0.9771428571428571,
+      "ci95": [
+       0.955551648027285,
+       0.9883735433577865
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 2,
+       "n": 2,
+       "rate": 1.0,
+       "ci95": [
+        0.34237195288961925,
+        1.0
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.0,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 0,
+       "n": 64,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.056626022971156334
+       ]
+      },
+      "within_2h": {
+       "k": 58,
+       "n": 64,
+       "rate": 0.90625,
+       "ci95": [
+        0.8101690141672233,
+        0.9563223421687121
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 62,
+       "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.75,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 242,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 2,
+      "outage_verdict": 181,
+      "uncertain": 100,
+      "watch_escalated": 5,
+      "watch_outage_escalated": 60
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 242,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "uncertain": 53,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 7
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 203,
+      "n": 350,
+      "rate": 0.58,
+      "ci95": [
+       0.5276972284657531,
+       0.6305656778742588
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 301,
+      "n": 350,
+      "rate": 0.86,
+      "ci95": [
+       0.8197261842625281,
+       0.892456894267526
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 0,
+       "n": 64,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.056626022971156334
+       ]
+      },
+      "within_2h": {
+       "k": 58,
+       "n": 64,
+       "rate": 0.90625,
+       "ci95": [
+        0.8101690141672233,
+        0.9563223421687121
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 62,
+       "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.75,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 201,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 2,
+      "outage_verdict": 181,
+      "uncertain": 100,
+      "watch_escalated": 5,
+      "watch_outage_escalated": 60
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 41,
+      "comms_unconfirmed_timeout": 201,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "uncertain": 53,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 7
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 62,
+      "n": 350,
+      "rate": 0.17714285714285713,
+      "ci95": [
+       0.1407129384737212,
+       0.22058318951123015
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 160,
+      "n": 350,
+      "rate": 0.45714285714285713,
+      "ci95": [
+       0.40569972866036513,
+       0.5095165715146284
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 0,
+       "n": 64,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.056626022971156334
+       ]
+      },
+      "within_2h": {
+       "k": 58,
+       "n": 64,
+       "rate": 0.90625,
+       "ci95": [
+        0.8101690141672233,
+        0.9563223421687121
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 62,
+       "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.75,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 60,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 2,
+      "outage_verdict": 181,
+      "uncertain": 100,
+      "watch_escalated": 5,
+      "watch_outage_escalated": 60
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 182,
+      "comms_unconfirmed_timeout": 60,
       "guard_fits_neither": 2,
       "never_detected": 1,
       "uncertain": 53,
@@ -1278,6 +2568,64 @@
     "missed_outage_rate": 0.15073529411764705,
     "abstention_rate": 0.4441176470588235
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 10,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.0499999999999998,
+      "max_h": 1.5
+     },
+     "misrouted_within_1h": 0.9,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 10,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.1,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 10,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.1,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 10,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.1,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 272,
@@ -1328,6 +2676,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -1342,10 +2692,21 @@
         0.1391672332228667
        ]
       },
+      "within_2h": {
+       "k": 33,
+       "n": 59,
+       "rate": 0.559322033898305,
+       "ci95": [
+        0.4328913027042265,
+        0.6784998776603726
+       ]
+      },
       "never_reach_person": 26,
       "time_to_person": {
        "n": 33,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -1416,6 +2777,8 @@
       "time_to_person": {
        "n": 9,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -1430,10 +2793,21 @@
         0.061131479784092065
        ]
       },
+      "within_2h": {
+       "k": 16,
+       "n": 59,
+       "rate": 0.2711864406779661,
+       "ci95": [
+        0.17436824992508337,
+        0.39598005438289097
+       ]
+      },
       "never_reach_person": 32,
       "time_to_person": {
        "n": 27,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -1510,6 +2884,8 @@
       "time_to_person": {
        "n": 10,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -1524,10 +2900,21 @@
         0.061131479784092065
        ]
       },
+      "within_2h": {
+       "k": 15,
+       "n": 59,
+       "rate": 0.2542372881355932,
+       "ci95": [
+        0.1605583829520582,
+        0.3779638698231735
+       ]
+      },
       "never_reach_person": 23,
       "time_to_person": {
        "n": 36,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -1605,6 +2992,8 @@
       "time_to_person": {
        "n": 10,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -1619,10 +3008,21 @@
         0.1391672332228667
        ]
       },
+      "within_2h": {
+       "k": 15,
+       "n": 59,
+       "rate": 0.2542372881355932,
+       "ci95": [
+        0.1605583829520582,
+        0.3779638698231735
+       ]
+      },
       "never_reach_person": 23,
       "time_to_person": {
        "n": 36,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -1642,6 +3042,329 @@
      "outcomes_comms": {
       "comms_confirmed": 164,
       "comms_unconfirmed_timeout": 2,
+      "guard_fits_neither": 1,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 141,
+      "watch_escalated": 32,
+      "watch_resolved_comms": 10
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 31,
+      "n": 272,
+      "rate": 0.11397058823529412,
+      "ci95": [
+       0.0814620248387388,
+       0.15723148621978172
+      ]
+     },
+     "false_outage_rate": {
+      "k": 169,
+      "n": 408,
+      "rate": 0.41421568627450983,
+      "ci95": [
+       0.36743476479646386,
+       0.4625969755619652
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 342,
+      "n": 408,
+      "rate": 0.8382352941176471,
+      "ci95": [
+       0.7993761854684248,
+       0.8707843811183406
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 10,
+      "within_1h": {
+       "k": 9,
+       "n": 10,
+       "rate": 0.9,
+       "ci95": [
+        0.5958436145024278,
+        0.9821242504842788
+       ]
+      },
+      "time_to_person": {
+       "n": 10,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.0499999999999998,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 2,
+       "n": 59,
+       "rate": 0.03389830508474576,
+       "ci95": [
+        0.009345713033501513,
+        0.11543786981607584
+       ]
+      },
+      "within_2h": {
+       "k": 17,
+       "n": 59,
+       "rate": 0.288135593220339,
+       "ci95": [
+        0.1883634728582083,
+        0.4138108829825087
+       ]
+      },
+      "never_reach_person": 23,
+      "time_to_person": {
+       "n": 36,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 166,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 8,
+      "guard_fits_neither": 1,
+      "never_detected": 31,
+      "outage_verdict": 98,
+      "uncertain": 109,
+      "watch_escalated": 22,
+      "watch_outage_escalated": 3
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 166,
+      "guard_fits_neither": 1,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 141,
+      "watch_escalated": 32,
+      "watch_resolved_comms": 10
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 31,
+      "n": 272,
+      "rate": 0.11397058823529412,
+      "ci95": [
+       0.0814620248387388,
+       0.15723148621978172
+      ]
+     },
+     "false_outage_rate": {
+      "k": 148,
+      "n": 408,
+      "rate": 0.3627450980392157,
+      "ci95": [
+       0.31757243743759234,
+       0.41047834713589415
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 321,
+      "n": 408,
+      "rate": 0.7867647058823529,
+      "ci95": [
+       0.7444406873143408,
+       0.8237389234874821
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 10,
+      "within_1h": {
+       "k": 1,
+       "n": 10,
+       "rate": 0.1,
+       "ci95": [
+        0.01787574951572113,
+        0.4041563854975721
+       ]
+      },
+      "time_to_person": {
+       "n": 10,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 0,
+       "n": 59,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.061131479784092065
+       ]
+      },
+      "within_2h": {
+       "k": 17,
+       "n": 59,
+       "rate": 0.288135593220339,
+       "ci95": [
+        0.1883634728582083,
+        0.4138108829825087
+       ]
+      },
+      "never_reach_person": 23,
+      "time_to_person": {
+       "n": 36,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 145,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 8,
+      "guard_fits_neither": 1,
+      "never_detected": 31,
+      "outage_verdict": 98,
+      "uncertain": 109,
+      "watch_escalated": 22,
+      "watch_outage_escalated": 3
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 21,
+      "comms_unconfirmed_timeout": 145,
+      "guard_fits_neither": 1,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 141,
+      "watch_escalated": 32,
+      "watch_resolved_comms": 10
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 31,
+      "n": 272,
+      "rate": 0.11397058823529412,
+      "ci95": [
+       0.0814620248387388,
+       0.15723148621978172
+      ]
+     },
+     "false_outage_rate": {
+      "k": 45,
+      "n": 408,
+      "rate": 0.11029411764705882,
+      "ci95": [
+       0.0834571117747976,
+       0.14440136585349445
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 218,
+      "n": 408,
+      "rate": 0.5343137254901961,
+      "ci95": [
+       0.48581602171440386,
+       0.5821712821422245
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 10,
+      "within_1h": {
+       "k": 1,
+       "n": 10,
+       "rate": 0.1,
+       "ci95": [
+        0.01787574951572113,
+        0.4041563854975721
+       ]
+      },
+      "time_to_person": {
+       "n": 10,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 0,
+       "n": 59,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.061131479784092065
+       ]
+      },
+      "within_2h": {
+       "k": 15,
+       "n": 59,
+       "rate": 0.2542372881355932,
+       "ci95": [
+        0.1605583829520582,
+        0.3779638698231735
+       ]
+      },
+      "never_reach_person": 23,
+      "time_to_person": {
+       "n": 36,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 4.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 42,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 8,
+      "guard_fits_neither": 1,
+      "never_detected": 31,
+      "outage_verdict": 98,
+      "uncertain": 109,
+      "watch_escalated": 22,
+      "watch_outage_escalated": 3
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 124,
+      "comms_unconfirmed_timeout": 42,
       "guard_fits_neither": 1,
       "never_detected": 56,
       "outage_verdict": 2,
@@ -1687,6 +3410,64 @@
     "missed_outage_rate": 0.009523809523809525,
     "abstention_rate": 0.3911764705882353
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.0,
+      "max_h": 1.0
+     },
+     "misrouted_within_1h": 1.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 3,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 315,
@@ -1737,6 +3518,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -1751,10 +3534,21 @@
         0.32273939259304707
        ]
       },
+      "within_2h": {
+       "k": 73,
+       "n": 74,
+       "rate": 0.9864864864864865,
+       "ci95": [
+        0.9273446957024043,
+        0.9976105981250607
+       ]
+      },
       "never_reach_person": 1,
       "time_to_person": {
        "n": 73,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -1823,6 +3617,8 @@
       "time_to_person": {
        "n": 3,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -1837,10 +3633,21 @@
         0.049351503566216516
        ]
       },
+      "within_2h": {
+       "k": 11,
+       "n": 74,
+       "rate": 0.14864864864864866,
+       "ci95": [
+        0.08507972301585125,
+        0.24689700921986846
+       ]
+      },
       "never_reach_person": 36,
       "time_to_person": {
        "n": 38,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -1915,6 +3722,8 @@
       "time_to_person": {
        "n": 3,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -1929,10 +3738,21 @@
         0.049351503566216516
        ]
       },
+      "within_2h": {
+       "k": 17,
+       "n": 74,
+       "rate": 0.22972972972972974,
+       "ci95": [
+        0.1486706552074038,
+        0.33746529266622677
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 74,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -2006,6 +3826,8 @@
       "time_to_person": {
        "n": 3,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -2020,10 +3842,21 @@
         0.32273939259304707
        ]
       },
+      "within_2h": {
+       "k": 18,
+       "n": 74,
+       "rate": 0.24324324324324326,
+       "ci95": [
+        0.15976371232727524,
+        0.35206543815267366
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 74,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -2040,6 +3873,320 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 225,
+      "guard_fits_neither": 3,
+      "never_detected": 3,
+      "uncertain": 68,
+      "watch_escalated": 44,
+      "watch_resolved_comms": 22
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 228,
+      "n": 365,
+      "rate": 0.6246575342465753,
+      "ci95": [
+       0.5739257498059456,
+       0.6727926246941107
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 340,
+      "n": 365,
+      "rate": 0.9315068493150684,
+      "ci95": [
+       0.9008455206833167,
+       0.9531796218168783
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 3,
+       "n": 3,
+       "rate": 1.0,
+       "ci95": [
+        0.43849391955098227,
+        1.0
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.0,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "within_2h": {
+       "k": 18,
+       "n": 74,
+       "rate": 0.24324324324324326,
+       "ci95": [
+        0.15976371232727524,
+        0.35206543815267366
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 225,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 3,
+      "outage_verdict": 146,
+      "uncertain": 93,
+      "watch_escalated": 55,
+      "watch_outage_escalated": 18
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 225,
+      "guard_fits_neither": 3,
+      "never_detected": 3,
+      "uncertain": 68,
+      "watch_escalated": 44,
+      "watch_resolved_comms": 22
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 198,
+      "n": 365,
+      "rate": 0.5424657534246575,
+      "ci95": [
+       0.49117819370847954,
+       0.5928687250772541
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 310,
+      "n": 365,
+      "rate": 0.8493150684931506,
+      "ci95": [
+       0.8089865504041156,
+       0.8823671363817565
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 0,
+       "n": 74,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.049351503566216516
+       ]
+      },
+      "within_2h": {
+       "k": 18,
+       "n": 74,
+       "rate": 0.24324324324324326,
+       "ci95": [
+        0.15976371232727524,
+        0.35206543815267366
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 195,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 3,
+      "outage_verdict": 146,
+      "uncertain": 93,
+      "watch_escalated": 55,
+      "watch_outage_escalated": 18
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 30,
+      "comms_unconfirmed_timeout": 195,
+      "guard_fits_neither": 3,
+      "never_detected": 3,
+      "uncertain": 68,
+      "watch_escalated": 44,
+      "watch_resolved_comms": 22
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 51,
+      "n": 365,
+      "rate": 0.13972602739726028,
+      "ci95": [
+       0.10789710018318235,
+       0.17905968560236893
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 163,
+      "n": 365,
+      "rate": 0.4465753424657534,
+      "ci95": [
+       0.39639313216947253,
+       0.4978704216162175
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 0,
+       "n": 74,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.049351503566216516
+       ]
+      },
+      "within_2h": {
+       "k": 17,
+       "n": 74,
+       "rate": 0.22972972972972974,
+       "ci95": [
+        0.1486706552074038,
+        0.33746529266622677
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 4.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 48,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 3,
+      "outage_verdict": 146,
+      "uncertain": 93,
+      "watch_escalated": 55,
+      "watch_outage_escalated": 18
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 177,
+      "comms_unconfirmed_timeout": 48,
       "guard_fits_neither": 3,
       "never_detected": 3,
       "uncertain": 68,
@@ -2084,6 +4231,64 @@
     "missed_outage_rate": 0.0380952380952381,
     "abstention_rate": 0.42205882352941176
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 12,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.475,
+      "max_h": 1.5
+     },
+     "misrouted_within_1h": 0.75,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 12,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.08333333333333333,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 12,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.08333333333333333,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 12,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.08333333333333333,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 315,
@@ -2134,6 +4339,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -2148,10 +4355,21 @@
         0.23119385062452902
        ]
       },
+      "within_2h": {
+       "k": 71,
+       "n": 74,
+       "rate": 0.9594594594594594,
+       "ci95": [
+        0.8874510681944234,
+        0.9861178204204044
+       ]
+      },
       "never_reach_person": 3,
       "time_to_person": {
        "n": 71,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -2221,6 +4439,8 @@
       "time_to_person": {
        "n": 12,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.75,
        "max_h": 2.25
       }
      },
@@ -2235,10 +4455,21 @@
         0.07265530429759565
        ]
       },
+      "within_2h": {
+       "k": 10,
+       "n": 74,
+       "rate": 0.13513513513513514,
+       "ci95": [
+        0.07508967900487225,
+        0.23119385062452902
+       ]
+      },
       "never_reach_person": 37,
       "time_to_person": {
        "n": 37,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -2314,6 +4545,8 @@
       "time_to_person": {
        "n": 12,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -2328,10 +4561,21 @@
         0.07265530429759565
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 74,
+       "rate": 0.16216216216216217,
+       "ci95": [
+        0.09526970042922196,
+        0.26240023441281624
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 74,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -2407,6 +4651,8 @@
       "time_to_person": {
        "n": 12,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -2421,10 +4667,21 @@
         0.23119385062452902
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 74,
+       "rate": 0.16216216216216217,
+       "ci95": [
+        0.09526970042922196,
+        0.26240023441281624
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 74,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -2442,6 +4699,326 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 209,
+      "guard_fits_neither": 4,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 76,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 21
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 220,
+      "n": 365,
+      "rate": 0.6027397260273972,
+      "ci95": [
+       0.5517193394955952,
+       0.6516199801473085
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 341,
+      "n": 365,
+      "rate": 0.9342465753424658,
+      "ci95": [
+       0.9040280917374666,
+       0.9554194326198728
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 12,
+      "within_1h": {
+       "k": 9,
+       "n": 12,
+       "rate": 0.75,
+       "ci95": [
+        0.46768966087934005,
+        0.9110599603710386
+       ]
+      },
+      "time_to_person": {
+       "n": 12,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.475,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 2,
+       "n": 74,
+       "rate": 0.02702702702702703,
+       "ci95": [
+        0.007443196562309684,
+        0.09329471221654377
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 74,
+       "rate": 0.17567567567567569,
+       "ci95": [
+        0.10564108955494536,
+        0.27772204789341126
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 4,
+      "comms_v1_auto_now_person_by_recheck": 209,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 9,
+      "guard_fits_neither": 1,
+      "outage_verdict": 132,
+      "uncertain": 100,
+      "watch_escalated": 64,
+      "watch_outage_escalated": 9
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 209,
+      "guard_fits_neither": 4,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 76,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 21
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 192,
+      "n": 365,
+      "rate": 0.5260273972602739,
+      "ci95": [
+       0.4747970589438555,
+       0.5767155686990133
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 313,
+      "n": 365,
+      "rate": 0.8575342465753425,
+      "ci95": [
+       0.8179454223076235,
+       0.8896754100496811
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 12,
+      "within_1h": {
+       "k": 1,
+       "n": 12,
+       "rate": 0.08333333333333333,
+       "ci95": [
+        0.014864709450773478,
+        0.35388592179859524
+       ]
+      },
+      "time_to_person": {
+       "n": 12,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 74,
+       "rate": 0.17567567567567569,
+       "ci95": [
+        0.10564108955494536,
+        0.27772204789341126
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 4,
+      "comms_v1_auto_now_person_by_recheck": 181,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 9,
+      "guard_fits_neither": 1,
+      "outage_verdict": 132,
+      "uncertain": 100,
+      "watch_escalated": 64,
+      "watch_outage_escalated": 9
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 28,
+      "comms_unconfirmed_timeout": 181,
+      "guard_fits_neither": 4,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 76,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 21
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 55,
+      "n": 365,
+      "rate": 0.1506849315068493,
+      "ci95": [
+       0.11763286361824335,
+       0.19101344959588426
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 176,
+      "n": 365,
+      "rate": 0.4821917808219178,
+      "ci95": [
+       0.43138158135794,
+       0.5333729365706232
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 12,
+      "within_1h": {
+       "k": 1,
+       "n": 12,
+       "rate": 0.08333333333333333,
+       "ci95": [
+        0.014864709450773478,
+        0.35388592179859524
+       ]
+      },
+      "time_to_person": {
+       "n": 12,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "within_2h": {
+       "k": 12,
+       "n": 74,
+       "rate": 0.16216216216216217,
+       "ci95": [
+        0.09526970042922196,
+        0.26240023441281624
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 4.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 4,
+      "comms_v1_auto_now_person_by_recheck": 44,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 9,
+      "guard_fits_neither": 1,
+      "outage_verdict": 132,
+      "uncertain": 100,
+      "watch_escalated": 64,
+      "watch_outage_escalated": 9
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 165,
+      "comms_unconfirmed_timeout": 44,
       "guard_fits_neither": 4,
       "never_detected": 3,
       "outage_verdict": 7,
@@ -2487,6 +5064,64 @@
     "missed_outage_rate": 0.23809523809523808,
     "abstention_rate": 0.46911764705882353
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 75,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.5,
+      "max_h": 2.25
+     },
+     "misrouted_within_1h": 0.76,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 75,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.25
+     },
+     "misrouted_within_1h": 0.29333333333333333,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 75,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.29333333333333333,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 75,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.29333333333333333,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 315,
@@ -2537,6 +5172,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -2551,10 +5188,21 @@
         0.09329471221654377
        ]
       },
+      "within_2h": {
+       "k": 61,
+       "n": 74,
+       "rate": 0.8243243243243243,
+       "ci95": [
+        0.7222779521065887,
+        0.8943589104450547
+       ]
+      },
       "never_reach_person": 13,
       "time_to_person": {
        "n": 61,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -2624,6 +5272,8 @@
       "time_to_person": {
        "n": 68,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 2.0,
        "max_h": 2.5
       }
      },
@@ -2638,10 +5288,21 @@
         0.049351503566216516
        ]
       },
+      "within_2h": {
+       "k": 9,
+       "n": 74,
+       "rate": 0.12162162162162163,
+       "ci95": [
+        0.0653224180677459,
+        0.21526790895533687
+       ]
+      },
       "never_reach_person": 37,
       "time_to_person": {
        "n": 37,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -2717,6 +5378,8 @@
       "time_to_person": {
        "n": 75,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -2731,10 +5394,21 @@
         0.07265530429759565
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 74,
+       "rate": 0.16216216216216217,
+       "ci95": [
+        0.09526970042922196,
+        0.26240023441281624
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 74,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -2810,6 +5484,8 @@
       "time_to_person": {
        "n": 75,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -2824,10 +5500,21 @@
         0.11254893180557639
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 74,
+       "rate": 0.16216216216216217,
+       "ci95": [
+        0.09526970042922196,
+        0.26240023441281624
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 74,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -2845,6 +5532,326 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 158,
+      "guard_fits_neither": 36,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 85,
+      "watch_escalated": 46,
+      "watch_resolved_comms": 20
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 211,
+      "n": 365,
+      "rate": 0.5780821917808219,
+      "ci95": [
+       0.5268607201437916,
+       0.627677162784815
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 342,
+      "n": 365,
+      "rate": 0.936986301369863,
+      "ci95": [
+       0.9072225415748392,
+       0.9576473646396442
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 75,
+      "within_1h": {
+       "k": 57,
+       "n": 75,
+       "rate": 0.76,
+       "ci95": [
+        0.6522102034171385,
+        0.8424525127124175
+       ]
+      },
+      "time_to_person": {
+       "n": 75,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.5,
+       "max_h": 2.25
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 2,
+       "n": 74,
+       "rate": 0.02702702702702703,
+       "ci95": [
+        0.007443196562309684,
+        0.09329471221654377
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 74,
+       "rate": 0.17567567567567569,
+       "ci95": [
+        0.10564108955494536,
+        0.27772204789341126
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 36,
+      "comms_v1_auto_now_person_by_recheck": 158,
+      "outages_caught_by_G1": 25
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 38,
+      "guard_fits_neither": 25,
+      "outage_verdict": 55,
+      "uncertain": 124,
+      "watch_escalated": 71,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 158,
+      "guard_fits_neither": 36,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 85,
+      "watch_escalated": 46,
+      "watch_resolved_comms": 20
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 192,
+      "n": 365,
+      "rate": 0.5260273972602739,
+      "ci95": [
+       0.4747970589438555,
+       0.5767155686990133
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 323,
+      "n": 365,
+      "rate": 0.8849315068493151,
+      "ci95": [
+       0.8481101162818153,
+       0.9137345346469302
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 75,
+      "within_1h": {
+       "k": 22,
+       "n": 75,
+       "rate": 0.29333333333333333,
+       "ci95": [
+        0.2023999721815816,
+        0.4044065867923611
+       ]
+      },
+      "time_to_person": {
+       "n": 75,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.25
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "within_2h": {
+       "k": 13,
+       "n": 74,
+       "rate": 0.17567567567567569,
+       "ci95": [
+        0.10564108955494536,
+        0.27772204789341126
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 36,
+      "comms_v1_auto_now_person_by_recheck": 139,
+      "outages_caught_by_G1": 25
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 38,
+      "guard_fits_neither": 25,
+      "outage_verdict": 55,
+      "uncertain": 124,
+      "watch_escalated": 71,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 19,
+      "comms_unconfirmed_timeout": 139,
+      "guard_fits_neither": 36,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 85,
+      "watch_escalated": 46,
+      "watch_resolved_comms": 20
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 83,
+      "n": 365,
+      "rate": 0.2273972602739726,
+      "ci95": [
+       0.18736572204414775,
+       0.2731072831700146
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 214,
+      "n": 365,
+      "rate": 0.5863013698630137,
+      "ci95": [
+       0.5351326103461612,
+       0.6356724181538779
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 75,
+      "within_1h": {
+       "k": 22,
+       "n": 75,
+       "rate": 0.29333333333333333,
+       "ci95": [
+        0.2023999721815816,
+        0.4044065867923611
+       ]
+      },
+      "time_to_person": {
+       "n": 75,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "within_2h": {
+       "k": 12,
+       "n": 74,
+       "rate": 0.16216216216216217,
+       "ci95": [
+        0.09526970042922196,
+        0.26240023441281624
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 4.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 36,
+      "comms_v1_auto_now_person_by_recheck": 30,
+      "outages_caught_by_G1": 25
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 38,
+      "guard_fits_neither": 25,
+      "outage_verdict": 55,
+      "uncertain": 124,
+      "watch_escalated": 71,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 128,
+      "comms_unconfirmed_timeout": 30,
       "guard_fits_neither": 36,
       "never_detected": 3,
       "outage_verdict": 17,
@@ -2890,6 +5897,64 @@
     "missed_outage_rate": 0.4070450097847358,
     "abstention_rate": 0.23038728897715988
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 47,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.3499999999999996,
+      "max_h": 1.5
+     },
+     "misrouted_within_1h": 0.8723404255319149,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 47,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.2553191489361702,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 47,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.2553191489361702,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 47,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.2553191489361702,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 511,
@@ -2940,6 +6005,8 @@
       "time_to_person": {
        "n": 10,
        "median_h": 0.5,
+       "p50_h": 0.5,
+       "p90_h": 0.5499999999999998,
        "max_h": 1.0
       }
      },
@@ -2954,10 +6021,21 @@
         0.12341567690348033
        ]
       },
+      "within_2h": {
+       "k": 42,
+       "n": 112,
+       "rate": 0.375,
+       "ci95": [
+        0.29088631880616334,
+        0.4674043125387076
+       ]
+      },
       "never_reach_person": 70,
       "time_to_person": {
        "n": 42,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -3030,6 +6108,8 @@
       "time_to_person": {
        "n": 47,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 2.0,
        "max_h": 2.5
       }
      },
@@ -3044,10 +6124,21 @@
         0.062781726562021
        ]
       },
+      "within_2h": {
+       "k": 15,
+       "n": 112,
+       "rate": 0.13392857142857142,
+       "ci95": [
+        0.08287068691908167,
+        0.2092661620194689
+       ]
+      },
       "never_reach_person": 80,
       "time_to_person": {
        "n": 32,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -3124,6 +6215,8 @@
       "time_to_person": {
        "n": 47,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -3138,10 +6231,21 @@
         0.062781726562021
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 112,
+       "rate": 0.10714285714285714,
+       "ci95": [
+        0.06235950740307568,
+        0.17798247682366153
+       ]
+      },
       "never_reach_person": 65,
       "time_to_person": {
        "n": 47,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -3220,6 +6324,8 @@
       "time_to_person": {
        "n": 47,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -3234,10 +6340,21 @@
         0.12341567690348033
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 112,
+       "rate": 0.10714285714285714,
+       "ci95": [
+        0.06235950740307568,
+        0.17798247682366153
+       ]
+      },
       "never_reach_person": 65,
       "time_to_person": {
        "n": 47,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 8.0
       }
      },
@@ -3259,6 +6376,332 @@
       "comms_confirmed": 203,
       "comms_review": 16,
       "comms_unconfirmed_timeout": 1,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 61,
+      "watch_escalated": 31,
+      "watch_resolved_comms": 12
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 161,
+      "n": 511,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.2762968831392548,
+       0.3565999146331086
+      ]
+     },
+     "false_outage_rate": {
+      "k": 211,
+      "n": 496,
+      "rate": 0.4254032258064516,
+      "ci95": [
+       0.382629469726258,
+       0.46932362901542335
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 319,
+      "n": 496,
+      "rate": 0.6431451612903226,
+      "ci95": [
+       0.6000314749920428,
+       0.6840585247198661
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 47,
+      "within_1h": {
+       "k": 41,
+       "n": 47,
+       "rate": 0.8723404255319149,
+       "ci95": [
+        0.7482578662713097,
+        0.9401547721979753
+       ]
+      },
+      "time_to_person": {
+       "n": 47,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.3499999999999996,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 5,
+       "n": 112,
+       "rate": 0.044642857142857144,
+       "ci95": [
+        0.019216974525702958,
+        0.1002703253734697
+       ]
+      },
+      "within_2h": {
+       "k": 15,
+       "n": 112,
+       "rate": 0.13392857142857142,
+       "ci95": [
+        0.08287068691908167,
+        0.2092661620194689
+       ]
+      },
+      "never_reach_person": 65,
+      "time_to_person": {
+       "n": 47,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 204,
+      "outages_caught_by_G1": 2
+     },
+     "outcomes_outage": {
+      "comms_review": 10,
+      "comms_unconfirmed_timeout": 33,
+      "guard_fits_neither": 2,
+      "never_detected": 161,
+      "outage_verdict": 157,
+      "uncertain": 108,
+      "watch_escalated": 35,
+      "watch_outage_escalated": 5
+     },
+     "outcomes_comms": {
+      "comms_review": 16,
+      "comms_unconfirmed_timeout": 204,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 61,
+      "watch_escalated": 31,
+      "watch_resolved_comms": 12
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 161,
+      "n": 511,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.2762968831392548,
+       0.3565999146331086
+      ]
+     },
+     "false_outage_rate": {
+      "k": 187,
+      "n": 496,
+      "rate": 0.37701612903225806,
+      "ci95": [
+       0.3354636129640303,
+       0.4204590633398227
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 295,
+      "n": 496,
+      "rate": 0.594758064516129,
+      "ci95": [
+       0.5509841259601025,
+       0.6370754513139778
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 47,
+      "within_1h": {
+       "k": 12,
+       "n": 47,
+       "rate": 0.2553191489361702,
+       "ci95": [
+        0.15253006046383732,
+        0.3950844913992039
+       ]
+      },
+      "time_to_person": {
+       "n": 47,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 2,
+       "n": 112,
+       "rate": 0.017857142857142856,
+       "ci95": [
+        0.004910708625338288,
+        0.062781726562021
+       ]
+      },
+      "within_2h": {
+       "k": 15,
+       "n": 112,
+       "rate": 0.13392857142857142,
+       "ci95": [
+        0.08287068691908167,
+        0.2092661620194689
+       ]
+      },
+      "never_reach_person": 65,
+      "time_to_person": {
+       "n": 47,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 180,
+      "outages_caught_by_G1": 2
+     },
+     "outcomes_outage": {
+      "comms_review": 10,
+      "comms_unconfirmed_timeout": 33,
+      "guard_fits_neither": 2,
+      "never_detected": 161,
+      "outage_verdict": 157,
+      "uncertain": 108,
+      "watch_escalated": 35,
+      "watch_outage_escalated": 5
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 24,
+      "comms_review": 16,
+      "comms_unconfirmed_timeout": 180,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 61,
+      "watch_escalated": 31,
+      "watch_resolved_comms": 12
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 161,
+      "n": 511,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.2762968831392548,
+       0.3565999146331086
+      ]
+     },
+     "false_outage_rate": {
+      "k": 61,
+      "n": 496,
+      "rate": 0.12298387096774194,
+      "ci95": [
+       0.09694430978098986,
+       0.15481864872426462
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 169,
+      "n": 496,
+      "rate": 0.3407258064516129,
+      "ci95": [
+       0.3003814809947979,
+       0.38351837848068393
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 47,
+      "within_1h": {
+       "k": 12,
+       "n": 47,
+       "rate": 0.2553191489361702,
+       "ci95": [
+        0.15253006046383732,
+        0.3950844913992039
+       ]
+      },
+      "time_to_person": {
+       "n": 47,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 2,
+       "n": 112,
+       "rate": 0.017857142857142856,
+       "ci95": [
+        0.004910708625338288,
+        0.062781726562021
+       ]
+      },
+      "within_2h": {
+       "k": 12,
+       "n": 112,
+       "rate": 0.10714285714285714,
+       "ci95": [
+        0.06235950740307568,
+        0.17798247682366153
+       ]
+      },
+      "never_reach_person": 65,
+      "time_to_person": {
+       "n": 47,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 4.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 54,
+      "outages_caught_by_G1": 2
+     },
+     "outcomes_outage": {
+      "comms_review": 10,
+      "comms_unconfirmed_timeout": 33,
+      "guard_fits_neither": 2,
+      "never_detected": 161,
+      "outage_verdict": 157,
+      "uncertain": 108,
+      "watch_escalated": 35,
+      "watch_outage_escalated": 5
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 150,
+      "comms_review": 16,
+      "comms_unconfirmed_timeout": 54,
       "never_detected": 165,
       "outage_verdict": 7,
       "uncertain": 61,
@@ -3303,6 +6746,64 @@
     "missed_outage_rate": 0.00702576112412178,
     "abstention_rate": 0.3196078431372549
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 0.75,
+      "p50_h": 0.75,
+      "p90_h": 0.95,
+      "max_h": 1.0
+     },
+     "misrouted_within_1h": 1.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 1.25,
+      "p50_h": 1.25,
+      "p90_h": 1.85,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.5,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 2.25,
+      "p50_h": 2.25,
+      "p90_h": 3.65,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.5,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 4.25,
+      "p50_h": 4.25,
+      "p90_h": 7.25,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.5,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 427,
@@ -3353,6 +6854,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -3367,10 +6870,21 @@
         0.2500068180710754
        ]
       },
+      "within_2h": {
+       "k": 42,
+       "n": 42,
+       "rate": 1.0,
+       "ci95": [
+        0.9161983874908382,
+        1.0000000000000002
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 42,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -3440,6 +6954,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -3454,10 +6970,21 @@
         0.08380161250916197
        ]
       },
+      "within_2h": {
+       "k": 6,
+       "n": 42,
+       "rate": 0.14285714285714285,
+       "ci95": [
+        0.06715875684189933,
+        0.2784138235217878
+       ]
+      },
       "never_reach_person": 20,
       "time_to_person": {
        "n": 22,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -3533,6 +7060,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 4.25,
+       "p50_h": 4.25,
+       "p90_h": 7.25,
        "max_h": 8.0
       }
      },
@@ -3547,10 +7076,21 @@
         0.08380161250916197
        ]
       },
+      "within_2h": {
+       "k": 8,
+       "n": 42,
+       "rate": 0.19047619047619047,
+       "ci95": [
+        0.09981889609856436,
+        0.33301067354996444
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 42,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -3626,6 +7166,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 4.25,
+       "p50_h": 4.25,
+       "p90_h": 7.25,
        "max_h": 8.0
       }
      },
@@ -3640,10 +7182,21 @@
         0.2500068180710754
        ]
       },
+      "within_2h": {
+       "k": 8,
+       "n": 42,
+       "rate": 0.19047619047619047,
+       "ci95": [
+        0.09981889609856436,
+        0.33301067354996444
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 42,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -3662,6 +7215,326 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 414,
+      "guard_fits_neither": 1,
+      "never_detected": 5,
+      "uncertain": 97,
+      "watch_escalated": 61,
+      "watch_resolved_comms": 15
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 1,
+      "n": 427,
+      "rate": 0.00234192037470726,
+      "ci95": [
+       0.00041351550344839554,
+       0.013145063798086089
+      ]
+     },
+     "false_outage_rate": {
+      "k": 415,
+      "n": 593,
+      "rate": 0.6998313659359191,
+      "ci95": [
+       0.6617516153358195,
+       0.735338667915214
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 573,
+      "n": 593,
+      "rate": 0.9662731871838112,
+      "ci95": [
+       0.9484811265311573,
+       0.9780628677212541
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 2,
+       "n": 2,
+       "rate": 1.0,
+       "ci95": [
+        0.34237195288961925,
+        1.0
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 0.75,
+       "p50_h": 0.75,
+       "p90_h": 0.95,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 0,
+       "n": 42,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.08380161250916197
+       ]
+      },
+      "within_2h": {
+       "k": 8,
+       "n": 42,
+       "rate": 0.19047619047619047,
+       "ci95": [
+        0.09981889609856436,
+        0.33301067354996444
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 414,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 1,
+      "never_detected": 1,
+      "outage_verdict": 246,
+      "uncertain": 135,
+      "watch_escalated": 37,
+      "watch_outage_escalated": 6
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 414,
+      "guard_fits_neither": 1,
+      "never_detected": 5,
+      "uncertain": 97,
+      "watch_escalated": 61,
+      "watch_resolved_comms": 15
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 1,
+      "n": 427,
+      "rate": 0.00234192037470726,
+      "ci95": [
+       0.00041351550344839554,
+       0.013145063798086089
+      ]
+     },
+     "false_outage_rate": {
+      "k": 360,
+      "n": 593,
+      "rate": 0.6070826306913997,
+      "ci95": [
+       0.5672040233315199,
+       0.645582752925363
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 518,
+      "n": 593,
+      "rate": 0.8735244519392917,
+      "ci95": [
+       0.8443455019702572,
+       0.8978949852880037
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 1,
+       "n": 2,
+       "rate": 0.5,
+       "ci95": [
+        0.09452865480086614,
+        0.9054713451991339
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.25,
+       "p50_h": 1.25,
+       "p90_h": 1.85,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 0,
+       "n": 42,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.08380161250916197
+       ]
+      },
+      "within_2h": {
+       "k": 8,
+       "n": 42,
+       "rate": 0.19047619047619047,
+       "ci95": [
+        0.09981889609856436,
+        0.33301067354996444
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 359,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 1,
+      "never_detected": 1,
+      "outage_verdict": 246,
+      "uncertain": 135,
+      "watch_escalated": 37,
+      "watch_outage_escalated": 6
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 55,
+      "comms_unconfirmed_timeout": 359,
+      "guard_fits_neither": 1,
+      "never_detected": 5,
+      "uncertain": 97,
+      "watch_escalated": 61,
+      "watch_resolved_comms": 15
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 1,
+      "n": 427,
+      "rate": 0.00234192037470726,
+      "ci95": [
+       0.00041351550344839554,
+       0.013145063798086089
+      ]
+     },
+     "false_outage_rate": {
+      "k": 104,
+      "n": 593,
+      "rate": 0.17537942664418213,
+      "ci95": [
+       0.14688734942291481,
+       0.20805037609755828
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 262,
+      "n": 593,
+      "rate": 0.4418212478920742,
+      "ci95": [
+       0.40235238539333473,
+       0.4820390511285163
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 1,
+       "n": 2,
+       "rate": 0.5,
+       "ci95": [
+        0.09452865480086614,
+        0.9054713451991339
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 2.25,
+       "p50_h": 2.25,
+       "p90_h": 3.65,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 0,
+       "n": 42,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.08380161250916197
+       ]
+      },
+      "within_2h": {
+       "k": 8,
+       "n": 42,
+       "rate": 0.19047619047619047,
+       "ci95": [
+        0.09981889609856436,
+        0.33301067354996444
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 103,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 1,
+      "never_detected": 1,
+      "outage_verdict": 246,
+      "uncertain": 135,
+      "watch_escalated": 37,
+      "watch_outage_escalated": 6
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 311,
+      "comms_unconfirmed_timeout": 103,
       "guard_fits_neither": 1,
       "never_detected": 5,
       "uncertain": 97,
@@ -3706,6 +7579,64 @@
     "missed_outage_rate": 0.011428571428571429,
     "abstention_rate": 0.2914285714285714
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 1.25,
+      "p50_h": 1.25,
+      "p90_h": 1.45,
+      "max_h": 1.5
+     },
+     "misrouted_within_1h": 0.5,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 1.75,
+      "p50_h": 1.75,
+      "p90_h": 1.95,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 2.75,
+      "p50_h": 2.75,
+      "p90_h": 3.75,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 4.75,
+      "p50_h": 4.75,
+      "p90_h": 7.35,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 350,
@@ -3756,6 +7687,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -3770,10 +7703,21 @@
         0.3955342198899992
        ]
       },
+      "within_2h": {
+       "k": 47,
+       "n": 50,
+       "rate": 0.94,
+       "ci95": [
+        0.8378265662912299,
+        0.9793854036353695
+       ]
+      },
       "never_reach_person": 3,
       "time_to_person": {
        "n": 47,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -3843,6 +7787,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -3857,10 +7803,21 @@
         0.07135003417431873
        ]
       },
+      "within_2h": {
+       "k": 13,
+       "n": 50,
+       "rate": 0.26,
+       "ci95": [
+        0.15871379651367384,
+        0.3955342198899992
+       ]
+      },
       "never_reach_person": 19,
       "time_to_person": {
        "n": 31,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -3936,6 +7893,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 4.75,
+       "p50_h": 4.75,
+       "p90_h": 7.35,
        "max_h": 8.0
       }
      },
@@ -3950,10 +7909,21 @@
         0.07135003417431873
        ]
       },
+      "within_2h": {
+       "k": 14,
+       "n": 50,
+       "rate": 0.28,
+       "ci95": [
+        0.17474014357680362,
+        0.4166538714598967
+       ]
+      },
       "never_reach_person": 2,
       "time_to_person": {
        "n": 48,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4027,6 +7997,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 4.75,
+       "p50_h": 4.75,
+       "p90_h": 7.35,
        "max_h": 8.0
       }
      },
@@ -4041,10 +8013,21 @@
         0.3955342198899992
        ]
       },
+      "within_2h": {
+       "k": 15,
+       "n": 50,
+       "rate": 0.3,
+       "ci95": [
+        0.1910338908960936,
+        0.4375061227736339
+       ]
+      },
       "never_reach_person": 2,
       "time_to_person": {
        "n": 48,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4062,6 +8045,320 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 242,
+      "never_detected": 2,
+      "uncertain": 56,
+      "watch_escalated": 36,
+      "watch_resolved_comms": 14
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 242,
+      "n": 350,
+      "rate": 0.6914285714285714,
+      "ci95": [
+       0.6411768202025497,
+       0.7375237056824789
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 334,
+      "n": 350,
+      "rate": 0.9542857142857143,
+      "ci95": [
+       0.9270388255005777,
+       0.9716683926444905
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 1,
+       "n": 2,
+       "rate": 0.5,
+       "ci95": [
+        0.09452865480086614,
+        0.9054713451991339
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.25,
+       "p50_h": 1.25,
+       "p90_h": 1.45,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 0,
+       "n": 50,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.07135003417431873
+       ]
+      },
+      "within_2h": {
+       "k": 14,
+       "n": 50,
+       "rate": 0.28,
+       "ci95": [
+        0.17474014357680362,
+        0.4166538714598967
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 48,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 242,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 2,
+      "outage_verdict": 209,
+      "uncertain": 90,
+      "watch_escalated": 34,
+      "watch_outage_escalated": 14
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 242,
+      "never_detected": 2,
+      "uncertain": 56,
+      "watch_escalated": 36,
+      "watch_resolved_comms": 14
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 204,
+      "n": 350,
+      "rate": 0.5828571428571429,
+      "ci95": [
+       0.530571950443164,
+       0.6333432025518485
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 296,
+      "n": 350,
+      "rate": 0.8457142857142858,
+      "ci95": [
+       0.8041362568705527,
+       0.8797855883844993
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.75,
+       "p50_h": 1.75,
+       "p90_h": 1.95,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 0,
+       "n": 50,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.07135003417431873
+       ]
+      },
+      "within_2h": {
+       "k": 14,
+       "n": 50,
+       "rate": 0.28,
+       "ci95": [
+        0.17474014357680362,
+        0.4166538714598967
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 48,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 204,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 2,
+      "outage_verdict": 209,
+      "uncertain": 90,
+      "watch_escalated": 34,
+      "watch_outage_escalated": 14
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 38,
+      "comms_unconfirmed_timeout": 204,
+      "never_detected": 2,
+      "uncertain": 56,
+      "watch_escalated": 36,
+      "watch_resolved_comms": 14
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 57,
+      "n": 350,
+      "rate": 0.16285714285714287,
+      "ci95": [
+       0.127870828404073,
+       0.2051640663058763
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 149,
+      "n": 350,
+      "rate": 0.4257142857142857,
+      "ci95": [
+       0.3749946128319386,
+       0.4780469741380502
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 2.75,
+       "p50_h": 2.75,
+       "p90_h": 3.75,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 0,
+       "n": 50,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.07135003417431873
+       ]
+      },
+      "within_2h": {
+       "k": 14,
+       "n": 50,
+       "rate": 0.28,
+       "ci95": [
+        0.17474014357680362,
+        0.4166538714598967
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 48,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 57,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 2,
+      "outage_verdict": 209,
+      "uncertain": 90,
+      "watch_escalated": 34,
+      "watch_outage_escalated": 14
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 185,
+      "comms_unconfirmed_timeout": 57,
       "never_detected": 2,
       "uncertain": 56,
       "watch_escalated": 36,
@@ -4105,6 +8402,64 @@
     "missed_outage_rate": 0.10740740740740741,
     "abstention_rate": 0.4676470588235294
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 4,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.0,
+      "max_h": 1.0
+     },
+     "misrouted_within_1h": 1.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 4,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 4,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 4,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 270,
@@ -4155,6 +8510,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -4169,10 +8526,21 @@
         0.2032137312805527
        ]
       },
+      "within_2h": {
+       "k": 27,
+       "n": 39,
+       "rate": 0.6923076923076923,
+       "ci95": [
+        0.535784513844354,
+        0.8143424655401694
+       ]
+      },
       "never_reach_person": 12,
       "time_to_person": {
        "n": 27,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -4242,6 +8610,8 @@
       "time_to_person": {
        "n": 4,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -4256,10 +8626,21 @@
         0.13181286478627147
        ]
       },
+      "within_2h": {
+       "k": 9,
+       "n": 39,
+       "rate": 0.23076923076923078,
+       "ci95": [
+        0.1264566242878376,
+        0.38336560457382957
+       ]
+      },
       "never_reach_person": 23,
       "time_to_person": {
        "n": 16,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4334,6 +8715,8 @@
       "time_to_person": {
        "n": 4,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -4348,10 +8731,21 @@
         0.13181286478627147
        ]
       },
+      "within_2h": {
+       "k": 11,
+       "n": 39,
+       "rate": 0.28205128205128205,
+       "ci95": [
+        0.16543325013943294,
+        0.43775617322477384
+       ]
+      },
       "never_reach_person": 12,
       "time_to_person": {
        "n": 27,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4426,6 +8820,8 @@
       "time_to_person": {
        "n": 4,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -4440,10 +8836,21 @@
         0.2032137312805527
        ]
       },
+      "within_2h": {
+       "k": 11,
+       "n": 39,
+       "rate": 0.28205128205128205,
+       "ci95": [
+        0.16543325013943294,
+        0.43775617322477384
+       ]
+      },
       "never_reach_person": 12,
       "time_to_person": {
        "n": 27,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4461,6 +8868,323 @@
      },
      "outcomes_comms": {
       "comms_confirmed": 199,
+      "guard_fits_neither": 2,
+      "never_detected": 30,
+      "uncertain": 155,
+      "watch_escalated": 20,
+      "watch_resolved_comms": 4
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 25,
+      "n": 270,
+      "rate": 0.09259259259259259,
+      "ci95": [
+       0.06350372488822904,
+       0.1331121289484415
+      ]
+     },
+     "false_outage_rate": {
+      "k": 201,
+      "n": 410,
+      "rate": 0.4902439024390244,
+      "ci95": [
+       0.44216996328387664,
+       0.5384989689839282
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 376,
+      "n": 410,
+      "rate": 0.9170731707317074,
+      "ci95": [
+       0.8863511665094591,
+       0.9400519790418823
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 4,
+      "within_1h": {
+       "k": 4,
+       "n": 4,
+       "rate": 1.0,
+       "ci95": [
+        0.5100999795960008,
+        1.0
+       ]
+      },
+      "time_to_person": {
+       "n": 4,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.0,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 1,
+       "n": 39,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.00454058606523737,
+        0.13181286478627147
+       ]
+      },
+      "within_2h": {
+       "k": 11,
+       "n": 39,
+       "rate": 0.28205128205128205,
+       "ci95": [
+        0.16543325013943294,
+        0.43775617322477384
+       ]
+      },
+      "never_reach_person": 12,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 199,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 4,
+      "never_detected": 25,
+      "outage_verdict": 95,
+      "uncertain": 126,
+      "watch_escalated": 18,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 199,
+      "guard_fits_neither": 2,
+      "never_detected": 30,
+      "uncertain": 155,
+      "watch_escalated": 20,
+      "watch_resolved_comms": 4
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 25,
+      "n": 270,
+      "rate": 0.09259259259259259,
+      "ci95": [
+       0.06350372488822904,
+       0.1331121289484415
+      ]
+     },
+     "false_outage_rate": {
+      "k": 169,
+      "n": 410,
+      "rate": 0.4121951219512195,
+      "ci95": [
+       0.36557822689260594,
+       0.46044216351763795
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 344,
+      "n": 410,
+      "rate": 0.8390243902439024,
+      "ci95": [
+       0.8003293184752852,
+       0.871425285218495
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 4,
+      "within_1h": {
+       "k": 0,
+       "n": 4,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.48990002040399916
+       ]
+      },
+      "time_to_person": {
+       "n": 4,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 1,
+       "n": 39,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.00454058606523737,
+        0.13181286478627147
+       ]
+      },
+      "within_2h": {
+       "k": 11,
+       "n": 39,
+       "rate": 0.28205128205128205,
+       "ci95": [
+        0.16543325013943294,
+        0.43775617322477384
+       ]
+      },
+      "never_reach_person": 12,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 167,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 4,
+      "never_detected": 25,
+      "outage_verdict": 95,
+      "uncertain": 126,
+      "watch_escalated": 18,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 32,
+      "comms_unconfirmed_timeout": 167,
+      "guard_fits_neither": 2,
+      "never_detected": 30,
+      "uncertain": 155,
+      "watch_escalated": 20,
+      "watch_resolved_comms": 4
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 25,
+      "n": 270,
+      "rate": 0.09259259259259259,
+      "ci95": [
+       0.06350372488822904,
+       0.1331121289484415
+      ]
+     },
+     "false_outage_rate": {
+      "k": 58,
+      "n": 410,
+      "rate": 0.14146341463414633,
+      "ci95": [
+       0.11105019331422528,
+       0.178533067527604
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 233,
+      "n": 410,
+      "rate": 0.5682926829268292,
+      "ci95": [
+       0.519932405706546,
+       0.6153850684188198
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 4,
+      "within_1h": {
+       "k": 0,
+       "n": 4,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.48990002040399916
+       ]
+      },
+      "time_to_person": {
+       "n": 4,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 1,
+       "n": 39,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.00454058606523737,
+        0.13181286478627147
+       ]
+      },
+      "within_2h": {
+       "k": 11,
+       "n": 39,
+       "rate": 0.28205128205128205,
+       "ci95": [
+        0.16543325013943294,
+        0.43775617322477384
+       ]
+      },
+      "never_reach_person": 12,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 56,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 4,
+      "never_detected": 25,
+      "outage_verdict": 95,
+      "uncertain": 126,
+      "watch_escalated": 18,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 143,
+      "comms_unconfirmed_timeout": 56,
       "guard_fits_neither": 2,
       "never_detected": 30,
       "uncertain": 155,
@@ -4505,6 +9229,64 @@
     "missed_outage_rate": 0.007547169811320755,
     "abstention_rate": 0.46176470588235297
    },
+   "recheck_curve": [
+    {
+     "horizon_h": 1,
+     "profile": "v1_2_recheck_1h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 1.0,
+      "p50_h": 1.0,
+      "p90_h": 1.0,
+      "max_h": 1.0
+     },
+     "misrouted_within_1h": 1.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 2,
+     "profile": "v1_2_recheck_2h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 2.0,
+      "p50_h": 2.0,
+      "p90_h": 2.0,
+      "max_h": 2.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 4,
+     "profile": "v1_2_recheck_4h",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 4.0,
+      "p50_h": 4.0,
+      "p90_h": 4.0,
+      "max_h": 4.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    },
+    {
+     "horizon_h": 8,
+     "profile": "v1_2",
+     "selected": false,
+     "misrouted_time_to_person": {
+      "n": 2,
+      "median_h": 8.0,
+      "p50_h": 8.0,
+      "p90_h": 8.0,
+      "max_h": 8.0
+     },
+     "misrouted_within_1h": 0.0,
+     "human_items_per_transformer_day": null
+    }
+   ],
    "profiles": {
     "v1": {
      "n_outage": 265,
@@ -4555,6 +9337,8 @@
       "time_to_person": {
        "n": 0,
        "median_h": null,
+       "p50_h": null,
+       "p90_h": null,
        "max_h": null
       }
      },
@@ -4569,10 +9353,21 @@
         0.19420144125963795
        ]
       },
+      "within_2h": {
+       "k": 76,
+       "n": 76,
+       "rate": 1.0,
+       "ci95": [
+        0.9518847317689024,
+        0.9999999999999999
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 76,
        "median_h": 1.5,
+       "p50_h": 1.5,
+       "p90_h": 1.5,
        "max_h": 1.5
       }
      },
@@ -4642,6 +9437,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 1.625,
+       "p50_h": 1.625,
+       "p90_h": 1.725,
        "max_h": 1.75
       }
      },
@@ -4656,10 +9453,21 @@
         0.09096795750937933
        ]
       },
+      "within_2h": {
+       "k": 9,
+       "n": 76,
+       "rate": 0.11842105263157894,
+       "ci95": [
+        0.06356747118952921,
+        0.20999418088157157
+       ]
+      },
       "never_reach_person": 42,
       "time_to_person": {
        "n": 34,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4735,6 +9543,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -4749,10 +9559,21 @@
         0.09096795750937933
        ]
       },
+      "within_2h": {
+       "k": 11,
+       "n": 76,
+       "rate": 0.14473684210526316,
+       "ci95": [
+        0.08278431339921274,
+        0.24087653508077764
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 76,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4828,6 +9649,8 @@
       "time_to_person": {
        "n": 2,
        "median_h": 8.0,
+       "p50_h": 8.0,
+       "p90_h": 8.0,
        "max_h": 8.0
       }
      },
@@ -4842,10 +9665,21 @@
         0.19420144125963795
        ]
       },
+      "within_2h": {
+       "k": 12,
+       "n": 76,
+       "rate": 0.15789473684210525,
+       "ci95": [
+        0.09269405994267452,
+        0.25601638674176064
+       ]
+      },
       "never_reach_person": 0,
       "time_to_person": {
        "n": 76,
        "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
        "max_h": 2.5
       }
      },
@@ -4863,6 +9697,323 @@
      "outcomes_comms": {
       "comms_confirmed": 225,
       "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 84,
+      "watch_escalated": 74,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_1h": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0,
+      "ci95": [
+       8.673617379884035e-19,
+       0.014289455203361383
+      ]
+     },
+     "false_outage_rate": {
+      "k": 229,
+      "n": 415,
+      "rate": 0.5518072289156627,
+      "ci95": [
+       0.5037022396995061,
+       0.5989618700737351
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 387,
+      "n": 415,
+      "rate": 0.9325301204819277,
+      "ci95": [
+       0.9042151341358063,
+       0.9529108055989289
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 2,
+       "n": 2,
+       "rate": 1.0,
+       "ci95": [
+        0.34237195288961925,
+        1.0
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.0,
+       "p50_h": 1.0,
+       "p90_h": 1.0,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 2,
+       "n": 76,
+       "rate": 0.02631578947368421,
+       "ci95": [
+        0.007246507130607822,
+        0.09096795750937933
+       ]
+      },
+      "within_2h": {
+       "k": 11,
+       "n": 76,
+       "rate": 0.14473684210526316,
+       "ci95": [
+        0.08278431339921274,
+        0.24087653508077764
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 76,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 226,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "outage_verdict": 112,
+      "uncertain": 77,
+      "watch_escalated": 67,
+      "watch_outage_escalated": 7
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 226,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 84,
+      "watch_escalated": 74,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_2h": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0,
+      "ci95": [
+       8.673617379884035e-19,
+       0.014289455203361383
+      ]
+     },
+     "false_outage_rate": {
+      "k": 202,
+      "n": 415,
+      "rate": 0.4867469879518072,
+      "ci95": [
+       0.4390000289252801,
+       0.5347370592722629
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 360,
+      "n": 415,
+      "rate": 0.8674698795180723,
+      "ci95": [
+       0.8314525190154003,
+       0.8967463991436366
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 2.0,
+       "p50_h": 2.0,
+       "p90_h": 2.0,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 2,
+       "n": 76,
+       "rate": 0.02631578947368421,
+       "ci95": [
+        0.007246507130607822,
+        0.09096795750937933
+       ]
+      },
+      "within_2h": {
+       "k": 11,
+       "n": 76,
+       "rate": 0.14473684210526316,
+       "ci95": [
+        0.08278431339921274,
+        0.24087653508077764
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 76,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 199,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "outage_verdict": 112,
+      "uncertain": 77,
+      "watch_escalated": 67,
+      "watch_outage_escalated": 7
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 27,
+      "comms_unconfirmed_timeout": 199,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 84,
+      "watch_escalated": 74,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_recheck_4h": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0,
+      "ci95": [
+       8.673617379884035e-19,
+       0.014289455203361383
+      ]
+     },
+     "false_outage_rate": {
+      "k": 80,
+      "n": 415,
+      "rate": 0.1927710843373494,
+      "ci95": [
+       0.15770503016018533,
+       0.23347292351012827
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 238,
+      "n": 415,
+      "rate": 0.5734939759036145,
+      "ci95": [
+       0.525450025616428,
+       0.6201897580153796
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.0,
+       "p50_h": 4.0,
+       "p90_h": 4.0,
+       "max_h": 4.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 2,
+       "n": 76,
+       "rate": 0.02631578947368421,
+       "ci95": [
+        0.007246507130607822,
+        0.09096795750937933
+       ]
+      },
+      "within_2h": {
+       "k": 11,
+       "n": 76,
+       "rate": 0.14473684210526316,
+       "ci95": [
+        0.08278431339921274,
+        0.24087653508077764
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 76,
+       "median_h": 2.5,
+       "p50_h": 2.5,
+       "p90_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 77,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "outage_verdict": 112,
+      "uncertain": 77,
+      "watch_escalated": 67,
+      "watch_outage_escalated": 7
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 149,
+      "comms_unconfirmed_timeout": 77,
       "guard_fits_neither": 2,
       "never_detected": 1,
       "outage_verdict": 1,
