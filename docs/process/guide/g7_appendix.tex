@@ -1,0 +1,101 @@
+\appendix
+\section{Glossary}
+\begin{longtable}{L{3.6cm} L{11.4cm}}
+\toprule
+Term & Meaning\\
+\midrule
+\endhead
+AMI & Advanced metering infrastructure: smart meters, concentrators and the utility's head-end system.\\
+Abstain, UNCERTAIN & SHAHID declines to decide because neither cause reaches a posterior of 0.97; a person reviews.\\
+Addendum & A dated change to a registered protocol, committed before the run it affects.\\
+Allowlist & \file{docs/number_allowlist.yaml}: numbers in documents that are not results, each tagged.\\
+Anchor & A small file next to a hash-chained log with its entry count and head hash; detects truncation.\\
+Coverage & Share of events SHAHID decides.\\
+CP11 v1.1 & The Phase 1 post-hoc study policy (a gate that closes small silences); not wired; unsafe.\\
+Development-only & A result on data used for design; it cannot confirm anything.\\
+E1, E2 & The executable re-check (8 hours) and the no-power backlog test of policy v1.2.\\
+ECE & Expected calibration error: how far stated probabilities are from observed frequencies.\\
+F30 & The finding that version 1 calls impossible residuals confident communication failures.\\
+G0--G6 & The gates (checkpoints) of Phase 2.\\
+H0--H6, HU & The handbook's classes of situation, from normal (H0) to uncertain (HU).\\
+Held-out & A grid kept apart during design and evaluated once.\\
+I1--I8 & The eight invariants of Phase 2.\\
+Ledger & \file{docs/CLAIMS_LEDGER.md}: one row per numeric claim with its source.\\
+Likelihood ratio & How much more likely an observation is under one hypothesis than another.\\
+M, R & Expected energy of the silent group; unexplained energy at the transformer.\\
+Manifest & \file{scripts/verify/tasks/<id>.yaml}: a task's machine-checked contract.\\
+P(comms) & SHAHID's posterior probability that a silence is a communication failure.\\
+Partly new & A result on a scenario-1 variant of a grid already examined.\\
+Policy v1.2, v1.2m & The wired Phase 2 escalation policy; the variant with a majority E2 rule.\\
+Protocol & A document fixing a study's rules before its run.\\
+Restamp & Regenerating every result at a Phase 2 commit so cited commits exist.\\
+SimBench & Public benchmark electricity networks used for simulation.\\
+Spent & A grid already used by a confirmatory run; reportable, never used to choose.\\
+Stamp & The provenance block in every result file (commit, config hash, command, date).\\
+Version 1 (v1) & The frozen Phase 1 detector.\\
+Worktree & A second working folder of the same git repository, used by one task.\\
+\bottomrule
+\end{longtable}
+
+\section{Where things live}
+\begin{longtable}{L{5.4cm} L{9.6cm}}
+\toprule
+Path & Content\\
+\midrule
+\endhead
+\file{CLAUDE.md} & the rules every session reads first\\
+\file{docs/PHASE2_STATUS.md} & the G0 status report (24 Nov)\\
+\file{docs/PHASE2_PLAN.md} & the plan; section 8 lists every change since approval\\
+\file{docs/process/SESSION_LOG.md} & dated decisions and next actions\\
+\file{docs/process/verification_log.jsonl} & every verification verdict\\
+\file{docs/process/briefs/} & each task's brief and the shared worker rules\\
+\file{docs/process/protocols/} & the registered protocols (00 to 14; 11 and 12 arrive with the T01 and T06 merges)\\
+\file{docs/process/ledger_pending/} & ledger rows proposed by workers, before the merge\\
+\file{docs/CLAIMS_LEDGER.md} & the claims ledger\\
+\file{docs/ACTION_CATALOGUE.md} & who may do what (H0--H6, HU)\\
+\file{docs/SHARING_PROTOCOL.md} & collective defense: what is shared and why\\
+\file{shahid/} & the method, the studies and the checks\\
+\file{shahid/detect.py} & frozen detector version 1\\
+\file{shahid/policy.py} & policy v1.2 (on branch \texttt{p2/T01} until merged)\\
+\file{ui/} & the operator console\\
+\file{configs/escalation.yaml} & the authority table\\
+\file{results/} & stamped result files; \file{results/README.md} explains each folder\\
+\file{models/MANIFEST.yaml} & every fitted artefact with its hash, loader and card\\
+\file{report/} & the Phase 2 report (LaTeX)\\
+\file{video/} & the video pipeline\\
+\file{scripts/verify/} & the checks V1--V10, \texttt{run\_all.sh}, \texttt{selftest.sh}\\
+\file{proposal/}, \file{SHAHID_Phase1_Proposal.pdf} & Phase 1, frozen\\
+\bottomrule
+\end{longtable}
+
+\section{Commands}
+Run from the repository root \file{C:/Study/shahid-tsyp14-main} in Git Bash, with
+\texttt{export SHAHID\_PY=\$PWD/.venv/Scripts/python.exe PYTHONIOENCODING=utf8 SHAHID\_WORKERS=2}.
+\begin{longtable}{L{7.4cm} L{7.6cm}}
+\toprule
+Command & What it does\\
+\midrule
+\endhead
+\texttt{\$SHAHID\_PY -m pytest -q} & the full test suite (a few minutes)\\
+\texttt{\$SHAHID\_PY -m shahid.check\_numbers} & the four number checks; must exit 0\\
+\texttt{\$SHAHID\_PY -m shahid.check\_tables} & the exact table checks\\
+\texttt{\$SHAHID\_PY -m shahid.demo} & the deterministic demo summary (about 30 s)\\
+\texttt{\$SHAHID\_PY -m shahid.verify\_repro --compare-only} & compare results with git (seconds)\\
+\texttt{\$SHAHID\_PY -m shahid.verify\_repro} & the quick reproduction check (about 7 minutes)\\
+\texttt{\$SHAHID\_PY -m shahid.models verify} & check every model artefact's hash\\
+\texttt{\$SHAHID\_PY -m streamlit run ui/app.py --server.address localhost} & start the console\\
+\texttt{bash scripts/verify/run\_all.sh <id>} & the ten checks for one task\\
+\texttt{bash scripts/verify/selftest.sh} & prove every check catches a deliberate break\\
+\bottomrule
+\end{longtable}
+\warning{Never set SHAHID\_WORKERS above 4 (12 ran out of memory on this 32 GB machine), and never run two
+heavy jobs at once: the disk has little headroom and Windows' page file grows into it.}
+
+\section{How to resume work in a new session}
+\begin{enumerate}
+\item Open Claude Code in \file{C:/Study/shahid-tsyp14-main}; it reads \file{CLAUDE.md}.
+\item Read \file{docs/PHASE2_STATUS.md}, \file{docs/PHASE2_PLAN.md}, \file{docs/process/SESSION_LOG.md} and the
+  end of \file{docs/process/verification_log.jsonl}.
+\item Run \texttt{git status}, \texttt{git worktree list} and \texttt{git log --oneline -10 phase2}.
+\item Continue from the session log's ``Next actions''.
+\end{enumerate}

@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "4dbb6e8",
+  "commit": "e12418f",
   "config_hash": "390e2282a859",
   "config": {
    "business": {
@@ -322,7 +322,7 @@
    "source_rows": "P2C-04 (results/p2/confirm.json *.gate)"
   },
   "command": "python -m shahid.business_model",
-  "date": "2026-11-25T08:03:51",
+  "date": "2026-11-25T15:29:10",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
@@ -982,7 +982,7 @@
   "bytes_meter_readings_per_meter_year": 107459.96413934426,
   "mb_per_1000_meter_years": 107.45996413934427,
   "bytes_transformer_series_per_transformer_year": 391817.5273224044,
-  "bytes_per_decision_log_entry": 1603.0,
+  "bytes_per_decision_log_entry": 1875.0,
   "hosting_cost": {
    "tnd": null,
    "formula": "hosting_monthly x 12"

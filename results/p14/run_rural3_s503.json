@@ -1,0 +1,27 @@
+{
+ "label": "SIMULATED",
+ "grid": "1-LV-rural3--0-sw",
+ "seeds": [
+  503
+ ],
+ "tag": "R3",
+ "a3_label": "rough ablation: noise multipliers not refitted; not a clean estimate of what load history contributes; direction of the bias unknown",
+ "check": null,
+ "post_hoc_seed": true,
+ "stamp": {
+  "commit": "5707340",
+  "config_hash": "05a9082fd103",
+  "config": {
+   "protocol": "docs/process/protocols/14_tables.md",
+   "tag": "R3",
+   "grid": "rural3",
+   "seeds": [
+    503
+   ]
+  },
+  "command": "python -m shahid.p14_tables runs R3",
+  "date": "2026-11-25T08:11:21",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}
