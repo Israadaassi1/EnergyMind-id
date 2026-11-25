@@ -78,7 +78,8 @@ first, diagnose second.
 
 **One review loop per feature** (team lead, 25 Nov): the worker delivers the whole feature (protocol, code,
 tests, fast check `VERIFY_FAST=1 run_all.sh <id>`) in one dispatch, stopping only before a heavy run. Then
-ONE `verifier-haiku` full `run_all.sh <id>` plus the orchestrator's spot-check, then merge. At most one fix
+ONE full `run_all.sh <id>` (by `verifier-haiku`, or as a job in the orchestrator's one-at-a-time compute
+queue: same script, JSON kept in the log) plus the orchestrator's spot-check, then merge. At most one fix
 round; trivial fixes the orchestrator makes itself. Ledger-only follow-ups need V2 and V3 only. Every report
 goes to `docs/process/verification_log.jsonl`, batched per merge.
 **Compute:** one heavy job at a time (simulation, full pytest, full run_all), `SHAHID_WORKERS=2`, queued back
