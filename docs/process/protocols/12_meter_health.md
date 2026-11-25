@@ -280,3 +280,19 @@ protocol or any run. No development or variant outcome had been seen.
 - A world may be loaded from a hash-named cache file copied from another worktree. The files are
   content-addressed by world config, derived and gitignored. Each result file records which world
   files were copied, with their names.
+
+## Addendum B, 2026-11-25: one alarm per meter-week when rules co-fire (before any dev, variant or e6 run)
+Recorded under protocol 00, section 5, after the orchestrator's review of step 2 (80928d8) and before
+any `dev`, `variant` or `e6` run. No development or variant outcome had been seen. The only
+observation behind it comes from synthetic test data: a frozen register also repeats the previous
+day, so R1 fires together with R2.
+- **Findings.** Both are kept: the automatic H4 low-trust annotation and maintenance ticket (R2), and
+  the human-only H5 case (R1). The human side is the safe one, and nothing acts on a customer.
+- **Counting.** Every endpoint counts at most one alarm per meter-week. When several findings fall
+  on the same meter-week, that alarm is attributed to the class with the most human authority, in
+  the order H5, then H4 or H5 undecided, then H4. This applies to E1's count of findings by route
+  class. Per-rule rates (M1, M2, R1, R2) and the union were already counted per meter-week and do
+  not change.
+- **Reported.** The number of meter-weeks on which R1 and R2 both alarm: on fault-free evaluation
+  weeks (E1), and in the replay and frozen episodes (E2).
+- The counting code is changed accordingly, with a test, before the first `dev` run.
