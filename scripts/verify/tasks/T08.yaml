@@ -1,4 +1,5 @@
 id: T08
+# A null value without a range is accepted only when its note sends the question to STEG (no public source).
 title: "GOVERNANCE+BUSINESS: H0-H6/HU action catalogue and sourced cost lines (catalogue part, wave 1)"
 kind: none
 results: []
@@ -13,7 +14,7 @@ dod:
     assert not miss, miss"
   - >-
     $PY -c "import yaml; c=yaml.safe_load(open('configs/business.yaml',encoding='utf8'));
-    bad=[k for sec in c.values() if isinstance(sec,dict) for k,v in sec.items() if isinstance(v,dict) and 'value' in v and v['value'] is None and not v.get('range')];
+    bad=[k for sec in c.values() if isinstance(sec,dict) for k,v in sec.items() if isinstance(v,dict) and 'value' in v and v['value'] is None and not v.get('range') and 'ask steg' not in str(v.get('note','')).lower()];
     assert not bad, bad"
   - test -s docs/process/ledger_pending/T08.md
 allowed_paths:

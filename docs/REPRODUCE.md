@@ -1,6 +1,6 @@
 # Reproduce
 
-Each stage is a Python entry point that writes a stamped JSON (commit, config hash, date) under `results/`.
+Each stage is a Python entry point that writes a stamped JSON (commit, config hash, date) under `results/`. Every result is SIMULATED (SimBench networks, no utility data).
 
 | Stage | Command | Rough time, ESTIMATE (4 workers) |
 |-------|---------|------|
@@ -22,6 +22,8 @@ Each stage is a Python entry point that writes a stamped JSON (commit, config ha
 | Number integrity (documents vs ledger vs result files) | `python -m shahid.check_numbers` | 1 min |
 | Check an external document, e.g. the proposal | `python -m shahid.check_numbers --doc proposal.docx [--ledger extra.md] [--results a.json]` | seconds |
 
+`python -m shahid.verify_repro` writes its report to the untracked `results/local/` (add `--write-tracked` to overwrite the committed `results/repro_check*.json`, which the claims ledger cites); `--compare-only` compares the committed files without rerunning anything. Python 3.11 only.
+
 Times are an ESTIMATE from watching runs on one laptop, not measured benchmarks, except where a ledger row
 is cited. The environment variable `SHAHID_WORKERS` caps parallelism (default 4).
 
@@ -33,7 +35,7 @@ is cited. The environment variable `SHAHID_WORKERS` caps parallelism (default 4)
 | cp5_compare + detector_params, CP6 nominal cell, cp7_heldout, leak_audit | identical | `results/repro_check_long.json` (AU-08) |
 | every stage, end to end (`--all`), main working copy with its existing environment | 163 of 178 files identical; all 15 differences non-scientific and explained (fixed since) | `results/repro_check_all.json`, ledger CP11-REPRO |
 | every stage in a fresh clone (`--all`, own venv from `requirements.lock`, same laptop) | 177 of 178 files identical; the one difference, `cp10.json`, only lacked rows for families added later | `results/repro_check_fresh_clone.json`, ledger CP11-REPRO2 |
-| Linux | test suite passes in GitHub Actions (ubuntu-latest and windows-latest, Python 3.11); the full reproduction (`--all`) was not run on Linux | private-repo CI run |
+| Linux | NOT RUN: the workflow `.github/workflows/tests.yml` (ubuntu-latest and windows-latest, Python 3.11) has not produced a result yet; the full reproduction (`--all`) was not run on Linux | none |
 
 All verified runs were on Windows 11 with Python 3.11.7; macOS is NOT RUN. Commit hashes in the ledger,
 result stamps and documents refer to this repository's history.

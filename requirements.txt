@@ -10,6 +10,6 @@ matplotlib==3.11.2
 pyyaml==6.0.3
 pytest==9.1.1
 networkx==3.6.1
-# Operator UI preview only (ui/dashboard.py, decision 0006); not needed by the pipeline or tests,
-# and not in requirements.lock.
+# Operator console (ui/); not needed by the pipeline, but the console tests need it,
+# and not in requirements.lock; its full pinned set is requirements-ui.lock (CI and the README install that).
 streamlit==1.65.0

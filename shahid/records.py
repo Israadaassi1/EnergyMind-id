@@ -21,6 +21,7 @@ import pandas as pd
 from shahid import baselines, detect, evaluate, scenario
 from shahid.cp5_compare import inputs_of, split_of
 from shahid.cp6_sweep import CELLS
+from shahid.stamp import stamp
 from shahid.world import MAX_WORKERS, grid_meta
 
 OUT = Path("results/records")
@@ -208,7 +209,8 @@ def verify():
             out[f"cp7/{tgt}/{m}"] = _cmp(cp7[tgt]["results"][m], t[(t.method == m) & (t.week == 3)])
     bad = {k: v for k, v in out.items() if v}
     Path("results/records/verify.json").write_text(json.dumps(
-        {"checked": len(out), "mismatches": bad}, indent=1, default=str))
+        {"stamp": stamp({"families": "all stored records"}, "python -m shahid.records --verify"),
+         "checked": len(out), "mismatches": bad}, indent=1, default=str))
     print("checked", len(out), "mismatches", len(bad))
     for k, v in list(bad.items())[:20]:
         print(" ", k, v)

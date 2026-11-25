@@ -55,5 +55,9 @@ generated into [docs/RESULTS.md](../docs/RESULTS.md) by `python -m shahid.make_d
   stages, described in `docs/process/`. `detector_params.json` holds the frozen parameters.
 - `check_numbers_before.txt`, `check_numbers_after.txt`: number-checker output from an earlier
   documentation pass (ledger CP11-).
+- `local/`: not tracked. `python -m shahid.verify_repro` writes its reports there; the tracked,
+  ledger-cited `repro_check*.json` change only with `--write-tracked`.
+- `business/business.json` key `compute`: a timing measurement (ledger BUS-04), kept on a cost-only
+  rerun; `python -m shahid.business_model --retime` measures it again on the current machine.
 
 Figures and tables contain information from the SimBench database, made available under the ODbL 1.0.
