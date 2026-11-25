@@ -48,7 +48,10 @@ The demo files' groups carry unrounded `leads[decided_lead]` values: pass them a
 | `v1_rule`, `policy_version`, `profile` | what version 1 would have done; `"v1.2"`; config profile |
 | `recheck` | `null`, or `{kind: "watch" or "backlog", onset, due_at, meters}` |
 
-An OUTAGE verdict is never `AUTOMATED` or `WATCH`. No route dispatches a crew or contacts a customer.
+No OUTAGE verdict is ever closed without a person unless every silent meter delivered positive evidence
+of power: a gated OUTAGE (fewer than three meters, profile `v1_2`) is a `WATCH` with `kind:
+"watch_outage"`; every other OUTAGE goes to a person at once. No route dispatches a crew or contacts a
+customer; H5, unknown causes and incomplete records always go to a person.
 
 ## Driving the re-check from the replay clock
 
@@ -60,8 +63,12 @@ An OUTAGE verdict is never `AUTOMATED` or `WATCH`. No route dispatches a crew or
    `escalated`. Show `due_at - now` as the countdown.
 4. `escalated` happens at once if a delivered backlog shows no power (E2), otherwise at `due_at` when half
    or fewer of the meters have delivered their onset-interval reading (E1, W). `closed` happens as soon as
-   more than half have delivered. Append the outcome as a new log entry (append-only); never edit the
-   first entry.
+   more than half have delivered. A `watch_outage` is decided only at its `due_at`: it closes if every
+   meter's onset-interval reading arrived with an energy clearly above zero (more than `0.005` kWh in
+   absolute value), otherwise it goes to a person at once as a possible outage (earlier if E2 fires).
+   Append the outcome as a new log entry (append-only); never edit the first entry.
+   E2 is not exercised by the evaluation data: the simulator emits no power-fail status and outage
+   meters upload nothing in every evaluated family; it is covered by unit tests only.
 5. Pending provisional items are not human work: show them in their own lane with the countdown. An
    escalated item enters the alarm lane as a possible outage.
 6. In the demo files, `arrival[t][m]` is the arrival interval within the day, `-1` for never; a reading
@@ -90,8 +97,10 @@ An OUTAGE verdict is never `AUTOMATED` or `WATCH`. No route dispatches a crew or
 | Profile | Gate | OUTAGE gated | Re-check | Guard |
 |---|---|---|---|---|
 | `v1` | off | no | none (R3 closes) | off |
-| `cp11_v1_1` | closes on resume | yes | decision `+ 4` intervals, every non-gated COMMS | off |
-| `v1_2` | escalates | no | onset `+ 32` intervals, R3 only | on |
+| `cp11_v1_1` | closes on resume | yes, like the others | decision `+ 4` intervals, every non-gated COMMS | off |
+| `v1_2` (primary) | escalates | yes, closes only on evidence of power from every meter | onset `+ 32` intervals, R3 only | on |
+| `v1_2_strict` | escalates | no | onset `+ 32` intervals, R3 only | on |
 
-The console uses `v1_2`. The others exist so that tests can show the code reproduces the study code
-(CP11, CP12) and version 1 exactly.
+The console uses `v1_2`. `v1_2_strict` is the price comparison (small outages reach a person without the
+watch delay). `v1` and `cp11_v1_1` exist so that tests can show the code reproduces version 1 and the
+study code (CP11, CP12) exactly.

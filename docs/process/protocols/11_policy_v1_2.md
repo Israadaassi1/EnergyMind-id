@@ -1,5 +1,9 @@
 # Protocol 11 â€” Escalation policy v1.2: "evidence fits neither cause" guard, escalating gate, executable re-check
 
+Revised 2026-11-25 after the orchestrator's review, before any code or run: the primary profile `v1_2`
+gates small OUTAGE verdicts with an evidence-based close (section 2); the first version's behaviour is
+kept as profile `v1_2_strict`, the price comparison, declared a priori; M1 and E2 labels; M6 extended.
+
 Registered 2026-11-25 (task T01), before any code it governs (`shahid/policy.py`, `shahid/p11_policy.py`,
 `configs/policy_v1_2.yaml`, `tests/test_policy.py`) and before any file in `results/p11/`. Frame:
 protocol 00. Everything here is SIMULATED on SimBench grids; nothing is utility data or field validation.
@@ -33,7 +37,8 @@ R, M, sd_O, sd_C = v1 evidence at the decided lead, **unrounded**. s = +1 if M â
 |---|---|---|---|
 | A1 integrity | record flagged H5 (integrity violation) | HUMAN, investigation only | immediate |
 | A2 unknown | cause not in {OUTAGE, COMMS_FAILURE, UNCERTAIN}, or a required field missing | HUMAN (table default) | immediate |
-| A3 outage | cause OUTAGE | v1 table unchanged (R1 or R2), HUMAN; never gated, never automated | immediate |
+| W-outage gate | n < 3 and cause OUTAGE (profile `v1_2`; not in `v1_2_strict`) | WATCH 4 intervals (1 h) from tau, evidence-based close | - |
+| A3 outage | cause OUTAGE, not gated | v1 table unchanged (R1 or R2), HUMAN | immediate |
 | W gate | n < 3 and cause in {COMMS_FAILURE, UNCERTAIN} | WATCH 4 intervals (1 h) from tau | - |
 | G1 guard | u < âˆ’kÂ·sd_O or u > \|M\| + kÂ·sd_C, and the v1 route would be AUTOMATED | HUMAN, reason "evidence fits neither cause" | immediate |
 | V1 | otherwise | v1 table (`shahid.explain.escalate`), unchanged | as v1 rule |
@@ -44,6 +49,15 @@ R, M, sd_O, sd_C = v1 evidence at the decided lead, **unrounded**. s = +1 if M â
 - **WATCH outcome** (study gate of protocol 01, escalating variant): at tau + 4 the case closes
   automatically only if more than half of its meters have delivered their onset-interval reading and the
   content rule E2 has not fired; otherwise it goes to a person (`W-escalated`, deferred review).
+- **W-outage outcome** (primary profile `v1_2`): at tau + 4 the OUTAGE case closes automatically only if
+  **every** silent meter has delivered its onset-interval reading with |energy| > 0.005 kWh (positive
+  evidence of power; a reading at or near zero never counts) and E2 has not fired for any of them;
+  otherwise it goes to a person at once as a possible outage (`W-outage-escalated`, immediate). E2 firing
+  during the watch escalates at once. Rationale, fixed a priori and not chosen from results: the gate's
+  alarm-precision benefit (false outage verdicts 14.959 to 0.4986 per transformer-year on rural2, P2C-04)
+  needs small OUTAGE verdicts gated, and closing on positive evidence of power is not an automated outage
+  action. Price: a real small outage reaches a person up to 1 h later than under `v1_2_strict` (OUTAGE
+  never gated, the first registered version); both are reported side by side (M6).
 - **R3 re-check** (executable form of `configs/escalation.yaml` R3): an R3 case is AUTOMATED and
   provisional. E1: at t0 + 32 intervals (counted from the onset), if half or fewer of the silent meters
   have delivered their onset-interval reading, the case goes to a person as a possible outage; it closes as
@@ -53,16 +67,19 @@ R, M, sd_O, sd_C = v1 evidence at the decided lead, **unrounded**. s = +1 if M â
   interval t0 has arrived by t (the CP11 `t_fill` reading, per meter; only data that arrived by t are
   used). E2 "shows no power": a power-fail status, if the data carry one (the simulator emits none), or at
   least 2 delivered readings for intervals in [t0, t) of which at least 80% have |energy| â‰¤ 0.005 kWh.
-- **Authority (I5).** No route ever dispatches a crew or contacts a customer; AUTOMATED is allowed only
-  for R3 (provisional), a WATCH close and an R3 close after the re-check. An OUTAGE verdict, H5, an unknown
-  cause or a malformed record is always HUMAN.
+- **Authority (I5).** No route ever dispatches a crew or contacts a customer. No OUTAGE verdict is ever
+  closed without a person unless every silent meter delivered positive evidence of power (W-outage);
+  otherwise it goes to a person (at once if not gated; at the end of the watch, or earlier on E2, if
+  gated). H5, an unknown cause or a malformed record always goes to a person. AUTOMATED is allowed only
+  for R3 (provisional), a WATCH close and an R3 close after the re-check.
 - **Equality.** On a well-formed record where none of A1, W and G1 fires, the initial route (rule,
   action, handled_by) equals v1's `escalate(rec, table)`. The re-check is the executed form of R3's own text, not a new rule.
 
 **Differences from CP11 v1.1 (`shahid/cp11.py policy(g, "n", 3, 1)`, `shahid/cp12.py policy(g, True, 1)`),
 each a named switch in `configs/policy_v1_2.yaml`:** (1) the gate escalates instead of closing groups that
 resume without the onset reading (protocol 01; gate-close lost 16 of 350 development outages, P2D-02);
-(2) OUTAGE verdicts are not gated (I5); (3) the comms re-check is R3's 32 intervals from the onset, not
+(2) a gated OUTAGE verdict closes only on positive evidence of power from every meter (CP11 closes it
+like any gated group; `v1_2_strict` does not gate it); (3) the comms re-check is R3's 32 intervals from the onset, not
 4 intervals after the decision, and applies to R3 cases only (R4 stays HUMAN as in v1); (4) the guard.
 The profile `cp11_v1_1` (all four switched to CP11's values) must reproduce CP11's decisions; the
 profile `v1` (gate and guard off, no re-check) must reproduce `escalate`. With the study's median `t_fill`
@@ -76,9 +93,14 @@ group 7, a net-export case); E2 uses |energy| so that net export is not read as 
 (exactly half delivered) goes to a person (the yaml text closes it), so that a labelled outage matched
 under addendum D can never be closed by E1 or W (an outage meter cannot deliver its onset reading in this
 simulator, so a group with a delivering majority has Jaccard below 0.5 with any outage it overlaps).
-Because of that last point, "real outages closed automatically = 0" holds by construction for matched
-episodes in the default simulator; it tests the implementation, not field safety. The informative safety
-numbers are the outage meters inside automatically closed groups and the never-detected outages (M1).
+Because of that last point (and because W-outage needs every meter to deliver), "real outages closed
+automatically = 0" holds by construction for matched episodes in the default simulator; outputs label it
+"holds by construction in this simulator". It tests the implementation, not field safety. The
+informative safety numbers are the outage meters inside automatically closed groups and the
+never-detected outages, reported next to it (M1).
+**E2 is not exercised by the evaluation data:** the simulator emits no power-fail status and
+`outage_backfill` is off in every stored and planned family, so outage meters deliver nothing. E2 is
+covered by unit tests and by a backfill-on slice only; docs and results say so.
 
 ## 3. Thresholds (fixed here; none is chosen on rural2, semiurb4, urban6, rural3 or any variant)
 | Parameter | Value | Source |
@@ -137,13 +159,13 @@ Seeds 911-917 are new (protocol 00 list; 901-902 and 951 are taken).
 - `python -m shahid.p11_policy` (light, deterministic) reads stored records and whatever stage B/C tables
   exist and writes `results/p11/policy_eval.json`.
 
-## 6. Metrics (per family; rows v1, CP11 v1.1 and v1.2 side by side; SIMULATED)
-- **M1** `real_outages_closed_automatically`: labelled OUTAGE episodes whose matched group (addendum D)
-  gets no human item; next to it `outage_meters_in_auto_closed_groups` (onset outage cells inside closed
+## 6. Metrics (per family; profiles v1, CP11 v1.1, v1.2 and v1.2-strict side by side; SIMULATED)
+- **M1** `real_outages_closed_automatically` (label: holds by construction in this simulator): labelled
+  OUTAGE episodes whose matched group (addendum D) gets no human item; next to it `outage_meters_in_auto_closed_groups` (onset outage cells inside closed
   groups, any truth) and `never_detected_outages`.
 - **M2** `human_items_per_transformer_day`: groups that reach a person at any time / transformer-days,
   all weeks; the promise metric exactly as P2C-04 and P2D-02 count it (fault-free year, 1% loss; rural2
-  and semiurb4 on seeds 821 and 822). Split: `immediate_alarms_per_day` (R1, R2, G1, E1, E2, A1, A2) and
+  and semiurb4 on seeds 821 and 822). Split: `immediate_alarms_per_day` (R1, R2, G1, E1, E2, W-outage-escalated, A1, A2) and
   `deferred_reviews_per_day` (R4, R5, W-escalated). Exact Poisson 95% intervals.
 - **M3** `false_outage_rate` (policy): labelled COMMS episodes raised as an immediate alarm / labelled
   COMMS episodes. **M4** `missed_outage_rate` (policy): labelled OUTAGE episodes that never reach a person
@@ -151,7 +173,9 @@ Seeds 911-917 are new (protocol 00 list; 901-902 and 951 are taken).
   (`docs/eval_protocol.md`) are reported beside them and are unchanged by construction.
 - **M5** misrouted outages (v1 verdict COMMS): count; time from onset to the first human item under v1.2
   (median, max, hours); share reached within 1 h.
-- **M6** share of 1-2-meter labelled outages that reach a person within 1 h of onset.
+- **M6** 1-2-meter labelled outages: share that reach a person within 1 h of onset, and time from onset
+  to the first human item (median, max, hours), under `v1_2` and `v1_2_strict` side by side (the watch
+  delays them by up to 1 h: that is the price of the primary profile).
 - **M7** price of the guard: labelled COMMS episodes that v1 closed automatically and v1.2 sends to a
   person through G1; same for E1/E2; G1 firings per transformer-day on fault-free tables.
 - **M8** share of labelled COMMS episodes routed to a person (the stress-cell price, unmetered 10 kW).
@@ -160,7 +184,7 @@ Seeds 911-917 are new (protocol 00 list; 901-902 and 951 are taken).
   does not flag: must be 0.
 
 ## 7. Pre-declared readings
-- **H11a (safety):** M1 = 0 on every family under v1.2. Broken = harmful, reported.
+- **H11a (safety):** M1 = 0 on every family under `v1_2` and `v1_2_strict`. Broken = harmful, reported.
 - **H11b (F30):** M10 = 0, and the F30 probe, episode 175 and group 7 go to a person.
 - **H11c (promise, development-only):** M2 under v1.2 on rural2 seeds 821-822 against 1.93: "met" or
   "not met", as measured. Never re-tuned on any evaluation family to reach it.
@@ -168,14 +192,15 @@ Seeds 911-917 are new (protocol 00 list; 901-902 and 951 are taken).
   equals `cp12.policy(g, True, 1)` outcome and human time on every matched stored episode; M9 = 0.
 - The price (M7, M8, the loss of v1's automatic closures) is reported whatever it is.
 
-## 8. Compute ESTIMATE (SHAHID_WORKERS = 2; datum protocol 00: `cp5_compare` 945 s fresh, `cp7_heldout` 1 121 s)
-- Stage A: under 5 min, no simulation.
-- Stage B core (worlds semiurb5, rural2, semiurb4; seven families): about 2 h. Extended (urban6 world,
-  unmetered 10 kW world; three families): about 1.5 h, cut first. One overnight slot.
-- Stage C (two new worlds, two refits, three families each): about 2 h; overnight 27-28 Nov.
-- Each command is first tested on a 21-day slice (under 10 min). Total about 5.5 h, under the 10 h
-  threshold of protocol 00. The world cache is this worktree's own `cache/`; nothing is copied from
-  another checkout.
+## 8. Compute ESTIMATE (datum protocol 00: `cp5_compare` 945 s fresh, `cp7_heldout` 1 121 s)
+- Stage A: under 5 min, no simulation; run by the worker.
+- Stages B and C are scheduled by the orchestrator, alone on the machine, with SHAHID_WORKERS = 4.
+- Stage B core (worlds semiurb5, rural2, semiurb4; seven families): about 1.5 h. Extended (urban6 world,
+  unmetered 10 kW world; three families): about 1 h, cut first.
+- Stage C (two new worlds, two refits, three families each): about 1.5 h.
+- `--plan` lists the jobs without simulating; the builder's core is unit-tested on synthetic arrays. A
+  21-day slice is run only inside a scheduled slot. Total about 4 h, under the 10 h threshold of
+  protocol 00. The world cache is this worktree's own `cache/`; nothing is copied from another checkout.
 
 ## 9. Out of scope
 The clamp R' = clip(R, min(0, M), max(0, M)) is a detector-input change (v1.2 of the detector, not of the
