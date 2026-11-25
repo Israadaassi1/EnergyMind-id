@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "8b5a1ee",
+  "commit": "b125161",
   "config_hash": "7eda0e202ca7",
   "config": {
    "protocol": "docs/process/protocols/13_poisoning.md",
@@ -48,7 +48,7 @@
    }
   },
   "command": "python -m shahid.p13_poisoning",
-  "date": "2026-11-25T18:16:13",
+  "date": "2026-11-25T18:25:35",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
