@@ -257,13 +257,16 @@ def table_metrics(fam, cfg, table):
     exact = "t_e2m" in g
     load, em = _table_eval(g if exact else g.assign(t_e2m=g.t_e2), eps, days, cfg, table, PROFILES)
     bounds = {"t_e2m": "exact"}
-    if not exact:  # addendum D item 3: majority E2 equals any-meter E2 for groups of 1-2 meters
+    n_bounded = 0 if exact else int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum())
+    if not exact and not n_bounded:
+        bounds = {"t_e2m": "exact: no group of 3+ meters has an any-meter E2 time", "n_groups_bounded": 0}
+    if n_bounded:  # addendum D item 3: majority E2 equals any-meter E2 for groups of 1-2 meters
         lo = g.assign(t_e2m=np.where(g.n_meters <= 2, g.t_e2, np.inf))
         ll, el = _table_eval(lo, eps, days, cfg, table, ["v1", *WATCH_H])  # v1: the price reference
         bounds = {"t_e2m": "bounded until `python -m shahid.p11_policy refill`: profiles.v1_2m* use E2 as in v1_2 "
                            "for groups of 3+ meters with an any-meter E2 time (upper bound on human items and "
                            "false outage alarms); `lower` uses no E2 for them",
-                  "n_groups_bounded": int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum()),
+                  "n_groups_bounded": n_bounded,
                   "lower": {p: {"human_items_per_transformer_day": ll[p]["human_items"]["per_day"],
                                 "false_outage_rate": el[p]["false_outage_rate"]["rate"] if el else None,
                                 "missed_outage_rate": el[p]["missed_outage_rate"]["rate"] if el else None,
