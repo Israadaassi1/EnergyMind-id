@@ -408,13 +408,401 @@
   }
  },
  "variant": {
-  "status": "NOT RUN"
+  "status": "RUN",
+  "file": "results/p12/variant.json",
+  "sha256_16": "0e49c18ba937785a",
+  "label": "partly new: scenario-1 variant of an examined grid (urban6), run once; not confirmatory, not an untouched grid",
+  "grid": "1-LV-urban6--1-sw",
+  "thresholds": {
+   "theta1": 5.152609077844411,
+   "theta2": 7.6,
+   "theta2_feasible": true
+  },
+  "E1_false_alarms": {
+   "M1": {
+    "k": 21,
+    "n": 2912,
+    "rate": 0.007211538461538462,
+    "wilson95": [
+     0.004721651509900628,
+     0.010999915807061996
+    ],
+    "per_meter_day": 0.0010302197802197802
+   },
+   "M2": {
+    "k": 31,
+    "n": 2912,
+    "rate": 0.010645604395604396,
+    "wilson95": [
+     0.007509867463210704,
+     0.015070783008337548
+    ],
+    "per_meter_day": 0.001520800627943485
+   },
+   "R1": {
+    "k": 0,
+    "n": 2912,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0013174926923328072
+    ],
+    "per_meter_day": 0.0
+   },
+   "R2": {
+    "k": 0,
+    "n": 2912,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0013174926923328072
+    ],
+    "per_meter_day": 0.0
+   },
+   "union": {
+    "k": 43,
+    "n": 2912,
+    "rate": 0.014766483516483516,
+    "wilson95": [
+     0.01098128082082419,
+     0.019830269436226813
+    ],
+    "per_meter_day": 0.002109497645211931,
+    "share_of_meters_with_a_false_alarm": 0.24107142857142858
+   },
+   "fa_condition": {
+    "M1": true,
+    "M2": true
+   },
+   "meter_week_alarms_by_route_class": {
+    "H4_OR_H5": 21,
+    "H4": 22
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "meter_weeks": 2912,
+   "weeks": [
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    14,
+    15,
+    18,
+    19,
+    22,
+    23,
+    26,
+    27,
+    30,
+    31,
+    34,
+    35,
+    38,
+    39,
+    42,
+    43,
+    46,
+    47,
+    50,
+    51
+   ],
+   "n_meters_unscored_d2": 0
+  },
+  "hypotheses": {
+   "H12a": {
+    "M1_within_14_days": 0.34,
+    "fa_condition_M1": true,
+    "supported": false
+   },
+   "H12b_drift_0.02": {
+    "M2_median_days": null,
+    "M1_median_days": null,
+    "fa_condition_M2": true,
+    "supported": false
+   },
+   "H12b_drift_-0.02": {
+    "M2_median_days": null,
+    "M1_median_days": null,
+    "fa_condition_M2": true,
+    "supported": false
+   },
+   "H12c": {
+    "fa_condition_M1": true,
+    "fa_condition_M2": true,
+    "supported": true
+   }
+  },
+  "world": {
+   "file": "cache/truth_63d84f75aec5.npz",
+   "sha256_16": "a546fe0c73bdb6ee",
+   "existed_before_run": true,
+   "note": "content-addressed world cache, present before the run: copied from another worktree (protocol 12 addendum A) or built by the `worlds` subcommand"
+  },
+  "detection_by_setting": {
+   "drift_-0.02": {
+    "M1": 0.13333333333333333,
+    "M2": 0.19333333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.22,
+    "union": 0.22,
+    "paired_null_union": 0.11333333333333333,
+    "median_days_union": null
+   },
+   "drift_-0.01": {
+    "M1": 0.07333333333333333,
+    "M2": 0.11333333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.14666666666666667,
+    "union": 0.14666666666666667,
+    "paired_null_union": 0.09333333333333334,
+    "median_days_union": null
+   },
+   "drift_-0.005": {
+    "M1": 0.04666666666666667,
+    "M2": 0.09333333333333334,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.1,
+    "union": 0.1,
+    "paired_null_union": 0.08666666666666667,
+    "median_days_union": null
+   },
+   "drift_0.005": {
+    "M1": 0.09333333333333334,
+    "M2": 0.12,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.14666666666666667,
+    "union": 0.14666666666666667,
+    "paired_null_union": 0.14,
+    "median_days_union": null
+   },
+   "drift_0.01": {
+    "M1": 0.06,
+    "M2": 0.13333333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.15333333333333332,
+    "union": 0.15333333333333332,
+    "paired_null_union": 0.1,
+    "median_days_union": null
+   },
+   "drift_0.02": {
+    "M1": 0.10666666666666667,
+    "M2": 0.20666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.22666666666666666,
+    "union": 0.22666666666666666,
+    "paired_null_union": 0.12,
+    "median_days_union": null
+   },
+   "offset_-0.05": {
+    "M1": 0.09333333333333334,
+    "M2": 0.11333333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.14,
+    "union": 0.14,
+    "paired_null_union": 0.13333333333333333,
+    "median_days_union": null
+   },
+   "offset_-0.02": {
+    "M1": 0.07333333333333333,
+    "M2": 0.09333333333333334,
+    "R1": 0.0,
+    "R2": 0.006666666666666667,
+    "D2": 0.11333333333333333,
+    "union": 0.12,
+    "paired_null_union": 0.12666666666666668,
+    "median_days_union": null
+   },
+   "offset_0.02": {
+    "M1": 0.06666666666666667,
+    "M2": 0.06,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.08666666666666667,
+    "union": 0.08666666666666667,
+    "paired_null_union": 0.08,
+    "median_days_union": null
+   },
+   "offset_0.05": {
+    "M1": 0.06666666666666667,
+    "M2": 0.06666666666666667,
+    "R1": 0.0,
+    "R2": 0.006666666666666667,
+    "D2": 0.1,
+    "union": 0.1,
+    "paired_null_union": 0.09333333333333334,
+    "median_days_union": null
+   },
+   "gain_0.8": {
+    "M1": 0.24,
+    "M2": 0.38666666666666666,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.43333333333333335,
+    "union": 0.43333333333333335,
+    "paired_null_union": 0.09333333333333334,
+    "median_days_union": null
+   },
+   "gain_0.9": {
+    "M1": 0.09333333333333334,
+    "M2": 0.25333333333333335,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.2733333333333333,
+    "union": 0.2733333333333333,
+    "paired_null_union": 0.10666666666666667,
+    "median_days_union": null
+   },
+   "gain_1.1": {
+    "M1": 0.07333333333333333,
+    "M2": 0.15333333333333332,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.18,
+    "union": 0.18,
+    "paired_null_union": 0.12666666666666668,
+    "median_days_union": null
+   },
+   "gain_1.2": {
+    "M1": 0.14,
+    "M2": 0.24,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.25333333333333335,
+    "union": 0.25333333333333335,
+    "paired_null_union": 0.12666666666666668,
+    "median_days_union": null
+   },
+   "scale_0.3": {
+    "M1": 0.3466666666666667,
+    "M2": 0.7133333333333334,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.7333333333333333,
+    "union": 0.7333333333333333,
+    "paired_null_union": 0.1,
+    "median_days_union": 41.0
+   },
+   "scale_0.5": {
+    "M1": 0.82,
+    "M2": 0.9666666666666667,
+    "R1": 0.0,
+    "R2": 0.006666666666666667,
+    "D2": 0.9733333333333334,
+    "union": 0.9733333333333334,
+    "paired_null_union": 0.07333333333333333,
+    "median_days_union": 20.0
+   },
+   "replay_0": {
+    "M1": 0.21333333333333335,
+    "M2": 0.24,
+    "R1": 0.49333333333333335,
+    "R2": 0.0,
+    "D2": 0.29333333333333333,
+    "union": 0.6,
+    "paired_null_union": 0.02666666666666667,
+    "median_days_union": 7.0
+   },
+   "frozen_0": {
+    "M1": 0.22666666666666666,
+    "M2": 0.20666666666666667,
+    "R1": 0.6266666666666667,
+    "R2": 0.7666666666666667,
+    "D2": 0.24,
+    "union": 0.8066666666666666,
+    "paired_null_union": 0.013333333333333334,
+    "median_days_union": 5.0
+   }
+  }
  },
  "e6": {
-  "status": "NOT RUN"
+  "status": "RUN",
+  "file": "results/p12/e6.json",
+  "sha256_16": "77a7ff8a296f85c6",
+  "label": "development",
+  "grid": "1-LV-semiurb5--0-sw",
+  "limit_per_meter_day": 0.001,
+  "no_tamper": {
+   "false_outage_verdicts": 32,
+   "per_transformer_year": 31.91256830601093,
+   "per_meter_day": 0.0008406893652795292,
+   "groups_scored": 4052
+  },
+  "one_tampered_meter": [
+   {
+    "meter": 78,
+    "false_outage_verdicts": 32,
+    "per_transformer_year": 31.91256830601093,
+    "per_meter_day": 0.0008406893652795292,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 31,
+    "false_outage_verdicts": 31,
+    "per_transformer_year": 30.915300546448087,
+    "per_meter_day": 0.000814417822614544,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 90,
+    "false_outage_verdicts": 38,
+    "per_transformer_year": 37.89617486338798,
+    "per_meter_day": 0.000998318621269441,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 101,
+    "false_outage_verdicts": 37,
+    "per_transformer_year": 36.89890710382514,
+    "per_meter_day": 0.0009720470786044557,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 6,
+    "false_outage_verdicts": 47,
+    "per_transformer_year": 46.87158469945355,
+    "per_meter_day": 0.0012347625052543086,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 54,
+    "false_outage_verdicts": 33,
+    "per_transformer_year": 32.90983606557377,
+    "per_meter_day": 0.0008669609079445146,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 8,
+    "false_outage_verdicts": 35,
+    "per_transformer_year": 34.904371584699454,
+    "per_meter_day": 0.0009195039932744851,
+    "groups_scored": 4052
+   },
+   {
+    "meter": 26,
+    "false_outage_verdicts": 29,
+    "per_transformer_year": 28.920765027322403,
+    "per_meter_day": 0.0007618747372845734,
+    "groups_scored": 4052
+   }
+  ],
+  "world": {
+   "file": "cache/truth_0281acb86e51.npz",
+   "sha256_16": "66aa1e5062541c4a",
+   "existed_before_run": true,
+   "note": "content-addressed world cache, present before the run: copied from another worktree (protocol 12 addendum A) or built by the `worlds` subcommand"
+  }
  },
  "stamp": {
-  "commit": "8e4cee1",
+  "commit": "f7c0afe",
   "config_hash": "daf23e09ea0e",
   "config": {
    "monitor": {
@@ -568,7 +956,7 @@
    }
   },
   "command": "python -m shahid.p12_meter_health",
-  "date": "2026-11-25T18:22:57",
+  "date": "2026-11-25T23:04:43",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  }
