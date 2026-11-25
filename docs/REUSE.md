@@ -26,8 +26,8 @@ Origin: REUSED / ADAPTED / ORIGINAL.
 | ipykernel | pip (dev only) | 7.4.0 | BSD-3-Clause (License-Expression, licenses/LICENSE) | REUSED | notebook kernel |
 | shap | pip (dev only) | 0.51.0 | MIT (METADATA "License: MIT License"; licenses/LICENSE, read 2026-10-12) | REUSED | SHAP explanations in the classifier-comparison study only |
 | slicer | pip (dev only, shap dependency) | 0.0.8 | MIT (METADATA classifier; LICENSE, read 2026-10-12) | REUSED | shap dependency |
-| streamlit | pip (UI preview only, `requirements.txt`, not in the lock file) | 1.65.0 | Apache-2.0 (License-Expression in METADATA, read 2026-10-13) | REUSED | operator UI preview `ui/dashboard.py` (decision 0006) |
-| altair | pip (UI preview only, installed as a streamlit dependency, not in the lock file) | 6.3.0 | BSD-3-Clause (licenses/LICENSE in the installed package, read 2026-10-13) | REUSED | charts of the operator UI preview `ui/panels/` (decision 0006) |
+| streamlit | pip (operator console; `requirements.txt`, pinned with its dependencies in `requirements-ui.lock`) | 1.65.0 | Apache-2.0 (License-Expression in METADATA, read 2026-10-13) | REUSED | operator UI preview `ui/dashboard.py` (decision 0006) |
+| altair | pip (operator console; installed as a streamlit dependency, pinned in `requirements-ui.lock`) | 6.3.0 | BSD-3-Clause (licenses/LICENSE in the installed package, read 2026-10-13) | REUSED | charts of the operator UI preview `ui/panels/` (decision 0006) |
 | pypdf | pip (dev only) | 6.20.1 | BSD-3-Clause (License-Expression; licenses/LICENSE, read 2026-10-13) | REUSED | text extraction for the number check of the built proposal PDF |
 | ruff | pip (dev only) | 0.17.0 | MIT (License-Expression; licenses/LICENSE, read 2026-10-13) | REUSED | lint inventory (`ruff check --select F`) |
 | Tectonic | official release binary, github.com/tectonic-typesetting/tectonic | 0.17.0 | MIT (LICENSE in the official repository, read 2026-10-13) | REUSED | builds the proposal PDF (not a Python dependency; `proposal/README.md`) |
@@ -45,3 +45,16 @@ pandapower and simbench calls.
 ## Licences of this repository (decided 2026-10-11)
 - **Code** (`shahid/`, `tests/`, `notebooks/`, configs): MIT, see `LICENSE`.
 - **Generated dataset** (`dataset/`): Open Database License (ODbL 1.0), because it is derived from the SimBench database, which is ODbL 1.0 with contents under DbCL 1.0 (simbench 1.6.3 licence file). Attribution and terms in `dataset/LICENSE.md`. The team chose ODbL over CC BY 4.0 because ODbL share-alike applies to derivative databases, and whether the simulated readings are a derivative database or a produced work was not settled.
+
+## Phase 2 additions (2026-11-25)
+- **`models/`** (manifest and model cards), **`shahid/models.py`**: ORIGINAL, MIT like the code. The manifest points at the stored
+  artefacts under `results/` and copies none of them. Those artefacts are generated from SimBench simulations and take the
+  licence of the other generated results: derived from the SimBench database (ODbL 1.0), attribution as in the README.
+- **`scripts/`** (including `scripts/verify/`, the check and export scripts), **`.github/`**, **`pyproject.toml`**,
+  **`requirements*.lock`**: ORIGINAL, MIT. The lock files only name reused packages; they do not copy them.
+- **`requirements-ui.lock`**: the transitive packages of streamlit and altair (about 40, with permissive licences expected)
+  have **not** each had their licence file read; only streamlit and altair are in the table above. Open item before a public release.
+- **`report/`** does not exist in the repository yet. When it is added, its code is MIT; the licence of the report text (the
+  team's choice) is not decided and must be stated here when it is.
+- **`results/local/`** is untracked (gitignored): reports written by `python -m shahid.verify_repro`; it is never exported.
+- There is no `REUSE.toml` and no `LICENSES/` folder: licensing is by `LICENSE`, `dataset/LICENSE.md` and this register.
