@@ -81,9 +81,9 @@ Each result in the documents and the paper traces to a [claims ledger](docs/CLAI
 file, command, commit). Other numbers carry a reason in [docs/number_allowlist.yaml](docs/number_allowlist.yaml).
 [check_numbers](shahid/check_numbers.py) and [check_tables](shahid/check_tables.py) check documents
 against the ledger and the ledger against the result files.
-Phase 2 protocols are committed before their runs ([docs/process/protocols/](docs/process/protocols/),
-[docs/eval_protocol.md](docs/eval_protocol.md)). The original Phase 1 git history is lost, so the Phase 1
-run order cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md).
+Protocols written from now on are committed before their runs ([docs/process/protocols/](docs/process/protocols/),
+[docs/eval_protocol.md](docs/eval_protocol.md)). The original git history is lost, so the order of the earlier (Phase 1) runs
+cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md).
 
 ## Repository map
 
