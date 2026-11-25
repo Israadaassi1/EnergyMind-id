@@ -1,0 +1,26 @@
+id: T06
+title: "DRIFT-FALSIFY: drift, bias and falsified-reading injectors and a weekly meter-health monitor (protocol 12)"
+protocol: docs/process/protocols/12_meter_health.md
+# Order-checked by V4. Development grid plus one scenario-1 variant ("partly new"); no confirmatory grid.
+kind: confirmatory
+results: [results/p12]
+determinism:
+  cmd: $PY -m shahid.p12_meter_health
+  outputs: [results/p12/meter_health.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_inject.py tests/test_p12.py
+  - grep -qi "drift" docs/anomaly_generation.md && grep -qi "falsif" docs/anomaly_generation.md
+  - test -s docs/process/ledger_pending/T06.md
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json
+allowed_paths:
+  - shahid/inject.py
+  - shahid/p12_meter_health.py
+  - shahid/observe.py
+  - shahid/scenario.py
+  - configs/p12_*.yaml
+  - tests/test_inject.py
+  - tests/test_p12.py
+  - results/p12/*
+  - docs/anomaly_generation.md
+  - docs/process/protocols/12_meter_health.md
+  - docs/process/ledger_pending/T06.md

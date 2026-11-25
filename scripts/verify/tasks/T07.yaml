@@ -1,0 +1,24 @@
+id: T07
+title: "COLLECTIVE: sharing protocol (what is shared, what stays local, why) and a poisoning test (protocol 13)"
+protocol: docs/process/protocols/13_poisoning.md
+# Order-checked by V4. Development data only.
+kind: confirmatory
+results: [results/p13]
+determinism:
+  cmd: $PY -m shahid.p13_poisoning
+  outputs: [results/p13/poisoning.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_p13.py
+  - >-
+    $PY -c "s=open('docs/SHARING_PROTOCOL.md',encoding='utf8').read().lower();
+    miss=[k for k in ['shared','local','schema','robust','poison'] if k not in s]; assert not miss, miss"
+  - test -s docs/process/ledger_pending/T07.md
+allowed_paths:
+  - shahid/p13_poisoning.py
+  - shahid/p8_shared.py
+  - tests/test_p13.py
+  - results/p13/*
+  - docs/SHARING_PROTOCOL.md
+  - docs/process/protocols/13_poisoning.md
+  - docs/process/sharing_sources.md
+  - docs/process/ledger_pending/T07.md
