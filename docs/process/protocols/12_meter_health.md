@@ -4,7 +4,7 @@ Registered 2026-11-25 (task T06, feature F-04), before any code it governs (`sha
 `shahid/p12_meter_health.py`, any hook in `shahid/observe.py` or `shahid/scenario.py`,
 `configs/p12_*.yaml`, `tests/test_inject.py`, `tests/test_p12.py`) and before any file in
 `results/p12/`. Frame: protocol 00 (with its 25 Nov addendum). Adapted from "Draft protocol 12" of
-`docs/phase2/10_PROTOCOL_DRAFTS.md`; the changes are listed in section 12. Everything here is
+`docs/phase2/10_PROTOCOL_DRAFTS.md` (written 17 Nov 2026 during the Phase 2 audit); the changes are listed in section 12. Everything here is
 SIMULATED on SimBench grids; nothing is utility data, STEG practice or field validation.
 
 **Seen before registration (disclosure).** Ledger rows C8-01, P2D-08 (protocol 06, development) and
@@ -109,7 +109,7 @@ equations. If it does, a test proves equality with `p3_single_meter.d2_stat` to 
 | Selection | same | 921 | validation | θ1, θ2 | development, selection data |
 | Development false alarms | same | 921 | test | E1 | development (held out in time) |
 | Development episodes | same | 921; episodes 922 | onset days 28 to 308 (8-week classes) or 28 to 357 (7-day classes) | E2 to E5 | development |
-| Partly new evaluation | `1-LV-urban6--1-sw` (112 loads, 7 PV, no storage; `results/cp1_simbench_facts.json`), world seed 0, d = 0.5, 366 days (cache `truth_63d84f75aec5.npz`) | observation 923; episodes 924 | c_i, s_i on its training weeks; false alarms on w mod 4 ∈ {2, 3}; episodes as on development | E1 to E5, H13a to H13c | **partly new: scenario-1 variant of an examined grid (urban6), run once; not confirmatory, not an untouched grid** |
+| Partly new evaluation | `1-LV-urban6--1-sw` (112 loads, 7 PV, no storage; `results/cp1_simbench_facts.json`), world seed 0, d = 0.5, 366 days (cache `truth_63d84f75aec5.npz`) | observation 923; episodes 924 | c_i, s_i on its training weeks; false alarms on w mod 4 ∈ {2, 3}; episodes as on development | E1 to E5, H12a to H12c | **partly new: scenario-1 variant of an examined grid (urban6), run once; not confirmatory, not an untouched grid** |
 | Interaction (secondary) | semiurb5 development world | observation 921; placement 925 | whole year | E6 | development |
 
 - **Why urban6--1-sw and not rural2--1-sw.** D2's confirmatory outcome on rural2's topology is already
@@ -155,13 +155,13 @@ Rates get Wilson 95% intervals. Medians get a bootstrap 95% interval (1 000 resa
 **Pre-declared hypotheses** (judged separately on development and on the variant):
 - **FA condition** for a rule on a grid: the lower Wilson bound of its measured E1 rate per meter-week
   is at most 0.01.
-- **H13a (primary).** Under-reporting with f = 0.5 is detected by M1 at a check that ends at most 14
+- **H12a (primary).** Under-reporting with f = 0.5 is detected by M1 at a check that ends at most 14
   days after onset in at least 0.5 of episodes, and M1 meets the FA condition. This is the brief's
   "feeding the system false information".
-- **H13b (drift).** For r = +2% and r = −2% per week, judged separately: the median time to detect
+- **H12b (drift).** For r = +2% and r = −2% per week, judged separately: the median time to detect
   by M2 is at most 4 weeks, and M2 meets the FA condition. M1's value is reported next to it, as the
   draft's D2.
-- **H13c (transfer).** θ1 and θ2, chosen on semiurb5 only, meet the FA condition on the variant.
+- **H12c (transfer).** θ1 and θ2, chosen on semiurb5 only, meet the FA condition on the variant.
 
 Each hypothesis is **supported** if its criterion holds and **not supported** otherwise. If the FA
 condition fails, the hypothesis is not supported, whatever the detection rate. R1 and R2 carry no
@@ -215,7 +215,7 @@ Findings are routed by what the monitor can see, never by the injected label. Th
 | `worlds` | builds the two fault-free worlds, or loads them from the hash-named cache | — |
 | `dev` | development calibration, selection, E1 to E5 | `results/p12/dev.json` |
 | `variant` | refuses to run without a committed `dev.json` | `results/p12/variant.json` |
-| `interaction` | E6 | `results/p12/interaction.json` |
+| `e6` | E6 | `results/p12/e6.json` |
 | (none) | fast: aggregates whatever exists, marks what was not run, and adds the injection table | `results/p12/meter_health.json` |
 
 ## 10. Compute budget
@@ -235,7 +235,7 @@ files were deleted.
   one-column update of section 3 should cut this to a few minutes. R1 and R2 scans cost under 1 ms
   per slice.
 - **Subcommand estimates.** `dev` about 15 min at most, `variant` about 15 min at most,
-  `interaction` about 10 min (9 years of observation, about 1 min each, plus version 1 at about 13 s
+  `e6` about 10 min (9 years of observation, about 1 min each, plus version 1 at about 13 s
   per transformer-year, BUS-04). The default aggregation takes seconds.
 - **Total.** About 40 min without world builds, about 1.5 h with them, under the 10 h threshold of
   protocol 00.
@@ -263,9 +263,20 @@ files were deleted.
 - Additions:
   - M2 (CUSUM), for drift;
   - the paired null, and E5 spill-over;
-  - the FA condition and H13c;
+  - the FA condition and H12c;
   - the routing table (section 7);
   - the separate label table;
   - the draft's frozen and replay rules defined exactly (replay as a one-day loop);
   - persistent biased readings.
 - Deviations follow protocol 00, section 5.
+
+## Addendum A, 2026-11-25: names, draft date, cached worlds (before any code or run)
+Recorded under protocol 00, section 5, after the orchestrator's review and before any code for this
+protocol or any run. No development or variant outcome had been seen.
+- The hypotheses are renamed H12a, H12b and H12c, because protocol 13 (T07) uses H13. The criteria
+  are unchanged.
+- The draft this protocol adapts was written on 17 Nov 2026.
+- The E6 subcommand is named `e6` and writes `results/p12/e6.json`.
+- A world may be loaded from a hash-named cache file copied from another worktree. The files are
+  content-addressed by world config, derived and gitignored. Each result file records which world
+  files were copied, with their names.
