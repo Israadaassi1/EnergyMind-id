@@ -1,8 +1,8 @@
 # SHAHID: did the customers lose power, or only their data?
 
 SHAHID decides whether silent smart meters lost power or only stopped reporting, from the energy a meter
-at their transformer still sees. IEEE TSYP14 EnergyMind Tunisia challenge, Phase 1 submission.
-Paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documents: [docs/README.md](docs/README.md).
+at their transformer still sees. IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2 work on top of the frozen Phase 1 submission.
+Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documents: [docs/README.md](docs/README.md).
 
 [![Explainer: the transformer meter as witness, the two hypotheses and the verdict](docs/media/shahid_explainer_preview.webp)](docs/media/shahid_explainer.mp4)
 
@@ -59,15 +59,19 @@ Under its registered escalation table it sends many low-value items to a person.
 
 ## Quickstart
 
-Python 3.11, fresh virtual environment; SimBench data ships inside the `simbench` package.
+Python 3.11 only (newer Pythons are not supported: the console fails to start on Python `3.13`, so CI and `pyproject.toml` pin 3.11), fresh virtual environment,
+run from the repository root; SimBench data ships inside the `simbench` package.
 
 ```
-pip install -r requirements.lock streamlit==1.65.0
+python -m pip install -r requirements.lock -r requirements-ui.lock
 python -m pytest -q                   # every test
-python -m shahid.check_numbers        # every document number against the claims ledger
+python -m shahid.check_numbers        # every document number against the claims ledger (exit 0)
 python -m shahid.demo                 # outage, communication failure, abstention, one documented failure
-streamlit run ui/app.py               # console replay of simulated days
+python -m streamlit run ui/app.py --server.headless true --server.address localhost   # console
 ```
+
+`python -m shahid.models verify` checks the frozen model artefacts in [models/](models/MANIFEST.yaml).
+`scripts/check_quickstart.sh` runs the commands above in a fresh clone of `HEAD`.
 
 Full reproduction: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
@@ -77,8 +81,9 @@ Each result in the documents and the paper traces to a [claims ledger](docs/CLAI
 file, command, commit). Other numbers carry a reason in [docs/number_allowlist.yaml](docs/number_allowlist.yaml).
 [check_numbers](shahid/check_numbers.py) and [check_tables](shahid/check_tables.py) check documents
 against the ledger and the ledger against the result files.
-Protocols were committed before their runs ([docs/process/protocols/](docs/process/protocols/),
-[docs/eval_protocol.md](docs/eval_protocol.md)).
+Protocols written from now on are committed before their runs ([docs/process/protocols/](docs/process/protocols/),
+[docs/eval_protocol.md](docs/eval_protocol.md)). The original git history is lost, so the order of the earlier (Phase 1) runs
+cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md).
 
 ## Repository map
 

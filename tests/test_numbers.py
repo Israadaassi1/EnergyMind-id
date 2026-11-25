@@ -47,3 +47,29 @@ def test_proposal_tables_match_results_verbatim():
     with pytest.raises(SystemExit) as e:
         check_tables.main()
     assert e.value.code == 0
+
+
+def _run_main_with_missing(monkeypatch, capsys, missing):
+    """check_numbers.main() with the commit lookup replaced: `missing` hashes are cited and not in git."""
+    import pytest
+
+    from shahid import commits
+    monkeypatch.setattr(commits, "check", lambda hs: {"found": 0, "missing": sorted(set(missing))})
+    with pytest.raises(SystemExit) as e:
+        cn.main()
+    return e.value.code, capsys.readouterr().out
+
+
+def test_level4_passes_when_every_missing_commit_is_in_baseline(monkeypatch, capsys):
+    known = sorted(cn.level4_baseline())
+    assert known, "baseline file scripts/verify/level4_baseline.txt must exist"
+    code, out = _run_main_with_missing(monkeypatch, capsys, known[:3])
+    assert code == 0, out
+    assert "NEW 0" in out
+
+
+def test_level4_fails_on_a_new_missing_commit(monkeypatch, capsys):
+    known = sorted(cn.level4_baseline())
+    code, out = _run_main_with_missing(monkeypatch, capsys, [*known[:3], "deadbee"])
+    assert code == 1
+    assert "NEW 1" in out and "deadbee" in out

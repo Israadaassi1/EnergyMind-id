@@ -228,6 +228,11 @@ def cmd_v3(argv):
             if old == new:
                 fails.append((p, f"result changed but stamp date {new} is the base version's (hand edit?)"))
                 continue
+            commit = str((json.loads(show("HEAD", p).decode("utf8")).get("stamp") or {}).get("commit", ""))
+            if commit.endswith("-dirty"):
+                fails.append((p, f"result stamp cites {commit}: generated from uncommitted code; commit the code, "
+                                 "then regenerate with its command"))
+                continue
             stamped_dirs.add(str(Path(p).parent.as_posix()))
     for s, p in live:
         if p.startswith("results/") and not p.endswith(".json") and Path(p).name != "README.md":
@@ -243,7 +248,7 @@ def cmd_v3(argv):
             rel = full[len(prefix):] if full.startswith(prefix) else "../" + full
             if not any(fnmatch.fnmatchcase(rel, g) for g in allowed):
                 fails.append((rel, f"outside allowed_paths of task {task}"))
-    finish(fails, ok=[f"ok {len(rows)} changed files since {b[:7]}: no protected path, result stamps fresh"
+    finish(fails, ok=[f"ok {len(rows)} changed files since {b[:7]}: no protected path, result stamps fresh and clean"
                       + (", inside allowed_paths" if allowed else "")])
 
 

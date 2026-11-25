@@ -1,4 +1,4 @@
-# Installs the pinned dependencies and runs the test suite on Ubuntu and Windows, Python 3.11.
+# Installs the pinned dependencies and runs the test suite on Ubuntu and Windows, Python 3.11 (the only supported version, see pyproject.toml).
 # Status: NOT RUN until the branch is pushed and a workflow result is seen (see README).
 name: tests
 
@@ -29,8 +29,18 @@ jobs:
       - name: Install pinned dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.lock
+          python -m pip install -r requirements.lock -r requirements-ui.lock
       - name: Test suite
         run: python -m pytest -q
       - name: Number integrity
         run: python -m shahid.check_numbers
+      - name: Table integrity
+        run: python -m shahid.check_tables
+      - name: Demo smoke run
+        run: python -m shahid.demo
+      - name: Baseline verification contract
+        shell: bash
+        run: |
+          # the contract diffs against phase2; when only another branch was pushed, fall back to HEAD
+          git rev-parse -q --verify origin/phase2 >/dev/null || git rev-parse -q --verify phase2 >/dev/null || git branch phase2 HEAD
+          bash scripts/verify/run_all.sh baseline
