@@ -36,15 +36,43 @@ def val(cfg, key):
     raise KeyError(key)
 
 
-def money(amount_expr, value):
-    """A cost cell: the number when every input is known, otherwise the formula."""
-    return {"tnd": None if value is None else round(value, 2), "formula": amount_expr}
+def rng(cfg, key):
+    """(low, high) for an entry: a plain value gives (v, v); a null value with a range gives the range;
+    a null value without a range gives None (no public source: the formula is printed instead)."""
+    for sect in cfg.values():
+        if key in sect:
+            e = sect[key]
+            if e["value"] is not None:
+                return (e["value"], e["value"])
+            r = e.get("range")
+            return None if not r else (r[0], r[1])
+    raise KeyError(key)
+
+
+def combine(cfg, keys, fn):
+    """Low and high case of fn(*inputs); every input is monotone increasing, so low uses all lows.
+    None when any input has neither a value nor a range."""
+    rs = [rng(cfg, k) for k in keys]
+    if any(r is None for r in rs):
+        return None
+    return fn(*[r[0] for r in rs]), fn(*[r[1] for r in rs])
+
+
+def money(amount_expr, value, span=None):
+    """A cost cell: the number when every input is known; a low-high case when an input is a range
+    (never a single invented number); otherwise the formula only."""
+    cell = {"tnd": None if value is None else round(value, 2), "formula": amount_expr}
+    if value is None and span is not None:
+        cell["tnd_low"], cell["tnd_high"] = round(span[0], 2), round(span[1], 2)
+    return cell
 
 
 def workload(cfg, gate):
     days, minutes, n_sub = val(cfg, "days_per_year"), val(cfg, "review_minutes_per_item"), \
         val(cfg, "pilot_district_substations")
     rate = val(cfg, "operator_hourly_cost")
+    rates = {"low_legal_minimum": rate, "mid": val(cfg, "operator_hourly_cost_mid"),
+             "high": val(cfg, "operator_hourly_cost_high")}
     out = {}
     for grid in GRIDS:
         for scen in SCENARIOS:
@@ -61,7 +89,9 @@ def workload(cfg, gate):
                         "hours_per_district_year": h_dist,
                         "hours_per_district_day": h_dist / days,
                         "district_cost": money("hours_per_district_year x operator_hourly_cost",
-                                               None if rate is None else h_dist * rate)}
+                                               None if rate is None else h_dist * rate),
+                        "district_cost_three_rates": {
+                            k: round(h_dist * v, 2) for k, v in rates.items()}}
                 out[f"{grid}/{scen}/{pol}"] = row
     return out
 
@@ -116,31 +146,66 @@ def storage(cfg):
             "hosting_cost": money("hosting_monthly x 12", None)}
 
 
+def truck_roll(cfg):
+    """Cost of one crew visit: labour at the three hourly rates plus diesel. Crew, hours and distance are
+    DESIGN CHOICES (not observed), so this is an ESTIMATE range, far below US utility figures."""
+    g = lambda k: val(cfg, k)
+    fuel = g("truck_roll_km") * g("truck_roll_litres_per_100km") / 100 * g("diesel_pump_price")
+    lab = lambda r: g("truck_roll_crew") * g("truck_roll_hours") * r
+    cases = {"low_legal_minimum": g("operator_hourly_cost"), "mid": g("operator_hourly_cost_mid"),
+             "high": g("operator_hourly_cost_high")}
+    return {"status": "ESTIMATE", "fuel_tnd": round(fuel, 2),
+            "formula": "crew x hours x hourly_cost + km x litres_per_100km / 100 x diesel_pump_price",
+            "tnd_by_rate": {k: round(lab(r) + fuel, 2) for k, r in cases.items()}}
+
+
 def costs(cfg):
     g = lambda k: val(cfg, k)
     n = g("pilot_district_substations")
-    share, unit, inst = g("share_substations_without_lv_meter"), g("transformer_lv_meter_unit"), \
-        g("transformer_lv_meter_install")
-    meters = None if None in (share, unit, inst) else n * share * (unit + inst)
-    integ = None if None in (g("integration_person_days"), g("engineer_day_rate")) else \
-        g("integration_person_days") * g("engineer_day_rate")
-    train = None if None in (g("pilot_operators"), g("operator_training_per_person")) else \
-        g("pilot_operators") * g("operator_training_per_person")
-    host = None if g("hosting_monthly") is None else 12 * g("hosting_monthly")
+    f = lambda keys, fn: combine(cfg, keys, fn)
+    def cell(expr, keys, fn):
+        sp = f(keys, fn)
+        v = None if sp is None or any(cfg_null(cfg, k) for k in keys) else sp[0]
+        return money(expr, v, sp if v is None else None)
     one_off = {
-        "transformer_lv_meters": money("substations x share_without_lv_meter x (meter_unit + install)", meters),
-        "integration": money("integration_person_days x engineer_day_rate", integ),
-        "operator_training": money("pilot_operators x operator_training_per_person", train)}
+        "transformer_lv_meters": cell("substations x share_without_lv_meter x (meter_unit + install)",
+                                      ["share_substations_without_lv_meter", "transformer_lv_meter_unit",
+                                       "transformer_lv_meter_install"], lambda sh, u, i: n * sh * (u + i)),
+        "integration": cell("integration_person_days x engineer_day_rate",
+                            ["integration_person_days", "engineer_day_rate"], lambda d, r: d * r),
+        "operator_training": cell("pilot_operators x operator_training_per_person",
+                                  ["pilot_operators", "operator_training_per_person"], lambda o, t: o * t)}
     recurring = {
         "operator_review_time": money("hours_per_district_year x operator_hourly_cost (main recurring cost; "
-                                      "hours in workload)", None),
-        "hosting": money("12 x hosting_monthly", host),
-        "storage": money("GB stored x 12 x storage_per_gb_month (size in storage)", None),
+                                      "hours and three-rate cost in workload)", None),
+        "hosting": cell("12 x hosting_monthly", ["hosting_monthly"], lambda h: 12 * h),
+        "storage": cell("GB stored x 12 x storage_per_gb_month (size in storage)", ["storage_per_gb_month"],
+                        lambda p: 0 * p),
         "recalibration_review": money("(days_per_year / recalibration_interval_days) x review person-days x "
-                                      "engineer_day_rate", None),
+                                      "engineer_day_rate (review person-days: ask STEG)", None),
         "operator_refresher_training": money("pilot_operators x operator_training_per_person x refresher share", None)}
+    brief = {  # the labels of the brief's bonus line; unknown parts stay formulas ("ask STEG")
+        "budget": {"formula": "deployment + solution implementation + production (first year)",
+                   "tnd": None, "note": "not a single number: meter unit price and training price are unknown (ask STEG)"},
+        "solution_implementation": {"formula": "integration + historical replay and calibration (Phase A)",
+                                    **one_off["integration"]},
+        "production": {"formula": "hosting + storage + operator review time (workload, three rates)",
+                       "hosting_tnd_per_year": recurring["hosting"],
+                       "operator_review_time": "see workload.*.district_cost_three_rates"},
+        "continuous_training": {"formula": "recalibration review + operator refresher training",
+                                "recalibration_review": recurring["recalibration_review"],
+                                "refresher": recurring["operator_refresher_training"]},
+        "integration": one_off["integration"],
+        "deployment_cost": {"formula": "transformer LV meters (with installation) + operator training",
+                            "meters": one_off["transformer_lv_meters"], "training": one_off["operator_training"]}}
     return {"currency": "TND", "usd_rate_tnd_per_usd": g("bct_tnd_per_usd"),
-            "usd_lines": "none: no cost has a USD source", "one_off": one_off, "recurring_per_year": recurring}
+            "usd_lines": "none: no cost has a USD source", "one_off": one_off, "recurring_per_year": recurring,
+            "brief_cost_table": brief, "truck_roll": truck_roll(cfg),
+            "meter_reference_low_tnd": g("meter_reference_low_tnd")}
+
+
+def cfg_null(cfg, key):
+    return rng(cfg, key) is not None and val(cfg, key) is None
 
 
 def compute_block(cfg):

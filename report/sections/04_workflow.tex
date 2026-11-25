@@ -1,0 +1,35 @@
+\section{Complete Workflow}\label{sec:workflow}
+The workflow runs from meter readings to a recorded human decision. Each stage names what it reads and writes.
+
+\begin{enumerate}
+\item \textbf{Ingest.} Customer readings with their arrival times, the transformer series and the context files
+(which meters share a line section or a concentrator).
+\item \textbf{Group.} Silent meters at the same onset become one silent group.
+\item \textbf{Score.} Expected energy, residual, two likelihoods, posterior (Section~\ref{sec:method}).
+\item \textbf{Decide.} OUTAGE, COMMUNICATION FAILURE, or UNCERTAIN with a stated reason.
+\item \textbf{Escalate.} The authority table decides who acts (Section~\ref{sec:escalation}). Only a provisional,
+non-dispatching action can be automatic.
+\item \textbf{Explain.} A template is filled from the verdict record (Section~\ref{sec:explain}).
+\item \textbf{Record.} The decision record goes into an append-only, hash-chained log. Operator actions go into a
+second chain.
+\item \textbf{Review.} The operator console shows three queues that are never merged, an evidence card per item,
+the network map and trust devices (Fig.~\ref{fig:console}). It replays stored simulated days through the frozen
+pipeline. It is a preview, not a deployed system, and no operator has used it.
+\item \textbf{Share.} Only fitted parameters or anonymous signatures leave a site (Section~\ref{sec:collective}).
+\end{enumerate}
+\todo{T09 numbers pass: a workflow diagram drawn from the code, with the T01 guard and re-check in place}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{console_situation.png}
+\caption{Operator console, situation view (SIMULATED replay; anonymous build).}\label{fig:console}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pack_5_example_day.png}
+\caption{One simulated day through the pipeline (SIMULATED replay of a showcase day).}\label{fig:day}
+\end{figure}
+
+\textbf{Detector version 2.} A registered alternative (\texttt{shahid/detect\_v2.py}) was evaluated once and not
+adopted. It missed more mid-interval outages than version 1: 0.2568 against 0.1174 (P2C-05).

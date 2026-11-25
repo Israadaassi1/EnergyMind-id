@@ -1,0 +1,12 @@
+\begin{abstract}
+When smart meters go silent, a utility must decide whether the customers lost power or only their data.
+The first needs a repair crew. The second needs a data fix. SHAHID decides this from the energy balance at the
+low-voltage side of the distribution transformer: a meter there still sees the energy of customers whose
+data stopped, and no longer sees the energy of customers who lost power. The method is a fitted
+statistical test with a rule to abstain, not a trained classifier. It never dispatches a crew and never
+disconnects a customer. Every result in this report is SIMULATED on SimBench grids; there is no utility data.
+On two grids that no earlier work had used, the frozen Phase 1 detector kept the false-outage rate at 0.0 and
+the missed-outage rate at 0.0093 or lower, deciding 0.6705 and 0.5265 of the events. This report gives the
+complete workflow, the escalation logic, the collective-defense design, and what changed since Phase 1.
+Sections that wait for the final Phase 2 results are marked in red.
+\end{abstract}
