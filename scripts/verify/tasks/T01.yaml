@@ -1,0 +1,29 @@
+id: T01
+title: "POLICY v1.1: F30 guard and feeder gate at escalation, executable 8 h re-check, operator load (protocol 11)"
+protocol: docs/process/protocols/11_policy_v1_1.md
+# Order-checked by V4. Protocol 11 itself states which measurements are development-only (stored records,
+# incl. the spent grids rural2 and semiurb4) and which are "partly new" (scenario-1 variants).
+kind: confirmatory
+results: [results/p11]
+determinism:
+  cmd: $PY -m shahid.p11_policy
+  outputs: [results/p11/policy_eval.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_policy.py
+  - >-
+    $PY -c "import json; d=json.load(open('results/p11/policy_eval.json')); fam=d['families'];
+    keys=['real_outages_closed_automatically','human_items_per_transformer_day','false_outage_rate','missed_outage_rate'];
+    assert fam and all(k in v for v in fam.values() for k in keys), 'missing per-family keys';
+    assert all(v['real_outages_closed_automatically']==0 for v in fam.values()), 'a real outage closed automatically'"
+  - test -s docs/process/ledger_pending/T01.md
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json
+allowed_paths:
+  - shahid/policy.py
+  - shahid/p11_policy.py
+  - shahid/explain.py
+  - tests/test_policy.py
+  - results/p11/*
+  - configs/policy_v1_1.yaml
+  - docs/policy_v1_1.md
+  - docs/process/protocols/11_policy_v1_1.md
+  - docs/process/ledger_pending/T01.md

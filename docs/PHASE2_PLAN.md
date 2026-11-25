@@ -2,7 +2,9 @@
 
 Written for: the team lead, who approves gate G1, and for every worker and later session.
 Date: Wed 25 Nov 2026 (Africa/Tunis). Basis: `docs/PHASE2_STATUS.md` (G0, approved 24 Nov).
-Status: **proposed, awaiting G1 approval.** No task is dispatched before approval.
+Status: **approved at G1 on Wed 25 Nov 2026** (D1-D5 as recommended; D6, D7 open; D8 proposed).
+Changes made after approval are listed in section 8. Every SHAHID result this plan refers to is
+SIMULATED on SimBench networks.
 
 This plan supersedes the schedule of `docs/phase2/06_ROADMAP.md` (15 Nov), whose week-1 items were never
 started, and keeps its feature IDs (F-01 to F-13) so the two documents can be read together.
@@ -173,3 +175,14 @@ into G3. A one-day slip in T01 consumes the slack of the whole path.
 | D5 | Allow one push of `phase2` to origin when CI must run (about G4), and the final tag at G6 | yes, each push confirmed by you at the time |
 | D6 | Text-to-speech or human voice-over | your call |
 | D7 | Video length and file limits, once the organisers answer | needed by Thu 3 Dec |
+| D8 | Publish the judge-facing repository as a clean export: a new repository, one commit, built from a whitelist; this repository stays private (`docs/phase2/` is in the history of every branch) | yes; T03 prepares a dry-run list now, nothing is created before you decide; needed by G6 |
+
+## 8. Changes after G1 approval
+
+| Date | Change | Why |
+|---|---|---|
+| 25 Nov | The root move was done by the orchestrator in its own worktree (`p2/T03-move`), merged as `534e16a` | it touches nearly every shared file, and every other worktree branches after it |
+| 25 Nov | T08: `configs/business.yaml` has 9 null cost values, not 38 | the earlier count included null currencies and sources |
+| 25 Nov | T05: Sonnet drafts protocol 14 and the orchestrator reviews it before any code or run | T01 holds the only Opus slot |
+| 25 Nov | T01, T03, T05 and T08 briefs gained design notes from an internal review (`docs/process/briefs/`) | a second F30 case on held-out data, a re-check trap, dead escalation conditions, cost-table labels |
+| 25 Nov | Protocol 00 gained a dated disclosure about rural1-type networks | required by its section 5 before any rural1 run |

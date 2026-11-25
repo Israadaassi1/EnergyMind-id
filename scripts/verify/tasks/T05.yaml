@@ -1,0 +1,22 @@
+id: T05
+title: "TABLES: results table with held-out columns and seed spread, ablations, calibration, latency (protocol 14)"
+protocol: docs/process/protocols/14_tables.md
+# Order-checked by V4. Protocol 14 is post-hoc and descriptive: no selection, no new thresholds.
+kind: confirmatory
+results: [results/p14]
+determinism:
+  cmd: $PY -m shahid.p14_tables
+  outputs: [results/p14/results_table.json, results/p14/ablation.json, results/p14/calibration.json, results/p14/latency.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_p14_tables.py
+  - test -s docs/process/ledger_pending/T05.md
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json
+allowed_paths:
+  - shahid/p14_tables.py
+  - shahid/figures.py
+  - shahid/cp10.py
+  - tests/test_p14_tables.py
+  - results/p14/*
+  - docs/figures/p14_*
+  - docs/process/protocols/14_tables.md
+  - docs/process/ledger_pending/T05.md

@@ -43,3 +43,52 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 3. Ask the team lead the still-open questions: original git history (Q2), Phase 1 judge feedback (Q3),
    team roster and people-study participants (Q4), STEG (Q6), submission limits (Q8), repository access and
    the move to the git root (Q9), voice-over (Q10).
+
+## Wed 25 Nov 2026: G1 approved, root move, Wave 1 dispatch
+
+**Decisions**
+- **G1 approved.** The team lead answered the G1 recap with "Let's start". Read as: D1 (plan, waves,
+  cuts) approved; D2 (root move), D3 (restamp, with its caveat) and D4 (F30 guard at escalation, v1
+  frozen) approved as recommended; D5 approved as recommended, so each push is still confirmed by the
+  team lead at the time. D6 (voice-over) and D7 (video limits) stay open; they are needed by Thu 3 Dec.
+- **Root move done by the orchestrator, not by the T03 worker.** It touches nearly every shared file
+  (CLAUDE.md, `.claude/`, the verify scripts), and every other worktree had to branch after it. Done in a
+  separate worktree (`p2/T03-move`), so no ignored file could leak in. A single rename commit: 587
+  renames, no content change except the three merged root files and the path fixes it needs:
+  - `scripts/verify/v4_protocol_order.py` now follows renames. Without that, every existing protocol's
+    first commit would have become the move, and the restamp (T04) would have failed V4.
+  - `scripts/verify/common.sh` no longer falls back to the old folder name.
+  - The Stop hook, the settings deny paths, the agents and CLAUDE.md use the root layout.
+  - The machine-specific `SHAHID_PY` moved from the tracked settings to `.claude/settings.local.json`.
+- **Plan corrections found while writing the briefs:**
+  - `configs/business.yaml` has 9 null cost values, not 38: the plan counted every null field,
+    including currencies and sources.
+  - T05's protocol is drafted by Sonnet and reviewed by the orchestrator, instead of written by Opus,
+    because T01 holds the only Opus slot. T05 therefore runs in two steps: protocol, review, then code
+    and runs.
+- **Compute rule for parallel workers.** `SHAHID_WORKERS=2` per worker run. No worker runs the full
+  pytest suite. Any run over 15 minutes waits for a slot the orchestrator schedules. Full `run_all.sh`
+  runs happen only in the Haiku verifier pass, one at a time.
+- **The team's internal 23 Nov jury review was found and read.** It sits in the main checkout's excluded
+  `reports/`, kept out of git on purpose; it is not cited or copied here. Changes it caused:
+  - T01's brief gained:
+    - a second F30 case: held-out urban6 episode 175;
+    - the guard shape and its price under a biased witness;
+    - the disclosure sentence for protocol 11;
+    - the dead `min_probability` conditions;
+    - a content-based backlog re-check, instead of the energy-based one, which would confirm many
+      outages as comms;
+    - two new safety numbers: time-to-human for misrouted outages, and the share of 1-2-meter outages
+      that reach a person within one hour.
+  - T05 gained exact Poisson intervals and a precision curve in lambda.
+  - T08 gained the brief's six cost labels, three labour rates and press figures to re-verify.
+  - T03 gained small doc fixes and a dry-run whitelist export.
+- **Proposed new decision D8:** publish the judge-facing repository from a clean export: a new repository,
+  one commit, built from a whitelist. `docs/phase2/` (organiser contact details, internal weakness
+  lists) is in the history of every branch, so pushing this repository would expose it. Needed by G6.
+- **Congress dates conflict:** the roadmap says 21-23 Dec; the official site is reported to say
+  14-16 Dec. The rehearsal window of 9-13 Dec holds in both cases; the team lead should confirm with the
+  organisers (Q8).
+- **Briefs and manifests are committed** (`docs/process/briefs/`, `scripts/verify/tasks/`) before the
+  workers branch, so a later session can re-dispatch from the repo, and no worker can weaken its own
+  contract: at merge, the orchestrator checks that the manifest is unchanged on the task branch.

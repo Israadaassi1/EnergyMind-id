@@ -51,3 +51,19 @@ SimBench German benchmark grids; nothing is Tunisian data or field validation.
 ## 5. Deviations
 Any change after registration is committed as a dated addendum to the protocol concerned, before the
 run it affects, and says whether development or confirmatory data had been seen.
+
+## Addendum, 25 Nov 2026: disclosure about rural1-type networks (no run affected yet)
+Recorded under section 5 before any run on `1-LV-rural1--0-sw`. During an internal review on 23 Nov
+2026, a researcher working for the team timed AC power flows on SimBench's combined MV+LV grids:
+- solved three AC power-flow snapshots of `1-MVLV-semiurb-all-0-sw`, which contains six rural1-type LV
+  subnets (`LV1.2xx`);
+- loaded `1-MVLV-rural-all-0-sw` and `1-MVLV-comm-all-0-sw`, which also contain rural1-type subnets,
+  for structure counts only.
+
+No detector was run, no metric was computed, no outcome was seen, and no data was saved. The code
+`1-LV-rural1--*` itself was never loaded. Whether those subnets carry the same load-profile assignment as
+the standalone grid was not checked. No development or confirmatory outcome on any rural1-type network
+has been seen. Any future work on combined grids uses only `1-MVLV-urban-all-0-sw`, the one combined
+grid with no rural1-type LV network. The rule of section 2 stands: rural1 (13 loads) is too small to
+confirm error rates. If it is ever used, it is used once, under a protocol registered first, as a
+small-network envelope (coverage and abstention only).

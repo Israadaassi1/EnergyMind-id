@@ -1,0 +1,27 @@
+id: T08
+title: "GOVERNANCE+BUSINESS: H0-H6/HU action catalogue and sourced cost lines (catalogue part, wave 1)"
+kind: none
+results: []
+determinism:
+  cmd: $PY -m shahid.business_model
+  outputs: [results/business/business.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_business.py
+  - >-
+    $PY -c "import re; s=open('docs/ACTION_CATALOGUE.md',encoding='utf8').read();
+    miss=[h for h in ['H0','H1','H2','H3','H4','H5','H6','HU'] if not re.search(r'\|\s*'+h+r'\b', s)];
+    assert not miss, miss"
+  - >-
+    $PY -c "import yaml; c=yaml.safe_load(open('configs/business.yaml',encoding='utf8'));
+    bad=[k for sec in c.values() if isinstance(sec,dict) for k,v in sec.items() if isinstance(v,dict) and 'value' in v and v['value'] is None and not v.get('range')];
+    assert not bad, bad"
+  - test -s docs/process/ledger_pending/T08.md
+allowed_paths:
+  - docs/ACTION_CATALOGUE.md
+  - docs/BUSINESS_CASE.md
+  - docs/process/business_sources.md
+  - configs/business.yaml
+  - shahid/business_model.py
+  - tests/test_business.py
+  - results/business/*
+  - docs/process/ledger_pending/T08.md

@@ -1,0 +1,46 @@
+id: T03
+title: "JUDGE-REPO: root CI, UI lock, pyproject, models/, lost history, verify_repro side effect, README quickstart"
+kind: none
+results: []
+dod:
+  - grep -q "requires-python" pyproject.toml
+  - grep -qi "^streamlit==" requirements-ui.lock && grep -qi "^altair==" requirements-ui.lock
+  - $PY -m shahid.models verify
+  - test -s docs/process/LOST_HISTORY.md
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - >-
+    $PY -c "import yaml; s=open('.github/workflows/tests.yml',encoding='utf8').read(); yaml.safe_load(s);
+    miss=[k for k in ['pytest','shahid.check_numbers','shahid.check_tables','shahid.demo','run_all.sh baseline'] if k not in s];
+    assert not miss, miss"
+  - $PY -m shahid.verify_repro --compare-only >/dev/null && git diff --quiet -- results && $PY -m pytest -q -p no:cacheprovider tests/test_numbers.py
+  - test -s docs/process/ledger_pending/T03.md
+allowed_paths:
+  - .github/*
+  - .gitignore
+  - pyproject.toml
+  - requirements*.txt
+  - requirements*.lock
+  - models/*
+  - shahid/models.py
+  - shahid/verify_repro.py
+  - shahid/check_numbers.py
+  - shahid/commits.py
+  - shahid/stamp.py
+  - shahid/diag_export.py
+  - shahid/records.py
+  - tests/*
+  - README.md
+  - docs/README.md
+  - docs/REPRODUCE.md
+  - docs/REUSE.md
+  - LICENSE*
+  - LICENSES/*
+  - REUSE.toml
+  - scripts/check_quickstart.sh
+  - scripts/export_submission.sh
+  - results/diagnostics/*
+  - results/records/verify.json
+  - results/repro_check.json
+  - docs/process/LOST_HISTORY.md
+  - docs/process/ledger_pending/T03.md
