@@ -73,6 +73,10 @@ commit "dataset touched"; run_check "V3 dataset touched" 1 v3_hygiene.sh baselin
 fresh v3c; printf 'id: st-v3c\nallowed_paths: ["scripts/verify/*", "docs/*"]\n' | manifest st-v3c
 printf '# selftest\n' >> shahid/__init__.py
 commit "outside allowed paths"; run_check "V3 outside allowed_paths" 1 v3_hygiene.sh st-v3c shahid/__init__.py
+fresh v3d; "$PY" -c "
+import json; p = 'results/cp1_diversity.json'; d = json.load(open(p))
+d['stamp']['date'] = '2099-01-01T00:00:00'; d['stamp']['commit'] = 'abc1234-dirty'; json.dump(d, open(p, 'w', newline=chr(10)), indent=1)"
+commit "dirty stamp"; run_check "V3 dirty stamp" 1 v3_hygiene.sh baseline abc1234-dirty
 
 # V4: result committed before its protocol (and the correct order as a positive control)
 v4_manifest() { printf 'id: st-v4\nkind: confirmatory\nprotocol: docs/process/protocols/99_selftest.md\nresults: [results/selftest_v4.json]\n' | manifest st-v4; }
