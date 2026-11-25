@@ -36,14 +36,12 @@ is deliberately small.
 | `events` | object[] (optional, PROPOSED) | `{cause: "OUTAGE" or "COMMS", lead: int, size_class: "1-2", "3-9" or "10+", confirmed: bool}` |
 | `sig` | string | hex hash of the canonical JSON (integrity, not authenticity) |
 
-Example (SIMULATED values copied from the frozen fit):
+Example (SIMULATED, illustrative placeholders in angle brackets stand for fitted floats):
 ```json
-{"schema":"shahid-bulletin/1","node":"n-7f3a","epoch":1,"n_days":28,"n_groups":1121,
- "rho_by_lead":[0.939,0.881,0.825,0.761,0.698,0.671],
- "sigma_mult_by_lead":[0.625,0.786,0.918,0.984,1.005,1.088],
- "rho1_by_lead":[0.842,0.700,0.632,0.581,0.548,0.475],
- "sigma1_mult_by_lead":[0.587,0.732,0.786,0.813,0.814,0.845],
- "gap_acf1":0.352,"events":[],"sig":"<sha256 of the fields above>"}
+{"schema":"shahid-bulletin/1","node":"n-7f3a","epoch":1,"n_days":28,"n_groups":<int>,
+ "rho_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],"sigma_mult_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],
+ "rho1_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],"sigma1_mult_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],
+ "gap_acf1":<f>,"events":[],"sig":"<sha256 of the fields above>"}
 ```
 
 ## 3. Aggregation and distrust
