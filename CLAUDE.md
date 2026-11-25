@@ -2,11 +2,11 @@
 
 SHAHID (IEEE TSYP14 EnergyMind Tunisia) decides whether silent smart meters lost power or only their data,
 using the transformer meter as a physical witness. Phase 1 was submitted 15 Oct 2026 and placed 2nd; it is
-frozen. Phase 2 is due **Sat 12 Dec 2026** (upload by a human). Code lives one folder down, in
-`shahid-tsyp14-main/` (PROJ below). Everything is SIMULATED on SimBench; there is no utility data.
+frozen. Phase 2 is due **Sat 12 Dec 2026** (upload by a human). The project sits at the git root (PROJ
+below; moved from `shahid-tsyp14-main/` on 25 Nov). Everything is SIMULATED on SimBench; no utility data.
 
 ## Resume procedure (do this first, every session)
-1. Read `shahid-tsyp14-main/docs/PHASE2_STATUS.md` (current truth), `docs/PHASE2_PLAN.md` (tasks, waves,
+1. Read `docs/PHASE2_STATUS.md` (current truth), `docs/PHASE2_PLAN.md` (tasks, waves,
    cuts), `docs/process/SESSION_LOG.md` (dated decisions, next actions) and the tail of
    `docs/process/verification_log.jsonl` (every Haiku report).
 2. `git -C . status`, `git worktree list`, `git log --oneline -10 phase2`.
@@ -46,6 +46,8 @@ $SHAHID_PY -m streamlit run ui/app.py --server.headless true --server.address lo
 bash scripts/verify/run_all.sh <task-id>     # the Haiku contract JSON (V1-V10)
 bash scripts/verify/selftest.sh              # proves every check catches a deliberate break
 ```
+A worktree has no `.venv`: `scripts/verify/` finds the main checkout's on its own; for direct commands use
+`SHAHID_PY="$(git rev-parse --path-format=absolute --git-common-dir)/../.venv/Scripts/python.exe"`.
 Never set SHAHID_WORKERS above 4 (12 ran out of memory on 32 GB). The long reproduce check takes well over
 an hour on this machine: run it in the background with a 2 h timeout, and nothing else heavy alongside.
 

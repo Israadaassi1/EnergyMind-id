@@ -18,7 +18,7 @@ resolve_py() {
   common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
   prefix="$(git rev-parse --show-prefix 2>/dev/null)"
   if [ -n "$common" ]; then
-    main="$(dirname "$common")/${prefix:-shahid-tsyp14-main/}"
+    main="$(dirname "$common")/$prefix"
     for c in "$main.venv/Scripts/python.exe" "$main.venv/bin/python"; do
       [ -x "$c" ] && { echo "$c"; return; }
     done

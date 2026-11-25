@@ -38,14 +38,14 @@
       "Bash(git update-ref -d*)",
       "Bash(rm -rf*)",
       "Bash(rm -fr*)",
-      "Edit(shahid-tsyp14-main/results/**/*.json)",
-      "Edit(shahid-tsyp14-main/results/**/*.jsonl)",
-      "Edit(shahid-tsyp14-main/results/**/*.parquet)",
-      "Edit(shahid-tsyp14-main/results/**/*.csv)",
-      "Edit(shahid-tsyp14-main/results/**/*.png)",
-      "Edit(shahid-tsyp14-main/dataset/**)",
-      "Edit(shahid-tsyp14-main/proposal/**)",
-      "Edit(shahid-tsyp14-main/SHAHID_Phase1_Proposal.pdf)",
+      "Edit(results/**/*.json)",
+      "Edit(results/**/*.jsonl)",
+      "Edit(results/**/*.parquet)",
+      "Edit(results/**/*.csv)",
+      "Edit(results/**/*.png)",
+      "Edit(dataset/**)",
+      "Edit(proposal/**)",
+      "Edit(SHAHID_Phase1_Proposal.pdf)",
       "Bash(git clean*)",
       "Bash(gh pr create*)",
       "Bash(gh pr merge*)",
@@ -71,8 +71,7 @@
   },
   "env": {
     "PYTHONIOENCODING": "utf8",
-    "SHAHID_WORKERS": "4",
-    "SHAHID_PY": "C:/Study/shahid-tsyp14-main/shahid-tsyp14-main/.venv/Scripts/python.exe"
+    "SHAHID_WORKERS": "4"
   },
   "hooks": {
     "Stop": [
