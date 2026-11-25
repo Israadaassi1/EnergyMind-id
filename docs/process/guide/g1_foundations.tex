@@ -1,0 +1,198 @@
+\section{How to read this guide}
+
+This guide explains SHAHID's Phase 2 from the ground up. It assumes you know nothing about the project,
+the electricity network or the methods, and it builds every idea before using it. Read it front to back
+once; after that, use the contents page to jump to the part you need.
+
+\textbf{Conventions used everywhere.}
+\begin{itemize}
+\item \textbf{\textsc{simulated}.} Every result in SHAHID comes from simulated networks (Section~\ref{sec:sim}).
+  None comes from a utility. Whenever a number appears, it is a simulated number.
+\item \textbf{Ledger identifiers} such as \texttt{P2C-01} or \texttt{P11-09} name a row of the claims ledger
+  (\file{docs/CLAIMS_LEDGER.md}). Each row says which result file and which command produced the number.
+  If a number in this guide has a ledger identifier next to it, you can trace it to its source.
+\item \textbf{Commit hashes} such as \texttt{1d6f7b9} name a precise state of the code in git.
+\item \textbf{``Measured''} means a program actually ran and produced the number. \textbf{``Planned''} means it has
+  not been built or run yet. \textbf{``On branch''} means it was measured but not yet merged into the
+  integration branch \texttt{phase2}, so it has not passed its final review.
+\end{itemize}
+
+\keyidea{The repository is the source of truth; this guide is a map of it. Three files keep it current:
+docs/PHASE2\_PLAN.md (the plan and every change to it), docs/process/SESSION\_LOG.md (dated decisions) and
+docs/process/verification\_log.jsonl (every verification result).}
+
+% -------------------------------------------------------------------------------------------------
+\section{The problem SHAHID solves, in plain words}
+
+\subsection{Smart meters and what ``silence'' means}
+A \textbf{smart meter} measures a home's electricity use and sends a reading every 15 minutes (one
+\emph{interval}) to the utility. In Tunisia the utility is STEG. The readings travel over a communication
+path, often power-line communication or radio, to a \textbf{data concentrator}, and from there to the
+utility's central system. This whole chain is called \textbf{AMI} (advanced metering infrastructure).
+
+Sometimes the readings of a group of meters stop arriving. The meters go \textbf{silent}. There are two
+very different reasons this can happen:
+\begin{enumerate}
+\item \textbf{An outage.} The homes lost power. The meters, unpowered, cannot send anything. A repair crew
+  may be needed, and customers are without electricity until it comes back.
+\item \textbf{A communication failure.} The homes still have power, but the readings did not get through:
+  a concentrator failed, a radio link dropped, a modem crashed. Nobody is without power. Sending a crew
+  would waste time and money.
+\end{enumerate}
+From the meters' data alone, the two cases look the same: no data. That is the core difficulty. Today
+utilities handle it with pings, timers and customer calls.
+
+\subsection{The witness: the transformer meter}
+Homes are fed by a \textbf{distribution transformer} (an MV/LV substation). It steps medium voltage (MV)
+down to the low voltage (LV) that homes use. If an energy meter sits on the transformer's low-voltage
+side, it measures the total energy flowing to all the homes behind it.
+
+SHAHID's idea: when some customer meters go silent, the transformer meter is a \textbf{physical witness}.
+\begin{itemize}
+\item If the silent homes lost power, the transformer delivers \emph{less} energy: the missing part matches
+  roughly nothing for those homes.
+\item If only the data was lost, the transformer still delivers the energy those homes use: the
+  transformer total minus the reporting meters leaves an amount that matches what the silent homes
+  normally consume.
+\end{itemize}
+
+\keyidea{SHAHID decides between ``outage'' and ``communication failure'' by asking the transformer's energy
+balance which story the physics supports, and it abstains when the physics cannot tell.}
+
+\warning{SHAHID needs an energy meter at each transformer, read independently of the customer meters.
+No public source confirms that every STEG substation has one. This prerequisite is the method's most
+important real-world limitation (Section~\ref{sec:limits}).}
+
+\subsection{Why the decision matters}
+A wrong ``outage'' verdict sends a crew for nothing. A wrong ``communication failure'' verdict leaves real
+customers without power while the system calls it a data problem. The second error is the dangerous one.
+This is why SHAHID never acts alone on outages: a person decides any crew dispatch.
+
+% -------------------------------------------------------------------------------------------------
+\section{How SHAHID decides}
+
+\subsection{The two quantities: M and R}
+When a group of meters goes silent at the same time (a \textbf{silent group}), SHAHID computes two energies
+over the same time window:
+\begin{itemize}
+\item \textbf{M, the expected energy.} How much energy the silent homes would normally use in this window,
+  predicted from each meter's own history at the same time slot. If the data were only lost, the
+  transformer should still see about M.
+\item \textbf{R, the unexplained energy.} The transformer meter's reading minus the energy of the meters
+  that are still reporting. R is the energy the transformer delivered that nobody's data accounts for.
+\end{itemize}
+Two hypotheses compete:
+\begin{itemize}
+\item \textbf{OUTAGE} predicts R near 0 (the silent homes used nothing).
+\item \textbf{COMMS\_FAILURE} predicts R near M (the silent homes used their normal energy).
+\end{itemize}
+Real readings are noisy, so each hypothesis has a spread: \texttt{sd\_O} around 0 for an outage and
+\texttt{sd\_C} around M for a communication failure. Both spreads were fitted on fault-free simulated days.
+
+\subsection{The likelihood ratio and the posterior}
+For an observed R, SHAHID asks how likely that R is under each hypothesis, using a heavy-tailed
+\textbf{Student-t} distribution with 4 degrees of freedom (heavy tails tolerate occasional big errors). The
+ratio of the two likelihoods, the \textbf{likelihood ratio}, says which story fits better. Combined with a
+neutral prior (0.5 for each cause), it gives a \textbf{posterior probability}, for example ``P(comms) = 0.98''.
+
+\subsection{Abstention}
+SHAHID decides only when the evidence is strong: a cause must reach a posterior of at least 0.97. Between
+0.03 and 0.97 it \textbf{abstains} and returns \textbf{UNCERTAIN}, which sends the case to a person with the
+evidence. Abstaining is a feature: a system that always answers is wrong more often.
+
+There are therefore three verdicts: \textbf{OUTAGE}, \textbf{COMMS\_FAILURE} and \textbf{UNCERTAIN}. The detector
+that does this is \textbf{version 1} (v1), in \file{shahid/detect.py}, with its parameters in
+\file{results/detector_params.json}. It is \textbf{frozen}: its numbers were reported in Phase 1 and must not
+change.
+
+\subsection{Coverage, accuracy and the error rates}
+\begin{itemize}
+\item \textbf{Coverage}: the share of events SHAHID decides (does not abstain on).
+\item \textbf{Accuracy when deciding}: of the decided events, the share decided correctly.
+\item \textbf{False-outage rate}: communication failures wrongly called outages (a needless crew).
+\item \textbf{Missed-outage rate}: real outages not caught as outages (the dangerous error).
+\end{itemize}
+High accuracy with moderate coverage is the design: decide when sure, hand the rest to a person.
+
+\subsection{Finding F30: when both tails point the wrong way}\label{sec:f30}
+Phase 2's review found a structural flaw in version 1, named \textbf{F30}. Because the two spreads differ
+(\texttt{sd\_C} is larger than \texttt{sd\_O}), the Student-t ratio favours COMMS far out in \emph{both} tails. A
+residual R far \emph{below} zero (impossible under either story) therefore becomes a confident communication
+failure. Example measured in Phase 0: with M = 4.65, R = 0 gives OUTAGE, R = $-1$ gives UNCERTAIN and
+R = $-5$ gives COMMS at 0.996. In the shipped demo scenario \texttt{feeder\_outage}, group 7, a 38-meter real
+outage was called COMMS at 0.999 and routed for automatic closing.
+
+\keyidea{F30 is not fixed by changing the frozen detector (that would change Phase 1 numbers). It is fixed
+one step later, in the escalation policy, by a guard that sends ``evidence fits neither cause'' to a person
+(Section~\ref{sec:policy}).}
+
+% -------------------------------------------------------------------------------------------------
+\section{How SHAHID is evaluated}\label{sec:sim}
+
+\subsection{Simulation}
+There is no real outage data with ground truth. SHAHID therefore simulates whole low-voltage networks:
+\begin{itemize}
+\item \textbf{SimBench} provides public benchmark networks (German). Each \emph{grid} is a code such as
+  \texttt{1-LV-semiurb5--0-sw} (semi-urban network number 5), \texttt{1-LV-urban6--0-sw}, \texttt{1-LV-rural2--0-sw},
+  \texttt{1-LV-rural3--0-sw} or \texttt{1-LV-semiurb4--0-sw}.
+\item \textbf{pandapower} runs an AC power flow every interval, so voltages and the transformer reading are
+  physically consistent.
+\item The simulator then injects \textbf{events} (outages and communication failures, with labels kept only
+  on the evaluation side) and \textbf{observation effects} (meter noise, missing readings).
+\end{itemize}
+A \textbf{seed} is the number that fixes the random draws, so every run can be repeated exactly.
+
+\subsection{Grid roles: why some grids must stay untouched}
+Using the same data to design a method and to judge it flatters the method. SHAHID therefore assigns a
+role to each grid:
+\begin{itemize}
+\item \textbf{Development} (semiurb5): used freely to design and tune.
+\item \textbf{Held-out} (urban6): kept apart in Phase 1 and evaluated once.
+\item \textbf{Untouched} (rural3): evaluated once in Phase 1, later reused, so no longer untouched.
+\item \textbf{Never used} (rural2, semiurb4): evaluated once in the Phase 2 confirmatory batch \texttt{P2C-01}. After
+  that run they are \textbf{spent}: they may be reported but never used to choose anything.
+\item \textbf{rural1} has only 13 loads and is declared too small to confirm anything.
+\end{itemize}
+\warning{No usable untouched grid remains. Any method change made in Phase 2 is therefore either
+\emph{development-only}, or checked on \textbf{scenario-1 variants} of examined grids (\texttt{urban6--1-sw},
+\texttt{rural2--1-sw}), labelled ``partly new'', never ``confirmatory''.}
+
+\subsection{Protocols: deciding before looking}
+A \textbf{protocol} is a document, written and committed to git \emph{before} a run, that fixes the question,
+the data, every threshold, the metrics and the decision rules. Git's timestamps prove the order. This is
+called \textbf{pre-registration}. SHAHID's protocols live in \file{docs/process/protocols/}. Changes after
+registration are dated \textbf{addenda}, committed before the run they affect, saying what had been seen.
+
+\subsection{Intervals and small counts}
+\begin{itemize}
+\item A \textbf{Wilson interval} gives a 95\% range for a proportion (for example a detection rate).
+\item An \textbf{exact Poisson interval} gives a range for a rate built from few events (for example 2 false
+  outages in about 5 transformer-years).
+\item \textbf{ECE} (expected calibration error) measures whether ``P = 0.9'' really means right 90\% of the time.
+\end{itemize}
+
+% -------------------------------------------------------------------------------------------------
+\section{The integrity tooling}
+
+SHAHID is built so that every number can be checked by a machine.
+\begin{itemize}
+\item \textbf{Stamps.} Every result file (\file{results/**/*.json}) carries a \texttt{stamp}: the git commit,
+  a hash of the configuration, the command and the date. A stamp ending in \texttt{-dirty} means the code
+  had uncommitted changes, so the commit does not prove what ran; Phase 2's checks now reject new dirty
+  stamps.
+\item \textbf{The claims ledger} (\file{docs/CLAIMS_LEDGER.md}): one row per claim, with the result file, the
+  key, the command, the commit and the config hash.
+\item \textbf{\texttt{python -m shahid.check\_numbers}} checks four levels: (1) every number in the documents
+  matches a ledger row or the allowlist; (2) every number in a ledger row is in its cited result file;
+  (3) rounding follows the rule; (4) every cited commit exists in git.
+\item \textbf{\texttt{python -m shahid.check\_tables}} checks the numeric tables exactly.
+\item \textbf{The allowlist} (\file{docs/number_allowlist.yaml}) lists numbers that are not results (dates,
+  identifiers, parameters), each with a tag.
+\end{itemize}
+
+\warning{The original git history of Phase 1 was lost when the repository was re-initialised on 14 Nov
+2026. Phase 0 found 44 ledger commits and 45 stamp commits that no longer exist (49 distinct hashes).
+They are frozen in \texttt{scripts/verify/level4\_baseline.txt}, so LEVEL 4 passes only for those and fails
+for any new missing commit; on 25 Nov, after some regeneration, 43 and 44 remain. The Phase 1 run order
+(protocol committed before each run) cannot be proven from git: it is ``unproven, not disproven''
+(\texttt{docs/process/LOST\_HISTORY.md}).}

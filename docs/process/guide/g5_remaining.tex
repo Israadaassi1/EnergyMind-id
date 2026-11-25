@@ -1,0 +1,101 @@
+\section{What remains to be built}
+
+\subsection{Work in flight on 25 November evening}
+\begin{itemize}
+\item \textbf{The compute queue} (one heavy job at a time, \texttt{SHAHID\_WORKERS=2}): T01's refill and scenario-1
+  variants (stage C, started at 18:42, estimated 2--4 hours), then T06's variant run.
+\item \textbf{T10 part 1 is done} on its branch: a video environment (2.1 GB, pinned in
+  \file{video/requirements.lock}), the \texttt{cards} step fixed (protocol registrations taken from git by file,
+  no personal names), and the narration rewritten for policy v1.2 with five clearly marked number
+  placeholders. The draft voice-over runs about 6 minutes (it was 4:51), which needs decision D7.
+\item \textbf{T09 part 2a is done} on its branch: the results, governance and reproducibility sections are
+  filled from merged ledger rows; the report builds at 9 pages.
+\item \textbf{T08's final part and T04's scripts are merged} (\texttt{7e5f19a}, \texttt{a9269bf}) after their full
+  checks. T08 also corrected \texttt{BUS-05}: a decision-log entry is now 1875 bytes, not 1603, because log
+  format 2 adds fields.
+\end{itemize}
+
+\subsection{The remaining tasks, in order}
+\begin{longtable}{L{2.2cm} L{8.4cm} L{4.4cm}}
+\toprule
+Step & What & Depends on\\
+\midrule
+\endhead
+T01 stage C & scenario-1 variants \texttt{urban6--1-sw}, \texttt{rural2--1-sw}: the first independent check of
+  v1.2 and \texttt{v1\_2m}; then the refill that makes \texttt{v1\_2m}'s numbers exact & queue\\
+T06 variant & the meter-health monitor on the urban6 variant (H12c: do the development thresholds hold?) &
+  T01 stage C builds that world\\
+Merge T01, T06 & one full check each, ledger rows \texttt{P11-xx} and \texttt{P12-xx} added by the orchestrator & stage C, variant\\
+Escalation table & one orchestrator edit of \file{configs/escalation.yaml}: an H5 rule (human only), the
+  meter-health rules from T06, and a decision on the dead \texttt{min\_probability} conditions & T01, T06, T08 proposals\\
+T02 part B & the console runs \texttt{v1\_2m}: the re-check timer from the silence onset, provisional items shown as
+  provisional, the guard and the small-group watch visible in the item detail & T01 merged\\
+T04 run & the restamp: about 59 commands, 6--9 hours at two workers, overnight; then compare with the
+  pre-restamp values, keep the frozen model files byte-identical, update the ledger's commit column & T01,
+  T06 merged (so the run includes their code)\\
+G3 review & numbers freeze: the gate reviewer reproduces every headline number from a clean clone & all of the above\\
+T09 part 2b & sections for policy v1.2, the meter-health monitor, collective defense and the business case;
+  the ``Changes since Phase 1'' table (including promise 1 not met); the goal-coverage table; a workflow
+  diagram drawn from the code & merges above\\
+T10 part 2 & console capture, scenes reworked for v1.2, the five numbers filled in, the storyboard brought
+  under the number checks, final length per D7, a recorded fallback & T02 part B, G3, D6, D7\\
+T11 & deck, demo script, speaker script, 20 Q\&A answers & G3, T10 fallback\\
+T12 & the explanation study, or its cut stated in the report & at least 8 participants' answers by 2 Dec\\
+G4, G5, G6 & artefacts complete; harsh-judge review and fixes; freeze, tag \texttt{phase2-final}, export (D8),
+  push only with the team lead's approval (D5) & everything\\
+\bottomrule
+\end{longtable}
+
+\subsection{Tasks only a human can do}
+\begin{longtable}{L{8.6cm} L{3.4cm} L{3cm}}
+\toprule
+Task & Owner & By\\
+\midrule
+\endhead
+Search for the original git history (\texttt{cadence-study}, \texttt{tunisia-study}, the lost commits); if found, many
+  ``not regenerable'' rows come back & team lead & as soon as possible\\
+Recruit at least 8 people for the explanation study and collect their answers & team & Wed 2 Dec\\
+Send the STEG letter (\file{docs/phase2/09_STEG_LETTER.md}), if wanted & team lead & as soon as possible\\
+Ask the organisers: video length, file sizes, report page limit, anonymity & team lead & as soon as possible (D7)\\
+Choose the voice-over: text-to-speech or a recorded human voice (D6) & team lead & Thu 3 Dec\\
+Decide the judge-facing repository (D8) & team lead & Thu 10 Dec\\
+Collect membership proof (PES, IES, PES and IES) for the report & team & Mon 7 Dec\\
+Source Tunisian personal-data law (Organic Law 2004-63) for the sharing protocol; the sites were unreachable
+  for the agents & team & before the report freeze\\
+Choose a licence for the report text (the REUSE register leaves it open) & team lead & before G6\\
+Approve each push (CI near G4, the final tag at G6) & team lead & at the time\\
+Rehearse the 5 + 3 minutes at least five times & team & 9--13 Dec\\
+Upload the submission & team lead & Fri 11 Dec (deadline Sat 12 Dec)\\
+Accept the Claude Code workspace-trust dialog once, interactively & team lead & once\\
+Free disk space on C:, or let the old locked venv in \file{shahid-tsyp14-main/} be deleted once VS Code no
+  longer uses it (about 1.2 GB) & team lead & when convenient\\
+\bottomrule
+\end{longtable}
+
+\subsection{The timeline from here}
+\begin{center}
+\begin{tabularx}{\linewidth}{l Y}
+\toprule
+When & What\\
+\midrule
+Wed 25 Nov night & queue: T04 check, T01 stage C, T06 variant\\
+Thu 26 Nov & merges T08, T04, T01, T06; escalation table; T02 part B; T09 part 2b starts; restamp overnight\\
+Fri 27 Nov & restamp compared and merged; remaining merges\\
+Sat 28 Nov & internal numbers freeze; G3 review by the gate reviewer\\
+29 Nov -- 3 Dec & report complete; video part 2; pitch kit; people study; G3 at the latest Thu 3 Dec 20:00\\
+4 -- 8 Dec & polish; G4 on Tue 8 Dec\\
+Wed 9 Dec & G5 harsh-judge review and fixes\\
+Thu 10 Dec & G6 freeze 20:00, tag, export\\
+Fri 11 Dec & upload by a human; Sat 12 Dec deadline; congress 14--16 Dec\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{How to follow progress yourself}
+\begin{itemize}
+\item \texttt{git log --oneline -15 phase2}: what was merged and when.
+\item \file{docs/process/SESSION_LOG.md}: every decision with its reason.
+\item \file{docs/process/verification_log.jsonl}: every verification verdict.
+\item \file{docs/PHASE2_PLAN.md}, section 8: every change to the plan.
+\item \texttt{git worktree list}: which tasks have their own folder right now.
+\end{itemize}
