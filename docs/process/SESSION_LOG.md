@@ -144,3 +144,13 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 2. T01 step 2 report, then stage B in the next slot. T02 part B after T01 merges.
 3. T03 follow-up: models/ completeness, reproduce runtime, REUSE.
 4. Batch the `configs/escalation.yaml` changes (T01 proposals, T08 R6) in one orchestrator edit.
+
+## Wed 25 Nov 2026 (midday): usage limit
+- **The 5-hour usage limit was hit at about 09:00** with four workers, two Haiku verifiers and the
+  orchestrator running; every agent stopped until 12:30. T05's R1 had finished at 08:36: all three
+  grids reproduce the stored verdicts (`equal: true`, clean stamps 5707340), in 25 min instead of the
+  estimated 70-90. Compute then sat idle until 12:49.
+- **Rule from now on:** at most three agents at once (Haiku included). Compute jobs are queued so they
+  do not wait for an agent turn.
+- **Merged in the morning:** T08 (`a75bb94`, ledger BIZ-01 to BIZ-06), T09 skeleton (`3708700`). V3 now
+  also accepts regenerated hash-chained logs stamped per record (`1de9e10`; selftest 19/19).

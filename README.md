@@ -75,6 +75,28 @@ python -m streamlit run ui/app.py --server.headless true --server.address localh
 
 Full reproduction: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
+## One-command reproduce
+
+```
+python -m shahid.reproduce            # every stage in order, regenerates every result and figure
+```
+
+Expected runtime: **about two hours** on one 4-worker Windows laptop. This is an ESTIMATE. Its basis is
+the full `python -m shahid.verify_repro --all` run of ledger row CP11-REPRO (which runs `shahid.reproduce`),
+6 600 s in the main working copy; the long stages (`cp6_sweep`, `cp7_heldout`) dominate, and on a 32 GB
+machine `SHAHID_WORKERS` must stay at 4 or below (more ran out of memory). It has not been timed from a
+clean clone with this layout: task T04 will measure it and replace this estimate. Everything is SIMULATED.
+
+Shorter checks, none of which rewrite a committed result file or the ledger-cited `repro_check*.json`
+(reports go to the untracked `results/local/`):
+
+| Check | Command | Time |
+|---|---|---|
+| Compare the committed quick-check files with git HEAD, no rerun | `python -m shahid.verify_repro --compare-only` | seconds |
+| Quick check: rerun cp1_diversity, cp3_checks, cp5_gap, the decision-log demo and the fault-free dataset, compare | `python -m shahid.verify_repro` | about 7 minutes (measured once, this machine) |
+
+Details and per-stage times: [docs/REPRODUCE.md](docs/REPRODUCE.md).
+
 ## Integrity
 
 Each result in the documents and the paper traces to a [claims ledger](docs/CLAIMS_LEDGER.md) row (result
