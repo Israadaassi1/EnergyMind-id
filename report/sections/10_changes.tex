@@ -10,7 +10,8 @@ Phase 1 is frozen. A number that differs from the Phase 1 paper appears here wit
 \midrule
 Rule R3 can handle confident communication verdicts alone & R3 is provisional; a re-check escalates after 8 hours & Finding F30: a 38-meter outage was called a communication failure at 0.9992 (EXP-01). \todo{T01: wired v1.2 status} \\
 The re-check and the gate belong to the design & Both were evaluated in study code only; wiring is Phase 2 work & Review found they were not executed by the product code. \todo{T01: confirm wired} \\
-Hash chain breaks on any edit or deletion & Tail truncation and whole-log deletion were not detected by the first chain & Phase 2 review. \todo{T02: anchors} \\
+Hash chain breaks on any edit or deletion & Tail truncation and whole-log deletion were not detected by the first chain & Phase 2 review. Format 2 adds an anchor, and Reset archives the log. \\
+The stored Phase 1 hash-chained logs verify under the shipped verifier & The stored logs did not verify; they were regenerated in format 2 with an anchor (C9-01) & Cause undetermined. The stored file also carried a superseded escalation text, one reason its hashes cannot be reproduced from today's table. \\
 Commits cited by ledger stamps resolve in git & Some cited commits are missing; the missing set is frozen in a committed baseline & The repository history was lost and rebuilt; see \texttt{docs/process/LOST\_HISTORY.md}. Protocol order before runs is unproven for Phase 1, and checked from git for Phase 2. \\
 Escalation gate listed as a result & Gate rows reported as study code, not wired & Wording corrected to match the code. \todo{T01} \\
 \todo{T05, T08: further rows} & \todo{T05} & \todo{T05} \\

@@ -32,4 +32,14 @@ under-trust, it keeps a track record per verdict class and records overrides wit
 \textbf{Data protection.} Interval consumption is personal data. Readings stay inside the utility. Only fitted,
 dimensionless parameters may leave a site.
 
+\textbf{The console as built (Phase 2).} The operator console replays SIMULATED days through the frozen pipeline. It is a
+preview, not a deployed system.
+\begin{itemize}
+\item \emph{Hash chain, format 2, with an anchor.} The Audit view shows the chain state and the head anchor, and runs a tamper test on a copy.
+\item \emph{Reset archives, it does not delete.} Reset session moves the operator log to a dated archive, so the chip cannot show an intact chain over a log that was thrown away.
+\item \emph{Supervisor lane.} Escalate moves an item to a supervisor tab in the queues. The console never dispatches a crew.
+\item \emph{Trust panel.} It shows approval times with fast approvals flagged, the audit sample and the override count. Its track record derives from simulated labels standing in for field confirmations, so it appears only with the evaluation toggle.
+\item \emph{Label-free operator path.} A test checks that no operator view opens the outcomes, labels or truth files (\texttt{tests/test\_ui\_panels.py}).
+\end{itemize}
+
 \textbf{What was validated with people.} No operator has used the console. \todo{T12: people-study outcome or cut}
