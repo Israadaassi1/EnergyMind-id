@@ -49,7 +49,7 @@ real data-loss level.
 - **Monitoring.** Daily: share of transformers with a current fit, human items per transformer-day,
   fault-free false outages per meter-day (the drift KPI, §4).
 - **Audit-log retention.** Decision and operator logs are append-only and hash-chained; one entry is
-  about 1603 bytes (BUS-05). The retention period is a legal decision for STEG.
+  about 1875 bytes (BUS-05; decision-log format 2). The retention period is a legal decision for STEG.
 - **Role separation.** The detector annotates data and opens tickets only. Crew dispatch and customer
   contact always need a person (`configs/escalation.yaml`). Whoever maintains thresholds is not the
   person approving verdicts.
