@@ -1,0 +1,25 @@
+"""How often does the tail effect decide a COMMS_FAILURE verdict in the stored per-episode records?
+Reads results/records/*__episodes.parquet (tracked); bayes rows only. Tail cases: R outside [min(0,M), max(0,M)]
+on the side away from M (R<0<M, or R>0>M) and verdict COMMS_FAILURE."""
+import glob, os
+import pandas as pd
+rows = []
+for f in sorted(glob.glob('results/records/*__episodes.parquet')):
+    t = pd.read_parquet(f)
+    t = t[t.method == 'bayes']
+    if not len(t) or 'R' not in t:
+        continue
+    t = t.assign(family=os.path.basename(f).split('__')[0])
+    rows.append(t)
+t = pd.concat(rows, ignore_index=True)
+print('families', t.family.nunique(), 'bayes episode rows', len(t), 'columns', [c for c in ['cause', 'verdict', 'R', 'M'] if c in t])
+away = ((t.R < 0) & (t.M > 0)) | ((t.R > 0) & (t.M < 0))
+c = t.verdict == 'COMMS_FAILURE'
+print('R on the far side of 0 from M:', int(away.sum()))
+print('  of which verdict COMMS_FAILURE:', int((away & c).sum()))
+print('  of which verdict COMMS_FAILURE and labelled OUTAGE:', int((away & c & (t.cause == 'OUTAGE')).sum()))
+print(t[away & c & (t.cause == 'OUTAGE')].groupby('family').size().to_string())
+bad = t[away & c & (t.cause == 'OUTAGE')]
+print('R<0<M (F30 as stated):', int(((bad.R < 0) & (bad.M > 0)).sum()), ' R>0>M (mirror):', int(((bad.R > 0) & (bad.M < 0)).sum()))
+nom = bad[~bad.family.str.startswith('cp6_') | bad.family.str.contains('nominal')]
+print('outside cp6 stress cells:', len(nom), nom.family.tolist())

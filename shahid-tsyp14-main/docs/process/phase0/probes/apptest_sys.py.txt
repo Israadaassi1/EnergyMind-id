@@ -1,0 +1,7 @@
+"""Run ui/app.py headless once with whatever streamlit is installed (no clicks, so no log writes)."""
+import sys
+import streamlit
+from streamlit.testing.v1 import AppTest
+at = AppTest.from_file('ui/app.py', default_timeout=120)
+at.run()
+print('streamlit', streamlit.__version__, 'exceptions:', [e.value[:160] for e in at.exception] or 'none')

@@ -1,0 +1,10 @@
+import json, glob, os
+for f in sorted(glob.glob('results/demo/*.json')):
+    if f.endswith('_eval.json'):
+        continue
+    s = json.load(open(f, encoding='utf8'))
+    for g in s['groups']:
+        ev = g['leads'][g['decided_lead']]
+        print(os.path.basename(f)[:22].ljust(22), g['n_meters'], g['verdict'][:6],
+              'R=%.2f M=%.2f sO=%.3f sC=%.3f p=%s' % (ev['R'], ev['M'], ev['sd_O'], ev['sd_C'], ev['posterior_comms']),
+              g['escalation']['rule'])

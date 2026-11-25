@@ -1,0 +1,42 @@
+{"cid": "0.5-C01", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/f30.py", "expect": "exit 0; stdout contains: -5.00 -> COMMS_FAILURE post=0.99588"}
+{"cid": "0.5-C02", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/f30.py", "expect": "exit 0; stdout contains: M=-2.10 R=3.39 -> COMMS_FAILURE post=0.99922"}
+{"cid": "0.5-C03", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/f30.py", "expect": "exit 0; stdout contains: t_df 4 abstain_band 0.03 min_expected_kwh 0.0"}
+{"cid": "0.5-C04", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/f30_records.py", "expect": "exit 0; stdout contains: of which verdict COMMS_FAILURE and labelled OUTAGE: 40"}
+{"cid": "0.5-C05", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/f30_records.py", "expect": "exit 0; stdout contains: R<0<M (F30 as stated): 35"}
+{"cid": "0.5-C06", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/demo_truth.py", "expect": "exit 0; stdout contains: feeder_outage idx 7 n 38 verdict COMMS_FAILURE truth OUTAGE"}
+{"cid": "0.5-C07", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/demo_truth.py", "expect": "exit 0; stdout contains: both_at_once idx 9 n 52 verdict COMMS_FAILURE truth OUTAGE"}
+{"cid": "0.5-C08", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/chain.py $SCRATCH/phase0/0.5_probes/tmp", "expect": "exit 0; stdout contains: truncate_tail_1 -> (True, None)"}
+{"cid": "0.5-C09", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/chain.py $SCRATCH/phase0/0.5_probes/tmp", "expect": "exit 0; stdout contains: rewrite_and_rehash -> (True, None)"}
+{"cid": "0.5-C10", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/chain.py $SCRATCH/phase0/0.5_probes/tmp", "expect": "exit 0; stdout contains: garbage_line -> EXCEPTION JSONDecodeError"}
+{"cid": "0.5-C11", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/escalation.py", "expect": "exit 0; stdout contains: ('COMMS_FAILURE', 0.999, 40) -> R3-confident-comms-provisional AUTOMATED"}
+{"cid": "0.5-C12", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/escalation.py", "expect": "exit 0; stdout contains: p_comms 0.94951 -> record probability 0.95 -> R3-confident-comms-provisional"}
+{"cid": "0.5-C13", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/escalation.py", "expect": "exit 0; stdout contains: ('H5', 0.99, 1) -> default HUMAN"}
+{"cid": "0.5-C14", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/errors.py $SCRATCH/phase0/0.5_probes/tmp/empty_demo", "expect": "exit 0; stdout contains: spec(None) -> KeyError None"}
+{"cid": "0.5-C15", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/errors.py $SCRATCH/phase0/0.5_probes/tmp/empty_demo", "expect": "exit 0; stdout contains: queues with short log -> KeyError 'onset_i'"}
+{"cid": "0.5-C16", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/apptest_sys.py 2>&1 | tail -1", "expect": "exit 0; stdout contains: unexpected keyword argument 'bind'"}
+{"cid": "0.5-C17", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 $SCRATCH/venv311/Scripts/python.exe -B -I $SCRATCH/phase0/0.5_probes/workers.py 2>&1 | grep -v -i warn", "expect": "exit 0; stdout contains: trafo_p_lv identical"}
+{"cid": "0.5-C18", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I $SCRATCH/phase0/0.5_probes/perf.py 2>&1 | grep -v -i warn", "expect": "exit 0; stdout contains: state.load(showcase)"}
+{"cid": "0.5-C19", "cwd": "$SCRATCH/phase0", "cmd": "{ grep -rniwE \"llm|anthropic|openai|transformers|httpx|requests\" $PROJ/shahid $PROJ/ui --include=*.py; grep -rnE \"urllib|http[.]client\" $PROJ/shahid $PROJ/ui --include=*.py; } | wc -l", "expect": "exit 0; stdout contains: 0"}
+{"cid": "0.5-C20", "cwd": "$SCRATCH/phase0", "cmd": "grep -rn \"recheck_after_intervals\" $PROJ/shahid $PROJ/ui $PROJ/configs --include=*.py --include=*.yaml", "expect": "exit 0; stdout contains: state.py:86:"}
+{"cid": "0.5-C21", "cwd": "$SCRATCH/phase0", "cmd": "grep -n \"Neither is executed by\" $PROJ/shahid/make_docs.py", "expect": "exit 0; stdout contains: Neither is executed by"}
+{"cid": "0.5-C22", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 84,87p $PROJ/ui/state.py", "expect": "exit 0; stdout contains: return bool(n) and c < g["}
+{"cid": "0.5-C23", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 90,100p $PROJ/ui/state.py", "expect": "exit 0; stdout contains: q[g[\"verdict\"]].append(g)"}
+{"cid": "0.5-C24", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 21,25p $PROJ/configs/escalation.yaml", "expect": "exit 0; stdout contains: recheck_after_intervals: 32"}
+{"cid": "0.5-C25", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 139,141p $PROJ/shahid/detect.py", "expect": "exit 0; stdout contains: stats.t.logpdf(R, nu, loc=M, scale=sC)"}
+{"cid": "0.5-C26", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 85,100p $PROJ/shahid/explain.py", "expect": "exit 0; stdout contains: First matching rule wins"}
+{"cid": "0.5-C27", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 41p $PROJ/shahid/explain.py", "expect": "exit 0; stdout contains: _num(p_cause, 3)"}
+{"cid": "0.5-C28", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 124,125p $PROJ/ui/app.py", "expect": "exit 0; stdout contains: log = oplog.read(OPLOG)"}
+{"cid": "0.5-C29", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 45,47p $PROJ/ui/oplog.py", "expect": "exit 0; stdout contains: Path(path).unlink(missing_ok=True)"}
+{"cid": "0.5-C30", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 113p $PROJ/tests/test_ui_panels.py", "expect": "exit 0; stdout contains: \"Trace\", \"Audit\"])"}
+{"cid": "0.5-C31", "cwd": "$SCRATCH/phase0", "cmd": "sed -n 16,23p $PROJ/ui/panels/trust.py", "expect": "exit 0; stdout contains: _eval.json"}
+{"cid": "0.5-C32", "cwd": "$SCRATCH/phase0", "cmd": "ls $ROOT/.github 2>&1; git -C $ROOT ls-files | grep workflows", "expect": "exit 0; stdout contains: shahid-tsyp14-main/.github/workflows/tests.yml"}
+{"cid": "0.5-C33", "cwd": "$SCRATCH/phase0", "cmd": "git -C $ROOT cat-file -e \"fdeb289^{commit}\" 2>/dev/null; echo exit=$?", "expect": "exit 0; stdout contains: exit=128"}
+{"cid": "0.5-C34", "cwd": "$SCRATCH/phase0", "cmd": "grep -o 'detector_version\": \"[^\"]*' $PROJ/results/demo/showcase_log.jsonl | sort -u", "expect": "exit 0; stdout contains: bayes@fdeb289"}
+{"cid": "0.5-C35", "cwd": "$SCRATCH/phase0", "cmd": "grep -c -iE \"^(streamlit|altair)==\" $PROJ/requirements.lock || true", "expect": "exit 0; stdout contains: 0"}
+{"cid": "0.5-C36", "cwd": "$SCRATCH/phase0", "cmd": "grep -n \"narwhals\" $PROJ/requirements.lock; grep -o \"is yanked\" $SCRATCH/build_env.log", "expect": "exit 0; stdout contains: is yanked"}
+{"cid": "0.5-C37", "cwd": "$SCRATCH/phase0", "cmd": "grep -n \"Phase 1 submission\" $PROJ/README.md", "expect": "exit 0; stdout contains: 4:"}
+{"cid": "0.5-C38", "cwd": "$SCRATCH/phase0", "cmd": "grep -n \"Section V-C\" $PROJ/ui/app.py $PROJ/ui/README.md", "expect": "exit 0; stdout contains: Section V-C"}
+{"cid": "0.5-C39", "cwd": "$PROJ", "cmd": "PYTHONDONTWRITEBYTECODE=1 python -B -I -c \"import json;print(json.load(open('results/detector_params.json'))['thresholds']['bayes'])\"", "expect": "exit 0; stdout contains: 'min_expected_kwh': 0.0"}
+{"cid": "0.5-C40", "cwd": "$SCRATCH/phase0", "cmd": "grep -n \"Proposed operator screen\" $SCRATCH/src/proposal_13oct.txt; grep -c \"Proposed operator screen\" $SCRATCH/src/proposal_dl.txt || true", "expect": "exit 0; stdout contains: Design mock-up, not implemented"}
+{"cid": "0.5-C41", "cwd": "$SCRATCH/phase0", "cmd": "grep -rn \"cache/\\|data/\" $PROJ/ui --include=*.py | wc -l", "expect": "exit 0; stdout contains: 0"}
+{"cid": "0.5-C42", "cwd": "$SCRATCH/phase0", "cmd": "ls $PROJ/shahid/__pycache__ | grep -c cpython-311", "expect": "exit 0; stdout contains: 4"}

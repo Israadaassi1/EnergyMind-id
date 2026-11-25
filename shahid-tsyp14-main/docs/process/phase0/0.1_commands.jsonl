@@ -1,0 +1,20 @@
+{"cid": "0.1-C01", "cwd": "$ROOT", "cmd": "git log --all --format='%h %ad' --date=short | head -1; git tag -l | wc -l", "expect": "3e3ee97 2026-11-17"}
+{"cid": "0.1-C02", "cwd": "$PROJ", "cmd": "git cat-file -t 6853c6e; echo rc=$?", "expect": "rc=128"}
+{"cid": "0.1-C03", "cwd": "$PROJ", "cmd": "grep -o '\"commit\": \"[^\"]*\"' results/repro_summary.json results/report_numbers.json results/repro_check_all.json", "expect": "8dc26b5-dirty"}
+{"cid": "0.1-C04", "cwd": "$PROJ", "cmd": "grep -o '\"date\": \"2026-10-[0-9T:]*' results/repro_check_long_fresh_clone.json results/report_numbers.json", "expect": "2026-10-14T12:20:08"}
+{"cid": "0.1-C05", "cwd": "$PROJ", "cmd": "git cat-file -t 4e9aa4f; echo rc=$?", "expect": "rc=128"}
+{"cid": "0.1-C06", "cwd": "$PROJ", "cmd": "grep -c 'not on this branch' docs/CLAIMS_LEDGER.md", "expect": "23"}
+{"cid": "0.1-C07", "cwd": "$SCRATCH/src", "cmd": "pdfinfo $DOWNLOADS/SHAHID_Phase1_Proposal.pdf | grep Pages; pdfinfo $PROJ/SHAHID_Phase1_Proposal.pdf | grep Pages", "expect": "Pages:           10"}
+{"cid": "0.1-C08", "cwd": "$SCRATCH/src", "cmd": "grep -c '15 to 33' proposal_dl.txt proposal_repo.txt proposal_13oct.txt", "expect": "proposal_repo.txt:3"}
+{"cid": "0.1-C09", "cwd": "$PROJ", "cmd": "grep -n '15 to 33' proposal/sections/00_abstract.tex | cut -c1-80", "expect": "single-meter"}
+{"cid": "0.1-C10", "cwd": "$SCRATCH/src", "cmd": "grep -ci 'Table XVII' proposal_dl.txt proposal_repo.txt proposal_13oct.txt", "expect": "proposal_13oct.txt:2"}
+{"cid": "0.1-C11", "cwd": "$PROJ", "cmd": "python -I -c \"import zipfile;z=zipfile.ZipFile('$DOWNLOADS/shahid_repo_code.zip');il=z.infolist();print(len(il),max(i.date_time for i in il),any('.git' in i.filename for i in il))\"", "expect": "(2026, 10, 4, 10, 0, 14)"}
+{"cid": "0.1-C12", "cwd": "$ROOT", "cmd": "git diff --name-status 98971fc HEAD | grep -vc 'docs/phase2/'", "expect": "1"}
+{"cid": "0.1-C13", "cwd": "$ROOT", "cmd": "git diff --stat 240f646 3e3ee97 | tail -1", "expect": "11 files changed, 1502 insertions"}
+{"cid": "0.1-C14", "cwd": "$ROOT", "cmd": "git status --porcelain", "expect": "Roadmap to Win TSYP14.pdf"}
+{"cid": "0.1-C15", "cwd": "$ROOT", "cmd": "git ls-files | grep -cE '/cache/|/truth/|__groups.parquet'", "expect": "0"}
+{"cid": "0.1-C16", "cwd": "$ROOT", "cmd": "git check-ignore -v shahid-tsyp14-main/cache/x shahid-tsyp14-main/data/x | cut -c1-60", "expect": "cache/"}
+{"cid": "0.1-C17", "cwd": "$PROJ", "cmd": "ls shahid | grep -ciE 'cadence|tunisia'", "expect": "0"}
+{"cid": "0.1-C18", "cwd": "$PROJ", "cmd": "git ls-files results/tunisia results/studies/reporting_interval | wc -l", "expect": "7"}
+{"cid": "0.1-C19", "cwd": "$PROJ", "cmd": "grep -c 'branch cadence-study; not on this branch' docs/CLAIMS_LEDGER.md", "expect": "17"}
+{"cid": "0.1-C20", "cwd": "$PROJ", "cmd": "grep -c 'branch tunisia-study; not on th' docs/CLAIMS_LEDGER.md", "expect": "6"}

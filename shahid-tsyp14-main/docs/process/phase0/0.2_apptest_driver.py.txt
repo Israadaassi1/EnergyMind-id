@@ -1,0 +1,47 @@
+"""AppTest driver for evaluator 0.2. Run with cwd = clean clone project dir."""
+import json, sys, time
+from pathlib import Path
+ROOT = Path.cwd()
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "ui"))
+import state  # noqa
+from streamlit.testing.v1 import AppTest
+
+VIEWS = ["Situation", "Queues", "Network", "Trace", "Audit", "Trust"]
+rows = []
+def rec(scn, cur, view, sel, extra, at, t):
+    exc = [str(e.value)[:200] for e in at.exception]
+    rows.append(dict(scenario=scn, cursor=cur, view=view, selected=sel, mode=extra, exceptions=exc, secs=round(t, 2)))
+    print(("FAIL " if exc else "ok   "), scn, cur, view, "sel" if sel else "nosel", extra, f"{t:.1f}s", exc[:1], flush=True)
+
+for scn in state.scenarios():
+    data = state.load(scn)
+    spec = state.spec(scn)
+    groups = data["groups"]
+    for label, cur in (("default", spec["default_cursor"]), ("end", state.INTERVALS - 1)):
+        decided = [g for g in groups if state.status(g, cur) == "decided"]
+        sel = (scn, decided[-1]["index"]) if decided else None
+        for with_sel in ([False, True] if sel else [False]):
+            at = AppTest.from_file(str(ROOT / "ui" / "app.py"), default_timeout=240)
+            at.session_state["scenario"] = scn
+            at.session_state["cursor"] = cur
+            at.session_state["sel"] = sel if with_sel else None
+            for v in VIEWS:
+                at.session_state["view"] = v
+                t = time.time(); at.run(); rec(scn, label, v, with_sel, "operator", at, time.time() - t)
+    # evaluation panel behind toggle
+    at = AppTest.from_file(str(ROOT / "ui" / "app.py"), default_timeout=240)
+    at.session_state["scenario"] = scn
+    at.session_state["evaluation"] = True
+    t = time.time(); at.run(); rec(scn, "default", "Evaluation", False, "evaluation", at, time.time() - t)
+    # presentation mode
+    at = AppTest.from_file(str(ROOT / "ui" / "app.py"), default_timeout=240)
+    at.session_state["scenario"] = scn
+    at.session_state["presentation"] = True
+    t = time.time(); at.run(); rec(scn, "default", "Situation", False, "presentation", at, time.time() - t)
+# dashboard shim
+at = AppTest.from_file(str(ROOT / "ui" / "dashboard.py"), default_timeout=240)
+t = time.time(); at.run(); rec("-", "-", "dashboard.py", False, "shim", at, time.time() - t)
+json.dump(rows, open(sys.argv[1], "w"), indent=1)
+bad = [r for r in rows if r["exceptions"]]
+print("TOTAL", len(rows), "FAILED", len(bad))
+sys.exit(1 if bad else 0)

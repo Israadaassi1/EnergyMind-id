@@ -1,0 +1,17 @@
+"""Timing of the console's pure-logic calls per rerun (no Streamlit, no writes)."""
+import sys, time
+sys.path.insert(0, '.'); sys.path.insert(0, 'ui')
+import state
+def t(label, f, n=5):
+    t0 = time.perf_counter()
+    for _ in range(n):
+        r = f()
+    print(f'{label:34s} {1000 * (time.perf_counter() - t0) / n:8.1f} ms')
+    return r
+scn = t('state.load(showcase)', lambda: state.load('showcase'))
+t('state.scenarios()', state.scenarios)
+t('state.thresholds()', state.thresholds)
+t('state.resolution_snr() [cp10.json]', state.resolution_snr)
+t('state.kpis(c=95)', lambda: state.kpis(scn, 95, []))
+t('state.meter_view(c=95)', lambda: state.meter_view(scn, 95))
+t('state.shift_report(c=95)', lambda: state.shift_report('showcase', scn, 95, []))

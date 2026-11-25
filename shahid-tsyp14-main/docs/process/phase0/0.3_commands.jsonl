@@ -1,0 +1,21 @@
+{"cid": "0.3-C01", "cwd": "$PROJ", "cmd": "grep -n '^Registered' docs/process/protocols/0[0-8]*.md docs/process/protocols/10*.md | cut -c1-110", "expect": "Registered 2026-10-14, before any code for it exists"}
+{"cid": "0.3-C02", "cwd": "$PROJ", "cmd": "grep -c -i 'commit' docs/process/protocols/05_confirmatory_batch.md", "expect": "1"}
+{"cid": "0.3-C03", "cwd": "$PROJ", "cmd": "git cat-file -t 235ab3f", "expect": "Not a valid object name 235ab3f"}
+{"cid": "0.3-C04", "cwd": "$PROJ", "cmd": "git log --format='%h %ad' --date=iso", "expect": "98971fc 2026-11-14 20:19:15"}
+{"cid": "0.3-C05", "cwd": "$PROJ", "cmd": "grep -o '\"commit\": \"[0-9a-f]*\",' results/p2/confirm.json | head -3", "expect": "\"commit\": \"235ab3f\","}
+{"cid": "0.3-C06", "cwd": "$PROJ", "cmd": "grep -o '\"date\": \"2026-10-14T[0-9:]*\"' results/p2/confirm.json results/p1/p1_params.json results/p8/shared.json", "expect": "results/p2/confirm.json:\"date\": \"2026-10-14T11:06:44\""}
+{"cid": "0.3-C07", "cwd": "$PROJ", "cmd": "grep -o '\"config_hash\": \"[0-9a-f]*\"' results/p2/confirm.json", "expect": "\"config_hash\": \"126ca0eb9dca\""}
+{"cid": "0.3-C08", "cwd": "$PROJ", "cmd": "grep -o '\"label\": \"confirmatory, run once\"' results/p2/confirm.json", "expect": "confirmatory, run once"}
+{"cid": "0.3-C09", "cwd": "$PROJ", "cmd": "grep -rhoE '1-LV-[a-z]+[0-9]*--0-sw' configs results docs shahid tests --include=*.yaml --include=*.json --include=*.md --include=*.py | sort | uniq -c", "expect": "4 1-LV-rural1--0-sw"}
+{"cid": "0.3-C10", "cwd": "$PROJ", "cmd": "grep -rlE '1-LV-rural1--0-sw' configs results docs shahid tests --include=*.yaml --include=*.json --include=*.md --include=*.py", "expect": "results/cp1_simbench_facts.json"}
+{"cid": "0.3-C11", "cwd": "$PROJ", "cmd": "grep -rlE '1-LV-(rural2|semiurb4)--0-sw' configs shahid tests --include=*.py --include=*.yaml", "expect": "shahid/p2_confirm.py"}
+{"cid": "0.3-C12", "cwd": "$PROJ", "cmd": "grep -n '1-LV' tests/test_no_leak.py", "expect": "1-LV-semiurb4--0-sw"}
+{"cid": "0.3-C13", "cwd": "$PROJ", "cmd": "grep -n '^def test' tests/test_no_leak.py", "expect": "test_detector_source_never_names_truth_or_labels"}
+{"cid": "0.3-C14", "cwd": "$PROJ", "cmd": "grep -n 'DEV, HELD' shahid/records.py", "expect": "1-LV-semiurb5--0-sw"}
+{"cid": "0.3-C15", "cwd": "$PROJ", "cmd": "grep -n -E 'exhausted|too small' docs/process/protocols/00_common_frame.md docs/phase2/10_PROTOCOL_DRAFTS.md | cut -c1-120", "expect": "The untouched grids are exhausted"}
+{"cid": "0.3-C16", "cwd": "$PROJ", "cmd": "grep -n 'Status' docs/phase2/10_PROTOCOL_DRAFTS.md | head -1 | cut -c1-120", "expect": "They are not registered"}
+{"cid": "0.3-C17", "cwd": "$PROJ", "cmd": "grep -c -E '^\\| P2[DC]-' docs/CLAIMS_LEDGER.md", "expect": "16"}
+{"cid": "0.3-C18", "cwd": "$PROJ", "cmd": "grep -n -E '07b|people study' docs/EXTENDED_REPORT.md | cut -c1-120 | head -2", "expect": "registered; results pending"}
+{"cid": "0.3-C19", "cwd": "$PROJ", "cmd": "ls results/p7 results/p8", "expect": "people_key.json"}
+{"cid": "0.3-C20", "cwd": "$PROJ", "cmd": "grep -o 'fault-free semiurb5 seed 1 weeks 0-1[^\"]*' results/cp11_select.json", "expect": "fault-free semiurb5 seed 1 weeks 0-1"}
+{"cid": "0.3-C21", "cwd": "$PROJ", "cmd": "grep -n 'GRIDS' shahid/p2_confirm.py | head -1", "expect": "1-LV-rural2--0-sw"}

@@ -1,0 +1,34 @@
+"""Console error handling with missing inputs, simulated by pointing ui/state at an empty directory
+(argv[1], outside the project). Nothing under the project is touched."""
+import sys
+from pathlib import Path
+sys.path.insert(0, '.'); sys.path.insert(0, 'ui')
+import state
+empty = Path(sys.argv[1]); empty.mkdir(parents=True, exist_ok=True)
+state.DEMO = empty
+names = list(state.scenarios())
+print('scenarios() with empty results/demo ->', names)
+try:
+    state.spec(names[0] if names else None)   # app.py:97 runs state.spec(name) with name = selectbox value (None)
+    print('spec(None) -> ok')
+except Exception as e:
+    print('spec(None) ->', type(e).__name__, e)
+try:
+    state.load('showcase')
+except Exception as e:
+    print('load(missing) ->', type(e).__name__)
+# decision log shorter than groups: zip() truncates silently, later groups get no hash
+import json
+src = Path('results/demo')
+d = empty / 'short'; d.mkdir(exist_ok=True)
+(d / 'calm.json').write_text((src / 'calm.json').read_text(encoding='utf8'), encoding='utf8')
+lines = (src / 'calm_log.jsonl').read_text(encoding='utf8').splitlines()
+(d / 'calm_log.jsonl').write_text('\n'.join(lines[:3]) + '\n', encoding='utf8')
+state.DEMO = d
+s = state.load('calm')
+print('groups', len(s['groups']), 'with hash', sum('hash' in g for g in s['groups']))
+try:
+    state.queues(s, 95, [])
+    print('queues ok')
+except Exception as e:
+    print('queues with short log ->', type(e).__name__, e)

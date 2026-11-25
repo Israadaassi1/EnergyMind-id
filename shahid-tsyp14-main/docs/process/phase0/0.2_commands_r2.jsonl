@@ -1,0 +1,11 @@
+{"cid": "0.2-C01", "cwd": "$SCRATCH/phase0/run/clean", "cmd": "git rev-parse HEAD; git branch --show-current", "expect": "3e3ee979d3b6c9aa8da4bbad428ef8d9890bf5e3"}
+{"cid": "0.2-C02", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "$SCRATCH/venv311/Scripts/python.exe -m shahid.check_tables; echo rc=$?", "expect": "205 numbers checked, unmatched 0"}
+{"cid": "0.2-C03", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "$SCRATCH/venv311/Scripts/python.exe -m shahid.check_numbers | grep -c 'missing 4'; $SCRATCH/venv311/Scripts/python.exe -m shahid.check_numbers >/dev/null; echo rc=$?", "expect": "rc=1"}
+{"cid": "0.2-C04", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "$SCRATCH/venv311/Scripts/python.exe -m shahid.check_numbers | grep 'LEVEL [123]'", "expect": "unmatched 0"}
+{"cid": "0.2-C05", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "git rev-list --count HEAD; git cat-file -t 03afc74 2>&1 | head -1", "expect": "fatal: Not a valid object name 03afc74"}
+{"cid": "0.2-C06", "cwd": "$SCRATCH/phase0/run/clean", "cmd": "test -f requirements.lock; echo rc=$?; wc -c README.md", "expect": "rc=1"}
+{"cid": "0.2-C07", "cwd": "$SCRATCH/phase0/run/clean", "cmd": "$SCRATCH/venv311/Scripts/python.exe -m pytest -q --co -q 2>&1 | tail -1", "expect": "12 errors during collection"}
+{"cid": "0.2-C11", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "PYTHONIOENCODING=utf8 $SCRATCH/venv311/Scripts/python.exe -m pytest -q -p no:cacheprovider --durations=0 2>&1 | tail -1", "expect": "64 passed", "timeout": 2400}
+{"cid": "0.2-C09", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "PYTHONIOENCODING=utf8 $SCRATCH/venv311/Scripts/python.exe $SCRATCH/phase0/0.2_apptest_driver.py $SCRATCH/phase0/run/apptest_rerun.json 2>&1 | grep TOTAL", "expect": "TOTAL 209 FAILED 0", "timeout": 300}
+{"cid": "0.2-C08", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "PYTHONIOENCODING=utf8 $SCRATCH/venv311/Scripts/python.exe -m shahid.demo | tail -1", "expect": "200 decided correctly, 139 abstained, 1 decided wrongly", "timeout": 300}
+{"cid": "0.2-C10", "cwd": "$SCRATCH/phase0/run/clean/shahid-tsyp14-main", "cmd": "PYTHONIOENCODING=utf8 $SCRATCH/venv311/Scripts/python.exe -m shahid.verify_repro | tail -1", "expect": "ALL IDENTICAL", "timeout": 900}

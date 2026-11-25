@@ -1,0 +1,18 @@
+"""F30 probe: detect.score (bayes, frozen thresholds) as a function of R for a fixed M, sd_O, sd_C."""
+import json, sys
+sys.path.insert(0, '.')
+from shahid import detect
+fp = json.load(open('results/detector_params.json'))
+p = {**detect.DEFAULTS, **fp['fitted'], **fp['thresholds']['bayes']}
+print('t_df', p['t_df'], 'abstain_band', p['abstain_band'], 'min_expected_kwh', p['min_expected_kwh'])
+# evidence of the real 36-meter outage (feeder_outage_morning idx 5, decided lead): M=4.65, sO=0.131, sC=1.219
+M, sO, sC = 4.65, 0.131, 1.219
+for R in [4.65, 2.0, 0.5, 0.0, -0.3, -0.5, -0.8, -1.0, -2.0, -5.0, -20.0]:
+    v, post, why = detect.score({'R': R, 'M': M, 'sd_O': sO, 'sd_C': sC}, 'bayes', p)
+    print('M=%.2f R=%7.2f -> %-13s post=%.5f' % (M, R, v, post))
+# mirror case of results/demo/feeder_outage.json idx 7 (truth OUTAGE): M<0, R>0
+v, post, _ = detect.score({'R': 3.39, 'M': -2.10, 'sd_O': 0.165, 'sd_C': 2.810}, 'bayes', p)
+print('M=-2.10 R=3.39 ->', v, 'post=%.5f' % post)
+# M = 0 exactly: min_expected_kwh 0.0 for bayes, the guard never fires
+v, post, _ = detect.score({'R': 0.0, 'M': 0.0, 'sd_O': 0.1, 'sd_C': 0.1}, 'bayes', p)
+print('M=0 R=0 sO=sC ->', v, post)

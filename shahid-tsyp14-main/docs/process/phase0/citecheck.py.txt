@@ -1,0 +1,16 @@
+"""usage: python citecheck.py <task>   e.g. 0.4
+Checks SP/phase0/<task>_commands.jsonl parses, and that every cid cited in <task>.md exists in it.
+Exit 0 = ok; 1 = problems (printed)."""
+import json, re, sys, os
+t = sys.argv[1]; d = os.path.dirname(os.path.abspath(__file__))
+bad, listed = [], set()
+for i, l in enumerate(open(os.path.join(d, f"{t}_commands.jsonl"), encoding="utf-8"), 1):
+    if l.strip():
+        try: listed.add(json.loads(l)["cid"])
+        except Exception as e: bad.append(f"line {i}: {e}")
+md = open(os.path.join(d, f"{t}.md"), encoding="utf-8").read()
+cited = set(re.findall(re.escape(t) + r"-C\d+", md))
+missing = sorted(cited - listed); uncited = sorted(listed - cited)
+print(json.dumps({"task": t, "listed": len(listed), "cited": len(cited), "bad_json": bad,
+                  "cited_not_listed": missing, "listed_not_cited": uncited}))
+sys.exit(1 if bad or missing else 0)

@@ -1,0 +1,14 @@
+{"cid": "0.4-C01", "cwd": "$PROJ", "cmd": "ls models 2>&1; git ls-files | grep -c -E '[.](pkl|joblib|pt|onnx|h5)$'", "expect": "No such file"}
+{"cid": "0.4-C02", "cwd": "$PROJ", "cmd": "grep -n 'def escalate' -A6 shahid/explain.py | head -8", "expect": "First matching rule wins"}
+{"cid": "0.4-C03", "cwd": "$PROJ", "cmd": "grep -rn -i -E 'recheck|gate' shahid/explain.py ui/state.py | head", "expect": "recheck_pending"}
+{"cid": "0.4-C04", "cwd": "$PROJ", "cmd": "grep -c -w -E 'H[0-6]|HU' configs/escalation.yaml shahid/detect.py shahid/explain.py", "expect": "configs/escalation.yaml:0"}
+{"cid": "0.4-C05", "cwd": "$PROJ", "cmd": "grep -rli 'ablat' shahid docs/*.md --include=*.py --include=*.md", "expect": "classifier_study.py"}
+{"cid": "0.4-C06", "cwd": "$PROJ", "cmd": "grep -rn -i -E 'poison|noosphere|byzantine' shahid --include=*.py | wc -l", "expect": "0"}
+{"cid": "0.4-C07", "cwd": "$PROJ", "cmd": "ls results/p7; ls docs/process/people_study", "expect": "people_key.json"}
+{"cid": "0.4-C08", "cwd": "$PROJ", "cmd": "git ls-files | grep -E '[.]mp4$'", "expect": "docs/media/shahid_explainer.mp4"}
+{"cid": "0.4-C09", "cwd": "$ROOT", "cmd": "git ls-files | grep -E 'workflows/tests.yml'", "expect": "shahid-tsyp14-main/.github/workflows/tests.yml"}
+{"cid": "0.4-C10", "cwd": "$PROJ", "cmd": "grep -n -E '\"faults\"' shahid/cp8_single_meter.py | head -3; grep -c -i 'drift' shahid/cp8_single_meter.py", "expect": "faults"}
+{"cid": "0.4-C11", "cwd": "$PROJ", "cmd": "grep -n -E '^[|] (P2D-09|P2D-10|C7-05) ' docs/CLAIMS_LEDGER.md | cut -c1-40", "expect": "P2D-09"}
+{"cid": "0.4-C12", "cwd": "$PROJ", "cmd": "grep -c 'null' configs/business.yaml", "expect": "38"}
+{"cid": "0.4-C13", "cwd": "$PROJ", "cmd": "ls proposal/sections | wc -l; ls docs/phase2 | grep -i -E 'deck|pitch'", "expect": "12_DECK_OUTLINE.md"}
+{"cid": "0.4-C14", "cwd": "$PROJ", "cmd": "grep -n -i 'steg' docs/phase2/09_STEG_LETTER.md | head -2", "expect": "STEG"}

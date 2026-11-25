@@ -1,0 +1,14 @@
+import json, glob, os, sys
+sys.stdout.reconfigure(errors='replace')
+for f in sorted(glob.glob('results/demo/*_eval.json')):
+    name = os.path.basename(f)[:-len('_eval.json')]
+    s = json.load(open(f'results/demo/{name}.json', encoding='utf8'))
+    e = json.load(open(f, encoding='utf8'))
+    for i, (g, t) in enumerate(zip(s['groups'], e['group_truth'])):
+        if g['n_meters'] >= 3 or g['verdict'] != 'UNCERTAIN':
+            ev = g['leads'][g['decided_lead']]
+            print(name, 'idx', i, 'n', g['n_meters'], 'verdict', g['verdict'], 'truth', t['truth'],
+                  'R=%.2f M=%.2f sO=%.3f sC=%.3f' % (ev['R'], ev['M'], ev['sd_O'], ev['sd_C']),
+                  'p=%.5f' % (g['posterior_comms'] if g['posterior_comms'] is not None else -1),
+                  g['escalation']['rule'], g['escalation']['handled_by'], 'onset', g['onset'][11:16])
+print('keys of eval:', list(e.keys()))

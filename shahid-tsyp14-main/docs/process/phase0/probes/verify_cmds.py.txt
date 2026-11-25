@@ -1,0 +1,10 @@
+import json, subprocess, sys
+bad = 0
+for ln in open(sys.argv[1], encoding='utf8'):
+    c = json.loads(ln)
+    r = subprocess.run(['bash', '-c', c['cmd']], cwd=c['cwd'], capture_output=True, text=True, encoding='utf8', errors='replace', timeout=120)
+    sub = c['expect'].split('stdout contains: ', 1)[1]
+    ok = r.returncode == 0 and sub in r.stdout
+    bad += not ok
+    print(c['cid'], 'OK' if ok else 'FAIL rc=%d' % r.returncode, '' if ok else repr(r.stdout[-300:] + r.stderr[-300:]))
+print('failures', bad)

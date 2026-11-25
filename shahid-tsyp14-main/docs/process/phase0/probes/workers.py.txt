@@ -1,0 +1,24 @@
+"""Does the truth power flow depend on the worker count? shahid.world.solve on 48 rows, 1 vs 4 workers.
+Calls solve() directly (no cache write; build_world is not called). Also times the console's topology load."""
+import sys, time
+sys.path.insert(0, '.')
+import numpy as np
+
+def main():
+    import inspect, pandapower as pp
+    print('runpp init default:', inspect.signature(pp.runpp).parameters['init'].default)
+    from shahid import world
+    from shahid.grid import profile_arrays
+    t0 = time.perf_counter()
+    meta = world.grid_meta('1-LV-semiurb5--0-sw')
+    print('grid_meta (console Network topology load): %.1f s' % (time.perf_counter() - t0))
+    lp, lq, sp = profile_arrays(meta['net'], meta['prof'])
+    rows = np.r_[146 * 96: 146 * 96 + 48]
+    a = world.solve('1-LV-semiurb5--0-sw', lp[rows], lq[rows], sp[rows], workers=1)
+    b = world.solve('1-LV-semiurb5--0-sw', lp[rows], lq[rows], sp[rows], workers=4)
+    for k in world.TRUTH_KEYS:
+        same = np.array_equal(a[k], b[k], equal_nan=True) if a[k].dtype != bool else np.array_equal(a[k], b[k])
+        print(k, 'identical' if same else 'DIFFERS max %.3g' % np.nanmax(np.abs(a[k] - b[k])))
+
+if __name__ == '__main__':
+    main()

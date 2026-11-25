@@ -1,0 +1,8 @@
+import json, subprocess, sys
+f = sys.argv[1]
+for l in open(f, encoding='utf8'):
+    c = json.loads(l)
+    exp = c['expect'].split('stdout contains: ', 1)[1]
+    r = subprocess.run(['C:/Program Files/Git/bin/bash.exe', '-c', c['cmd']], cwd=c['cwd'], capture_output=True, text=True, encoding='utf8', errors='replace', timeout=120)
+    ok = r.returncode == 0 and exp in r.stdout
+    print(c['cid'], 'OK' if ok else 'FAIL rc=%d out=%r' % (r.returncode, r.stdout[-200:]))

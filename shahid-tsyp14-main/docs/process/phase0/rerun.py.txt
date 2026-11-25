@@ -1,0 +1,74 @@
+"""Rerun every command an evaluator cited and check its expectation mechanically.
+
+usage: python rerun.py <commands.jsonl> [<out.json>]
+Each line: {"cid","cwd","cmd","expect"}. expect may contain "exit N" and/or literal substrings
+(quoted with "..." or '...'; if nothing is quoted, the remainder after removing "exit N" is the substring).
+A command passes when its exit code matches (if given) and every substring occurs in stdout+stderr.
+"""
+import json, re, subprocess, sys, hashlib, os, time
+
+BASH = r"C:\Program Files\Git\bin\bash.exe"
+if not os.path.exists(BASH):
+    BASH = "bash"
+
+def parse_expect(e):
+    e = str(e or "")
+    m = re.search(r"\bexit(?:\s*code)?\s*[:=]?\s*(-?\d+)", e, re.I)
+    code = int(m.group(1)) if m else None
+    rest = e[: m.start()] + e[m.end():] if m else e
+    subs = re.findall(r'"([^"]+)"', rest) + re.findall(r"'([^']+)'", rest)
+    if not subs:
+        r = rest.strip(" ;,.-+&\t").strip()
+        prev = None
+        while prev != r:
+            prev = r
+            r = re.sub(r"^(and|stdout|stderr|output|contains|substring|includes)\b[: ]*", "", r, flags=re.I).strip(" ;,	")
+        if r:
+            subs = [r]
+    return code, subs
+
+def main():
+    src = sys.argv[1]
+    out = sys.argv[2] if len(sys.argv) > 2 else None
+    results = []
+    with open(src, encoding="utf-8") as f:
+        lines = [l for l in f if l.strip()]
+    for line in lines:
+        try:
+            c = json.loads(line)
+        except Exception as ex:
+            results.append({"cid": "?", "status": "BLOCKED", "why": f"bad json: {ex}"})
+            continue
+        code, subs = parse_expect(c.get("expect"))
+        t0 = time.time()
+        try:
+            p = subprocess.run([BASH, "-c", c["cmd"]], cwd=c.get("cwd") or None, capture_output=True,
+                               timeout=int(c.get("timeout", 150)), text=True, encoding="utf-8", errors="replace")
+            text = (p.stdout or "") + (p.stderr or "")
+            ok_code = code is None or p.returncode == code
+            missing = [s for s in subs if s not in text]
+            status = "PASS" if ok_code and not missing else "FAIL"
+            tail = [l for l in text.strip().splitlines() if l.strip()][-3:]
+            results.append({"cid": c.get("cid"), "status": status, "exit": p.returncode,
+                            "expected_exit": code, "missing_substrings": missing,
+                            "evidence": tail, "sha1": hashlib.sha1(text.encode()).hexdigest()[:12],
+                            "secs": round(time.time() - t0, 1)})
+        except subprocess.TimeoutExpired:
+            results.append({"cid": c.get("cid"), "status": "BLOCKED", "why": f"timeout {c.get('timeout', 150)} s"})
+        except Exception as ex:
+            results.append({"cid": c.get("cid"), "status": "BLOCKED", "why": repr(ex)[:200]})
+    summary = {"file": os.path.basename(src), "n": len(results),
+               "pass": sum(r["status"] == "PASS" for r in results),
+               "fail": sum(r["status"] == "FAIL" for r in results),
+               "blocked": sum(r["status"] == "BLOCKED" for r in results)}
+    doc = {"summary": summary, "results": results}
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=1, ensure_ascii=False)
+    print(json.dumps(summary))
+    for r in results:
+        if r["status"] != "PASS":
+            print(json.dumps(r, ensure_ascii=False)[:600])
+
+if __name__ == "__main__":
+    main()

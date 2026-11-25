@@ -1,0 +1,57 @@
+import json
+SP = '$SCRATCH'
+ROOT = '$ROOT'
+P = ROOT + '/shahid-tsyp14-main'
+PB = SP + '/phase0/0.5_probes'
+PH0 = SP + '/phase0'
+PY = 'PYTHONDONTWRITEBYTECODE=1 python -B -I'
+VPY = 'PYTHONDONTWRITEBYTECODE=1 ' + SP + '/venv311/Scripts/python.exe -B -I'
+Q = '"'
+C = [
+ (P, PY + ' ' + PB + '/f30.py', '-5.00 -> COMMS_FAILURE post=0.99588'),
+ (P, PY + ' ' + PB + '/f30.py', 'M=-2.10 R=3.39 -> COMMS_FAILURE post=0.99922'),
+ (P, PY + ' ' + PB + '/f30.py', 't_df 4 abstain_band 0.03 min_expected_kwh 0.0'),
+ (P, PY + ' ' + PB + '/f30_records.py', 'of which verdict COMMS_FAILURE and labelled OUTAGE: 40'),
+ (P, PY + ' ' + PB + '/f30_records.py', 'R<0<M (F30 as stated): 35'),
+ (P, PY + ' ' + PB + '/demo_truth.py', 'feeder_outage idx 7 n 38 verdict COMMS_FAILURE truth OUTAGE'),
+ (P, PY + ' ' + PB + '/demo_truth.py', 'both_at_once idx 9 n 52 verdict COMMS_FAILURE truth OUTAGE'),
+ (P, PY + ' ' + PB + '/chain.py ' + PB + '/tmp', 'truncate_tail_1 -> (True, None)'),
+ (P, PY + ' ' + PB + '/chain.py ' + PB + '/tmp', 'rewrite_and_rehash -> (True, None)'),
+ (P, PY + ' ' + PB + '/chain.py ' + PB + '/tmp', 'garbage_line -> EXCEPTION JSONDecodeError'),
+ (P, PY + ' ' + PB + '/escalation.py', "('COMMS_FAILURE', 0.999, 40) -> R3-confident-comms-provisional AUTOMATED"),
+ (P, PY + ' ' + PB + '/escalation.py', 'p_comms 0.94951 -> record probability 0.95 -> R3-confident-comms-provisional'),
+ (P, PY + ' ' + PB + '/escalation.py', "('H5', 0.99, 1) -> default HUMAN"),
+ (P, PY + ' ' + PB + '/errors.py ' + PB + '/tmp/empty_demo', 'spec(None) -> KeyError None'),
+ (P, PY + ' ' + PB + '/errors.py ' + PB + '/tmp/empty_demo', "queues with short log -> KeyError 'onset_i'"),
+ (P, PY + ' ' + PB + '/apptest_sys.py 2>&1 | tail -1', "unexpected keyword argument 'bind'"),
+ (P, VPY + ' ' + PB + '/workers.py 2>&1 | grep -v -i warn', 'trafo_p_lv identical'),
+ (P, PY + ' ' + PB + '/perf.py 2>&1 | grep -v -i warn', 'state.load(showcase)'),
+ (PH0, '{ grep -rniwE "llm|anthropic|openai|transformers|httpx|requests" ' + P + '/shahid ' + P + '/ui --include=*.py; grep -rnE "urllib|http[.]client" ' + P + '/shahid ' + P + '/ui --include=*.py; } | wc -l', '0'),
+ (PH0, 'grep -rn "recheck_after_intervals" ' + P + '/shahid ' + P + '/ui ' + P + '/configs --include=*.py --include=*.yaml', 'state.py:86:'),
+ (PH0, 'grep -n "Neither is executed by" ' + P + '/shahid/make_docs.py', 'Neither is executed by'),
+ (PH0, 'sed -n 84,87p ' + P + '/ui/state.py', 'return bool(n) and c < g['),
+ (PH0, 'sed -n 90,100p ' + P + '/ui/state.py', 'q[g[' + Q + 'verdict' + Q + ']].append(g)'),
+ (PH0, 'sed -n 21,25p ' + P + '/configs/escalation.yaml', 'recheck_after_intervals: 32'),
+ (PH0, 'sed -n 139,141p ' + P + '/shahid/detect.py', 'stats.t.logpdf(R, nu, loc=M, scale=sC)'),
+ (PH0, 'sed -n 85,100p ' + P + '/shahid/explain.py', 'First matching rule wins'),
+ (PH0, 'sed -n 41p ' + P + '/shahid/explain.py', '_num(p_cause, 3)'),
+ (PH0, 'sed -n 124,125p ' + P + '/ui/app.py', 'log = oplog.read(OPLOG)'),
+ (PH0, 'sed -n 45,47p ' + P + '/ui/oplog.py', 'Path(path).unlink(missing_ok=True)'),
+ (PH0, 'sed -n 113p ' + P + '/tests/test_ui_panels.py', Q + 'Trace' + Q + ', ' + Q + 'Audit' + Q + '])'),
+ (PH0, 'sed -n 16,23p ' + P + '/ui/panels/trust.py', '_eval.json'),
+ (PH0, 'ls ' + ROOT + '/.github 2>&1; git -C ' + ROOT + ' ls-files | grep workflows', 'shahid-tsyp14-main/.github/workflows/tests.yml'),
+ (PH0, 'git -C ' + ROOT + ' cat-file -e "fdeb289^{commit}" 2>/dev/null; echo exit=$?', 'exit=128'),
+ (PH0, "grep -o 'detector_version\": \"[^\"]*' " + P + '/results/demo/showcase_log.jsonl | sort -u', 'bayes@fdeb289'),
+ (PH0, 'grep -c -iE "^(streamlit|altair)==" ' + P + '/requirements.lock || true', '0'),
+ (PH0, 'grep -n "narwhals" ' + P + '/requirements.lock; grep -o "is yanked" ' + SP + '/build_env.log', 'is yanked'),
+ (PH0, 'grep -n "Phase 1 submission" ' + P + '/README.md', '4:'),
+ (PH0, 'grep -n "Section V-C" ' + P + '/ui/app.py ' + P + '/ui/README.md', 'Section V-C'),
+ (P, PY + ' -c "import json;print(json.load(open(' + "'results/detector_params.json'))['thresholds']['bayes'])" + Q, "'min_expected_kwh': 0.0"),
+ (PH0, 'grep -n "Proposed operator screen" ' + SP + '/src/proposal_13oct.txt; grep -c "Proposed operator screen" ' + SP + '/src/proposal_dl.txt || true', 'Design mock-up, not implemented'),
+ (PH0, 'grep -rn "cache/\|data/" ' + P + '/ui --include=*.py | wc -l', '0'),
+ (PH0, 'ls ' + P + '/shahid/__pycache__ | grep -c cpython-311', '4'),
+]
+with open(PH0 + '/0.5_commands.jsonl', 'w', encoding='utf8') as f:
+    for i, (cwd, cmd, exp) in enumerate(C, 1):
+        f.write(json.dumps({'cid': '0.5-C%02d' % i, 'cwd': cwd, 'cmd': cmd, 'expect': 'exit 0; stdout contains: ' + exp}) + '\n')
+print(len(C))

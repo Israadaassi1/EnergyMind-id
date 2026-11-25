@@ -1,0 +1,18 @@
+"""First-matching-rule semantics of shahid.explain.escalate on configs/escalation.yaml (read only)."""
+import sys
+sys.path.insert(0, '.')
+from shahid import explain
+T = explain.load_escalation('configs/escalation.yaml')
+def rec(cause, p, n):
+    return {'cause': cause, 'probability': p, 'evidence': {'n_meters': n}}
+cases = [('OUTAGE', 0.99, 20), ('OUTAGE', 0.99, 19), ('OUTAGE', None, 5), ('COMMS_FAILURE', 0.999, 40),
+         ('COMMS_FAILURE', 0.999, 41), ('COMMS_FAILURE', None, 3), ('COMMS_FAILURE', 0.9496, 3),
+         ('UNCERTAIN', None, 1), ('H5', 0.99, 1)]
+for c in cases:
+    r = explain.escalate(rec(*c), T)
+    print(c, '->', r['rule'], r['handled_by'])
+# rounding: verdict_record rounds the probability to 3 decimals before the 0.95 comparison
+row = {'onset': 0, 'decided_at': 0, 'latency_intervals': 2, 'method': 'bayes', 'verdict': 'COMMS_FAILURE',
+       'p_comms': 0.94951, 'n_meters': 3, 'meters': [], 'n_intervals': 2, 'R': 1, 'M': 1, 'sd_O': 1, 'sd_C': 1, 'gap0': 0}
+r = explain.verdict_record(row, 't')
+print('p_comms 0.94951 -> record probability', r['probability'], '->', explain.escalate(r, T)['rule'])

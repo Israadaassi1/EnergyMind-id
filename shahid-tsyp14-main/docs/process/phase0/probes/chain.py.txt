@@ -1,0 +1,44 @@
+"""Hash-chain probe: which tamperings does shahid.explain.verify_log (used by ui/oplog.py) detect?
+Writes only to the directory given as argv[1] (outside the project)."""
+import json, sys
+from pathlib import Path
+sys.path.insert(0, '.'); sys.path.insert(0, 'ui')
+import oplog
+d = Path(sys.argv[1]); d.mkdir(parents=True, exist_ok=True)
+base = d / 'base.jsonl'; base.unlink(missing_ok=True)
+for i, a in enumerate(['APPROVED', 'DEFERRED', 'APPROVED', 'ESCALATED']):
+    oplog.append_action(base, f'{i:x}' * 64, a, 'op')
+lines = base.read_text(encoding='utf8').splitlines()
+def check(name, ls, raw=None):
+    p = d / f'{name}.jsonl'
+    p.write_text(raw if raw is not None else '\n'.join(ls) + ('\n' if ls else ''), encoding='utf8')
+    try:
+        r = oplog.verify_log(p)
+    except Exception as e:
+        r = f'EXCEPTION {type(e).__name__}'
+    print(f'{name} -> {r}')
+check('intact', lines)
+e = json.loads(lines[1]); e['action'] = 'APPROVED'
+check('edit_middle', [lines[0], json.dumps(e, sort_keys=True)] + lines[2:])
+check('delete_middle', [lines[0]] + lines[2:])
+check('reorder_1_2', [lines[0], lines[2], lines[1], lines[3]])
+check('truncate_tail_1', lines[:-1])
+check('truncate_tail_3', lines[:1])
+check('truncate_all_empty', [], raw='')
+check('delete_first', lines[1:])
+check('garbage_line', lines + ['{not json'])
+check('blank_line_middle', [lines[0], '', *lines[1:]])
+# a rewritten chain: edit entry 1 and recompute every later hash (no key, no anchor)
+from shahid.explain import _hash
+out, prev = [], '0' * 64
+for i, ln in enumerate(lines):
+    x = json.loads(ln); x.pop('hash'); x['prev'] = prev
+    if i == 1: x['action'] = 'APPROVED'
+    x['hash'] = _hash(x); prev = x['hash']; out.append(json.dumps(x, sort_keys=True))
+check('rewrite_and_rehash', out)
+# oplog.read on a corrupted file (the console calls it before verify, ui/app.py:124)
+p = d / 'garbage_line.jsonl'
+try:
+    oplog.read(p); print('oplog.read garbage -> ok')
+except Exception as ex:
+    print('oplog.read garbage -> EXCEPTION', type(ex).__name__)
