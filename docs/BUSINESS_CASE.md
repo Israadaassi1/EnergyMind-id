@@ -1,18 +1,20 @@
 # Business case: deploying SHAHID in one STEG district
 
-**Status.** Every figure here is either a FACT with a public source (`configs/business.yaml`), a
-ledger value from SIMULATED evaluations, an ESTIMATE derived from them (ledger BUS-01 to BUS-05), or
-a formula where a unit cost has no public source. No price was invented. All money is in Tunisian
-dinars (TND). No cost line has a USD source; if one is added, it converts at the Central Bank of
-Tunisia interbank average of 3.0085 TND per USD on 8 October 2026 (La Presse, 11 October 2026), stored
-once in `configs/business.yaml`. Regenerate with `python -m shahid.business_model`.
+**Status.** Every figure here is a FACT with a public source (`configs/business.yaml`, sources quoted with
+access dates in `docs/process/business_sources.md`), a ledger value from SIMULATED evaluations, an ESTIMATE or
+ASSUMPTION derived from them (ledger BUS-01 to BUS-05 and BIZ-01 to BIZ-06), or a formula where a price has no
+public source. No price was invented, and none is a STEG procurement price. Two prices were not found: the
+transformer meter unit and operator training. They stay formulas: ask STEG. All money is in Tunisian dinars
+(TND). Regenerate with `python -m shahid.business_model`.
 
 **The main result.** In this simulation, compute and storage cost very little. The cost is operator
 time. Under the version 1 escalation table, the review load of a district of 149 substations is
-121.7 hours per day at 5 minutes per item (BUS-02), which costs at least 120486.23 TND per
-district-year (BUS-06). That figure is a floor: it prices each hour at the legal minimum wage of
+121.7 hours per day at 5 minutes per item (BUS-02), which costs 120486.23 TND per
+district-year at the legal minimum wage, 359726.68 TND at the middle labour rate and 509834.86 TND at the
+high rate (BIZ-01). The first figure (BUS-06) is a floor: it prices each hour at the legal minimum wage of
 2.713 TND (Decree No. 67 of 2026, 40-hour regime), without employer charges or the qualification a
-grid operator needs, so the real cost is higher. Two things decide whether deployment is
+grid operator needs. The middle rate is 8.1 TND per hour and the high rate 11.48 TND per hour, both derived
+from a job-board survey of candidate salary expectations plus employer charges (an ESTIMATE, not a salary grid). Two things decide whether deployment is
 affordable: the meter-count gate, which is not yet wired into the escalation table, and STEG's
 real data-loss level.
 
@@ -78,24 +80,42 @@ real data-loss level.
 
 ## 6. Deployment cost
 
-**One-off (TND).**
+**The six cost labels of the brief, one table (TND, ESTIMATE; no number here is a STEG price).** A range is a low
+and a high case, never one invented number. "Ask STEG" marks a price that no public source gives.
 
-| Line | Amount |
-|---|---|
-| Transformer LV meters | 149 × share without an LV meter × (meter unit cost + installation) — unit costs unknown |
-| Integration (head-end, ticketing, GIS adapters) | integration person-days × engineer day rate — unknown |
-| Operator training | pilot operators × training cost per person — unknown |
-| Historical replay and calibration (Phase A) | engineer person-days × day rate — unknown |
+| Label | What it covers | Amount |
+|---|---|---|
+| Budget | deployment + solution implementation + production, first year | not a single number: two prices are unknown (ask STEG) |
+| Solution implementation | integration work plus the historical replay (Phase A) | integration range below; the replay stays a formula: engineer person-days × day rate (ask STEG) |
+| Production | hosting + storage + operator review time | hosting 155.04 to 966.0 TND per year (BIZ-04); storage included in hosting; operator review time in the three-rate table below |
+| Continuous training | recalibration review and operator refresher training | formulas: (365 / 90) × review person-days × day rate; operators × refresher cost (ask STEG) |
+| Integration | head-end, ticketing and GIS adapters | 1596.0 to 8145.0 TND (BIZ-05): an ASSUMPTION of person-days × a day rate of 53.2 to 90.5 TND |
+| Deployment cost | transformer LV meters with installation, and operator training | formula: 149 × share without an LV meter × (meter unit cost + installation), ask STEG; operators × training cost per person, ask STEG |
+
+The meter unit price has no public source. The only reference found is a retail CT-connected meter at
+490.04 TND (BIZ-06): a floor for the hardware, not a cost line. The share of substations without a meter is
+unknown, so no one-off meter total is given.
 
 **Recurring per year (TND).**
 
 | Line | Amount | Size, from the simulation |
 |---|---|---|
-| **Operator review time (main cost)** | at least 120486.23 TND per district-year under v1 at 5 min per item (BUS-06); hours × operator hourly cost | 44410.7 hours at 5 min per item under v1 (BUS-02) |
-| Hosting | 12 × monthly hosting cost | one process; 13.32 s of compute per transformer-year (BUS-04) |
-| Storage | stored GB × 12 × price per GB-month | 107.46 MB of readings per 1000 meter-years (BUS-05) |
-| Recalibration review | (365 / 90) × review person-days × day rate | — |
-| Refresher training | operators × refresher cost | — |
+| **Operator review time (main cost)** | 120486.23 TND per district-year under v1 at 5 min per item at the legal minimum wage, 359726.68 at the middle rate, 509834.86 at the high rate (BUS-06, BIZ-01); hours × operator hourly cost | 44410.7 hours at 5 min per item under v1 (BUS-02) |
+| Hosting | 155.04 to 966.0 TND per year, excluding VAT (BIZ-04) | one process; 13.32 s of compute per transformer-year (BUS-04) |
+| Storage | included in the hosting plan | 107.46 MB of readings per 1000 meter-years (BUS-05) |
+| Recalibration review | (365 / 90) × review person-days × day rate (ask STEG) | — |
+| Refresher training | operators × refresher cost (ask STEG) | — |
+
+**Operator review cost per district-year at three labour rates** (5 min per item, 1% random data loss, 149
+substations; BIZ-01, BIZ-02). The legal minimum is a floor; the middle and high rates are ESTIMATES.
+
+| Policy | Legal minimum | Middle rate | High rate |
+|---|---|---|---|
+| Version 1, rural2 rates | 120486.23 | 359726.68 | 509834.86 |
+| Gate that escalates, rural2 rates | 51046.66 | 152406.16 | 216002.81 |
+| Gate that closes, rural2 rates | 134.38 | 401.2 | 568.62 |
+| Version 1, semiurb4 rates | 49518.11 | 147842.5 | 209534.81 |
+| Gate that escalates, semiurb4 rates | 21970.72 | 65596.33 | 92968.63 |
 
 **Operator review time by policy** (hours per day, district of 149 substations, 1% random data loss;
 BUS-02):
@@ -129,7 +149,9 @@ so STEG's real data-loss level decides the budget.
 ## 7. Value
 
 - **Crew time.** Every communication failure that SHAHID calls correctly is a truck roll that is not
-  sent. Either gate also avoids 14.46 false outage verdicts per transformer-year on rural2 and 9.973
+  sent. One visit by two technicians costs about 34.96, 78.06 or 105.1 TND at the three labour rates (BIZ-03).
+  That is labour for 4 hours each plus 13.26 TND of diesel for 60 km at 10 L per 100 km and 2.21 TND per
+  litre; crew, hours and distance are design choices, not observed. Either gate also avoids 14.46 false outage verdicts per transformer-year on rural2 and 9.973
   on semiurb4 (BUS-03).
 - **Service quality.** Outages are confirmed from the transformer side with a median latency of
   2 intervals after the meters go silent (C7-01), with evidence attached for the operator.
@@ -145,5 +167,5 @@ so STEG's real data-loss level decides the budget.
 3. The communication technology and whether meters store and forward readings after a link failure.
 4. The real random data-loss level (it drives operator load, §6).
 5. Real outage and communication-failure durations (they set the re-check timeout, CP12-T2b).
-6. The loaded operator hourly cost (the minimum wage used here is only a floor), procurement prices for meters and installation, and hosting rules.
+6. The loaded operator hourly cost (the middle and high rates here come from a job-board survey of candidate expectations, and the minimum wage is only a floor), STEG's procurement prices for meters, installation and operator training (none was found), the integration effort, and hosting rules.
 7. The acceptable operator load and the audit-log retention period.
