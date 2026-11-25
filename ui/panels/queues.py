@@ -8,6 +8,7 @@ from theme import ICONS, TABS, fmt_int, fmt_p, fmt_pct
 EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
          "UNCERTAIN": "No abstained group is waiting for a person.",
          "COMMS_FAILURE": "No communication-failure verdict is waiting for confirmation.",
+         "SUPERVISOR": "Nothing has been escalated to a supervisor in this session.",
          "AUDIT": "No automatically handled communication verdict fell into the random audit sample."}
 
 
@@ -37,7 +38,7 @@ def render(ctx):
     scn, c = ctx["scn"], ctx["c"]
     q = state.queues(scn, c, ctx["log"])
     decided = sum(state.status(g, c) == "decided" for g in scn["groups"])
-    keys = (*state.QUEUE_ORDER, "AUDIT")
+    keys = (*state.QUEUE_ORDER, *state.LANES)
     picked = ctx.get("selected")
     tabs = st.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
     for tab, key in zip(tabs, keys):
@@ -45,6 +46,9 @@ def render(ctx):
             if key == "AUDIT":
                 st.caption(f"A random {fmt_pct(state.AUDIT_SHARE)} of automatically handled communication verdicts, "
                            "kept apart from the three queues (over-trust check).")
+            if key == "SUPERVISOR":
+                st.caption("Items an operator escalated, with the reason in the Audit view. A supervisor lane is a "
+                           "hand-over: it does not dispatch a crew or contact a customer.")
             if not q[key]:
                 with st.container(key=f"card_empty_{key}"):
                     st.markdown(f":material/inbox: **{EMPTY[key]}**")

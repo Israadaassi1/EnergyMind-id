@@ -49,24 +49,47 @@ def override_stats(entries, groups_by_hash, oc):
 CAPTION = "simulated outcomes standing in for field confirmations (decision 0007)"
 
 
+EVAL_LABEL = "evaluation only: uses simulated truth, never shown to an operator"
+EVAL_KEY = "trust_eval"
+
+
 def render(ctx):
-    oc = outcomes()
-    tr = track_record(oc)
+    """Operator part (approval times, audit sample, override count) always; the part that reads simulated
+    truth (track record, override outcomes) only behind the explicit evaluation switch (finding 9)."""
+    evaluation = st.toggle("Evaluation view: " + EVAL_LABEL, key=EVAL_KEY, disabled=ctx.get("presentation", False))         and not ctx.get("presentation", False)
+    groups = {g["hash"]: g for g in ctx["scn"]["groups"]}
+    oc = outcomes() if evaluation else None  # the only call that opens *_eval.json in this view
     left, right = st.columns([1.4, 1], gap="small")
-    with left, st.container(key="card_track"):
-        st.html('<div class="micro">Track record per verdict class · all replayed scenarios</div>' + "".join(
-            f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span>{icon(GLYPH[r.verdict], COLORS[r.verdict])} '
-            f'{SHORT[r.verdict]}</span><div class="bar"><i style="width:{0 if r.share_confirmed is None else 100 * r.share_confirmed}%;'
-            f'background:{COLORS[r.verdict]}"></i></div><b>{fmt_int(r.confirmed)} confirmed of {fmt_int(r.decided)}</b></div>'
-            for r in tr.itertuples()))
-        st.caption(CAPTION)
-        groups = {g["hash"]: g for g in ctx["scn"]["groups"]}
-        o = override_stats(ctx["log"], groups, oc)
-        st.html('<div class="micro" style="margin-top:10px">Overrides this session</div>'
-                f'<div class="railcard">{fmt_pct(len(o["overrides"]), o["n"]) + " of approve or override actions" if o["n"] else "no approve or override action yet"}'
-                '</div>')
-        if len(o["overrides"]):
-            st.dataframe(o["overrides"], hide_index=True, alt="Overrides with their simulated outcome")
+    with left:
+        if evaluation:
+            with st.container(key="card_track"):
+                tr = track_record(oc)
+                st.html('<div class="micro">Track record per verdict class · all replayed scenarios · EVALUATION ONLY</div>' + "".join(
+                    f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span>{icon(GLYPH[r.verdict], COLORS[r.verdict])} '
+                    f'{SHORT[r.verdict]}</span><div class="bar"><i style="width:{0 if r.share_confirmed is None else 100 * r.share_confirmed}%;'
+                    f'background:{COLORS[r.verdict]}"></i></div><b>{fmt_int(r.confirmed)} confirmed of {fmt_int(r.decided)}</b></div>'
+                    for r in tr.itertuples()))
+                st.caption(EVAL_LABEL + "; " + CAPTION)
+        else:
+            with st.container(key="card_track"):
+                st.markdown(":material/lock: **Track record is hidden.**")
+                st.caption("It compares verdicts with simulated truth, which an operator never has. Switch on the evaluation "
+                           "view above to see it; " + EVAL_LABEL + ".")
+        with st.container(key="card_overrides"):
+            acts = [e for e in ctx["log"] if e["action"] in ("APPROVED", "OVERRIDDEN")]
+            ov = [e for e in acts if e["action"] == "OVERRIDDEN"]
+            st.html('<div class="micro" style="margin-top:10px">Overrides this session</div>'
+                    f'<div class="railcard">{fmt_pct(len(ov), len(acts)) + " of approve or override actions" if acts else "no approve or override action yet"}'
+                    '</div>')
+            if ov:
+                st.dataframe(pd.DataFrame([{"item onset": groups[e["item"]]["onset"][11:16] if e["item"] in groups else "other scenario",
+                                            "replacement": e.get("replacement", ""), "reason": e["reason"]} for e in ov]),
+                             hide_index=True, alt="Overrides with their replacement cause and reason")
+            if evaluation:
+                o = override_stats(ctx["log"], groups, oc)
+                if len(o["overrides"]):
+                    st.caption(EVAL_LABEL)
+                    st.dataframe(o["overrides"], hide_index=True, alt="Overrides with their simulated outcome")
     with right:
         with st.container(key="card_fast"):
             secs = pd.DataFrame([{"seconds": e["seconds"], "fast": e.get("fast", False)} for e in ctx["log"]
