@@ -154,3 +154,28 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
   do not wait for an agent turn.
 - **Merged in the morning:** T08 (`a75bb94`, ledger BIZ-01 to BIZ-06), T09 skeleton (`3708700`). V3 now
   also accepts regenerated hash-chained logs stamped per record (`1de9e10`; selftest 19/19).
+
+## Wed 25 Nov 2026 (afternoon): disk full from page-file growth
+- **What happened.** Drive C: (476 GB, little headroom) ran out of space twice, at 13:20 and 14:38.
+  Running heavy jobs side by side pushed Windows' commit charge near its limit, so Windows extended
+  `C:\pagefile.sys` into the free space:
+  - T01 stage B at 4 workers,
+  - T07 build at 2 workers,
+  - a full pytest suite,
+  - the agents.
+
+  The consequences were:
+  - git could not write objects;
+  - T01 stage B wave 1 failed with `numpy ArrayMemoryError` (83.9 MiB) while 7.9 GB of RAM were free;
+  - free space came back (2.3 GB) as soon as the jobs were stopped.
+
+  The orchestrator broke its own one-heavy-job rule by starting T07's build next to stage B.
+- **Freed with the team lead's approval** (session scratchpad only): the uv cache (1.1 GB), the Phase 0
+  Python 3.11 venv and the Phase 0 working copies. The old locked venv in `shahid-tsyp14-main/` remains
+  (about 1.2 GB; it can go once VS Code stops using it).
+- **Rule.** Strictly one heavy job at a time (a simulation, a full pytest, or a full `run_all`), at
+  `SHAHID_WORKERS=2` unless the job is alone and short. A monitor warns below 800 MB free.
+- **Lost and to redo:** T01 stage B (both waves) and T07 build. Nothing committed was affected.
+- **T02's real bug found:** AppTest left `sys.modules["__main__"]` pointing at the console script, so
+  spawned simulator workers re-imported the console and died (`BrokenProcessPool` in `test_phase2`).
+  Fixed by an autouse fixture in `tests/conftest.py`; full suite 126 passed.
