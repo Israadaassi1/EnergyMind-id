@@ -37,7 +37,27 @@ no outage closed without a verdict (P2C-04). A gate that closes instead of escal
 whole-feeder outages on development (P2D-02).
 
 \subsection{Policy v1.2, as built}
-Policy v1.2 only routes the verdicts of the frozen detector. It never changes a verdict (\texttt{docs/policy\_v1\_2.md}).
+Policy v1.2 only routes the verdicts of the frozen detector. It never changes a verdict (\texttt{docs/policy\_v1\_2.md}). Fig.~\ref{fig:flow} shows the order of the checks.
+
+\begin{figure}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}c@{\hspace{3pt}}l@{}}
+\fbox{\parbox{0.55\columnwidth}{\centering Verdict record from the frozen detector}} & \\
+\multicolumn{2}{c}{$\downarrow$} \\
+\fbox{\parbox{0.55\columnwidth}{\centering Integrity violation flagged?}} & $\rightarrow$ person only (H5) \\
+\multicolumn{2}{c}{$\downarrow$ no} \\
+\fbox{\parbox{0.55\columnwidth}{\centering Evidence fits neither cause (guard, $k=3$)?}} & $\rightarrow$ person at once \\
+\multicolumn{2}{c}{$\downarrow$ no} \\
+\fbox{\parbox{0.55\columnwidth}{\centering OUTAGE verdict?}} & $\rightarrow$ person; fewer than three meters: watch first \\
+\multicolumn{2}{c}{$\downarrow$ no} \\
+\fbox{\parbox{0.55\columnwidth}{\centering Confident COMMS, small group (R3)?}} & $\rightarrow$ provisional ticket and re-check from the onset \\
+\multicolumn{2}{c}{$\downarrow$ no} \\
+\fbox{\parbox{0.55\columnwidth}{\centering Anything else (R4, R5, default)}} & $\rightarrow$ person \\
+\end{tabular}
+\caption{Decision flow of policy v1.2 (schematic; the prototype is SIMULATED). A re-check escalates to a person when half or fewer of the silent meters delivered their onset reading after 8 hours, or when delivered readings show no power (E2). No branch dispatches a crew.}\label{fig:flow}
+\end{figure}
+
 \begin{itemize}
 \item \textbf{Guard: the evidence fits neither cause.} If the unexplained energy lies more than $k$ spreads beyond what
 either cause predicts, and version 1 would have handled the case automatically, the case goes to a person. This is the
