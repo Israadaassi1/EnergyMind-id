@@ -1,0 +1,60 @@
+\section{Escalation Logic}\label{sec:escalation}
+\textbf{Rule: the AI never dispatches a crew and never disconnects a customer.} A person decides on every
+dispatch. An integrity violation goes to a human investigator only, with no automatic action. A
+communication-failure verdict that closes a case on its own stays provisional. It is re-checked, and escalated
+to a human if the backlog of readings does not arrive within 8 hours.
+
+\textbf{Phase 1 table} (\texttt{configs/escalation.yaml}, first match wins).
+\begin{table}[t]
+\caption{Escalation rules of the Phase 1 table (rules of a SIMULATED system, not measurements). Only R3 is handled without a person.}\label{tab:rules}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}l Y l@{}}
+\toprule
+\textbf{Rule} & \textbf{When} & \textbf{Handled by} \\
+\midrule
+R1 & Outage verdict, 20 meters or more & Human \\
+R2 & Outage verdict, probability 0.95 or more & Human \\
+R3 & Comms verdict, probability 0.95 or more, at most 40 meters & Automatic, provisional \\
+R4 & Any other comms verdict & Human \\
+R5 & Abstention & Human \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Measured harm of automatic closure.} As first written, R3 closed real outages without a person in 0.9\%
+(held-out), 1.3\% and 1.8\% of cases, rising to 24.1\% under load-shaped unmetered energy of 10 kW (CP10-T0).
+R3 was made provisional for that reason.
+
+\textbf{Re-check trade-off.} A communication verdict is confirmed only if the stored readings arrive. The
+share of genuine communication failures sent to a person is 0.729, 0.523, 0.074 and 0.000 at timeouts of 1, 2, 4
+and 8 hours (CP12-T2b). Simulated failures last 1 to 4 hours, so the right timeout depends on real durations
+that only a utility can supply.
+
+\textbf{Gate that escalates (study code).} Groups of one or two meters wait one hour. If the onset reading
+arrives, the case closes as data loss. Otherwise it goes to a person. On rural2 this cuts human items from
+9.7992 to 4.1516 per transformer-day and false outage verdicts from 14.959 to 0.4986 per transformer-year, with
+no outage closed without a verdict (P2C-04). A gate that closes instead of escalating lost 16 of 350
+whole-feeder outages on development (P2D-02).
+
+\textbf{Phase 2 policy, version 1.2.}
+\todo{T01: the wired policy (F30 guard, executed 8-hour re-check, feeder gate), a decision-flow figure, and the ledger rows}
+
+\begin{table}[t]
+\caption{Shell for policy v1.2 outcomes on stored simulated records (development-only unless confirmed on scenario-1 variants; SIMULATED).}\label{tab:policy}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\toprule
+\textbf{Measure} & \textbf{v1} & \textbf{v1.2} & \textbf{Ledger} \\
+\midrule
+Outages closed with no human & \todo{T01} & \todo{T01} & \todo{T01} \\
+Human items per transformer-day & \todo{T01} & \todo{T01} & \todo{T01} \\
+F30 probe routed to a human & \todo{T01} & \todo{T01} & \todo{T01} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{cp12_recheck_tradeoff.png}
+\caption{Re-check timeout against the share of genuine communication failures sent to a person (SIMULATED).}\label{fig:recheck}
+\end{figure}

@@ -44,3 +44,84 @@ def test_escalation_and_log(tmp_path):
     e["record"]["cause"] = "COMMS_FAILURE"  # tamper with the first entry
     log.write_text("\n".join([json.dumps(e, sort_keys=True)] + lines[1:]) + "\n", encoding="utf8")
     assert explain.verify_log(log) == (False, 0)
+
+
+# ---- hash-chain hardening (finding 3): seq, log_id, NaN, lock, total verifier, head anchor --------------------
+def _write_log(path, n=3):
+    table = explain.load_escalation()
+    for row in (ROWS * 3)[:n]:
+        rec = explain.verdict_record(row, "test")
+        explain.append_log(path, rec, explain.explain(rec), explain.escalate(rec, table))
+
+
+def test_entries_carry_seq_and_a_fixed_log_id(tmp_path):
+    p = tmp_path / "d.jsonl"
+    _write_log(p, 3)
+    es = [json.loads(x) for x in p.read_text(encoding="utf8").splitlines()]
+    assert [e["seq"] for e in es] == [0, 1, 2] and len({e["log_id"] for e in es}) == 1
+    assert explain.verify_log_ex(p) == (True, "anchored: count and head match the anchor", None)
+
+
+def test_nan_fails_loudly_and_leaves_the_log_intact(tmp_path):
+    p = tmp_path / "d.jsonl"
+    _write_log(p, 2)
+    before = p.read_bytes()
+    with pytest.raises(ValueError):
+        explain.append_log(p, {"x": float("nan")}, "t", {})
+    assert p.read_bytes() == before and explain.verify_log(p) == (True, None)
+
+
+def test_four_concurrent_appenders_keep_the_chain(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    p = tmp_path / "d.jsonl"
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda i: explain.append_entry(p, {"n": i}), range(40)))
+    assert explain.verify_log_ex(p)[0] and len(p.read_text(encoding="utf8").splitlines()) == 40
+    assert explain.read_anchor(p)["count"] == 40
+
+
+@pytest.mark.parametrize("junk", [b"\xff\xfe\x00bad", b"\n", b"[1, 2]\n", b"{}\n", b'{"prev": 1, "hash": 2}\n',
+                                  b"not json\n", b'{"prev": "0", "hash": "x"}'])
+def test_verifier_is_total(tmp_path, junk):
+    p = tmp_path / "d.jsonl"
+    p.write_bytes(junk)
+    ok, reason, line = explain.verify_log_ex(p)
+    assert ok is False and isinstance(reason, str)
+    assert explain.verify_log(p)[0] is False
+
+
+def test_anchor_catches_truncation_deletion_and_rewrite(tmp_path):
+    p = tmp_path / "d.jsonl"
+    _write_log(p, 3)
+    good = p.read_bytes()
+    lines = good.splitlines(keepends=True)
+    p.write_bytes(b"".join(lines[:2]))  # tail truncation: the chain alone cannot see it
+    ok, reason, _ = explain.verify_log_ex(p)
+    assert not ok and "truncated" in reason
+    explain.anchor_path(p).rename(tmp_path / "keep")  # without the anchor it passes: honest about the limit
+    assert explain.verify_log_ex(p)[0] and "no entry was edited in place" in explain.verify_log_ex(p)[1]
+    (tmp_path / "keep").rename(explain.anchor_path(p))
+    p.unlink()  # whole-log deletion
+    ok, reason, _ = explain.verify_log_ex(p)
+    assert not ok and "deleted" in reason
+    q = tmp_path / "other.jsonl"  # a rewrite from genesis: valid chain, other content
+    for i in range(3):
+        explain.append_entry(q, {"n": i})
+    p.write_bytes(q.read_bytes())
+    ok, reason, _ = explain.verify_log_ex(p)
+    assert not ok and "rewritten" in reason
+
+
+def test_old_format_logs_still_verify_as_format_1(tmp_path):
+    p = tmp_path / "old.jsonl"
+    prev, lines = explain.GENESIS, []
+    for i in range(3):  # the format of the Phase 1 logs: no seq, no log_id, no anchor
+        e = {"record": {"i": i}, "explanation": "x", "escalation": {}, "prev": prev}
+        e["hash"] = explain._hash(e)
+        prev = e["hash"]
+        lines.append(json.dumps(e, sort_keys=True))
+    p.write_text("\n".join(lines) + "\n", encoding="utf8")
+    ok, reason, line = explain.verify_log_ex(p)
+    assert ok and reason.startswith("format 1, no anchor") and line is None
+    explain.append_entry(p, {"record": {"i": 3}})  # appending to a format-1 log continues the chain
+    assert explain.verify_log_ex(p)[0]

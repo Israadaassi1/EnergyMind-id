@@ -17,7 +17,9 @@ Fault-free simulated days of the development networks only (stamp command
 held-out and later "never used" networks were not used to fit or select these parameters (protocols in
 `docs/process/protocols/`).
 
-## Intended use
+## Status and intended use
+Status: frozen v1 (shipped).
+
 Given a silent group, the expected energy M and the unexplained energy R, return P(communication
 failure) and either decide (outage or communication failure) or abstain and pass the case to a person.
 Used by the demo, the replay console and the evaluation scripts. It never dispatches a crew or

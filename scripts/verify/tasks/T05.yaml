@@ -2,7 +2,7 @@ id: T05
 title: "TABLES: results table with held-out columns and seed spread, ablations, calibration, latency (protocol 14)"
 protocol: docs/process/protocols/14_tables.md
 # Order-checked by V4. Protocol 14 is post-hoc and descriptive: no selection, no new thresholds.
-kind: confirmatory
+kind: registered
 results: [results/p14]
 determinism:
   cmd: $PY -m shahid.p14_tables

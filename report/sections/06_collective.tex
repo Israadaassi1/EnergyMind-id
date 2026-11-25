@@ -1,0 +1,44 @@
+\section{Collective-Defense Design}\label{sec:collective}
+The goal is that one site's experience helps the others without any site sharing customer data. Interval
+consumption is personal data, so it stays inside the utility.
+
+\begin{table}[t]
+\caption{What is shared, what stays local, and why (design for a SIMULATED prototype).}\label{tab:sharing}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l Y@{}}
+\toprule
+\textbf{Item} & \textbf{Where} & \textbf{Why} \\
+\midrule
+Fitted shape parameters of the noise model & Shared & Dimensionless; carry no readings \\
+Gap scale and baseline & Local & Site-specific \\
+Meter readings, customer and meter identifiers & Local & Personal data \\
+Network topology & Local & Utility asset data \\
+Anonymous failure signatures & Shared & Proposed, not built \\
+Operator-confirmed outcomes without identifiers & Shared & Proposed, not built \\
+Upstream coordinator for rotating cuts & Coordinator & Proposed, not built \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What the proof of concept measured.} A new site that receives another site's shape parameters gains
+almost nothing. With one day of its own data, coverage of the nominal central interval was 0.978 when fitted
+locally and 0.96 with shared parameters, against 0.964 for a full-year local fit (P2D-10). Shared parameters
+gave more fault-free outage verdicts (9 against 4). Local calibration is fast. Collective defense should
+therefore not rest on sharing noise parameters. It rests on what did transfer: the frozen thresholds kept the
+false-outage rate at 0.0 on two unseen grids (P2C-01).
+
+\textbf{Phase 2 sharing protocol and poisoning test.}
+\todo{T07: sharing protocol (what is shared, what stays local, why), bulletin schema, ledger rows}
+
+\begin{table}[t]
+\caption{Shell for the poisoning analysis: effect of one corrupted site on the others (SIMULATED).}\label{tab:poison}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l@{}}
+\toprule
+\textbf{Attack on a shared item} & \textbf{Effect} & \textbf{Ledger} \\
+\midrule
+\todo{T07: attack 1} & \todo{T07} & \todo{T07} \\
+\todo{T07: attack 2} & \todo{T07} & \todo{T07} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,28 @@
+\section{Limitations}\label{sec:limits}
+Read these before any number in this report.
+\begin{itemize}
+\item \textbf{All data is simulated.} Nothing comes from a utility, and there is no STEG data. Numbers describe
+the bench, not a network.
+\item \textbf{Same team wrote the simulator and the detector.} The detector may exploit regularities of our
+simulator. Held-out grids and a leak test reduce this risk and do not remove it.
+\item \textbf{Energy conserves by construction.} Real networks add phase imbalance, clock drift, tariff-register
+effects and non-technical losses that change over time.
+\item \textbf{German benchmark profiles.} They do not represent Tunisian consumption, climate or PV uptake, and we
+did not reshape them. Customer diversity is our own uncalibrated model.
+\item \textbf{The transformer meter is the enabling assumption.} Whether Tunisian substations have an LV
+energy meter is unverified. Without it every energy-balance method answers UNSUPPORTED (TN-H2).
+\item \textbf{Load-shaped unmetered energy breaks the balance.} Missed outages were 0.122 at 5 kW and 0.241 at
+10 kW (C6-05). Frozen version 1 does not transfer in every such family (TN-H4).
+\item \textbf{Single-meter faults are not detected} below large errors (P2C-06). The method diagnoses silent
+groups, not faulty meters.
+\item \textbf{Small groups are often undecidable}, and false outage verdicts on tiny groups are a base-rate effect
+(CP10-T2).
+\item \textbf{No operator has used the console}, and the escalation table is not validated with operators.
+\item \textbf{The number checker is weak for two-decimal rates} (CHK-01). Generated documents are the real
+protection.
+\item \textbf{Lost history.} The original repository history is lost; the proof chain from Phase 1 cannot be
+checked from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\item \textbf{No untouched grid remains.} Later method changes are development-only or confirmed on labelled
+scenario-1 variants under a new protocol.
+\end{itemize}
+Full list: \texttt{docs/LIMITATIONS.md}. \todo{T09 numbers pass: add the Phase 2 limits from T01, T05, T06, T07 and the people-study cut}
