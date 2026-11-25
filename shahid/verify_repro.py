@@ -133,6 +133,29 @@ def summary():
     print(json.dumps(out, indent=1))
 
 
+def quick_stages(ref, out):
+    """Regenerate the quick-check result files and compare them with their committed copies.
+
+    The committed bytes are saved in `ref` first. A file that regenerates identically (stamp and
+    wall-clock fields aside) is put back byte for byte, so a passing run leaves the working tree clean;
+    a file that differs stays regenerated, for inspection, and is listed by the caller in `differences`."""
+    files = [*JSON_STAGES.values(), "decision_log_demo.jsonl"]
+    for f in files:
+        shutil.copy(Path("results") / f, ref / f)
+    for stage, f in JSON_STAGES.items():
+        subprocess.run([sys.executable, "-m", f"shahid.{stage}"], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        out["checks"][f] = strip(json.load(open(ref / f))) == strip(json.load(open(Path("results") / f)))
+    subprocess.run([sys.executable, "-m", "shahid.explain"], check=True, stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL)
+    rec = lambda p: [{k: v for k, v in json.loads(l)["record"].items() if k != "detector_version"}
+                     for l in open(p, encoding="utf8")]
+    out["checks"]["decision_log_demo.jsonl"] = rec(ref / "decision_log_demo.jsonl") ==         rec("results/decision_log_demo.jsonl")
+    for f in files:
+        if out["checks"][f]:
+            shutil.copy(ref / f, Path("results") / f)
+
+
 def quick_compare_only():
     """No pipeline: compare the quick-check result files in the working tree with git HEAD."""
     ref = committed_results()
@@ -159,21 +182,9 @@ def main():
     ref = Path(tempfile.mkdtemp())
     if "--compare-only" in sys.argv:
         return quick_compare_only()
-    for f in [*JSON_STAGES.values(), "decision_log_demo.jsonl"]:
-        shutil.copy(Path("results") / f, ref / f)
     out = {"stamp": stamp({"stages": list(JSON_STAGES), "tables": TABLES},
                           "python -m shahid.verify_repro"), "checks": {}}
-    for stage, f in JSON_STAGES.items():
-        subprocess.run([sys.executable, "-m", f"shahid.{stage}"], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        same = strip(json.load(open(ref / f))) == strip(json.load(open(Path("results") / f)))
-        out["checks"][f] = same
-    subprocess.run([sys.executable, "-m", "shahid.explain"], check=True, stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL)
-    rec = lambda p: [{k: v for k, v in json.loads(l)["record"].items() if k != "detector_version"}
-                     for l in open(p, encoding="utf8")]
-    out["checks"]["decision_log_demo.jsonl"] = rec(ref / "decision_log_demo.jsonl") == \
-        rec("results/decision_log_demo.jsonl")
+    quick_stages(ref, out)
     regen = Path(tempfile.mkdtemp()) / "baseline"
     subprocess.run([sys.executable, "-m", "shahid.scenario", "configs/baseline.yaml", str(regen)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -182,6 +193,7 @@ def main():
         b = pd.read_parquet(regen / f"{t}.parquet")
         out["checks"][f"dataset/baseline_semiurb5/{t}"] = bool(a.equals(b))
     out["all_identical"] = all(out["checks"].values())
+    out["differences"] = [k for k, v in out["checks"].items() if not v]
     from shahid import commits  # the compared files' stamps cite commits that exist here
     out["stamp_commits"] = commits.check(commits.stamp_hashes())
     out["stamp_commits_resolve"] = not out["stamp_commits"]["missing"]
