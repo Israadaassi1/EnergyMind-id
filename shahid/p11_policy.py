@@ -231,6 +231,8 @@ def table_metrics(fam, cfg, table):
                       "immediate_alarms": poisson(int((r.urgency == "immediate").sum()), days),
                       "deferred_reviews": poisson(int((r.urgency == "deferred").sum()), days),
                       "outage_meters_in_auto_closed_groups": int(g.outage_cells[~human & g.verdict.isin(P.CAUSES)].sum())}
+    if not len(eps):  # fault-free family: load metrics only
+        return days, load, {}, xc
     ep_res = {}
     pos = {(s, i): j for j, (s, i) in enumerate(zip(g.seed, g.matched_episode)) if i >= 0}
     idx = [pos.get((s, i)) for s, i in zip(eps.seed, eps.episode_id)]

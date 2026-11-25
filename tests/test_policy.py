@@ -391,3 +391,17 @@ def test_curve_and_small_outage_timing_are_reported(stored):
         assert s["within_2h"]["k"] >= s["within_1h"]["k"]
     t = Q.hours([4, 8, 12, 16, 40])
     assert t["p50_h"] == 3.0 and t["max_h"] == 10.0 and 4.0 < t["p90_h"] < 10.0
+
+
+def test_table_metrics_on_a_fault_free_table_without_episodes(tmp_path, monkeypatch, cfg, table):
+    g = pd.DataFrame([dict(seed=1, verdict="UNCERTAIN", p_comms=0.5, n_meters=1, latency=6, R=0.1, M=0.3, sd_O=0.2,
+                           sd_C=0.3, t_major=np.inf, t_all_power=np.inf, t_e2=np.inf, t_resume=5.0, t0=2000,
+                           t_fill_study=np.inf, t_resume_study=2005.0, truth="COMMS_FAILURE", outage_cells=0,
+                           matched_episode=-1, week=0)])
+    g.to_parquet(tmp_path / "groups__ff.parquet")
+    pd.DataFrame(columns=["seed", "episode_id", "cause", "n_meters", "start", "week"]).to_parquet(
+        tmp_path / "episodes__ff.parquet")
+    (tmp_path / "groups_manifest.json").write_text(json.dumps({"families": {"ff": {"transformer_days": 1.0}}}))
+    monkeypatch.setattr(Q, "OUT", tmp_path)
+    days, load, em, xc = Q.table_metrics("ff", cfg, table)
+    assert em == {} and load["v1_2"]["human_items"]["k"] == 1 and load["v1"]["human_items"]["k"] == 1
