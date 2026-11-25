@@ -179,3 +179,31 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 - **T02's real bug found:** AppTest left `sys.modules["__main__"]` pointing at the console script, so
   spawned simulator workers re-imported the console and died (`BrokenProcessPool` in `test_phase2`).
   Fixed by an autouse fixture in `tests/conftest.py`; full suite 126 passed.
+
+## Wed 25 Nov 2026 (evening): T01 stage B results, promise 1 not met, addendum D
+- **Merged:** T02 part A (`1f65610`, C9-01 fixed); T05 (`1d6f7b9`, ledger P14-01 to P14-13).
+- **T01 stage B:** run alone at 2 workers, all 11 families. Rule S1 chose k = 3. Cross-checks passed: the
+  stored v1 verdicts are reproduced on 4099 matched episodes, and the rural2 and semiurb4 rows equal P2C-04.
+- **Promise 1 (at most 1.93 human items per transformer-day) is not met by any safe policy.** v1 / CP11
+  v1.1 / v1.2 per grid:
+  - rural2: 9.7992 / 0.015 / 4.3033;
+  - semiurb4: 4.0273 / 0.0 / 1.7951;
+  - semiurb5: 10.2295 / 0.0219 / 4.5574;
+  - urban6: 11.3443 / 0.0355 / 4.9454.
+
+  Only CP11's closing gate is under 1.93, and it closes real outages. On rural2, 4.1352 of v1.2's
+  4.3033 are 1-2-meter silences still unresolved after the 1 h watch. Safety holds: v1.2 has 0 real
+  outages and 0 outage meters in automatically closed groups (v1: up to 939). This goes into the
+  "Changes since Phase 1" table as a negative result.
+- **E2 flaw (orchestrator's own design suggestion).** The any-meter no-power test escalates whole
+  feeders when one low-consumption customer reads near zero at night. That puts 80 of 350 genuine
+  comms failures on rural2 feeder events in front of a person, and the policy-level false outage rate
+  rises to 0.2343 (v1: 0.0029). Registered as addendum C; the rule is unchanged.
+- **Decision (addendum D, before stage C):**
+  - Keep `v1_2` as registered and report it as measured.
+  - Add `v1_2m`: E2 fires only when at least half of the delivering meters show no power. It was
+    defined post hoc and is development-only on the stage B tables; the stage C scenario-1 variants are
+    its first check.
+  - Add a small-group watch-length curve (1/2/4 h), reported and not selected.
+  - The console will run v1_2m, labelled as post hoc.
+- Usage limit hit a second time at about 17:00 (reset 17:40).
