@@ -1,0 +1,4894 @@
+{
+ "stamp": {
+  "commit": "550d4c9",
+  "config_hash": "6394c70935e2",
+  "config": {
+   "protocol": "docs/process/protocols/11_policy_v1_2.md",
+   "profiles": [
+    "v1",
+    "cp11_v1_1",
+    "v1_2",
+    "v1_2_strict"
+   ],
+   "primary": "v1_2",
+   "config_hash": "46dddf573e1b",
+   "families": [
+    "cp5",
+    "cp7_dev_semiurb5",
+    "feeder_semiurb5",
+    "loss10_semiurb5",
+    "cp6_nominal",
+    "cp6_tmeter_gain_0.02",
+    "cp6_unmetered_profile_10.0kw",
+    "cp6_hn_simultaneous_outage_comms",
+    "cp7_heldout_urban6",
+    "feeder_urban6",
+    "loss10_urban6",
+    "rural3_eps"
+   ]
+  },
+  "command": "python -m shahid.p11_policy",
+  "date": "2026-11-25T08:03:38",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+ "primary_profile": "v1_2",
+ "guard_k": 4,
+ "guard_k_source": "default, not selected: rule S1 (protocol 11, section 3.2) needs the stage B table of ff_semiurb5",
+ "e2_note": "E2 is not exercised by the evaluation data: no power-fail status, outage_backfill off, so outage meters deliver nothing; E2 is covered by unit tests only",
+ "promise_human_items_per_transformer_day": 1.93,
+ "guard_bound": {
+  "boundary_sup_posterior": {
+   "3": 0.7841753398899521,
+   "4": 0.8888888854546413,
+   "5": 0.9418711675248143,
+   "6": 0.9679177555913306
+  }
+ },
+ "f30_rows": {
+  "rows": 9040,
+  "confident_comms_u_below_0_unflagged": 0,
+  "rows_with_unguarded_confident_region": 0
+ },
+ "families": {
+  "cp5": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 3,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.004893964110929853,
+   "missed_outage_rate": 0.007371007371007371,
+   "detector_v1": {
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.012285012285012284,
+    "abstention_rate": 0.34901960784313724
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 2,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 5,
+      "n": 407,
+      "rate": 0.012285012285012284,
+      "ci95": [
+       0.005258450290010607,
+       0.028432393090990726
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 613,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.006227854930666155
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 194,
+      "n": 613,
+      "rate": 0.3164763458401305,
+      "ci95": [
+       0.28089723853764037,
+       0.3543413705315276
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 12,
+       "n": 78,
+       "rate": 0.15384615384615385,
+       "ci95": [
+        0.09025416205339185,
+        0.2499346905594603
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 75,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 2,
+      "never_detected": 3,
+      "outage_verdict": 240,
+      "uncertain": 162
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 417,
+      "never_detected": 2,
+      "uncertain": 194
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 36,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 39,
+      "n": 407,
+      "rate": 0.09582309582309582,
+      "ci95": [
+       0.07088956953094146,
+       0.1283151848074702
+      ]
+     },
+     "false_outage_rate": {
+      "k": 364,
+      "n": 613,
+      "rate": 0.5938009787928222,
+      "ci95": [
+       0.5544545960697582,
+       0.6319790037393338
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 551,
+      "n": 613,
+      "rate": 0.8988580750407831,
+      "ci95": [
+       0.8724500271043284,
+       0.9202980625186804
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.625,
+       "max_h": 1.75
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 0,
+       "n": 78,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04693945377411976
+       ]
+      },
+      "never_reach_person": 38,
+      "time_to_person": {
+       "n": 40,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 364,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 3,
+      "outage_verdict": 227,
+      "uncertain": 100,
+      "watch_closed_no_verdict": 36,
+      "watch_timeout": 39
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 8,
+      "comms_unconfirmed_timeout": 364,
+      "never_detected": 2,
+      "uncertain": 106,
+      "watch_closed_no_verdict": 25,
+      "watch_resolved_comms": 27,
+      "watch_timeout": 81
+     }
+    },
+    "v1_2": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 407,
+      "rate": 0.007371007371007371,
+      "ci95": [
+       0.002509864932296794,
+       0.021444866039445114
+      ]
+     },
+     "false_outage_rate": {
+      "k": 3,
+      "n": 613,
+      "rate": 0.004893964110929853,
+      "ci95": [
+       0.0016657258233877632,
+       0.014289099532100582
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 215,
+      "n": 613,
+      "rate": 0.35073409461663946,
+      "ci95": [
+       0.31399316400553257,
+       0.38933423803739065
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 0,
+       "n": 78,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04693945377411976
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 75,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 3,
+      "outage_verdict": 227,
+      "uncertain": 100,
+      "watch_escalated": 62,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 369,
+      "guard_fits_neither": 3,
+      "never_detected": 2,
+      "uncertain": 106,
+      "watch_escalated": 106,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 407,
+     "n_comms": 613,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 3,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 407,
+      "rate": 0.007371007371007371,
+      "ci95": [
+       0.002509864932296794,
+       0.021444866039445114
+      ]
+     },
+     "false_outage_rate": {
+      "k": 3,
+      "n": 613,
+      "rate": 0.004893964110929853,
+      "ci95": [
+       0.0016657258233877632,
+       0.014289099532100582
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 215,
+      "n": 613,
+      "rate": 0.35073409461663946,
+      "ci95": [
+       0.31399316400553257,
+       0.38933423803739065
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 12,
+       "n": 78,
+       "rate": 0.15384615384615385,
+       "ci95": [
+        0.09025416205339185,
+        0.2499346905594603
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 75,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 3,
+      "outage_verdict": 240,
+      "uncertain": 100,
+      "watch_escalated": 62
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 369,
+      "guard_fits_neither": 3,
+      "never_detected": 2,
+      "uncertain": 106,
+      "watch_escalated": 106,
+      "watch_resolved_comms": 27
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 1015,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 1015,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 804,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "cp7_dev_semiurb5": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 5,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.013377926421404682,
+   "missed_outage_rate": 0.011848341232227487,
+   "detector_v1": {
+    "false_outage_rate": 0.0033444816053511705,
+    "missed_outage_rate": 0.018957345971563982,
+    "abstention_rate": 0.3205882352941177
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 3,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 8,
+      "n": 422,
+      "rate": 0.018957345971563982,
+      "ci95": [
+       0.009636478370047954,
+       0.03695737248905083
+      ]
+     },
+     "false_outage_rate": {
+      "k": 2,
+      "n": 598,
+      "rate": 0.0033444816053511705,
+      "ci95": [
+       0.0009176379266893553,
+       0.012111704013116734
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 159,
+      "n": 598,
+      "rate": 0.26588628762541805,
+      "ci95": [
+       0.23205148051856048,
+       0.3027098254463312
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 15,
+       "n": 78,
+       "rate": 0.19230769230769232,
+       "ci95": [
+        0.12015101048823744,
+        0.2933501918342978
+       ]
+      },
+      "never_reach_person": 6,
+      "time_to_person": {
+       "n": 72,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 3,
+      "never_detected": 5,
+      "outage_verdict": 244,
+      "uncertain": 170
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 433,
+      "never_detected": 6,
+      "outage_verdict": 2,
+      "uncertain": 157
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 34,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 39,
+      "n": 422,
+      "rate": 0.0924170616113744,
+      "ci95": [
+       0.06834178366351355,
+       0.12384610967523023
+      ]
+     },
+     "false_outage_rate": {
+      "k": 373,
+      "n": 598,
+      "rate": 0.6237458193979933,
+      "ci95": [
+       0.5842435597836408,
+       0.6616683213492021
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 530,
+      "n": 598,
+      "rate": 0.8862876254180602,
+      "ci95": [
+       0.8583390279959263,
+       0.9093048171620021
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 1.5,
+       "max_h": 2.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 2,
+       "n": 78,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.007059945446585378,
+        0.08875440813398978
+       ]
+      },
+      "never_reach_person": 37,
+      "time_to_person": {
+       "n": 41,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 372,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 5,
+      "outage_verdict": 231,
+      "uncertain": 114,
+      "watch_closed_no_verdict": 34,
+      "watch_timeout": 36
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 13,
+      "comms_unconfirmed_timeout": 372,
+      "never_detected": 6,
+      "outage_verdict": 1,
+      "uncertain": 76,
+      "watch_closed_no_verdict": 22,
+      "watch_resolved_comms": 27,
+      "watch_timeout": 81
+     }
+    },
+    "v1_2": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 5,
+      "n": 422,
+      "rate": 0.011848341232227487,
+      "ci95": [
+       0.005071156129328944,
+       0.027432948683352575
+      ]
+     },
+     "false_outage_rate": {
+      "k": 8,
+      "n": 598,
+      "rate": 0.013377926421404682,
+      "ci95": [
+       0.006793969816595722,
+       0.026174173296143573
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 186,
+      "n": 598,
+      "rate": 0.3110367892976589,
+      "ci95": [
+       0.27523886805626946,
+       0.3492470431868217
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 2,
+       "n": 78,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.007059945446585378,
+        0.08875440813398978
+       ]
+      },
+      "never_reach_person": 5,
+      "time_to_person": {
+       "n": 73,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 6,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 5,
+      "outage_verdict": 231,
+      "uncertain": 114,
+      "watch_escalated": 57,
+      "watch_outage_escalated": 13
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 379,
+      "guard_fits_neither": 6,
+      "never_detected": 6,
+      "outage_verdict": 1,
+      "uncertain": 76,
+      "watch_escalated": 102,
+      "watch_outage_escalated": 1,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 422,
+     "n_comms": 598,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 5,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 5,
+      "n": 422,
+      "rate": 0.011848341232227487,
+      "ci95": [
+       0.005071156129328944,
+       0.027432948683352575
+      ]
+     },
+     "false_outage_rate": {
+      "k": 8,
+      "n": 598,
+      "rate": 0.013377926421404682,
+      "ci95": [
+       0.006793969816595722,
+       0.026174173296143573
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 186,
+      "n": 598,
+      "rate": 0.3110367892976589,
+      "ci95": [
+       0.27523886805626946,
+       0.3492470431868217
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 78,
+      "within_1h": {
+       "k": 15,
+       "n": 78,
+       "rate": 0.19230769230769232,
+       "ci95": [
+        0.12015101048823744,
+        0.2933501918342978
+       ]
+      },
+      "never_reach_person": 5,
+      "time_to_person": {
+       "n": 73,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 6,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 5,
+      "outage_verdict": 244,
+      "uncertain": 114,
+      "watch_escalated": 57
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 379,
+      "guard_fits_neither": 6,
+      "never_detected": 6,
+      "outage_verdict": 2,
+      "uncertain": 76,
+      "watch_escalated": 102,
+      "watch_resolved_comms": 27
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 1009,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 1009,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 803,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "feeder_semiurb5": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 2,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.005714285714285714,
+   "missed_outage_rate": 0.005714285714285714,
+   "detector_v1": {
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.011428571428571429,
+    "abstention_rate": 0.22857142857142856
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 2,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 4,
+      "n": 350,
+      "rate": 0.011428571428571429,
+      "ci95": [
+       0.004453004597499359,
+       0.029012817397427178
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 350,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.010856835374924824
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 55,
+      "n": 350,
+      "rate": 0.15714285714285714,
+      "ci95": [
+       0.12276227943975375,
+       0.19896812196019464
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 58,
+       "n": 64,
+       "rate": 0.90625,
+       "ci95": [
+        0.8101690141672233,
+        0.9563223421687121
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 62,
+       "median_h": 0.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 2,
+      "never_detected": 2,
+      "outage_verdict": 241,
+      "uncertain": 105
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 294,
+      "never_detected": 1,
+      "uncertain": 55
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 16,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 18,
+      "n": 350,
+      "rate": 0.05142857142857143,
+      "ci95": [
+       0.032775163005258456,
+       0.0798221121596741
+      ]
+     },
+     "false_outage_rate": {
+      "k": 239,
+      "n": 350,
+      "rate": 0.6828571428571428,
+      "ci95": [
+       0.632342181062674,
+       0.7294016048573534
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 331,
+      "n": 350,
+      "rate": 0.9457142857142857,
+      "ci95": [
+       0.9167755916590814,
+       0.9649748865209855
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 0,
+       "n": 64,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.056626022971156334
+       ]
+      },
+      "never_reach_person": 16,
+      "time_to_person": {
+       "n": 48,
+       "median_h": 1.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 239,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 2,
+      "outage_verdict": 181,
+      "uncertain": 100,
+      "watch_closed_no_verdict": 16,
+      "watch_timeout": 49
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 5,
+      "comms_unconfirmed_timeout": 239,
+      "never_detected": 1,
+      "uncertain": 53,
+      "watch_closed_no_verdict": 6,
+      "watch_resolved_comms": 7,
+      "watch_timeout": 39
+     }
+    },
+    "v1_2": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 100,
+      "n": 350,
+      "rate": 0.2857142857142857,
+      "ci95": [
+       0.2409122757446991,
+       0.3351692251302686
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 0,
+       "n": 64,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.056626022971156334
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 62,
+       "median_h": 1.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 2,
+      "outage_verdict": 181,
+      "uncertain": 100,
+      "watch_escalated": 5,
+      "watch_outage_escalated": 60
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 242,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "uncertain": 53,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 7
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 100,
+      "n": 350,
+      "rate": 0.2857142857142857,
+      "ci95": [
+       0.2409122757446991,
+       0.3351692251302686
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 64,
+      "within_1h": {
+       "k": 58,
+       "n": 64,
+       "rate": 0.90625,
+       "ci95": [
+        0.8101690141672233,
+        0.9563223421687121
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 62,
+       "median_h": 0.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 2,
+      "outage_verdict": 241,
+      "uncertain": 100,
+      "watch_escalated": 5
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 242,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "uncertain": 53,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 7
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 697,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 697,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 578,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "loss10_semiurb5": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 31,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.012254901960784314,
+   "missed_outage_rate": 0.11397058823529412,
+   "detector_v1": {
+    "false_outage_rate": 0.004901960784313725,
+    "missed_outage_rate": 0.15073529411764705,
+    "abstention_rate": 0.4441176470588235
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 10,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 41,
+      "n": 272,
+      "rate": 0.15073529411764705,
+      "ci95": [
+       0.11309659949550424,
+       0.1981022914622048
+      ]
+     },
+     "false_outage_rate": {
+      "k": 2,
+      "n": 408,
+      "rate": 0.004901960784313725,
+      "ci95": [
+       0.0013452972127875225,
+       0.01769503285586023
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 174,
+      "n": 408,
+      "rate": 0.4264705882352941,
+      "ci95": [
+       0.3793861431788339,
+       0.47492677712839093
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 10,
+       "rate": 0.0,
+       "ci95": [
+        -2.7755575615628914e-17,
+        0.2775401687666166
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 3,
+       "n": 59,
+       "rate": 0.05084745762711865,
+       "ci95": [
+        0.017442401159453308,
+        0.1391672332228667
+       ]
+      },
+      "never_reach_person": 26,
+      "time_to_person": {
+       "n": 33,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 10,
+      "never_detected": 31,
+      "outage_verdict": 101,
+      "uncertain": 130
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 178,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 172
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 10,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 41,
+      "n": 272,
+      "rate": 0.15073529411764705,
+      "ci95": [
+       0.11309659949550424,
+       0.1981022914622048
+      ]
+     },
+     "false_outage_rate": {
+      "k": 168,
+      "n": 408,
+      "rate": 0.4117647058823529,
+      "ci95": [
+       0.3650480824866,
+       0.46012742188206984
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 326,
+      "n": 408,
+      "rate": 0.7990196078431373,
+      "ci95": [
+       0.7574268515918874,
+       0.8350339391587314
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 9,
+      "within_1h": {
+       "k": 0,
+       "n": 10,
+       "rate": 0.0,
+       "ci95": [
+        -2.7755575615628914e-17,
+        0.2775401687666166
+       ]
+      },
+      "time_to_person": {
+       "n": 9,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 0,
+       "n": 59,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.061131479784092065
+       ]
+      },
+      "never_reach_person": 32,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 1.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 166,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 9,
+      "never_detected": 31,
+      "outage_verdict": 98,
+      "uncertain": 109,
+      "watch_closed_no_verdict": 10,
+      "watch_timeout": 15
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 1,
+      "comms_unconfirmed_timeout": 166,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 141,
+      "watch_closed_no_verdict": 15,
+      "watch_resolved_comms": 10,
+      "watch_timeout": 17
+     }
+    },
+    "v1_2": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 31,
+      "n": 272,
+      "rate": 0.11397058823529412,
+      "ci95": [
+       0.0814620248387388,
+       0.15723148621978172
+      ]
+     },
+     "false_outage_rate": {
+      "k": 5,
+      "n": 408,
+      "rate": 0.012254901960784314,
+      "ci95": [
+       0.00524553465283646,
+       0.0283635033850888
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 178,
+      "n": 408,
+      "rate": 0.4362745098039216,
+      "ci95": [
+       0.38896863979711827,
+       0.4847692244691434
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 10,
+      "within_1h": {
+       "k": 1,
+       "n": 10,
+       "rate": 0.1,
+       "ci95": [
+        0.01787574951572113,
+        0.4041563854975721
+       ]
+      },
+      "time_to_person": {
+       "n": 10,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 0,
+       "n": 59,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.061131479784092065
+       ]
+      },
+      "never_reach_person": 23,
+      "time_to_person": {
+       "n": 36,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 2,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 8,
+      "guard_fits_neither": 1,
+      "never_detected": 31,
+      "outage_verdict": 98,
+      "uncertain": 109,
+      "watch_escalated": 22,
+      "watch_outage_escalated": 3
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 164,
+      "comms_unconfirmed_timeout": 2,
+      "guard_fits_neither": 1,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 141,
+      "watch_escalated": 32,
+      "watch_resolved_comms": 10
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 272,
+     "n_comms": 408,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 31,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 31,
+      "n": 272,
+      "rate": 0.11397058823529412,
+      "ci95": [
+       0.0814620248387388,
+       0.15723148621978172
+      ]
+     },
+     "false_outage_rate": {
+      "k": 5,
+      "n": 408,
+      "rate": 0.012254901960784314,
+      "ci95": [
+       0.00524553465283646,
+       0.0283635033850888
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 178,
+      "n": 408,
+      "rate": 0.4362745098039216,
+      "ci95": [
+       0.38896863979711827,
+       0.4847692244691434
+      ]
+     },
+     "misrouted_outages": {
+      "n": 10,
+      "reached_person": 10,
+      "within_1h": {
+       "k": 1,
+       "n": 10,
+       "rate": 0.1,
+       "ci95": [
+        0.01787574951572113,
+        0.4041563854975721
+       ]
+      },
+      "time_to_person": {
+       "n": 10,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 59,
+      "within_1h": {
+       "k": 3,
+       "n": 59,
+       "rate": 0.05084745762711865,
+       "ci95": [
+        0.017442401159453308,
+        0.1391672332228667
+       ]
+      },
+      "never_reach_person": 23,
+      "time_to_person": {
+       "n": 36,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 2,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 8,
+      "guard_fits_neither": 1,
+      "never_detected": 31,
+      "outage_verdict": 101,
+      "uncertain": 109,
+      "watch_escalated": 22
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 164,
+      "comms_unconfirmed_timeout": 2,
+      "guard_fits_neither": 1,
+      "never_detected": 56,
+      "outage_verdict": 2,
+      "uncertain": 141,
+      "watch_escalated": 32,
+      "watch_resolved_comms": 10
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 593,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 593,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 524,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "cp6_nominal": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 0,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.00821917808219178,
+   "missed_outage_rate": 0.0,
+   "detector_v1": {
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.009523809523809525,
+    "abstention_rate": 0.3911764705882353
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 3,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 315,
+      "rate": 0.009523809523809525,
+      "ci95": [
+       0.00324407966459268,
+       0.0276226579254834
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 365,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.010415311071202379
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 118,
+      "n": 365,
+      "rate": 0.3232876712328767,
+      "ci95": [
+       0.2773581760399161,
+       0.3728981941742896
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 16,
+       "n": 74,
+       "rate": 0.21621621621621623,
+       "ci95": [
+        0.13770335267426506,
+        0.32273939259304707
+       ]
+      },
+      "never_reach_person": 1,
+      "time_to_person": {
+       "n": 73,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 3,
+      "outage_verdict": 164,
+      "uncertain": 148
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 244,
+      "never_detected": 3,
+      "uncertain": 118
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 37,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 37,
+      "n": 315,
+      "rate": 0.11746031746031746,
+      "ci95": [
+       0.08642890923427532,
+       0.15770987315798465
+      ]
+     },
+     "false_outage_rate": {
+      "k": 223,
+      "n": 365,
+      "rate": 0.6109589041095891,
+      "ci95": [
+       0.560034454231536,
+       0.6595720109827999
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 327,
+      "n": 365,
+      "rate": 0.8958904109589041,
+      "ci95": [
+       0.8603275281733325,
+       0.9232066501839893
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 0,
+       "n": 74,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.049351503566216516
+       ]
+      },
+      "never_reach_person": 36,
+      "time_to_person": {
+       "n": 38,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 223,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 3,
+      "outage_verdict": 146,
+      "uncertain": 93,
+      "watch_closed_no_verdict": 37,
+      "watch_timeout": 36
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 5,
+      "comms_unconfirmed_timeout": 223,
+      "never_detected": 3,
+      "uncertain": 68,
+      "watch_closed_no_verdict": 8,
+      "watch_resolved_comms": 22,
+      "watch_timeout": 36
+     }
+    },
+    "v1_2": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 3,
+      "n": 365,
+      "rate": 0.00821917808219178,
+      "ci95": [
+       0.0027990705748571695,
+       0.023883386067777495
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 115,
+      "n": 365,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.26954635015878375,
+       0.36444287448398965
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 0,
+       "n": 74,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.049351503566216516
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 3,
+      "outage_verdict": 146,
+      "uncertain": 93,
+      "watch_escalated": 55,
+      "watch_outage_escalated": 18
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 225,
+      "guard_fits_neither": 3,
+      "never_detected": 3,
+      "uncertain": 68,
+      "watch_escalated": 44,
+      "watch_resolved_comms": 22
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 3,
+      "n": 365,
+      "rate": 0.00821917808219178,
+      "ci95": [
+       0.0027990705748571695,
+       0.023883386067777495
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 115,
+      "n": 365,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.26954635015878375,
+       0.36444287448398965
+      ]
+     },
+     "misrouted_outages": {
+      "n": 3,
+      "reached_person": 3,
+      "within_1h": {
+       "k": 0,
+       "n": 3,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.5615060804490177
+       ]
+      },
+      "time_to_person": {
+       "n": 3,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 16,
+       "n": 74,
+       "rate": 0.21621621621621623,
+       "ci95": [
+        0.13770335267426506,
+        0.32273939259304707
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 3,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 3,
+      "outage_verdict": 164,
+      "uncertain": 93,
+      "watch_escalated": 55
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 225,
+      "guard_fits_neither": 3,
+      "never_detected": 3,
+      "uncertain": 68,
+      "watch_escalated": 44,
+      "watch_resolved_comms": 22
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 677,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 677,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 535,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "cp6_tmeter_gain_0.02": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 0,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.030136986301369864,
+   "missed_outage_rate": 0.0,
+   "detector_v1": {
+    "false_outage_rate": 0.019178082191780823,
+    "missed_outage_rate": 0.0380952380952381,
+    "abstention_rate": 0.42205882352941176
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 12,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 12,
+      "n": 315,
+      "rate": 0.0380952380952381,
+      "ci95": [
+       0.021923898165230434,
+       0.06539720422542374
+      ]
+     },
+     "false_outage_rate": {
+      "k": 7,
+      "n": 365,
+      "rate": 0.019178082191780823,
+      "ci95": [
+       0.009320121274495807,
+       0.03905186279671524
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 132,
+      "n": 365,
+      "rate": 0.36164383561643837,
+      "ci95": [
+       0.31402846230575626,
+       0.41214125390846684
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 12,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.2425007574992425
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 10,
+       "n": 74,
+       "rate": 0.13513513513513514,
+       "ci95": [
+        0.07508967900487225,
+        0.23119385062452902
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 71,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 12,
+      "outage_verdict": 141,
+      "uncertain": 162
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 230,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 125
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 38,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 38,
+      "n": 315,
+      "rate": 0.12063492063492064,
+      "ci95": [
+       0.08916361166990779,
+       0.16124787792241646
+      ]
+     },
+     "false_outage_rate": {
+      "k": 216,
+      "n": 365,
+      "rate": 0.5917808219178082,
+      "ci95": [
+       0.5406551252748921,
+       0.6409946669394351
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 329,
+      "n": 365,
+      "rate": 0.9013698630136986,
+      "ci95": [
+       0.86647432673566,
+       0.92790461533595
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 12,
+      "within_1h": {
+       "k": 0,
+       "n": 12,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.2425007574992425
+       ]
+      },
+      "time_to_person": {
+       "n": 12,
+       "median_h": 1.5,
+       "max_h": 2.25
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "never_reach_person": 37,
+      "time_to_person": {
+       "n": 37,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 209,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 10,
+      "outage_verdict": 132,
+      "uncertain": 100,
+      "watch_closed_no_verdict": 38,
+      "watch_timeout": 35
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 4,
+      "comms_unconfirmed_timeout": 209,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 76,
+      "watch_closed_no_verdict": 8,
+      "watch_resolved_comms": 21,
+      "watch_timeout": 37
+     }
+    },
+    "v1_2": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 11,
+      "n": 365,
+      "rate": 0.030136986301369864,
+      "ci95": [
+       0.016909622071610862,
+       0.05315188942817658
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 132,
+      "n": 365,
+      "rate": 0.36164383561643837,
+      "ci95": [
+       0.31402846230575626,
+       0.41214125390846684
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 12,
+      "within_1h": {
+       "k": 1,
+       "n": 12,
+       "rate": 0.08333333333333333,
+       "ci95": [
+        0.014864709450773478,
+        0.35388592179859524
+       ]
+      },
+      "time_to_person": {
+       "n": 12,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 4,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 9,
+      "guard_fits_neither": 1,
+      "outage_verdict": 132,
+      "uncertain": 100,
+      "watch_escalated": 64,
+      "watch_outage_escalated": 9
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 209,
+      "guard_fits_neither": 4,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 76,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 21
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 11,
+      "n": 365,
+      "rate": 0.030136986301369864,
+      "ci95": [
+       0.016909622071610862,
+       0.05315188942817658
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 132,
+      "n": 365,
+      "rate": 0.36164383561643837,
+      "ci95": [
+       0.31402846230575626,
+       0.41214125390846684
+      ]
+     },
+     "misrouted_outages": {
+      "n": 12,
+      "reached_person": 12,
+      "within_1h": {
+       "k": 1,
+       "n": 12,
+       "rate": 0.08333333333333333,
+       "ci95": [
+        0.014864709450773478,
+        0.35388592179859524
+       ]
+      },
+      "time_to_person": {
+       "n": 12,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 10,
+       "n": 74,
+       "rate": 0.13513513513513514,
+       "ci95": [
+        0.07508967900487225,
+        0.23119385062452902
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 4,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 9,
+      "guard_fits_neither": 1,
+      "outage_verdict": 141,
+      "uncertain": 100,
+      "watch_escalated": 64
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 209,
+      "guard_fits_neither": 4,
+      "never_detected": 3,
+      "outage_verdict": 7,
+      "uncertain": 76,
+      "watch_escalated": 45,
+      "watch_resolved_comms": 21
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 677,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 677,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 533,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "cp6_unmetered_profile_10.0kw": {
+   "role": "development-only (stress cell)",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 0,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.14520547945205478,
+   "missed_outage_rate": 0.0,
+   "detector_v1": {
+    "false_outage_rate": 0.04657534246575343,
+    "missed_outage_rate": 0.23809523809523808,
+    "abstention_rate": 0.46911764705882353
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 75,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 75,
+      "n": 315,
+      "rate": 0.23809523809523808,
+      "ci95": [
+       0.19439308879538547,
+       0.2881085671993154
+      ]
+     },
+     "false_outage_rate": {
+      "k": 17,
+      "n": 365,
+      "rate": 0.04657534246575343,
+      "ci95": [
+       0.029279597613464707,
+       0.07331620502918731
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 153,
+      "n": 365,
+      "rate": 0.4191780821917808,
+      "ci95": [
+       0.36965617375098436,
+       0.47038356146326465
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 75,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04872554590470005
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 2,
+       "n": 74,
+       "rate": 0.02702702702702703,
+       "ci95": [
+        0.007443196562309684,
+        0.09329471221654377
+       ]
+      },
+      "never_reach_person": 13,
+      "time_to_person": {
+       "n": 61,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 75,
+      "outage_verdict": 57,
+      "uncertain": 183
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 209,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 136
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 38,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 38,
+      "n": 315,
+      "rate": 0.12063492063492064,
+      "ci95": [
+       0.08916361166990779,
+       0.16124787792241646
+      ]
+     },
+     "false_outage_rate": {
+      "k": 204,
+      "n": 365,
+      "rate": 0.5589041095890411,
+      "ci95": [
+       0.5076145138356811,
+       0.608966696092917
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 324,
+      "n": 365,
+      "rate": 0.8876712328767123,
+      "ci95": [
+       0.8511554561840113,
+       0.9161115766018784
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 68,
+      "within_1h": {
+       "k": 0,
+       "n": 75,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.04872554590470005
+       ]
+      },
+      "time_to_person": {
+       "n": 68,
+       "median_h": 1.5,
+       "max_h": 2.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 0,
+       "n": 74,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.049351503566216516
+       ]
+      },
+      "never_reach_person": 37,
+      "time_to_person": {
+       "n": 37,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 187,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 63,
+      "outage_verdict": 55,
+      "uncertain": 124,
+      "watch_closed_no_verdict": 38,
+      "watch_timeout": 35
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 7,
+      "comms_unconfirmed_timeout": 187,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 85,
+      "watch_closed_no_verdict": 11,
+      "watch_resolved_comms": 20,
+      "watch_timeout": 35
+     }
+    },
+    "v1_2": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 53,
+      "n": 365,
+      "rate": 0.14520547945205478,
+      "ci95": [
+       0.11275644667966858,
+       0.18504510282017086
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 184,
+      "n": 365,
+      "rate": 0.5041095890410959,
+      "ci95": [
+       0.45304077637274026,
+       0.5550927964129759
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 75,
+      "within_1h": {
+       "k": 22,
+       "n": 75,
+       "rate": 0.29333333333333333,
+       "ci95": [
+        0.2023999721815816,
+        0.4044065867923611
+       ]
+      },
+      "time_to_person": {
+       "n": 75,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 1,
+       "n": 74,
+       "rate": 0.013513513513513514,
+       "ci95": [
+        0.0023894018749393217,
+        0.07265530429759565
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 36,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 25
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 38,
+      "guard_fits_neither": 25,
+      "outage_verdict": 55,
+      "uncertain": 124,
+      "watch_escalated": 71,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 158,
+      "guard_fits_neither": 36,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 85,
+      "watch_escalated": 46,
+      "watch_resolved_comms": 20
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 315,
+     "n_comms": 365,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 315,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.012048615989883377
+      ]
+     },
+     "false_outage_rate": {
+      "k": 53,
+      "n": 365,
+      "rate": 0.14520547945205478,
+      "ci95": [
+       0.11275644667966858,
+       0.18504510282017086
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 184,
+      "n": 365,
+      "rate": 0.5041095890410959,
+      "ci95": [
+       0.45304077637274026,
+       0.5550927964129759
+      ]
+     },
+     "misrouted_outages": {
+      "n": 75,
+      "reached_person": 75,
+      "within_1h": {
+       "k": 22,
+       "n": 75,
+       "rate": 0.29333333333333333,
+       "ci95": [
+        0.2023999721815816,
+        0.4044065867923611
+       ]
+      },
+      "time_to_person": {
+       "n": 75,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 74,
+      "within_1h": {
+       "k": 3,
+       "n": 74,
+       "rate": 0.04054054054054054,
+       "ci95": [
+        0.013882179579595547,
+        0.11254893180557639
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 74,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 36,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 25
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 38,
+      "guard_fits_neither": 25,
+      "outage_verdict": 57,
+      "uncertain": 124,
+      "watch_escalated": 71
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 158,
+      "guard_fits_neither": 36,
+      "never_detected": 3,
+      "outage_verdict": 17,
+      "uncertain": 85,
+      "watch_escalated": 46,
+      "watch_resolved_comms": 20
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 677,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 677,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 477,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "cp6_hn_simultaneous_outage_comms": {
+   "role": "development-only",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 161,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.016129032258064516,
+   "missed_outage_rate": 0.3150684931506849,
+   "detector_v1": {
+    "false_outage_rate": 0.014112903225806451,
+    "missed_outage_rate": 0.4070450097847358,
+    "abstention_rate": 0.23038728897715988
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 37,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 198,
+      "n": 511,
+      "rate": 0.38747553816046965,
+      "ci95": [
+       0.34622413434082766,
+       0.43040619234606015
+      ]
+     },
+     "false_outage_rate": {
+      "k": 7,
+      "n": 496,
+      "rate": 0.014112903225806451,
+      "ci95": [
+       0.006852654556048611,
+       0.028841853464092175
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 114,
+      "n": 496,
+      "rate": 0.22983870967741934,
+      "ci95": [
+       0.19497230948427813,
+       0.26885783190451384
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 10,
+      "within_1h": {
+       "k": 10,
+       "n": 47,
+       "rate": 0.2127659574468085,
+       "ci95": [
+        0.11989580124247315,
+        0.34904302050979275
+       ]
+      },
+      "time_to_person": {
+       "n": 10,
+       "median_h": 0.5,
+       "max_h": 1.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 7,
+       "n": 112,
+       "rate": 0.0625,
+       "ci95": [
+        0.030601532803567907,
+        0.12341567690348033
+       ]
+      },
+      "never_reach_person": 70,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 37,
+      "comms_review": 10,
+      "never_detected": 161,
+      "outage_verdict": 162,
+      "uncertain": 141
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 217,
+      "comms_review": 16,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 91
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 16,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 177,
+      "n": 511,
+      "rate": 0.34637964774951074,
+      "ci95": [
+       0.30640838563748474,
+       0.38864345166548386
+      ]
+     },
+     "false_outage_rate": {
+      "k": 218,
+      "n": 496,
+      "rate": 0.43951612903225806,
+      "ci95": [
+       0.39646652347444883,
+       0.4834954484782658
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 303,
+      "n": 496,
+      "rate": 0.6108870967741935,
+      "ci95": [
+       0.5672840363180273,
+       0.6527856817686625
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 47,
+      "within_1h": {
+       "k": 0,
+       "n": 47,
+       "rate": 0.0,
+       "ci95": [
+        6.938893903907228e-18,
+        0.0755601711983887
+       ]
+      },
+      "time_to_person": {
+       "n": 47,
+       "median_h": 1.5,
+       "max_h": 2.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 2,
+       "n": 112,
+       "rate": 0.017857142857142856,
+       "ci95": [
+        0.004910708625338288,
+        0.062781726562021
+       ]
+      },
+      "never_reach_person": 80,
+      "time_to_person": {
+       "n": 32,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 195,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 45,
+      "never_detected": 161,
+      "outage_verdict": 157,
+      "uncertain": 108,
+      "watch_closed_no_verdict": 16,
+      "watch_timeout": 24
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 9,
+      "comms_unconfirmed_timeout": 211,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 61,
+      "watch_closed_no_verdict": 7,
+      "watch_resolved_comms": 12,
+      "watch_timeout": 24
+     }
+    },
+    "v1_2": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 161,
+      "n": 511,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.2762968831392548,
+       0.3565999146331086
+      ]
+     },
+     "false_outage_rate": {
+      "k": 8,
+      "n": 496,
+      "rate": 0.016129032258064516,
+      "ci95": [
+       0.008194890184644782,
+       0.031500885437072176
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 116,
+      "n": 496,
+      "rate": 0.23387096774193547,
+      "ci95": [
+       0.1987510351648893,
+       0.27308164142705504
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 47,
+      "within_1h": {
+       "k": 12,
+       "n": 47,
+       "rate": 0.2553191489361702,
+       "ci95": [
+        0.15253006046383732,
+        0.3950844913992039
+       ]
+      },
+      "time_to_person": {
+       "n": 47,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 2,
+       "n": 112,
+       "rate": 0.017857142857142856,
+       "ci95": [
+        0.004910708625338288,
+        0.062781726562021
+       ]
+      },
+      "never_reach_person": 65,
+      "time_to_person": {
+       "n": 47,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 1,
+      "outages_caught_by_G1": 2
+     },
+     "outcomes_outage": {
+      "comms_review": 10,
+      "comms_unconfirmed_timeout": 33,
+      "guard_fits_neither": 2,
+      "never_detected": 161,
+      "outage_verdict": 157,
+      "uncertain": 108,
+      "watch_escalated": 35,
+      "watch_outage_escalated": 5
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 203,
+      "comms_review": 16,
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 61,
+      "watch_escalated": 31,
+      "watch_resolved_comms": 12
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 511,
+     "n_comms": 496,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 161,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 161,
+      "n": 511,
+      "rate": 0.3150684931506849,
+      "ci95": [
+       0.2762968831392548,
+       0.3565999146331086
+      ]
+     },
+     "false_outage_rate": {
+      "k": 8,
+      "n": 496,
+      "rate": 0.016129032258064516,
+      "ci95": [
+       0.008194890184644782,
+       0.031500885437072176
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 116,
+      "n": 496,
+      "rate": 0.23387096774193547,
+      "ci95": [
+       0.1987510351648893,
+       0.27308164142705504
+      ]
+     },
+     "misrouted_outages": {
+      "n": 47,
+      "reached_person": 47,
+      "within_1h": {
+       "k": 12,
+       "n": 47,
+       "rate": 0.2553191489361702,
+       "ci95": [
+        0.15253006046383732,
+        0.3950844913992039
+       ]
+      },
+      "time_to_person": {
+       "n": 47,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 112,
+      "within_1h": {
+       "k": 7,
+       "n": 112,
+       "rate": 0.0625,
+       "ci95": [
+        0.030601532803567907,
+        0.12341567690348033
+       ]
+      },
+      "never_reach_person": 65,
+      "time_to_person": {
+       "n": 47,
+       "median_h": 2.5,
+       "max_h": 8.0
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 1,
+      "outages_caught_by_G1": 2
+     },
+     "outcomes_outage": {
+      "comms_review": 10,
+      "comms_unconfirmed_timeout": 33,
+      "guard_fits_neither": 2,
+      "never_detected": 161,
+      "outage_verdict": 162,
+      "uncertain": 108,
+      "watch_escalated": 35
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 203,
+      "comms_review": 16,
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 165,
+      "outage_verdict": 7,
+      "uncertain": 61,
+      "watch_escalated": 31,
+      "watch_resolved_comms": 12
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 681,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 681,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 596,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "cp7_heldout_urban6": {
+   "role": "held-out, post hoc",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 1,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.0016863406408094434,
+   "missed_outage_rate": 0.00234192037470726,
+   "detector_v1": {
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.00702576112412178,
+    "abstention_rate": 0.3196078431372549
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 2,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 3,
+      "n": 427,
+      "rate": 0.00702576112412178,
+      "ci95": [
+       0.0023921679923797155,
+       0.02045056585690503
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 593,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.006436548658806624
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 154,
+      "n": 593,
+      "rate": 0.2596964586846543,
+      "ci95": [
+       0.22603173819194383,
+       0.2964546300504843
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 5,
+       "n": 42,
+       "rate": 0.11904761904761904,
+       "ci95": [
+        0.05193726765019084,
+        0.2500068180710754
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 2,
+      "never_detected": 1,
+      "outage_verdict": 252,
+      "uncertain": 172
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 434,
+      "never_detected": 5,
+      "uncertain": 154
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 21,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 22,
+      "n": 427,
+      "rate": 0.05152224824355972,
+      "ci95": [
+       0.034267399588453595,
+       0.07677480246445867
+      ]
+     },
+     "false_outage_rate": {
+      "k": 407,
+      "n": 593,
+      "rate": 0.6863406408094435,
+      "ci95": [
+       0.6478977207131139,
+       0.7223847797024067
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 546,
+      "n": 593,
+      "rate": 0.9207419898819561,
+      "ci95": [
+       0.8961924197672931,
+       0.9398753074152625
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 0,
+       "n": 42,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.08380161250916197
+       ]
+      },
+      "never_reach_person": 20,
+      "time_to_person": {
+       "n": 22,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 407,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "never_detected": 1,
+      "outage_verdict": 246,
+      "uncertain": 135,
+      "watch_closed_no_verdict": 21,
+      "watch_timeout": 22
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 8,
+      "comms_unconfirmed_timeout": 407,
+      "never_detected": 5,
+      "uncertain": 97,
+      "watch_closed_no_verdict": 19,
+      "watch_resolved_comms": 15,
+      "watch_timeout": 42
+     }
+    },
+    "v1_2": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 1,
+      "n": 427,
+      "rate": 0.00234192037470726,
+      "ci95": [
+       0.00041351550344839554,
+       0.013145063798086089
+      ]
+     },
+     "false_outage_rate": {
+      "k": 1,
+      "n": 593,
+      "rate": 0.0016863406408094434,
+      "ci95": [
+       0.0002977349203468066,
+       0.00948978659289892
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 159,
+      "n": 593,
+      "rate": 0.26812816188870153,
+      "ci95": [
+       0.23404946998681428,
+       0.3051917625278094
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 1,
+       "n": 2,
+       "rate": 0.5,
+       "ci95": [
+        0.09452865480086614,
+        0.9054713451991339
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.25,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 0,
+       "n": 42,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.08380161250916197
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 1,
+      "never_detected": 1,
+      "outage_verdict": 246,
+      "uncertain": 135,
+      "watch_escalated": 37,
+      "watch_outage_escalated": 6
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 414,
+      "guard_fits_neither": 1,
+      "never_detected": 5,
+      "uncertain": 97,
+      "watch_escalated": 61,
+      "watch_resolved_comms": 15
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 427,
+     "n_comms": 593,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 1,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 1,
+      "n": 427,
+      "rate": 0.00234192037470726,
+      "ci95": [
+       0.00041351550344839554,
+       0.013145063798086089
+      ]
+     },
+     "false_outage_rate": {
+      "k": 1,
+      "n": 593,
+      "rate": 0.0016863406408094434,
+      "ci95": [
+       0.0002977349203468066,
+       0.00948978659289892
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 159,
+      "n": 593,
+      "rate": 0.26812816188870153,
+      "ci95": [
+       0.23404946998681428,
+       0.3051917625278094
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 1,
+       "n": 2,
+       "rate": 0.5,
+       "ci95": [
+        0.09452865480086614,
+        0.9054713451991339
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.25,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 42,
+      "within_1h": {
+       "k": 5,
+       "n": 42,
+       "rate": 0.11904761904761904,
+       "ci95": [
+        0.05193726765019084,
+        0.2500068180710754
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 42,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 1,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 1
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 1,
+      "never_detected": 1,
+      "outage_verdict": 252,
+      "uncertain": 135,
+      "watch_escalated": 37
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 414,
+      "guard_fits_neither": 1,
+      "never_detected": 5,
+      "uncertain": 97,
+      "watch_escalated": 61,
+      "watch_resolved_comms": 15
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 1014,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 1014,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 893,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "feeder_urban6": {
+   "role": "held-out, post hoc",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 2,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.0,
+   "missed_outage_rate": 0.005714285714285714,
+   "detector_v1": {
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.011428571428571429,
+    "abstention_rate": 0.2914285714285714
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 2,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 4,
+      "n": 350,
+      "rate": 0.011428571428571429,
+      "ci95": [
+       0.004453004597499359,
+       0.029012817397427178
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 350,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.010856835374924824
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 81,
+      "n": 350,
+      "rate": 0.23142857142857143,
+      "ci95": [
+       0.19030350850220246,
+       0.2783853059277571
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 13,
+       "n": 50,
+       "rate": 0.26,
+       "ci95": [
+        0.15871379651367384,
+        0.3955342198899992
+       ]
+      },
+      "never_reach_person": 3,
+      "time_to_person": {
+       "n": 47,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 2,
+      "never_detected": 2,
+      "outage_verdict": 223,
+      "uncertain": 123
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 267,
+      "never_detected": 2,
+      "uncertain": 81
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 17,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 19,
+      "n": 350,
+      "rate": 0.054285714285714284,
+      "ci95": [
+       0.03502511347901442,
+       0.08322440834091856
+      ]
+     },
+     "false_outage_rate": {
+      "k": 234,
+      "n": 350,
+      "rate": 0.6685714285714286,
+      "ci95": [
+       0.6176592335585602,
+       0.7158233190864651
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 318,
+      "n": 350,
+      "rate": 0.9085714285714286,
+      "ci95": [
+       0.87377864446686,
+       0.9344926271982013
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 0,
+       "n": 50,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.07135003417431873
+       ]
+      },
+      "never_reach_person": 19,
+      "time_to_person": {
+       "n": 31,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 234,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 2,
+      "outage_verdict": 209,
+      "uncertain": 90,
+      "watch_closed_no_verdict": 17,
+      "watch_timeout": 31
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 8,
+      "comms_unconfirmed_timeout": 234,
+      "never_detected": 2,
+      "uncertain": 56,
+      "watch_closed_no_verdict": 8,
+      "watch_resolved_comms": 14,
+      "watch_timeout": 28
+     }
+    },
+    "v1_2": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 350,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.010856835374924824
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 92,
+      "n": 350,
+      "rate": 0.26285714285714284,
+      "ci95": [
+       0.21949393032235665,
+       0.3113695973126076
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.75,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 0,
+       "n": 50,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.07135003417431873
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 48,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 2,
+      "outage_verdict": 209,
+      "uncertain": 90,
+      "watch_escalated": 34,
+      "watch_outage_escalated": 14
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 242,
+      "never_detected": 2,
+      "uncertain": 56,
+      "watch_escalated": 36,
+      "watch_resolved_comms": 14
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 350,
+     "n_comms": 350,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 2,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 350,
+      "rate": 0.005714285714285714,
+      "ci95": [
+       0.0015684316941284183,
+       0.020592896990797263
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 350,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.010856835374924824
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 92,
+      "n": 350,
+      "rate": 0.26285714285714284,
+      "ci95": [
+       0.21949393032235665,
+       0.3113695973126076
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 4.75,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 50,
+      "within_1h": {
+       "k": 13,
+       "n": 50,
+       "rate": 0.26,
+       "ci95": [
+        0.15871379651367384,
+        0.3955342198899992
+       ]
+      },
+      "never_reach_person": 2,
+      "time_to_person": {
+       "n": 48,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 1,
+      "never_detected": 2,
+      "outage_verdict": 223,
+      "uncertain": 90,
+      "watch_escalated": 34
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 242,
+      "never_detected": 2,
+      "uncertain": 56,
+      "watch_escalated": 36,
+      "watch_resolved_comms": 14
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 696,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 696,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 598,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "loss10_urban6": {
+   "role": "held-out, post hoc",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 25,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.004878048780487805,
+   "missed_outage_rate": 0.09259259259259259,
+   "detector_v1": {
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.10740740740740741,
+    "abstention_rate": 0.4676470588235294
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 4,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 29,
+      "n": 270,
+      "rate": 0.10740740740740741,
+      "ci95": [
+       0.07583035525600543,
+       0.14999946753205895
+      ]
+     },
+     "false_outage_rate": {
+      "k": 0,
+      "n": 410,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.009282778725000097
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 174,
+      "n": 410,
+      "rate": 0.424390243902439,
+      "ci95": [
+       0.37746733763535384,
+       0.4727168874401339
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 4,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.48990002040399916
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 3,
+       "n": 39,
+       "rate": 0.07692307692307693,
+       "ci95": [
+        0.026506914073495688,
+        0.2032137312805527
+       ]
+      },
+      "never_reach_person": 12,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 4,
+      "never_detected": 25,
+      "outage_verdict": 97,
+      "uncertain": 144
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 206,
+      "never_detected": 30,
+      "uncertain": 174
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 12,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 37,
+      "n": 270,
+      "rate": 0.13703703703703704,
+      "ci95": [
+       0.1010811848347639,
+       0.18317657585608804
+      ]
+     },
+     "false_outage_rate": {
+      "k": 201,
+      "n": 410,
+      "rate": 0.4902439024390244,
+      "ci95": [
+       0.44216996328387664,
+       0.5384989689839282
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 369,
+      "n": 410,
+      "rate": 0.9,
+      "ci95": [
+       0.8671452124739999,
+       0.925428564546
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 4,
+      "within_1h": {
+       "k": 0,
+       "n": 4,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.48990002040399916
+       ]
+      },
+      "time_to_person": {
+       "n": 4,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 1,
+       "n": 39,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.00454058606523737,
+        0.13181286478627147
+       ]
+      },
+      "never_reach_person": 23,
+      "time_to_person": {
+       "n": 16,
+       "median_h": 1.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 201,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 4,
+      "never_detected": 25,
+      "outage_verdict": 95,
+      "uncertain": 126,
+      "watch_closed_no_verdict": 12,
+      "watch_timeout": 8
+     },
+     "outcomes_comms": {
+      "comms_unconfirmed_timeout": 201,
+      "never_detected": 30,
+      "uncertain": 155,
+      "watch_closed_no_verdict": 7,
+      "watch_resolved_comms": 4,
+      "watch_timeout": 13
+     }
+    },
+    "v1_2": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 25,
+      "n": 270,
+      "rate": 0.09259259259259259,
+      "ci95": [
+       0.06350372488822904,
+       0.1331121289484415
+      ]
+     },
+     "false_outage_rate": {
+      "k": 2,
+      "n": 410,
+      "rate": 0.004878048780487805,
+      "ci95": [
+       0.0013387297751783628,
+       0.017609582815919293
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 177,
+      "n": 410,
+      "rate": 0.4317073170731707,
+      "ci95": [
+       0.3846149315811802,
+       0.4800675942934539
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 4,
+      "within_1h": {
+       "k": 0,
+       "n": 4,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.48990002040399916
+       ]
+      },
+      "time_to_person": {
+       "n": 4,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 1,
+       "n": 39,
+       "rate": 0.02564102564102564,
+       "ci95": [
+        0.00454058606523737,
+        0.13181286478627147
+       ]
+      },
+      "never_reach_person": 12,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 4,
+      "never_detected": 25,
+      "outage_verdict": 95,
+      "uncertain": 126,
+      "watch_escalated": 18,
+      "watch_outage_escalated": 2
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 199,
+      "guard_fits_neither": 2,
+      "never_detected": 30,
+      "uncertain": 155,
+      "watch_escalated": 20,
+      "watch_resolved_comms": 4
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 270,
+     "n_comms": 410,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 25,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 25,
+      "n": 270,
+      "rate": 0.09259259259259259,
+      "ci95": [
+       0.06350372488822904,
+       0.1331121289484415
+      ]
+     },
+     "false_outage_rate": {
+      "k": 2,
+      "n": 410,
+      "rate": 0.004878048780487805,
+      "ci95": [
+       0.0013387297751783628,
+       0.017609582815919293
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 177,
+      "n": 410,
+      "rate": 0.4317073170731707,
+      "ci95": [
+       0.3846149315811802,
+       0.4800675942934539
+      ]
+     },
+     "misrouted_outages": {
+      "n": 4,
+      "reached_person": 4,
+      "within_1h": {
+       "k": 0,
+       "n": 4,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.48990002040399916
+       ]
+      },
+      "time_to_person": {
+       "n": 4,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 39,
+      "within_1h": {
+       "k": 3,
+       "n": 39,
+       "rate": 0.07692307692307693,
+       "ci95": [
+        0.026506914073495688,
+        0.2032137312805527
+       ]
+      },
+      "never_reach_person": 12,
+      "time_to_person": {
+       "n": 27,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 4,
+      "never_detected": 25,
+      "outage_verdict": 97,
+      "uncertain": 126,
+      "watch_escalated": 18
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 199,
+      "guard_fits_neither": 2,
+      "never_detected": 30,
+      "uncertain": 155,
+      "watch_escalated": 20,
+      "watch_resolved_comms": 4
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 625,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 625,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 579,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  },
+  "rural3_eps": {
+   "role": "post hoc (rural3 examined in CP11)",
+   "stage": "A (stored records)",
+   "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+   "weeks": "all",
+   "human_items_per_transformer_day": null,
+   "human_items_note": "needs unlabelled groups, not stored: stage B table",
+   "real_outages_closed_automatically": 0,
+   "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+   "never_detected_outages": 0,
+   "outage_meters_in_auto_closed_groups": null,
+   "false_outage_rate": 0.00963855421686747,
+   "missed_outage_rate": 0.0,
+   "detector_v1": {
+    "false_outage_rate": 0.0024096385542168677,
+    "missed_outage_rate": 0.007547169811320755,
+    "abstention_rate": 0.46176470588235297
+   },
+   "profiles": {
+    "v1": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 2,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 2,
+      "n": 265,
+      "rate": 0.007547169811320755,
+      "ci95": [
+       0.002072108640542797,
+       0.027095996295598036
+      ]
+     },
+     "false_outage_rate": {
+      "k": 1,
+      "n": 415,
+      "rate": 0.0024096385542168677,
+      "ci95": [
+       0.0004254761412582379,
+       0.013521562548308417
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 171,
+      "n": 415,
+      "rate": 0.41204819277108434,
+      "ci95": [
+       0.3657094512198382,
+       0.46000031590931045
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 0,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 0,
+       "median_h": null,
+       "max_h": null
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 8,
+       "n": 76,
+       "rate": 0.10526315789473684,
+       "ci95": [
+        0.054310612607017986,
+        0.19420144125963795
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 76,
+       "median_h": 1.5,
+       "max_h": 1.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 0,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_auto_closed": 2,
+      "outage_verdict": 119,
+      "uncertain": 144
+     },
+     "outcomes_comms": {
+      "comms_auto_closed": 243,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 170
+     }
+    },
+    "cp11_v1_1": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 43,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 43,
+      "n": 265,
+      "rate": 0.16226415094339622,
+      "ci95": [
+       0.12275376263664724,
+       0.21142666182147235
+      ]
+     },
+     "false_outage_rate": {
+      "k": 223,
+      "n": 415,
+      "rate": 0.5373493975903615,
+      "ci95": [
+       0.48925420077603166,
+       0.5847594597581656
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 361,
+      "n": 415,
+      "rate": 0.8698795180722891,
+      "ci95": [
+       0.8340882940983199,
+       0.8988856989338909
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 1.625,
+       "max_h": 1.75
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 2,
+       "n": 76,
+       "rate": 0.02631578947368421,
+       "ci95": [
+        0.007246507130607822,
+        0.09096795750937933
+       ]
+      },
+      "never_reach_person": 42,
+      "time_to_person": {
+       "n": 34,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 0,
+      "comms_v1_auto_now_person_by_recheck": 222,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "outage_verdict": 112,
+      "uncertain": 77,
+      "watch_closed_no_verdict": 43,
+      "watch_timeout": 31
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 6,
+      "comms_unconfirmed_timeout": 222,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 84,
+      "watch_closed_no_verdict": 20,
+      "watch_resolved_comms": 27,
+      "watch_timeout": 54
+     }
+    },
+    "v1_2": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0,
+      "ci95": [
+       8.673617379884035e-19,
+       0.014289455203361383
+      ]
+     },
+     "false_outage_rate": {
+      "k": 4,
+      "n": 415,
+      "rate": 0.00963855421686747,
+      "ci95": [
+       0.0037543889277555486,
+       0.02451787438133314
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 162,
+      "n": 415,
+      "rate": 0.39036144578313253,
+      "ci95": [
+       0.34463644035180624,
+       0.4380976529187763
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 2,
+       "n": 76,
+       "rate": 0.02631578947368421,
+       "ci95": [
+        0.007246507130607822,
+        0.09096795750937933
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 76,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 1,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "outage_verdict": 112,
+      "uncertain": 77,
+      "watch_escalated": 67,
+      "watch_outage_escalated": 7
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 225,
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 84,
+      "watch_escalated": 74,
+      "watch_resolved_comms": 27
+     }
+    },
+    "v1_2_strict": {
+     "n_outage": 265,
+     "n_comms": 415,
+     "real_outages_closed_automatically": 0,
+     "real_outages_closed_automatically_label": "holds by construction in this simulator (outage meters never deliver their onset reading)",
+     "never_detected_outages": 0,
+     "outage_meters_in_auto_closed_groups": null,
+     "missed_outage_rate": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0,
+      "ci95": [
+       8.673617379884035e-19,
+       0.014289455203361383
+      ]
+     },
+     "false_outage_rate": {
+      "k": 4,
+      "n": 415,
+      "rate": 0.00963855421686747,
+      "ci95": [
+       0.0037543889277555486,
+       0.02451787438133314
+      ]
+     },
+     "comms_routed_to_person": {
+      "k": 162,
+      "n": 415,
+      "rate": 0.39036144578313253,
+      "ci95": [
+       0.34463644035180624,
+       0.4380976529187763
+      ]
+     },
+     "misrouted_outages": {
+      "n": 2,
+      "reached_person": 2,
+      "within_1h": {
+       "k": 0,
+       "n": 2,
+       "rate": 0.0,
+       "ci95": [
+        0.0,
+        0.6576280471103807
+       ]
+      },
+      "time_to_person": {
+       "n": 2,
+       "median_h": 8.0,
+       "max_h": 8.0
+      }
+     },
+     "small_outages_1_2_meters": {
+      "n": 76,
+      "within_1h": {
+       "k": 8,
+       "n": 76,
+       "rate": 0.10526315789473684,
+       "ci95": [
+        0.054310612607017986,
+        0.19420144125963795
+       ]
+      },
+      "never_reach_person": 0,
+      "time_to_person": {
+       "n": 76,
+       "median_h": 2.5,
+       "max_h": 2.5
+      }
+     },
+     "price": {
+      "comms_v1_auto_now_person_by_G1": 2,
+      "comms_v1_auto_now_person_by_recheck": 1,
+      "outages_caught_by_G1": 0
+     },
+     "outcomes_outage": {
+      "comms_unconfirmed_timeout": 2,
+      "outage_verdict": 119,
+      "uncertain": 77,
+      "watch_escalated": 67
+     },
+     "outcomes_comms": {
+      "comms_confirmed": 225,
+      "comms_unconfirmed_timeout": 1,
+      "guard_fits_neither": 2,
+      "never_detected": 1,
+      "outage_verdict": 1,
+      "uncertain": 84,
+      "watch_escalated": 74,
+      "watch_resolved_comms": 27
+     }
+    }
+   },
+   "equivalence": {
+    "cp11_v1_1": {
+     "n": 679,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    },
+    "v1": {
+     "n": 679,
+     "outcome_mismatches": 0,
+     "human_time_mismatches": 0
+    }
+   },
+   "equality_v1": {
+    "n_compared": 502,
+    "mismatches": 0
+   },
+   "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"
+  }
+ }
+}
