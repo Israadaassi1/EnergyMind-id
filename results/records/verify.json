@@ -1,4 +1,15 @@
 {
+ "stamp": {
+  "commit": "6a2d478",
+  "config_hash": "b41f30f82f7e",
+  "config": {
+   "families": "all stored records"
+  },
+  "command": "python -m shahid.records --verify",
+  "date": "2026-11-25T06:58:37",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "checked": 264,
  "mismatches": {}
 }

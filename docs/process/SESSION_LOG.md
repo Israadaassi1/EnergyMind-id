@@ -86,9 +86,9 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 - **Proposed new decision D8:** publish the judge-facing repository from a clean export: a new repository,
   one commit, built from a whitelist. `docs/phase2/` (organiser contact details, internal weakness
   lists) is in the history of every branch, so pushing this repository would expose it. Needed by G6.
-- **Congress dates conflict:** the roadmap says 21-23 Dec; the official site is reported to say
-  14-16 Dec. The rehearsal window of 9-13 Dec holds in both cases; the team lead should confirm with the
-  organisers (Q8).
+- **Congress dates:** 14-16 Dec 2026 (Yasmine Hammamet), read from the official TSYP14 site and the
+  IEEE event page on 23 Nov; this replaces the roadmap's 21-23 Dec. Only 2-4 days separate the 12 Dec
+  deadline from the pitch, so rehearsals stay in 9-13 Dec.
 - **Briefs and manifests are committed** (`docs/process/briefs/`, `scripts/verify/tasks/`) before the
   workers branch, so a later session can re-dispatch from the repo, and no worker can weaken its own
   contract: at merge, the orchestrator checks that the manifest is unchanged on the task branch.
