@@ -27,6 +27,9 @@ proposal/buildmode.tex
 *.toc
 *.xdv
 ui/operator_log.jsonl
+ui/operator_log.jsonl.anchor
+ui/operator_log.*.archive.jsonl
+ui/operator_log.*.archive.jsonl.anchor
 results/p2/cache/
 # submission hygiene: caches and tool folders never enter the repo
 *.pkl
