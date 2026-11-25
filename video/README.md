@@ -1,6 +1,6 @@
 # Videos
 
-Three cuts, each rebuilt from source by one command: 1920×1080, 30 fps, H.264 + AAC, −16 LUFS, with
+Three cuts, each rebuilt from source by one command: Full HD, 30 fps, H.264 + AAC, −16 LUFS, with
 subtitles. Everything shown is SIMULATED; [STORYBOARD.md](STORYBOARD.md) traces every number.
 
 | Cut | Length | Command (from the repository root) |
@@ -23,7 +23,7 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
    protocol commits for the closing scene. A failing check stops the build.
 4. scenes: renders [scenes/](scenes/), each beat as long as its narration. An animation that outruns its
    narration stops the build.
-5. console (short and summary): records the `showcase` replay at 1920×1080, page only, with SIMULATED
+5. console (short and summary): records the `showcase` replay at Full HD, page only, with SIMULATED
    and CONSTRUCTED DEMONSTRATION DAY chips. It stops if the approval is not flagged as fast, since the
    caption says it is.
 6. assemble: crossfades the scenes, normalises loudness in two passes, and writes and burns in the
