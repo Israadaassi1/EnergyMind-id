@@ -67,8 +67,10 @@ customer; H5, unknown causes and incomplete records always go to a person.
    meter's onset-interval reading arrived with an energy clearly above zero (more than `0.005` kWh in
    absolute value), otherwise it goes to a person at once as a possible outage (earlier if E2 fires).
    Append the outcome as a new log entry (append-only); never edit the first entry.
-   E2 is not exercised by the evaluation data: the simulator emits no power-fail status and outage
-   meters upload nothing in every evaluated family; it is covered by unit tests only.
+   E2 never fires on a real outage in the evaluation data (the simulator emits no power-fail status and
+   outage meters upload nothing), but it does fire on genuine communication failures when one silent
+   meter's backlog is near zero (a low-consumption customer at night); those cases go to a person.
+   Protocol 11 addendum C records this correction; the rule is not changed.
 5. Pending provisional items are not human work: show them in their own lane with the countdown. An
    escalated item enters the alarm lane as a possible outage.
 6. In the demo files, `arrival[t][m]` is the arrival interval within the day, `-1` for never; a reading

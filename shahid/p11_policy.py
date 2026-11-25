@@ -41,8 +41,9 @@ ROLES = {"cp5": "development-only", "cp7_dev_semiurb5": "development-only",
          "cp7_heldout_urban6": "held-out, post hoc", "feeder_urban6": "held-out, post hoc",
          "loss10_urban6": "held-out, post hoc", "rural3_eps": "post hoc (rural3 examined in CP11)"}
 M1_LABEL = "holds by construction in this simulator (outage meters never deliver their onset reading)"
-E2_NOTE = ("E2 is not exercised by the evaluation data: no power-fail status, outage_backfill off, so "
-           "outage meters deliver nothing; E2 is covered by unit tests only")
+E2_NOTE = ("E2 does not fire on real outages in these data (no power-fail status, outage_backfill off: outage "
+           "meters deliver nothing), but it fires on genuine communication failures whose backlog holds a "
+           "near-zero meter (any-meter rule): outcome e2_no_power; protocol 11 addendum C, rule unchanged")
 HUMAN_IMMEDIATE = {"outage_verdict", "guard_fits_neither", "watch_outage_escalated", "comms_unconfirmed_timeout",
                    "e2_no_power", "integrity", "default_human"}
 
@@ -230,6 +231,8 @@ def table_metrics(fam, cfg, table):
         load[name] = {"human_items": poisson(int(human.sum()), days),
                       "immediate_alarms": poisson(int((r.urgency == "immediate").sum()), days),
                       "deferred_reviews": poisson(int((r.urgency == "deferred").sum()), days),
+                      "human_items_per_day_by_outcome": {o: c / days for o, c in
+                                                         r.outcome[human].value_counts().sort_index().items()},
                       "outage_meters_in_auto_closed_groups": int(g.outage_cells[~human & g.verdict.isin(P.CAUSES)].sum())}
     if not len(eps):  # fault-free family: load metrics only
         return days, load, {}, xc

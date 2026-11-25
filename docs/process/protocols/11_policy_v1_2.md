@@ -232,3 +232,15 @@ the orchestrator asked for both items on reading stage A. No threshold is chosen
    and the outputs add the time from onset to a person (p50 and p90, hours, over the outages that reach a
    person, with the count that never does) and the share reached within 2 h, for 1-2-meter outages under
    `v1_2` and `v1_2_strict`.
+
+## Addendum C, 2026-11-25: correction on E2, reported the same day (after stage B, no rule change)
+Section 2 and addendum A said "E2 is not exercised by the evaluation data". That holds for outages only:
+no labelled outage triggers E2 except one in the unmetered 10 kW cell (outage meters deliver nothing).
+The stage B tables (18190e7) show that E2 does fire on **genuine communication failures**. Its
+any-meter rule escalates a whole silent feeder when one low-consumption customer's backlog is near zero,
+mostly at night: 80 of 350 labelled comms failures on rural2 feeder events, 36 of 350 on semiurb5 feeder
+events, 30 of 613 in cp5, 11 of 365 in the unmetered 10 kW cell, 4 on each urban6 family, 0 on semiurb4.
+These items go to a person (safe direction) and count in the operator load. The rule is not changed or
+tuned after seeing this: any change (for example a majority of meters) would be a new, development-only
+variant under its own addendum, registered before its run. Outputs carry the corrected note and a
+per-outcome breakdown of human items.
