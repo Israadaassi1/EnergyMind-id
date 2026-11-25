@@ -15,5 +15,6 @@ allowed_paths:
   - tests/test_explain.py
   - tests/test_no_leak.py
   - results/decision_log_demo.jsonl
+  - results/decision_log_demo.jsonl.anchor
   - results/demo/*
   - docs/process/ledger_pending/T02.md
