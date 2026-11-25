@@ -41,3 +41,15 @@ is cited. The environment variable `SHAHID_WORKERS` caps parallelism (default 4)
 
 All verified runs were on Windows 11 with Python 3.11.7; macOS is NOT RUN. Commit hashes in the ledger,
 result stamps and documents refer to this repository's history.
+
+## Restamping the results at a Phase 2 commit (task T04)
+
+The stamps of the Phase 1 results cite commits that no longer exist (`docs/process/LOST_HISTORY.md`). The restamp reruns the Phase 1 code at a Phase 2 commit so every regenerable result cites a commit that exists. It shows that the results reproduce from this repository; it does not prove the Phase 1 run order. Everything is SIMULATED.
+
+```
+python -m shahid.restamp plan                       # the ordered commands, files left out and why (seconds)
+python -m shahid.restamp run [--from STEP]          # one command at a time, stops on the first failure
+python -m shahid.restamp compare --base <commit>    # every result file against the same file at <commit>
+```
+
+`run` needs an empty `cache/`, at most `SHAHID_WORKERS=4`, and about 2 GB of free disk. It deletes `results/cp6/*`, `results/records/*.parquet` and the classifier feature files first, because those stages skip outputs that exist; `git checkout -- results` restores them if the run is abandoned. It does not run `shahid.make_docs` (it rewrites `docs/RESULTS.md`, a document): run it by hand afterwards and review the diff. `compare` ignores stamps and wall-clock fields (`shahid.verify_repro.strip`), reads parquet by value, ignores the commit-bound `detector_version` and hash chain of the decision logs, does not compare images, and exits 0 only when every file is identical. The cadence and Tunisia result files cannot be regenerated (their code is absent) and stay as they are. Runtime and disk figures are ESTIMATES until the first full run.

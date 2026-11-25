@@ -1,0 +1,105 @@
+\section{Limitations}\label{sec:limits}
+A judge will look for these first. Stating them plainly is part of the score (honesty, I4) and part of the
+defence in the question round.
+
+\subsection{Limits of the evidence}
+\begin{itemize}
+\item \textbf{Everything is simulated.} The networks are German SimBench benchmarks, the loads are
+  benchmark profiles, the faults are injected. There is no STEG data, no Tunisian network and no hardware.
+  Nothing has run in real time or been used by an operator.
+\item \textbf{No untouched grid is left.} Every Phase 2 method change is development-only or checked on
+  scenario-1 variants of grids already examined (``partly new''); none is a confirmatory result.
+\item \textbf{The Phase 1 run order is unprovable.} The original git history is lost; the restamp (T04)
+  proves the results reproduce from this code, not that protocols preceded runs in Phase 1.
+\item \textbf{Two studies cannot be regenerated}: the reporting-interval (cadence) study and the Tunisia
+  study, whose code exists on no branch. Their result files can be read, not rerun.
+\item \textbf{Calibration.} At group level the expected calibration error is about 0.45--0.50 on every grid,
+  mostly a base-rate mismatch: about half of the groups version 1 leans to call outages are in fact
+  communication failures (\texttt{P14-06}, \texttt{P14-07}). A displayed probability is therefore a score, not a
+  frequency, and must be presented that way.
+\item \textbf{Precision depends on the field.} How many outage alarms are real depends on how often outages
+  happen and on how many are single-customer events, which the simulator has few of. Precision is shown as a
+  curve in the outage rate, not as one number.
+\end{itemize}
+
+\subsection{Limits of the method}
+\begin{itemize}
+\item \textbf{The transformer meter is a prerequisite.} Without an independent energy meter at the
+  substation, SHAHID cannot decide. Whether STEG's substations have one is not publicly known.
+\item \textbf{Small groups are nearly blind.} One or two silent meters carry little energy compared with the
+  noise; SHAHID abstains or waits. Under v1.2 most small outages reach a person only after the watch.
+\item \textbf{Version 1 still has F30 inside.} The guard handles it at the escalation step; the detector itself
+  is unchanged because it is frozen.
+\item \textbf{Known quiet behaviours of version 1} (documented, not fixed): the minimum-energy gate is
+  disabled by its frozen parameter; a silent meter's own late readings can pull R towards zero; a meter with
+  no history counts as zero expected energy.
+\item \textbf{Single-meter faults} inside one meter are not what the outage detector finds; that is the
+  meter-health monitor's job (T06), and slow drift (2\% per week) is not caught within 8 weeks.
+\item \textbf{Readings every 15 minutes are assumed.} With hourly readings SHAHID misses more outages.
+\end{itemize}
+
+\subsection{Limits of the policy and the product}
+\begin{itemize}
+\item \textbf{Promise 1 is not met.} No safe configuration measured reaches 1.93 human items per
+  transformer-day on rural2 (4.3033 at a 1-hour watch, 3.515 at 4 hours).
+\item \textbf{Safety costs time.} Outages misread as communication failures wait for the re-check (8 hours by
+  default); small outages wait for the watch. Both horizons are utility choices, shown as curves.
+\item \textbf{The E2 rule needed a post-hoc fix.} \texttt{v1\_2m} is defined after seeing the data; its first
+  independent check is stage C.
+\item \textbf{Collective defense is a proof of concept.} Six simulated peers on one grid understate how
+  different real substations are; no rule resists a coordinated half of the peers.
+\item \textbf{No operator trials, no STEG retrospective test, no live mode, no hardware bench}: all were cut
+  in the plan and are stated in the report.
+\end{itemize}
+
+% -------------------------------------------------------------------------------------------------
+\section{How to improve}
+
+\subsection{Before the deadline (cheap, high value)}
+\begin{enumerate}
+\item \textbf{Present the trade-off curves well.} The re-check horizon and the small-group watch are utility
+  policy knobs. A clear figure of ``operator load against time to a person'' turns the unmet promise into an
+  engineering choice a judge respects.
+\item \textbf{State the prerequisites up front}: the transformer meter, 15-minute readings, an independent
+  communication path. Add a slide on what happens without them.
+\item \textbf{Make the console show the policy}: the guard firing, the watch, the re-check timer from the
+  onset, the provisional items. This is the Prototype score (10 points).
+\item \textbf{Fill the business table} with the brief's six labels and three labour rates (task T08 has done
+  the numbers).
+\item \textbf{Answer ``where is the AI?''} in one sentence: a physically grounded statistical decision layer
+  that knows when not to decide, with a strict authority table, rather than a black-box classifier.
+\end{enumerate}
+
+\subsection{After the competition (the real product)}
+\begin{enumerate}
+\item \textbf{A STEG pilot}: confirm the transformer-meter prerequisite, run a retrospective test on one
+  substation's history, then a shadow mode next to operators.
+\item \textbf{Close the small-group blind spot} with last-gasp messages from meters, a ping on abstention and
+  customer calls, each measured.
+\item \textbf{A better detector (v1.3)} that respects physics: model R as a non-negative consumption plus
+  noise, so impossible residuals fall back to ``uncertain'' by construction. It must be confirmed on a new,
+  untouched grid under a new protocol.
+\item \textbf{A stronger re-check}: test the backlog's content (power-fail flags, zero readings) on a majority
+  of meters, and tune the horizons with real operators.
+\item \textbf{Drift detection over longer horizons} and robust aggregation with peer reputation for shared
+  learning.
+\item \textbf{Real-time operation}: a streaming mode, an OMS interface, and signed logs (a real signature
+  scheme, not only hashes) anchored outside the machine.
+\end{enumerate}
+
+\subsection{Risks to the submission and their mitigations}
+\begin{longtable}{L{6.3cm} L{8.7cm}}
+\toprule
+Risk & Mitigation\\
+\midrule
+\endhead
+Stage C or the restamp runs longer than estimated & one heavy job at a time through the queue; the freeze can
+  slip to G3 (3 Dec) without harm\\
+Disk or memory exhaustion on the build machine & two workers; disk watcher; queue refuses below 2 GB free\\
+Usage limit stops the agents & at most three agents; long compute runs without agents\\
+A judge reads internal weakness notes in the git history & decision D8: clean export from a whitelist\\
+The video exceeds the organisers' limits & decision D7 as soon as the organisers answer; a short cut exists\\
+The people study gets fewer than 8 participants & the cut is stated in the report (Phase 1 promise 2)\\
+A number in a document drifts from its result & \texttt{check\_numbers} and \texttt{check\_tables} on every merge (V2, V7)\\
+\bottomrule
+\end{longtable}
