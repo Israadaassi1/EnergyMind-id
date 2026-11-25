@@ -29,7 +29,9 @@ def main():
         finish([(f"scripts/verify/tasks/{task}.yaml", f"{len(results)} results declared but no protocol (kind {m.get('kind', 'missing')})")])
     if not Path(proto).is_file():
         finish([(proto, "protocol file does not exist")])
-    adds = git("log", "--diff-filter=A", "--format=%H %ct", "--reverse", "HEAD", "--", proto).stdout.split()
+    # --follow: the 25 Nov root move renamed every protocol; count from its original add, not the rename.
+    # Newest first (--follow is unreliable with --reverse), so the oldest add is the last pair.
+    adds = git("log", "--follow", "--diff-filter=A", "--format=%H %ct", "HEAD", "--", proto).stdout.split()[-2:]
     if not adds:
         finish([(proto, "protocol file is not committed")])
     p_sha, p_time = adds[0], int(adds[1])

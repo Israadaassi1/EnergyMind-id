@@ -17,7 +17,7 @@ never offer to dispatch a crew or disconnect a customer (I5).
 - Invariants I1-I8 in CLAUDE.md are hard rules. Never push, force-push, rewrite history, or delete branches or
   tags. Never edit `results/` by hand (regenerate with the command), `dataset/`, `proposal/` or
   `SHAHID_Phase1_Proposal.pdf`. No LLM calls in `shahid/` or `ui/`. Everything is labelled SIMULATED.
-- Python: `export SHAHID_PY=<main checkout>/shahid-tsyp14-main/.venv/Scripts/python.exe` (the orchestrator gives
+- Python: `export SHAHID_PY=<main checkout>/.venv/Scripts/python.exe` (the orchestrator gives
   the path), `PYTHONIOENCODING=utf8`, `SHAHID_WORKERS=4` at most (12 runs out of memory).
 - After every step that changes code, data or a document: ask for the Haiku verifier
   (`bash scripts/verify/run_all.sh <id>`), fix failures, at most 3 rounds, then report to the orchestrator.
