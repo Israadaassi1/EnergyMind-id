@@ -25,23 +25,33 @@ SCENES = {
         "Comparing the two heights gives a probability: communication failure, above 0.999. "
         "And the system decides only when the probability falls outside a narrow band at either end. "
         "Anything in between goes to a person.",
+        "Policy version 1.2 adds a guard. If the evidence fits neither cause, say a reading far below "
+        "what either curve allows, the system does not decide, however confident the ratio looks. "
+        "A person does.",
     ],
     "S04Console": [
         "This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet.",
         "A data concentrator fails. The evidence card shows what the witness still sees, the probability "
         "against its band, and a plain-language explanation written from the same record. "
-        "The system opens a data ticket on its own, and nothing more.",
+        "The system opens a data ticket on its own, marked provisional, and nothing more. "
+        "A re-check is built in: if the meters are still silent after eight hours, the case is "
+        "escalated to a person.",
         "When a feeder loses power, the verdict never sends a crew by itself. "
         "It waits in its own queue until a person approves.",
         "When the evidence is too thin, as here at midday, the system abstains and hands the case over, "
-        "with the evidence.",
+        "with the evidence. A very small group of silent meters first waits under a short watch, "
+        "and goes to a person if it persists.",
         "Every action enters a hash-chained log. Change one character in a copy, "
         "and verification fails at that entry.",
     ],
     "S05Results": [
-        "On a held-out urban network, evaluated once with the method frozen, it decided 72 percent of "
-        "events. Among them: no false outages, and under one percent of outages missed. "
+        "On a held-out urban network, evaluated once with the method frozen, the Phase 1 policy decided "
+        "72 percent of events. Among them: no false outages, and under one percent of outages missed. "
         "The rest went to a person.",
+        "Policy version 1.2, the one in this console, measured on stored simulations: "
+        "[[NUM:v12_human_items]] items per transformer and day for a person, against "
+        "[[NUM:v1_human_items]] before, and no real outage closed automatically. The price: "
+        "[[NUM:v12_price]]. The target of 1.93 items is not met by any safe policy we tested.",
         "Simple rules decide everything, but get many wrong. Trained classifiers, under the same safety "
         "limits, decided less or erred more.",
         "It fails where the physics says it should: with hourly readings, or with unmetered energy that "
@@ -50,7 +60,8 @@ SCENES = {
     ],
     "S06Governance": [
         "But confidence is not truth. Another case scored 0.996 for data lost; "
-        "it was an outage, and one delayed reading had inflated R.",
+        "it was an outage, and one delayed reading had inflated R. Version 1.2 now routes such a case "
+        "to a person.",
         "That is why the rules are written down, as an escalation table. The system may act alone in one "
         "way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always "
         "needs a person.",
@@ -61,8 +72,8 @@ SCENES = {
     "S07Impact": [
         "For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: "
         "a year of one transformer is scored in about thirteen seconds.",
-        "The real cost is people. At minimum wage, reviewing the cases costs at least 120,000 dinars a "
-        "year; a gate not yet wired in would cut that to about 51,000.",
+        "The real cost is people. At minimum wage, reviewing the cases of policy 1.2 costs "
+        "[[NUM:v12_review_cost]] dinars a year, against [[NUM:v1_review_cost]] for the Phase 1 policy.",
         "And it all needs an energy meter at each transformer.",
     ],
     "S08Work": [
@@ -75,6 +86,5 @@ SCENES = {
 # how the voice reads what the subtitles show
 SAY = {"80,000": "eighty thousand", "450,000": "four hundred and fifty thousand", "2026": "twenty twenty-six",
        "4.32": "four point three two", "3.93": "three point nine three", "0.999": "zero point nine nine nine",
-       "0.996": "zero point nine nine six", "149": "a hundred and forty-nine", "120,000": "a hundred and twenty thousand",
-       "51,000": "fifty-one thousand", "72 percent": "seventy-two percent",
+       "0.996": "zero point nine nine six", "149": "a hundred and forty-nine", "72 percent": "seventy-two percent", "1.93": "one point nine three", "1.2": "one point two",
        "Douz": "[Douz](/dˈuz/)"}

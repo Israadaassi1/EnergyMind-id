@@ -20,11 +20,12 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")  # the Chromium that setup installs lives inside video/.venv
 VIDEO = Path(__file__).resolve().parent
 REPO = VIDEO.parent
 BUILD = VIDEO / "build"
 FONTS = BUILD / "fonts"
-PROJECT_PY = REPO / ".venv" / "Scripts" / "python.exe"
+PROJECT_PY = Path(os.environ.get("SHAHID_PY") or REPO / ".venv" / "Scripts" / "python.exe")  # project env (checks)
 VIDEO_PY = Path(sys.executable)
 sys.path.insert(0, str(VIDEO))
 
@@ -91,6 +92,13 @@ def sentences(text):
     return [s for s in re.split(r"(?<=[.?!])\s+", text.strip()) if s]
 
 
+PENDING = re.compile(r"\[\[NUM:(\w+)\]\]")  # a number that arrives at the numbers freeze (ledger_pending/T10.md)
+
+
+def pending():
+    return sorted({m for beats in CUT["narration"].values() for t in beats for m in PENDING.findall(t)})
+
+
 def voice():
     import numpy as np
     import soundfile as sf
@@ -101,6 +109,7 @@ def voice():
         print(f"[voice] {scene}")
         track, t, durs, sc = [], 0.0, [], []
         for text in beats:
+            text = PENDING.sub("a number to be set at the freeze", text)  # placeholder audio, never final
             start = t
             track.append(np.zeros(int(LEAD * SR), np.float32)); t += LEAD
             for i, s in enumerate(sentences(text)):
@@ -116,10 +125,31 @@ def voice():
     (OUT / "durations.json").write_text(json.dumps(durations, indent=1))
     (OUT / "cues.json").write_text(json.dumps(cues, indent=1))
     total = sum(map(sum, durations.values())) - XFADE * (len(durations) - 1)
+    if pending():
+        print(f"[voice] PLACEHOLDER AUDIO: numbers still pending: {', '.join(pending())}")
     print(f"[voice] total {total:.1f} s")
 
 
 # ---- 3. work-process cards from the real commands -----------------------------------------------------------
+def registrations(picks=("00_", "05_", "14_")):
+    """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file.
+    By file, not by commit subject; the old path covers the history from before the move to the repository root."""
+    out = []
+    for f in sorted((REPO / "docs/process/protocols").glob("*.md")):
+        if not f.name.startswith(picks):
+            continue
+        rel = f.relative_to(REPO).as_posix()
+        first = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--format=%as|%h", "--", rel,
+                                "shahid-tsyp14-main/" + rel], cwd=REPO, capture_output=True, text=True,
+                               check=True).stdout.splitlines()
+        if first:
+            d, h = first[0].split("|")
+            out.append(f"{d} · {f.stem} · {h}")
+    if not out:
+        sys.exit("[cards] no protocol registration found in git")
+    return out
+
+
 def cards():
     def last(cmd, keep):
         print(f"[cards] {' '.join(cmd)}")
@@ -135,15 +165,7 @@ def cards():
         lines = [re.sub(r"\s*in [\d.]+s.*$", "", l) for l in r["lines"]]  # drop timings: no host detail
         lines = [re.sub(r"\s*\(documents -> ledger\)|\s*\(ledger -> cited result files\)|\s*\(rounding rule in generated documents\)", "", l) for l in lines]
         checks.append({"cmd": show, "ok": r["ok"], "lines": [[l, r["ok"]] for l in lines]})
-    log = subprocess.run(["git", "log", "--reverse", "--format=%as|%an|%s"], cwd=REPO, capture_output=True,
-                         text=True, check=True).stdout.splitlines()
-    reg = [l.split("|", 2) for l in log if re.search(r"registered|committed alone, before", l)]
-    pick = [reg[0]] + [r for r in reg if r[2].startswith(("Protocol 05", "Protocol 07b"))][:2]
-
-    def short(s, n=46):
-        s = s.split(":")[0] if s.startswith("Protocol") else s.split("(")[0]
-        return s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…"
-    commits = [f"{d} · {who} · {short(s.strip()).strip()}" for d, who, s in pick]
+    commits = registrations()
     (BUILD / "cards.json").write_text(json.dumps({"checks": checks, "commits": commits}, indent=1), encoding="utf8")
     if not all(c["ok"] for c in checks):
         sys.exit("[cards] a check failed: the narration says every check passes; fix that line first")
@@ -387,6 +409,8 @@ def overlay_console(duration, flag_at):
 
 # ---- 6. assembly, loudness, subtitles ---------------------------------------------------------------------------
 def assemble():
+    if pending():
+        sys.exit(f"[assemble] numbers still pending (set them in narration.py after the freeze): {', '.join(pending())}")
     durs = json.loads((OUT / "durations.json").read_text())
     cues = json.loads((OUT / "cues.json").read_text())
     seg = OUT / "segments"

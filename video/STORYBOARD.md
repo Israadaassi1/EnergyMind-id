@@ -4,6 +4,14 @@ Length 4:51 (narration measured by the build), 1920×1080, 30 fps, H.264 + AAC. 
 voice, no music. Everything shown is SIMULATED. Every number on screen or in the narration is listed with
 its source under its scene and again in the source index at the end.
 
+> **Phase 2 update (T10 part 1, 25 Nov).** The narration in [narration.py](narration.py) now describes policy
+> v1.2 as built: the "neither cause fits" guard (scenes 3 and 6), the provisional data ticket with its executable
+> 8 h re-check and the small-group watch (scene 4), and the workload of v1.2 (scenes 5 and 7). No new number is
+> written yet: each is a marker `[[NUM:id]]` in the narration, listed in `docs/process/ledger_pending/T10.md`,
+> to be filled at the numbers freeze. The voice step speaks a placeholder for it and `assemble` refuses to run
+> while any marker remains. The tables below still describe the Phase 1 build; beats 5 (new beat), 7b (the
+> "gate not yet wired in" bar) and the visuals of scenes 5 and 7 are redone in part 2, with the console capture.
+
 **Source types.** A number may come from:
 - a **ledger row** in `docs/CLAIMS_LEDGER.md` (cited by its id, for example C7-01);
 - a **stamped result file** (cited by its path), read by the scene at render time where possible;
@@ -156,7 +164,7 @@ Section VII, `docs/BUSINESS_CASE.md` §6. Prerequisite: TN-H2.
 
 | Visual | Narration |
 |---|---|
-| Four terminal cards with a bare `$` prompt, built from the real output captured at build time: `python -m pytest -q` (62 passed), `python -m shahid.check_numbers` (levels 1–3: 0 unmatched, 0 violations), `python -m shahid.check_tables` (7 tables, 205 numbers, 0 unmatched), and three protocol commits from `git log` as "date · SHAHID Team · title". Then the title `SHAHID — the witness layer`. | Every protocol was committed before its run. Every number traces to a claims ledger, and every check passes. SHAHID: the witness layer. |
+| Four terminal cards with a bare `$` prompt, built from the real output captured at build time: `python -m pytest -q` (62 passed), `python -m shahid.check_numbers` (levels 1–3: 0 unmatched, 0 violations), `python -m shahid.check_tables` (7 tables, 205 numbers, 0 unmatched), and three protocol registrations, each the first commit that added its `docs/process/protocols/` file, as "date · protocol file · commit" (no person's name). Then the title `SHAHID — the witness layer`. | Every protocol was committed before its run. Every number traces to a claims ledger, and every check passes. SHAHID: the witness layer. |
 
 Sources: `video/build/cards.json`, written by `build.py cards` from the commands themselves; timings and
 paths are stripped. The build stops if a check fails.
