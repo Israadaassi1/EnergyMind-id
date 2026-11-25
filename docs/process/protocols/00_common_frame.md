@@ -67,3 +67,11 @@ has been seen. Any future work on combined grids uses only `1-MVLV-urban-all-0-s
 grid with no rural1-type LV network. The rule of section 2 stands: rural1 (13 loads) is too small to
 confirm error rates. If it is ever used, it is used once, under a protocol registered first, as a
 small-network envelope (coverage and abstention only).
+
+## Addendum, 25 Nov 2026: seed reservations for the Phase 2 tasks
+Recorded before the runs they govern. No seed below had been used before (see the list in protocol 14):
+- 503: protocol 14 (T05), a post-hoc third observation seed on rural3.
+- 911-917: protocol 11 (T01), scenario-1 variants.
+- 921-929: protocol 12 (T06): 921 threshold selection, 922 development episodes, 923-924 the
+  `urban6--1-sw` variant, 925 interaction check, 926 bootstrap, 927-929 spare.
+- 931-939: protocol 13 (T07), choice of poisoned peers and NOISE draws.

@@ -2,7 +2,7 @@ id: T06
 title: "DRIFT-FALSIFY: drift, bias and falsified-reading injectors and a weekly meter-health monitor (protocol 12)"
 protocol: docs/process/protocols/12_meter_health.md
 # Order-checked by V4. Development grid plus one scenario-1 variant ("partly new"); no confirmatory grid.
-kind: confirmatory
+kind: registered
 results: [results/p12]
 determinism:
   cmd: $PY -m shahid.p12_meter_health
