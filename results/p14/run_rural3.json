@@ -1,0 +1,72 @@
+{
+ "label": "SIMULATED",
+ "grid": "1-LV-rural3--0-sw",
+ "seeds": [
+  501,
+  502
+ ],
+ "tag": "R1",
+ "a3_label": "rough ablation: noise multipliers not refitted; not a clean estimate of what load history contributes; direction of the bias unknown",
+ "check": {
+  "against": "rural3_eps",
+  "rows": 680,
+  "equal": true
+ },
+ "post_hoc_seed": false,
+ "fault_free": {
+  "test_week_days": 91.0,
+  "bayes": {
+   "k": 6,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 24.065934065934066,
+   "per_year_ci95": [
+    8.831773654111654,
+    52.3814067936189
+   ]
+  },
+  "bayes_nohist": {
+   "k": 0,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 0.0,
+   "per_year_ci95": [
+    0.0,
+    14.796054953314137
+   ]
+  },
+  "structure": {
+   "k": 165,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 661.8131868131868,
+   "per_year_ci95": [
+    564.682744056152,
+    770.855054097981
+   ]
+  },
+  "count": {
+   "k": 173,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 693.9010989010989,
+   "per_year_ci95": [
+    594.3504214003937,
+    805.3562154140461
+   ]
+  }
+ },
+ "stamp": {
+  "commit": "5707340",
+  "config_hash": "dd1a1f8bc205",
+  "config": {
+   "protocol": "docs/process/protocols/14_tables.md",
+   "tag": "R1",
+   "grid": "rural3",
+   "seeds": [
+    501,
+    502
+   ]
+  },
+  "command": "python -m shahid.p14_tables runs R1",
+  "date": "2026-11-25T08:36:23",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}

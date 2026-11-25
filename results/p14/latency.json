@@ -1,16 +1,21 @@
 {
  "stamp": {
-  "commit": "c39ccce-dirty",
-  "config_hash": "6f4c93361375",
+  "commit": "5707340",
+  "config_hash": "702a90d53c3e",
   "config": {
    "protocol": "docs/process/protocols/14_tables.md",
    "runs_present": [
-    "run_rural3_s503.json"
+    "run_rural2.json",
+    "run_rural3.json",
+    "run_rural3_s503.json",
+    "run_semiurb4.json",
+    "run_semiurb5.json",
+    "run_urban6.json"
    ],
    "bootstrap_seed": 14
   },
   "command": "python -m shahid.p14_tables",
-  "date": "2026-11-25T08:01:12",
+  "date": "2026-11-25T13:18:57",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
@@ -300,14 +305,195 @@
    }
   },
   "rural2": {
-   "source": "pending R2",
-   "median_intervals_from_confirm_json": 2.0,
-   "pending": "p50, p90 need run R2"
+   "source": "run R2: results/p14/run_rural2_episodes.parquet",
+   "matched_all": {
+    "n": 263,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 152,
+     "3": 9,
+     "4": 7,
+     "5": 5,
+     "6": 90
+    }
+   },
+   "decided": {
+    "n": 176,
+    "p50_intervals": 2.0,
+    "p90_intervals": 3.0,
+    "p50_min": 30.0,
+    "p90_min": 45.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     4.0
+    ],
+    "histogram": {
+     "2": 152,
+     "3": 9,
+     "4": 7,
+     "5": 5,
+     "6": 3
+    }
+   },
+   "outage": {
+    "n": 107,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 55,
+     "3": 5,
+     "4": 2,
+     "5": 1,
+     "6": 44
+    }
+   },
+   "comms": {
+    "n": 156,
+    "p50_intervals": 2.0,
+    "p90_intervals": 6.0,
+    "p50_min": 30.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 97,
+     "3": 4,
+     "4": 5,
+     "5": 4,
+     "6": 46
+    }
+   },
+   "per_seed_median_intervals": {
+    "801": 2.0,
+    "802": 2.0,
+    "803": 2.0
+   }
   },
   "semiurb4": {
-   "source": "pending R2",
-   "median_intervals_from_confirm_json": 5.0,
-   "pending": "p50, p90 need run R2"
+   "source": "run R2: results/p14/run_semiurb4_episodes.parquet",
+   "matched_all": {
+    "n": 264,
+    "p50_intervals": 5.0,
+    "p90_intervals": 6.0,
+    "p50_min": 75.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 118,
+     "3": 8,
+     "4": 3,
+     "5": 4,
+     "6": 131
+    }
+   },
+   "decided": {
+    "n": 139,
+    "p50_intervals": 2.0,
+    "p90_intervals": 3.0,
+    "p50_min": 30.0,
+    "p90_min": 45.0,
+    "p50_ci95": [
+     2.0,
+     2.0
+    ],
+    "p90_ci95": [
+     2.0,
+     5.0
+    ],
+    "histogram": {
+     "2": 118,
+     "3": 8,
+     "4": 3,
+     "5": 4,
+     "6": 6
+    }
+   },
+   "outage": {
+    "n": 108,
+    "p50_intervals": 6.0,
+    "p90_intervals": 6.0,
+    "p50_min": 90.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 46,
+     "3": 3,
+     "5": 2,
+     "6": 57
+    }
+   },
+   "comms": {
+    "n": 156,
+    "p50_intervals": 4.0,
+    "p90_intervals": 6.0,
+    "p50_min": 60.0,
+    "p90_min": 90.0,
+    "p50_ci95": [
+     2.0,
+     6.0
+    ],
+    "p90_ci95": [
+     6.0,
+     6.0
+    ],
+    "histogram": {
+     "2": 72,
+     "3": 5,
+     "4": 3,
+     "5": 2,
+     "6": 74
+    }
+   },
+   "per_seed_median_intervals": {
+    "801": 5.5,
+    "802": 6.0,
+    "803": 2.0
+   }
   }
  }
 }
