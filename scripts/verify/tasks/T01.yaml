@@ -1,6 +1,6 @@
 id: T01
-title: "POLICY v1.1: F30 guard and feeder gate at escalation, executable 8 h re-check, operator load (protocol 11)"
-protocol: docs/process/protocols/11_policy_v1_1.md
+title: "POLICY v1.2: F30 guard and feeder gate at escalation, executable 8 h re-check, operator load (protocol 11)"
+protocol: docs/process/protocols/11_policy_v1_2.md
 # Order-checked by V4. Protocol 11 itself states which measurements are development-only (stored records,
 # incl. the spent grids rural2 and semiurb4) and which are "partly new" (scenario-1 variants).
 kind: confirmatory
@@ -23,7 +23,7 @@ allowed_paths:
   - shahid/explain.py
   - tests/test_policy.py
   - results/p11/*
-  - configs/policy_v1_1.yaml
-  - docs/policy_v1_1.md
-  - docs/process/protocols/11_policy_v1_1.md
+  - configs/policy_v1_2.yaml
+  - docs/policy_v1_2.md
+  - docs/process/protocols/11_policy_v1_2.md
   - docs/process/ledger_pending/T01.md
