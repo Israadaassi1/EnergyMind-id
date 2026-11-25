@@ -36,22 +36,83 @@ arrives, the case closes as data loss. Otherwise it goes to a person. On rural2 
 no outage closed without a verdict (P2C-04). A gate that closes instead of escalating lost 16 of 350
 whole-feeder outages on development (P2D-02).
 
-\textbf{Phase 2 policy, version 1.2.}
-\todo{T01: the wired policy (F30 guard, executed 8-hour re-check, feeder gate), a decision-flow figure, and the ledger rows}
+\subsection{Policy v1.2, as built}
+Policy v1.2 only routes the verdicts of the frozen detector. It never changes a verdict (\texttt{docs/policy\_v1\_2.md}).
+\begin{itemize}
+\item \textbf{Guard: the evidence fits neither cause.} If the unexplained energy lies more than $k$ spreads beyond what
+either cause predicts, and version 1 would have handled the case automatically, the case goes to a person. This is the
+answer to finding F30. Rule S1 chose $k=3$ on development data; the guard fires on 0.0048 of silent groups there
+(P11-15). With $k=3$ the largest posterior at the guard boundary is 0.784 (P11-03), and no confident communication verdict
+with the residual beyond the outage mean is left unflagged on 9040 stored evidence rows.
+\item \textbf{Escalating small-group gate.} A one- or two-meter group is watched for an hour. It closes only if every
+silent meter's onset reading arrives with energy clearly above zero. Otherwise it goes to a person at once.
+\item \textbf{Executable re-check.} A provisional communication verdict is re-checked from the silence onset, not from the
+decision. If half or fewer of the silent meters have delivered their onset reading after 8 hours, or a tie, it goes to a person.
+\item \textbf{E2: delivered readings show no power.} A silent meter whose delivered backlog shows no power sends the case to a
+person at once. It was meant to catch outages. It also fires on genuine communication failures when a low-consumption
+customer's backlog is near zero at night: 80 of 350 on rural2 feeder events (P11-13). That is a correction we report.
+\item \textbf{Profile v1\_2m.} After stage B showed this cost, the profile v1\_2m was defined, requiring at least half of the tested
+meters to show no power. It was defined after stage B, so it is development-only there. Its first independent check is
+the scenario-1 variants (below).
+\item \textbf{Authority.} An OUTAGE verdict is never closed without evidence of power. An integrity violation (H5) goes to a person only.
+Nothing dispatches a crew or contacts a customer.
+\end{itemize}
+
+\textbf{Safety.} Under every v1.2 profile, 0 real outages were closed automatically on 12 stored families
+(P11-01), on all 11 tables of stage B (P11-12) and on the six variant families (P11-19). Version 1 closes 2 to 75
+per family. This holds by construction in the simulator, which emits no power-fail status. \textbf{Equivalence.} Where neither guard nor gate fires,
+v1.2 equals version 1's escalation on every compared decision, with 0 mismatches on 9040 matched episodes (P11-02). The
+regenerated tables reproduce the stored version 1 verdicts and the rows of P2C-04 exactly (P11-11).
+
+\textbf{Price.} Outages that version 1 called communication failure reach a person after a median of 8.0 hours, the
+re-check horizon (P11-04). The guard sends 2 to 11 real communication failures per family to a person that version 1 closed
+automatically (P11-06). The shorter the re-check, the earlier outages reach a person: 1.0, 2.0, 4.0 and 8.0 hours at
+horizons of 1, 2, 4 and 8 hours (P11-07). One- and two-meter outages wait for the watch: 0 to 0.027 reach a person within an
+hour under v1.2 (P11-05).
 
 \begin{table}[t]
-\caption{Shell for policy v1.2 outcomes on stored simulated records (development-only unless confirmed on scenario-1 variants; SIMULATED).}\label{tab:policy}
+\caption{Human items per transformer-day, fault-free year, 1\% data loss (SIMULATED; ledger P11-09, P11-16, P11-21). The CP11 v1.1 column is study code that closes real outages.}\label{tab:policy}
 \tabfont
-\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\begin{tabularx}{\columnwidth}{@{}Y l l l l@{}}
 \toprule
-\textbf{Measure} & \textbf{v1} & \textbf{v1.2} & \textbf{Ledger} \\
+\textbf{Grid} & \textbf{v1} & \textbf{CP11 v1.1} & \textbf{v1.2} & \textbf{v1\_2m} \\
 \midrule
-Outages closed with no human & \todo{T01} & \todo{T01} & \todo{T01} \\
-Human items per transformer-day & \todo{T01} & \todo{T01} & \todo{T01} \\
-F30 probe routed to a human & \todo{T01} & \todo{T01} & \todo{T01} \\
+rural2 & 9.7992 & 0.015 & 4.3033 & 4.3033 \\
+semiurb4 & 4.0273 & 0.0 & 1.7951 & 1.7951 \\
+semiurb5 (dev.) & 10.2295 & 0.0219 & 4.5574 & 4.5574 \\
+urban6 (held-out) & 11.3443 & 0.0355 & 4.9454 & 4.9454 \\
+urban6 variant & 11.5437 & 0.0314 & 4.8893 & 4.8893 \\
+rural2 variant & 10.5943 & 0.0219 & 4.6831 & 4.6831 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\begin{table}[t]
+\caption{Policy-level false outage rate on feeder events: labelled communication failures raised as an immediate alarm (SIMULATED; ledger P11-14, P11-18, P11-20). Variant rows are the first independent check of v1\_2m.}\label{tab:falseoutage}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\toprule
+\textbf{Grid} & \textbf{v1} & \textbf{v1.2} & \textbf{v1\_2m} \\
+\midrule
+semiurb5 & 0.0 & 0.1143 & 0.0114 \\
+rural2 & 0.0029 & 0.2343 & 0.0114 \\
+urban6 & 0.0 & 0.0286 & 0.0171 \\
+urban6 variant & 0.0 & 0.0857 & 0.0057 \\
+rural2 variant & 0.0029 & 0.4371 & 0.0086 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Profile v1\_2m holds on the variants.} On the scenario-1 variants of urban6 and rural2 it lowers the false outage rate
+well below v1.2, for example 0.4371 to 0.0086 on rural2 variant feeder events (P11-20), and closes 0 real outages (P11-19). The
+re-check horizon barely changes the load (P11-24).
+
+\textbf{Promise 1 is not met.} Phase 1 promised to bring the review load to 1.93 items per transformer-day or fewer. Policy v1.2 does
+not: it gives 4.3033 on rural2, (95\% 4.154-4.456, P11-09). Lengthening the small-group watch to 4 hours gives 3.515
+on rural2 and still does not reach it (P11-17), and the variants fare no better (P11-24). Only the CP11 v1.1 policy is below 1.93, and it closes
+real outages (P11-21). Most of the remaining load is 1- and 2-meter silences still unresolved after the watch: 4.1352 per
+transformer-day on rural2 (P11-10). We keep safety and report the shortfall. The review cost in Section~\ref{sec:business} is computed from these
+rates.
 
 \begin{figure}[t]
 \centering
