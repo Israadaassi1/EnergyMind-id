@@ -206,3 +206,12 @@ Seeds 911-917 are new (protocol 00 list; 901-902 and 951 are taken).
 The clamp R' = clip(R, min(0, M), max(0, M)) is a detector-input change (v1.2 of the detector, not of the
 policy) and stays future work under D4. A last-gasp route is not part of this protocol; measuring one
 needs an addendum before its run. Deviations follow protocol 00 section 5.
+
+## Addendum A, 2026-11-25: E2 counts backlog readings only (before any run)
+Found while writing the backfill-on slice test, before any stage A, B or C run and before any v1.2
+outcome was computed (no development or evaluation outcome seen). As written in section 2, E2 counted
+every delivered reading for intervals in [t0, t). After a restoration the meter's on-time readings
+(consumption again) dilute the share of zero readings below 80%, so E2 would never fire on a backfilled
+outage. Clarified definition: E2 uses the meter's **backlog**, the readings for intervals in [t0, t) that
+arrived after the end of their own interval; at least 2 of them, at least 80% with |energy| ≤ 0.005 kWh.
+Thresholds unchanged. E2 is still not exercised by the evaluation data (section 2).
