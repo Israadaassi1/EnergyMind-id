@@ -1,0 +1,19 @@
+id: T02
+title: "CONSOLE: hardened logs, robust console, supervisor lane, label-free operator path (part A); policy v1.2 wiring (part B)"
+kind: none
+results: []
+# If part A must regenerate stamped logs, the orchestrator adds a determinism block here.
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_ui_oplog.py tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_explain.py tests/test_no_leak.py
+  - grep -Eq '^address *= *"(localhost|127\.0\.0\.1)"' .streamlit/config.toml
+  - test -s docs/process/ledger_pending/T02.md
+allowed_paths:
+  - ui/*
+  - .streamlit/config.toml
+  - shahid/explain.py
+  - tests/test_ui_*
+  - tests/test_explain.py
+  - tests/test_no_leak.py
+  - results/decision_log_demo.jsonl
+  - results/demo/*
+  - docs/process/ledger_pending/T02.md
