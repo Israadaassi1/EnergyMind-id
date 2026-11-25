@@ -14,6 +14,7 @@ allowed_paths:
   - tests/test_ui_*
   - tests/test_explain.py
   - tests/test_no_leak.py
+  - tests/conftest.py
   - results/decision_log_demo.jsonl
   - results/decision_log_demo.jsonl.anchor
   - results/demo/*

@@ -3,7 +3,7 @@ title: "POLICY v1.2: F30 guard and feeder gate at escalation, executable 8 h re-
 protocol: docs/process/protocols/11_policy_v1_2.md
 # Order-checked by V4. Protocol 11 itself states which measurements are development-only (stored records,
 # incl. the spent grids rural2 and semiurb4) and which are "partly new" (scenario-1 variants).
-kind: confirmatory
+kind: registered
 results: [results/p11]
 determinism:
   cmd: $PY -m shahid.p11_policy
