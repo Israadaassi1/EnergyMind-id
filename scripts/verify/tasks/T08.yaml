@@ -26,3 +26,6 @@ allowed_paths:
   - tests/test_business.py
   - results/business/*
   - docs/process/ledger_pending/T08.md
+  # Orchestrator-only exception (25 Nov): BUS-05 must change with the business.json regeneration
+  # forced by T02's format-2 decision log (1603 -> 1875 bytes per entry), so both land atomically.
+  - docs/CLAIMS_LEDGER.md
