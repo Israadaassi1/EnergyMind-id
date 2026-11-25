@@ -108,6 +108,24 @@ def test_week_findings_route_by_direction_and_explain_from_templates():
     assert all(x["route"]["weekly_review"] for x in f)
 
 
+def test_one_alarm_per_meter_week_credited_to_most_human_authority():
+    assert p12.meter_week_class({"H4", "H5"}) == "H5"
+    assert p12.meter_week_class({"H4", "H4_OR_H5"}) == "H4_OR_H5"
+    assert p12.meter_week_class({"H4"}) == "H4" and p12.meter_week_class(set()) is None
+    W, N = 4, 3
+    f = np.zeros((W, N), bool)
+    ff = {"scored": np.ones(N, bool), "Z": np.zeros((W, N)), "m1": f.copy(), "m2": f.copy(),
+          "m2dr": np.ones((W, N), int), "m2st": np.zeros((W, N)), "r1": f.copy(), "r2": f.copy(),
+          "th": {"theta1": 3.0, "theta2": 6.0}}
+    ff["r1"][1, 0] = ff["r2"][1, 0] = True                        # frozen: replay and frozen -> one H5
+    ff["Z"][2, 1], ff["m1"][2, 1], ff["r2"][2, 1] = -5.0, True, True  # over-reporting and frozen -> one H4
+    ff["Z"][3, 2] = 5.0
+    ff["m1"][3, 2] = ff["m2"][3, 2] = ff["r2"][3, 2] = True       # under-reporting and frozen -> H4_OR_H5
+    out = p12.false_alarms(ff, np.ones(W, bool), ["a", "b", "c"], MCFG)
+    assert out["meter_week_alarms_by_route_class"] == {"H5": 1, "H4": 1, "H4_OR_H5": 1}
+    assert out["meter_weeks_R1_and_R2"] == 1 and out["union"]["k"] == 3
+
+
 def test_monitor_source_never_names_truth_or_labels():
     for fn in p12.MONITOR_FUNCTIONS:
         src = inspect.getsource(fn).lower()
@@ -166,6 +184,12 @@ def test_evaluate_end_to_end_on_synthetic_data_is_deterministic():
     by = res["E2_E5_by_setting"]
     assert by["replay_0"]["R1"]["detected"]["rate"] == 1.0   # exact repetition: simulator property
     assert by["frozen_0"]["R2"]["detected"]["rate"] == 1.0
+    fz = by["frozen_0"]                                        # addendum B: co-firing counted once, as H5
+    assert fz["meter_weeks_R1_and_R2"] > 0 and fz["meter_week_alarms_by_route_class"]["H5"] >= fz["meter_weeks_R1_and_R2"]
+    for v in by.values():
+        assert sum(v["meter_week_alarms_by_route_class"].values()) <= v["corrupted_meter_weeks"]
+    e1 = res["E1_on_selection_weeks"]
+    assert sum(e1["meter_week_alarms_by_route_class"].values()) == e1["union"]["k"]
     g = rows[rows["class"] == "gain"]                          # gain 1.0 changes nothing: equals the null
     norm = lambda c: [None if pd.isna(v) else int(v) for v in c]  # noqa: E731
     for r in ["M1", "M2", "R1", "R2"]:

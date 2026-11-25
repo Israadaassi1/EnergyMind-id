@@ -214,9 +214,31 @@ def week_findings(week, ids, z, m1, m2, m2dir, m2stat, r1, r2, th, mcfg):
     return out
 
 
+AUTHORITY = ["H5", "H4_OR_H5", "H4"]  # most human authority first (protocol 12 addendum B)
+
+
+def meter_week_class(classes):
+    """One alarm per meter-week: the class with the most human authority among its findings, or None."""
+    return next((c for c in AUTHORITY if c in classes), None)
+
+
+def kinds_of(z, m1, m2, m2dir, r1, r2):
+    """Finding kinds of one meter in one weekly check."""
+    k = []
+    if m1:
+        k.append("M_LOW" if z > 0 else "M_HIGH")
+    if m2:
+        k.append("M_LOW" if m2dir > 0 else "M_HIGH")
+    if r2:
+        k.append("R2_FROZEN")
+    if r1:
+        k.append("R1_REPLAY")
+    return k
+
+
 MONITOR_FUNCTIONS = [load_monitor_inputs, monitor_arrays, n_weeks, d2_weeks, D2Window, standardise,
                      zscores, cusum, slot_expectation, run_length, r1_days, r2_days, weekly, route,
-                     explain, week_findings]
+                     explain, week_findings, meter_week_class, kinds_of]
 
 
 # ---------------------------------------------------------------- selection (fault-free development only)
@@ -325,12 +347,17 @@ def false_alarms(ff, weeks, ids, mcfg):
                     "share_of_meters_with_a_false_alarm": float(U.any(0).mean())}
     out["fa_condition"] = {r: (out[r]["wilson95"][0] is not None and out[r]["wilson95"][0] <= 0.01)
                            for r in ("M1", "M2")}
-    kinds = {}
+    per = {}  # addendum B: one alarm per meter-week, credited H5, then H4_OR_H5, then H4
     for w in np.flatnonzero(weeks):
+        cls = {}
         for f in week_findings(w, ids, ff["Z"][w], ff["m1"][w], ff["m2"][w], ff["m2dr"][w], ff["m2st"][w],
                                ff["r1"][w], ff["r2"][w], ff["th"], mcfg):
-            kinds[f["route"]["class"]] = kinds.get(f["route"]["class"], 0) + 1
-    out["findings_by_route_class"] = kinds
+            cls.setdefault(f["meter"], set()).add(f["route"]["class"])
+        for c in cls.values():
+            top = meter_week_class(c)
+            per[top] = per.get(top, 0) + 1
+    out["meter_week_alarms_by_route_class"] = per
+    out["meter_weeks_R1_and_R2"] = int((ff["r1"] & ff["r2"])[weeks].sum())
     out["meter_weeks"] = int(U.size)
     out["weeks"] = [int(w) for w in np.flatnonzero(weeks)]
     out["n_meters_unscored_d2"] = int((~sc).sum())
@@ -354,7 +381,7 @@ def episode(ff, E, T, x_rep, m, d0, cls, value, horizon, mcfg, quant):
         win = ff["win"][w]
         Zi[i] = zscores(win.replace(m, xi[w * WEEK:(w + 1) * WEEK]), ff["c"], ff["s"], ff["scored"])
     m1 = np.abs(Zi) > ff["th"]["theta1"]
-    m2, m2st, _, _ = cusum(Zi, rules["m2"]["k"], ff["th"]["theta2"], ff["states"][w0])
+    m2, m2st, m2dr, _ = cusum(Zi, rules["m2"]["k"], ff["th"]["theta2"], ff["states"][w0])
     a_day = 7 * w0 - 15  # 14 days of history for the first check's days
     Es = raw[a_day * DAY:(w1 + 1) * WEEK, None]
     sl = slice(7 * w0 - a_day, 7 * (w1 + 1) - a_day)
@@ -384,6 +411,15 @@ def episode(ff, E, T, x_rep, m, d0, cls, value, horizon, mcfg, quant):
     rec["other_M1"], rec["other_M1_null"] = int(m1[:, others].sum()), int(ff["m1"][checks][:, others].sum())
     rec["other_M2"], rec["other_M2_null"] = int(m2[:, others].sum()), int(ff["m2"][checks][:, others].sum())
     rec["other_meter_checks"] = int(others.sum() * len(checks))
+    for c in AUTHORITY:  # addendum B: the corrupted meter's alarm weeks, one per meter-week
+        rec[f"alarm_weeks_{c}"] = 0
+    for i in range(len(checks)):
+        k = kinds_of(Zi[i, m], m1[i, m], m2[i, m], m2dr[i, m], r1[i], r2[i])
+        top = meter_week_class({mcfg["routing"][x]["class"] for x in k})
+        if top:
+            rec[f"alarm_weeks_{top}"] += 1
+    rec["weeks_R1_and_R2"] = int((r1 & r2).sum())
+    rec["checks"] = int(len(checks))
     return rec
 
 
@@ -417,6 +453,9 @@ def summarise(recs, horizon, within, rng, n_boot, tercile):
         oc = sum(x["other_meter_checks"] for x in recs)
         out[f"spillover_{r}"] = {"injected": rate(sum(x[f"other_{r}"] for x in recs), oc),
                                  "paired_null": rate(sum(x[f"other_{r}_null"] for x in recs), oc)}
+    out["meter_week_alarms_by_route_class"] = {c: int(sum(x[f"alarm_weeks_{c}"] for x in recs)) for c in AUTHORITY}
+    out["meter_weeks_R1_and_R2"] = int(sum(x["weeks_R1_and_R2"] for x in recs))
+    out["corrupted_meter_weeks"] = int(sum(x["checks"] for x in recs))
     if tercile is not None:
         out["by_energy_tercile"] = {}
         for k in range(3):
