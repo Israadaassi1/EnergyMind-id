@@ -159,11 +159,14 @@ def test_panels_format_numbers_only_through_theme():
         assert not bad, (f.name, bad)
 
 
-def test_showcase_default_cursor_fills_every_queue():
+def test_showcase_default_cursor_fills_every_lane():
+    # policy v1.2m: a confident comms verdict is provisional (its own lane) until its re-check, so the comms
+    # queue is empty at 10:30 and the provisional lane holds the concentrator failure
     sp = state.spec("showcase")
     s = state.load("showcase")
     q = state.queues(s, sp["default_cursor"], [])
-    assert all(q[k] for k in state.QUEUE_ORDER), {k: len(v) for k, v in q.items()}
+    assert all(q[k] for k in ("OUTAGE", "UNCERTAIN", "PROVISIONAL")), {k: len(v) for k, v in q.items()}
+    assert not q["COMMS_FAILURE"] and any(g["verdict"] == "COMMS_FAILURE" for g in q["PROVISIONAL"])
     assert len(state.visible(s, sp["default_cursor"])) >= 6  # event feed rows
     assert list(state.scenarios())[0] == "showcase"  # the console opens on it
 

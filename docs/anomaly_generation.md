@@ -36,6 +36,42 @@ taken from a metering or communication standard, and none represents Tunisian (S
 
 The transformer meter is assumed always to deliver on time (ASSUMPTION A-TCOMMS).
 
+## Meter-side faults: drift, biased and falsified readings (protocol 12)
+
+Status: IMPLEMENTED and SIMULATED; no run is reported here yet. Protocol:
+`docs/process/protocols/12_meter_health.md`. Code: `shahid/inject.py` (class rules), the optional
+`inject:` key of `scenario.simulate` (off by default), and `shahid/p12_meter_health.py` (study and
+weekly monitor). Settings: `configs/p12_study.yaml`. Every value is a DESIGN CHOICE of the protocol.
+
+- **Where.** Observation layer only. The injector replaces one meter's reported energy (after its own
+  gain, noise and register quantisation) from the onset on and re-quantises it to the register
+  resolution. The truth (power flow, true meter and transformer energy), the transformer reading,
+  the voltage channel and delivery are unchanged. A reading that is not delivered stays missing.
+- **Randomness.** The class rules draw no random numbers, so a scenario with injection uses exactly
+  the observation draws of the same scenario without it. The study draws the corrupted meter and the
+  onset day per episode from its own stream, `default_rng([seed, setting, episode])`, with seeds 921–926
+  (development observation and episodes, variant observation and episodes, E6 placement,
+  bootstrap).
+- **Labels.** The injector writes `labels/meter_faults.parquet` (meter, class, label, setting, start,
+  end). `labels/episodes` and `labels/cells` are unchanged. Only the evaluation side reads it.
+- **Default off.** With no `inject` key, `simulate` output equals digests recorded from the simulator
+  before the hook existed, on three slices covering every simulate path (`tests/test_inject.py`).
+
+| Class (brief term) | Rule from onset t0 (x = the reported reading) | Settings (`configs/p12_study.yaml`) | Label |
+|---|---|---|---|
+| Sensor drift | gain rises or falls linearly, `y = (1 + r (t - t0) / 672) x` | `r` in `{-0.02, -0.01, -0.005, 0.005, 0.01, 0.02}` per week, horizon `56` days | `METER_DRIFT` |
+| Biased reading, offset | `y = x + b`, persistent | `b` in `{-0.05, -0.02, 0.02, 0.05}` kWh per interval | `METER_BIAS` |
+| Biased reading, gain | `y = g x`, persistent | `g` in `{0.8, 0.9, 1.1, 1.2}` | `METER_BIAS` |
+| Falsified, under-reporting | `y = (1 - f) x`, persistent | `f` in `{0.3, 0.5}` | `FALSIFIED_SCALE` |
+| Falsified, replay | the day before onset is played in a loop | `7` days | `FALSIFIED_REPLAY` |
+| Falsified, frozen | the last reading before onset, held constant | `7` days | `FALSIFIED_FROZEN` |
+
+The monitor that looks for these classes, its thresholds (chosen on fault-free development data only)
+and its routing (I5: nothing acts on a customer) are defined in protocol 12 and
+`configs/p12_monitor.yaml`. In this simulator, its replay and frozen rules look for exact repetition,
+which the simulator never produces by itself. Their rates are therefore properties of the simulator,
+not results.
+
 ## Measured properties of the generator (`results/cp3_checks.json`, ledger C3-xx)
 
 - **Re-solve vs naive subtraction** (600 cases: 30 zones of 1–37 meters × 20 random intervals).
@@ -53,4 +89,5 @@ The transformer meter is assumed always to deliver on time (ASSUMPTION A-TCOMMS)
 
 ## Not modelled
 Phase imbalance (the power flow is balanced three-phase), fuse operation dynamics, partial
-outages of one phase, meter clock drift, tariff-register semantics, and single-meter faults (CP8).
+outages of one phase, meter clock drift and tariff-register semantics. Single-meter faults of CP8 and protocol 06
+(seven-day gain, bias, noise) are injected in their study code; protocol 12 adds the classes above.

@@ -5,20 +5,29 @@ import streamlit as st
 import state
 from theme import ICONS, TABS, fmt_int, fmt_p, fmt_pct
 
+HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic (provisional)", "WATCH": "watch (provisional)"}
 EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
          "UNCERTAIN": "No abstained group is waiting for a person.",
          "COMMS_FAILURE": "No communication-failure verdict is waiting for confirmation.",
+         "PROVISIONAL": "No provisional item is waiting for its re-check.",
          "SUPERVISOR": "Nothing has been escalated to a supervisor in this session.",
          "AUDIT": "No automatically handled communication verdict fell into the random audit sample."}
 
 
-def rows(items, c, escalation):
+def _status(scn, g, c):
+    cs = state.case(scn, g, c)
+    if cs["state"] == "pending":
+        return f"provisional, re-check due {g['route']['recheck']['due_at'][11:16]}"
+    return "escalated by re-check" if cs["state"] == "escalated" else "open"
+
+
+def rows(items, c, scn):
     return pd.DataFrame([{"onset": pd.Timestamp(g["onset"]).to_pydatetime(), "meters": g["n_meters"],
                           "p_comms": fmt_p(g["posterior_comms"]),
                           "evidence": [x["R"] for x in g["leads"]],
-                          "waiting": c - g["decided_i"],
-                          "handled_by": "human" if g["escalation"]["handled_by"] == "HUMAN" else "automatic",
-                          "status": "re-check pending" if state.recheck_pending(g, c, escalation) else "open"}
+                          "waiting": c - state.case(scn, g, c)["entered_i"],
+                          "handled_by": HANDLED[g["route"]["handled_by"]],
+                          "status": _status(scn, g, c)}
                          for g in items],
                         columns=["onset", "meters", "p_comms", "evidence", "waiting", "handled_by", "status"])
 
@@ -40,12 +49,16 @@ def render(ctx):
     decided = sum(state.status(g, c) == "decided" for g in scn["groups"])
     keys = (*state.QUEUE_ORDER, *state.LANES)
     picked = ctx.get("selected")
+    st.caption(state.POLICY_LABEL)
     tabs = st.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
     for tab, key in zip(tabs, keys):
         with tab:
             if key == "AUDIT":
                 st.caption(f"A random {fmt_pct(state.AUDIT_SHARE)} of automatically handled communication verdicts, "
                            "kept apart from the three queues (over-trust check).")
+            if key == "PROVISIONAL":
+                st.caption("Automatic or watched items with an open re-check, counted from the silence onset. They are not "
+                           "human work: if the re-check fails the item moves to a person's queue with its reason.")
             if key == "SUPERVISOR":
                 st.caption("Items an operator escalated, with the reason in the Audit view. A supervisor lane is a "
                            "hand-over: it does not dispatch a crew or contact a customer.")
@@ -56,7 +69,7 @@ def render(ctx):
                                f"{fmt_int(len(q[key]))} of them open here. Items leave a queue when approved, "
                                "overridden or escalated.")
                 continue
-            sel = st.dataframe(rows(q[key], c, ctx["escalation"]), hide_index=True, column_config=COLUMNS,
+            sel = st.dataframe(rows(q[key], c, scn), hide_index=True, column_config=COLUMNS,
                                on_select="rerun", selection_mode="single-row", key=f"q_{key}_{ctx['name']}",
                                alt=f"{TABS[key]} queue")
             # the grid keeps its old row index after the selected item leaves the queue: ignore it then

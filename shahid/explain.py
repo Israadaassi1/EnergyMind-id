@@ -81,6 +81,59 @@ def explain(rec):
     return " ".join(lines)
 
 
+def explain_route(rec, route):
+    """Policy v1.2 (protocol 11): template sentences for the new routes. Every number comes from `rec` or
+    `route`; no generated text. Returns "" for an unchanged version 1 route."""
+    e = rec.get("evidence") or {}
+    rid = route.get("rule")
+    lines = []
+    if rid == "G1-fits-neither":
+        lines.append(f"The transformer balance fits neither cause: {e.get('visible_kwh')} kWh is unexplained, "
+                     f"while an outage predicts about zero (spread {e.get('sd_if_outage_kwh')} kWh) and a "
+                     f"communication failure about {e.get('expected_kwh')} kWh (spread "
+                     f"{e.get('sd_if_comms_kwh')} kWh). Sent to an operator at once as a possible outage; it is "
+                     f"not closed as a communication failure.")
+    elif route.get("fits_neither"):
+        lines.append("The balance also fits neither cause well.")
+    if rid in ("W-watch", "W-outage-watch"):
+        lines.append(f"Only {e.get('n_meters')} meters went silent, too few to decide from the balance. The "
+                     f"system waits until {route['recheck']['due_at']} for their late readings.")
+        if rid == "W-outage-watch":
+            lines.append("The case is closed only if every meter delivers a reading that shows energy; "
+                         "otherwise an operator is alerted as a possible outage.")
+    if rid == "A1-integrity":
+        lines.append("An integrity violation was flagged: a person investigates; the system takes no action.")
+    if rid == "A2-incomplete" or route.get("reason") == "unknown cause":
+        lines.append(f"Sent to operator review: {route.get('reason')}.")
+    if route.get("recheck") and route["recheck"]["kind"] == "backlog":
+        lines.append(f"Provisional: re-checked against the stored readings by {route['recheck']['due_at']}.")
+    return " ".join(lines)
+
+
+def explain_recheck(rec, result):
+    """Template sentence for a re-check outcome of policy v1.2 (numbers from `result`)."""
+    o, at, k, n = result.get("outcome"), result.get("at"), result.get("delivered"), result.get("n")
+    text = {
+        "watch_resolved_comms": f"Closed at {at}: {k} of {n} meters delivered their reading for the silent "
+                                f"interval, so they had power.",
+        "comms_confirmed": f"Communication failure confirmed at {at}: {k} of {n} silent meters delivered their "
+                           f"stored readings.",
+        "watch_outage_closed": f"Outage verdict withdrawn at {at}: all {n} meters delivered a reading that shows "
+                               f"energy.",
+        "watch_escalated": f"Sent to an operator at {at}: only {k} of {n} meters delivered their reading for the "
+                           f"silent interval during the watch.",
+        "watch_timeout": f"Sent to an operator at {at}: the meters were still silent ({k} of {n} delivered).",
+        "watch_closed_no_verdict": f"Closed without a verdict at {at} ({k} of {n} delivered).",
+        "watch_outage_escalated": f"Operator alerted at {at} as a possible outage: {k} of {n} meters delivered "
+                                  f"a reading, and every meter must show energy to close.",
+        "comms_unconfirmed_timeout": f"Sent to an operator at {at} as a possible outage: {k} of {n} silent meters "
+                                     f"delivered their stored readings, and more than half are needed to close.",
+        "e2_no_power": f"Sent to an operator at {at} as a possible outage: a meter's delivered readings show no "
+                       f"energy.",
+    }
+    return text.get(o, "")
+
+
 def load_escalation(path="configs/escalation.yaml"):
     return yaml.safe_load(open(path))
 

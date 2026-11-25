@@ -9,6 +9,7 @@ import streamlit as st
 import state
 from theme import COLORS, FAINT, MUTED, SHORT, TEXT, chip, fmt_hm, fmt_int, fmt_kwh, fmt_num, fmt_p, icon, GLYPH
 
+HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic", "WATCH": "watch"}
 ACTIONS = [("Approve", "APPROVED", ":material/check:"), ("Override", "OVERRIDDEN", ":material/swap_horiz:"),
            ("Defer", "DEFERRED", ":material/schedule:"), ("Escalate to supervisor", "ESCALATED", ":material/supervisor_account:")]
 
@@ -112,11 +113,15 @@ def render(ctx, g):
         if final and rec.get("runner_up") and rec.get("probability") is not None:
             st.caption(f"Alternative cause considered: {SHORT[rec['runner_up']]}, probability {fmt_p(1 - rec['probability'])}")
         esc = g["escalation"]
+        cs = state.case(scn, g, c) if final else None
         st.html('<div class="meta-strip">'
                 f'<div><span>Onset</span><b>{fmt_hm(g["onset"])}</b></div>'
                 f'<div><span>Decided</span><b>{fmt_hm(g["decided_i"]) if final else "pending"}</b></div>'
-                f'<div><span>Handled</span><b>{"human" if esc["handled_by"] == "HUMAN" else "automatic"}</b></div>'
+                f'<div><span>Handled</span><b>{HANDLED[esc["handled_by"]] if cs is None or cs["state"] != "escalated" else "human (re-check)"}</b></div>'
                 f'<div><span>Rule</span><b title="{esc["action"]}">{esc["rule"].split("-")[0]}</b></div></div>')
+        if final:
+            for note in state.policy_notes(g, cs, c):  # templates only (I6)
+                st.info(note, icon=":material/schedule:" if cs["state"] == "pending" else ":material/rule:")
         r = resolution(g, ctx["snr_limit"])
         if final and r["below"]:
             st.warning(f"Signal-to-noise {fmt_num(r['snr'], 1)} is below the measured resolution limit "
