@@ -92,3 +92,55 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 - **Briefs and manifests are committed** (`docs/process/briefs/`, `scripts/verify/tasks/`) before the
   workers branch, so a later session can re-dispatch from the repo, and no worker can weaken its own
   contract: at merge, the orchestrator checks that the manifest is unchanged on the task branch.
+
+## Wed 25 Nov 2026 (morning): Wave 1 progress, Wave 2 started early
+
+**Decisions**
+- **Network.** Workers T03, T05 and T08 stopped on an API certificate error, and T01 on a stream stall.
+  All four were resumed with their context; no work was lost (the commits had been made).
+- **Naming.** The ledger's "v1.1" is CP11's post-hoc gate policy (rows CP11-T2b to T2f). T01's wired
+  policy is therefore **v1.2**: protocol 11, `configs/policy_v1_2.yaml`, `docs/policy_v1_2.md`.
+  Equivalence tests: profile `cp11_v1_1` reproduces CP11; v1.2 differs from it only by four named
+  switches.
+- **Protocol 11 review** (approved with one change):
+  - The primary profile `v1_2` gates 1-2-meter OUTAGE verdicts too. It closes them only on positive
+    evidence of power: every silent meter delivered its onset reading, and that reading passes the
+    no-power test. This keeps the gate's precision benefit (P2C-04: false outage verdicts about 15 to
+    0.5 per transformer-year).
+  - `v1_2_strict` (OUTAGE verdicts never gated) is reported beside it. v1_2 was declared primary a
+    priori. The price is up to 1 h of delay for small real outages, which is measured.
+  - Seeds 911-917 are reserved for T01.
+- **Protocol 14 review** (approved with 8 changes):
+  - Grid roles use the README names.
+  - v1.1 = CP11's gate.
+  - Seed 503 on rural3 is post hoc.
+  - The no-history ablation (A3) is labelled rough.
+  - Reruns R1 and R2 run in an orchestrator slot.
+- **T03 merged** (`b97177e`) after two rounds. Round 1: the orchestrator found that the claimed
+  `verify_repro` restore did not exist. Round 2 implemented it, and the orchestrator ran the real quick
+  path: 10/10 identical, tree clean. The shared venv now carries narwhals 2.27.1, as in the lock
+  (2.27.0 was yanked).
+- **Verification fixes on phase2:**
+  - `verify_repro` ignores the business timing benchmark fields (`5a01e7d`).
+  - V3 now fails a changed result whose stamp cites a `-dirty` commit, with a new selftest row
+    (`d72f728`). Found on T08's `business.json` and on T05's results: workers had generated results
+    before committing code. T08's file was restamped at a clean commit with identical values. T05's
+    results are regenerated in the slot.
+- **T08.** The done-check accepts a null price whose note sends the question to STEG. Two prices have no
+  public source. Orchestrator source spot-check: 2/2 found. Ledger rows BIZ-01 to BIZ-06 were added on
+  the task branch (`check_numbers` exit 0). The H5 rule R6 for `configs/escalation.yaml` is batched with
+  T01's table changes.
+- **Started early** (ahead of the 28 Nov plan):
+  - T02 part A, the console items that do not need T01;
+  - T09, the report skeleton. Its brief forbids `python -m shahid.build_proposal`, which would overwrite
+    the frozen Phase 1 PDF.
+- **Spec gap.** `models/` must hold every fitted artefact (noise and gap models, priors, classifiers),
+  plus the reproduce runtime and the REUSE update. This becomes a T03 follow-up in the next free slot.
+- **Compute.** T05 R3, R1 and R2 run from 25 Nov morning, one after the other, at `SHAHID_WORKERS=4`.
+  T01 stage B (about 3.5 h) follows; stage C (about 2 h) runs on 27-28 Nov.
+
+**Next actions**
+1. Merge T08 after its Haiku PASS. T05 after R1, R2 and the assembly (ledger rows P14-xx).
+2. T01 step 2 report, then stage B in the next slot. T02 part B after T01 merges.
+3. T03 follow-up: models/ completeness, reproduce runtime, REUSE.
+4. Batch the `configs/escalation.yaml` changes (T01 proposals, T08 R6) in one orchestrator edit.
