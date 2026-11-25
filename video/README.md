@@ -36,8 +36,8 @@ Extra steps: `preview` renders the scenes at low resolution; `subtitles` re-burn
 
 - Project environment `.venv` (console and checks): `py -3.11 -m venv .venv`, then
   `pip install -r requirements.lock -r requirements-dev.txt streamlit==1.65.0`.
-- Video environment `video/.venv` (Python 3.11, from the pinned `requirements.lock`; about 1.3 GB plus the
-  Kokoro model in the Hugging Face cache and Chromium inside `video/.venv`). With uv:
+- Video environment `video/.venv` (Python 3.11, from the pinned `requirements.lock`; large: the Kokoro model
+  goes to the Hugging Face cache and Chromium inside `video/.venv`). With uv:
   `uv venv video/.venv --python 3.11`, then
   `uv pip install --python video/.venv/Scripts/python.exe --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -r video/requirements.lock`,
   then `PLAYWRIGHT_BROWSERS_PATH=0 video/.venv/Scripts/python -m playwright install chromium`
@@ -45,18 +45,9 @@ Extra steps: `preview` renders the scenes at low resolution; `subtitles` re-burn
   The lock pins the CPU PyTorch wheel and `en_core_web_sm` 3.8.0 (a URL line).
 - ffmpeg on PATH: `winget install Gyan.FFmpeg`.
 
-Versions of the build environment (`requirements.lock`; the committed Phase 1 video used earlier versions):
-
-| Package | Version |
-|---|---|
-| Python | 3.11.14 (uv) |
-| Manim Community Edition | 0.22.1 (ManimPango 0.7.1, PyAV 18.1.1) |
-| Kokoro text-to-speech | 0.9.4, model Kokoro-82M (misaki 0.9.4, spaCy 3.8.18 with en_core_web_sm 3.8.0, espeakng-loader 0.2.4) |
-| PyTorch | 2.15.0 (CPU wheel) |
-| Playwright | 1.65.2, Chromium |
-| Pillow, soundfile, SciPy, NumPy | 13.0.0, 0.14.0, 1.17.1, 2.4.6 |
-| ffmpeg | 9.0.2 (gyan.dev full build) |
-| Streamlit (console) | 1.65.0 |
+Versions: every package of the video environment is pinned in `requirements.lock` (Manim CE, Kokoro with
+its model Kokoro-82M, PyTorch CPU, Playwright with Chromium, spaCy with en_core_web_sm); ffmpeg and Streamlit
+are as in the setup above and the project `requirements.lock`.
 
 The build needs no TeX: every symbol is Unicode text.
 
