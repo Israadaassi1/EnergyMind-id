@@ -7,7 +7,7 @@ py_ok
 i=0
 while IFS= read -r -d '' c; do
   i=$((i + 1))
-  (cd "$PROJ" && bash -c "$c") > "$LOGDIR/v10_dod_$i.log" 2>&1
+  (cd "$PROJ" && bash -c "$c") < /dev/null > "$LOGDIR/v10_dod_$i.log" 2>&1
   rc=$?
   if [ "$rc" -eq 0 ]; then note "ok dod[$i] $c"
   else part_rc 1; note "FAIL dod[$i] | '$c' exited $rc: $(grep . "$LOGDIR/v10_dod_$i.log" | tail -n 1 | cut -c1-100)"; fi

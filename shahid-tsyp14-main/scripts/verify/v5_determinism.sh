@@ -26,7 +26,7 @@ for o in "${outs[@]}"; do
   git -C "$work" show "HEAD:./$o" > "$tmp/ref/$o" 2>/dev/null || { echo "FAIL $o | declared output is not committed at HEAD"; exit 1; }
   rm -f "$work/$o"
 done
-(cd "$work" && bash -c "$cmd") > "$LOGDIR/v5_cmd.log" 2>&1
+(cd "$work" && bash -c "$cmd") < /dev/null > "$LOGDIR/v5_cmd.log" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] || { echo "FAIL determinism.cmd | '$cmd' exited $rc: $(grep . "$LOGDIR/v5_cmd.log" | tail -n 1 | cut -c1-100)"; exit 1; }
 "$PY" "$VHELP" compare "$tmp/ref" "$work" "${outs[@]}" >> "$OUT"; part_rc $?
