@@ -273,3 +273,6 @@ check (partly new).
    `v1_2m` equals `v1_2`.
 4. **Stage C** evaluates v1, cp11_v1_1, v1_2, v1_2_strict and v1_2m with both curves (re-check horizon on
    `v1_2`, watch length on `v1_2m`); its builder stores the majority time directly.
+Erratum to addendum D item 3 (same day, before any run): the groups of 3 or more meters with an
+any-meter E2 time number 306, not 386 (2-meter groups had been counted); the fault-free tables have none,
+so v1_2m's operator load there is exact.

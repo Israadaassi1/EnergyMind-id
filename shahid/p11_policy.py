@@ -5,6 +5,7 @@ Run: python -m shahid.p11_policy                     stage A (stored records) + 
      python -m shahid.p11_policy build [family ...]  stage B: regenerated per-group tables
                                                      -> results/p11/groups__<f>.parquet, episodes__<f>.parquet
      python -m shahid.p11_policy variants            stage C: scenario-1 variants (partly new), same outputs
+     python -m shahid.p11_policy refill              addendum D: majority E2 time into the stage B tables
      python -m shahid.p11_policy select              rule S1 for the guard k on the ff_semiurb5 table
                                                      -> results/p11/guard_select.json
      add --plan to build/variants to list the jobs without simulating.
@@ -28,7 +29,11 @@ from shahid.stamp import config_hash, stamp, write_json
 OUT = Path("results/p11")
 REC = Path("results/records")
 HORIZONS_H = {"v1_2_recheck_1h": 1, "v1_2_recheck_2h": 2, "v1_2_recheck_4h": 4, "v1_2": 8}  # addendum B
-PROFILES = ["v1", "cp11_v1_1", "v1_2", "v1_2_strict", "v1_2_recheck_1h", "v1_2_recheck_2h", "v1_2_recheck_4h"]
+WATCH_H = {"v1_2m": 1, "v1_2m_watch_2h": 2, "v1_2m_watch_4h": 4}  # addendum D
+PROFILES = ["v1", "cp11_v1_1", "v1_2", "v1_2_strict", "v1_2_recheck_1h", "v1_2_recheck_2h", "v1_2_recheck_4h",
+            *WATCH_H]
+V12M_LABEL = ("v1_2m: defined after stage B showed E2 escalating genuine comms failures on feeder events "
+              "(protocol 11 addendum D); development-only on the stage B tables; stage C is its first check")
 PRIMARY = "v1_2"
 NU, BAND = 4, 0.03
 K_GRID = [3, 4, 5, 6]
@@ -95,16 +100,16 @@ def stored(fam):
     rel = lambda c: e[c] - e.t0
     g = pd.DataFrame({"verdict": e.verdict, "p_comms": e.p_comms, "n_meters": e.n_group, "latency": e.latency_intervals,
                       "R": e.R, "M": e.M, "sd_O": e.sd_O, "sd_C": e.sd_C, "t0": e.t0,
-                      "t_major": rel("t_fill"), "t_all_power": rel("t_fill"), "t_e2": np.inf,
+                      "t_major": rel("t_fill"), "t_all_power": rel("t_fill"), "t_e2": np.inf, "t_e2m": np.inf,
                       "t_resume": rel("t_resume"), "t_fill_study": e.t_fill, "t_resume_study": e.t_resume})
     return e, g
 
 
 # ------------------------------------------------------------------ routing of a group table
-def run_profiles(g, cfg, table):
+def run_profiles(g, cfg, table, profiles=PROFILES):
     """Per group and profile: route rule, outcome, human time relative to the onset (NaN: no person)."""
     res = {}
-    for name in PROFILES:
+    for name in profiles:
         c = P.with_profile(cfg, name)
         rules, outs, hts, urg = [], [], [], []
         for row in g.itertuples():
@@ -114,7 +119,7 @@ def run_profiles(g, cfg, table):
             rec = P.record_from_values(row.verdict, row.p_comms, row.n_meters, row.latency, row.R, row.M,
                                        row.sd_O, row.sd_C, onset="2016-01-01")
             r = P.route(rec, table, c)
-            times = {"t_major": row.t_major, "t_all_power": row.t_all_power, "t_e2": row.t_e2,
+            times = {"t_major": row.t_major, "t_all_power": row.t_all_power, "t_e2": row.t_e2, "t_e2m": row.t_e2m,
                      "t_resume": row.t_resume}
             o, ht = P.outcome(r, times, row.latency)
             rid = P.OUTCOME_RULE.get(o, r["rule"])
@@ -217,14 +222,9 @@ def f30_rows(g, k):
 
 
 # ------------------------------------------------------------------ stage B/C tables (when present)
-def table_metrics(fam, cfg, table):
-    """Load metrics (M2) and exact episode metrics from a regenerated table."""
-    g = pd.read_parquet(OUT / f"groups__{fam}.parquet")
-    eps = pd.read_parquet(OUT / f"episodes__{fam}.parquet")
-    meta = json.load(open(OUT / "groups_manifest.json"))["families"][fam]
-    days = float(meta["transformer_days"])
-    xc = cross_check(fam, g, days)
-    res = run_profiles(g, cfg, table)
+def _table_eval(g, eps, days, cfg, table, profiles):
+    """Load metrics (M2) and exact episode metrics of a regenerated table for the given profiles."""
+    res = run_profiles(g, cfg, table, profiles)
     load = {}
     for name, r in res.items():
         human = r.human_rel.notna()
@@ -235,7 +235,7 @@ def table_metrics(fam, cfg, table):
                                                          r.outcome[human].value_counts().sort_index().items()},
                       "outage_meters_in_auto_closed_groups": int(g.outage_cells[~human & g.verdict.isin(P.CAUSES)].sum())}
     if not len(eps):  # fault-free family: load metrics only
-        return days, load, {}, xc
+        return load, {}
     ep_res = {}
     pos = {(s, i): j for j, (s, i) in enumerate(zip(g.seed, g.matched_episode)) if i >= 0}
     idx = [pos.get((s, i)) for s, i in zip(eps.seed, eps.episode_id)]
@@ -245,8 +245,45 @@ def table_metrics(fam, cfg, table):
         rr = pd.DataFrame([r.iloc[j] if j is not None else pd.Series({"rule": None, "outcome": "never_detected",
                            "human_rel": np.nan, "urgency": None}) for j in idx]).reset_index(drop=True)
         ep_res[name] = rr
-    em = episode_metrics(e, ep_res, rows) if len(e) else {}
-    return days, load, em, xc
+    return load, (episode_metrics(e, ep_res, rows) if len(e) else {})
+
+
+def table_metrics(fam, cfg, table):
+    """A regenerated table: cross-check, load and episode metrics; v1_2m bounds while t_e2m is missing."""
+    g = pd.read_parquet(OUT / f"groups__{fam}.parquet")
+    eps = pd.read_parquet(OUT / f"episodes__{fam}.parquet")
+    days = float(json.load(open(OUT / "groups_manifest.json"))["families"][fam]["transformer_days"])
+    xc = cross_check(fam, g, days)
+    exact = "t_e2m" in g
+    load, em = _table_eval(g if exact else g.assign(t_e2m=g.t_e2), eps, days, cfg, table, PROFILES)
+    bounds = {"t_e2m": "exact"}
+    if not exact:  # addendum D item 3: majority E2 equals any-meter E2 for groups of 1-2 meters
+        lo = g.assign(t_e2m=np.where(g.n_meters <= 2, g.t_e2, np.inf))
+        ll, el = _table_eval(lo, eps, days, cfg, table, ["v1", *WATCH_H])  # v1: the price reference
+        bounds = {"t_e2m": "bounded until `python -m shahid.p11_policy refill`: profiles.v1_2m* use E2 as in v1_2 "
+                           "for groups of 3+ meters with an any-meter E2 time (upper bound on human items and "
+                           "false outage alarms); `lower` uses no E2 for them",
+                  "n_groups_bounded": int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum()),
+                  "lower": {p: {"human_items_per_transformer_day": ll[p]["human_items"]["per_day"],
+                                "false_outage_rate": el[p]["false_outage_rate"]["rate"] if el else None,
+                                "missed_outage_rate": el[p]["missed_outage_rate"]["rate"] if el else None,
+                                "real_outages_closed_automatically": el[p]["real_outages_closed_automatically"] if el else 0}
+                            for p in WATCH_H}}
+    return days, load, em, xc, bounds
+
+
+def watch_curve(em, load=None):
+    """Addendum D: 1-2-meter watch length against load and time to a person for small outages. Not selected."""
+    out = []
+    for p, h in WATCH_H.items():
+        s = em[p]["small_outages_1_2_meters"] if em else None
+        out.append({"watch_h": h, "profile": p, "selected": False,
+                    "human_items_per_transformer_day": None if load is None else load[p]["human_items"]["per_day"],
+                    "small_outages_time_to_person": s["time_to_person"] if s else None,
+                    "small_within_1h": s["within_1h"]["rate"] if s else None,
+                    "small_within_2h": s["within_2h"]["rate"] if s else None,
+                    "small_never_reach_person": s["never_reach_person"] if s else None})
+    return out
 
 
 def cross_check(fam, g, days):
@@ -296,14 +333,15 @@ def evaluate_all():
                    "missed_outage_rate": em[PRIMARY]["missed_outage_rate"]["rate"],
                    "detector_v1": {kk: evaluate.rates(e)[kk] for kk in ("false_outage_rate", "missed_outage_rate",
                                                                        "abstention_rate")},
-                   "recheck_curve": recheck_curve(em),
+                   "recheck_curve": recheck_curve(em), "watch_curve": watch_curve(em),
+                   "v1_2m_note": "stage A holds no energies: v1_2m equals v1_2 here",
                    "profiles": em, "equivalence": equivalence(e, g, res), "equality_v1": equality_v1(g, cfg, table),
                    "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"}
         fams[fam] = fam_out
     man = OUT / "groups_manifest.json"
     if man.exists():
         for fam in json.load(open(man))["families"]:
-            days, load, em, xc = table_metrics(fam, cfg, table)
+            days, load, em, xc, bounds = table_metrics(fam, cfg, table)
             fams[f"{fam}/table"] = {"role": "development-only" if not fam.startswith("var_") else "partly new",
                                     "stage": "B/C (regenerated table)", "label": LABEL, "transformer_days": days,
                                     "cross_check": xc,
@@ -312,7 +350,8 @@ def evaluate_all():
                                     "real_outages_closed_automatically_label": M1_LABEL,
                                     "false_outage_rate": em[PRIMARY]["false_outage_rate"]["rate"] if em else None,
                                     "missed_outage_rate": em[PRIMARY]["missed_outage_rate"]["rate"] if em else None,
-                                    "recheck_curve": recheck_curve(em, load), "load": load, "profiles": em}
+                                    "recheck_curve": recheck_curve(em, load), "watch_curve": watch_curve(em, load),
+                                    "v1_2m_label": V12M_LABEL, "v1_2m_bounds": bounds, "load": load, "profiles": em}
     allg = pd.concat(all_g, ignore_index=True)
     res = {"stamp": stamp({"protocol": "docs/process/protocols/11_policy_v1_2.md", "profiles": PROFILES,
                            "primary": PRIMARY, "config_hash": config_hash(cfg), "families": list(ROLES)},
@@ -376,6 +415,7 @@ def group_rows(inp, fitted, thr, cfg):
         rows.append({"onset": x.onset, "t0": t0, "n_meters": len(g), "meters": list(x.meters), "verdict": x.verdict,
                      "p_comms": x.p_comms, "latency": x.latency_intervals, "R": x.R, "M": x.M, "sd_O": x.sd_O,
                      "sd_C": x.sd_C, "t_major": t["t_major"], "t_all_power": t["t_all_power"], "t_e2": t["t_e2"],
+                     "t_e2m": t["t_e2m"],
                      "t_resume": t["t_resume"], "t_fill_study": float(np.median(A[t0, g])),
                      "t_resume_study": float(np.median(A[t0:t0 + 400, g].min(0)))})
     return pd.DataFrame(rows), len(T) / 96
@@ -438,6 +478,63 @@ def build(jobs, plan):
     write_json(man_path, man)
 
 
+def refill_family(args):
+    """Addendum D item 3: add the majority E2 time (t_e2m) to a stage B table. Re-simulates the family's
+    seeds (same configs, cached worlds), recomputes only the groups of 3+ meters with an any-meter E2 time,
+    and stops if the recomputed any-meter time differs from the stored one. Observed data only."""
+    name, (sims, _, _) = args
+    os.environ["SHAHID_SERIAL"] = "1"
+    from shahid import detect, scenario
+    from shahid.cp5_compare import inputs_of
+    cfg = P.load_config()
+    path = OUT / f"groups__{name}.parquet"
+    g = pd.read_parquet(path)
+    need = (np.isfinite(g.t_e2) & (g.n_meters >= 3)).to_numpy()
+    t_e2m = np.where(np.isfinite(g.t_e2) & (g.n_meters <= 2), g.t_e2, np.inf)
+    W, bad = cfg["recheck"]["after_intervals"], 0
+    for seed, sc in sims:
+        rows = np.flatnonzero(need & (g.seed == seed).to_numpy())
+        if not len(rows):
+            continue
+        _, _, E, A, T = detect.arrays(inputs_of(scenario.simulate(sc)))
+        groups = detect.silent_groups(A, detect.DEFAULTS["K"])
+        for i in rows:
+            t0 = int(g.t0.iloc[i])
+            idx = groups[t0]
+            h = min(W, len(T) - t0)
+            arr, en = np.full((W, len(idx)), np.inf), np.full((W, len(idx)), np.nan)
+            arr[:h], en[:h] = A[t0:t0 + h, idx] - t0, E[t0:t0 + h, idx]
+            t = P.backlog_times(arr, en, cfg)
+            bad += (len(idx) != g.n_meters.iloc[i]) or (t["t_e2"] != g.t_e2.iloc[i])
+            t_e2m[i] = t["t_e2m"]
+    if bad:
+        raise SystemExit(f"{name}: {bad} recomputed groups differ from the stored table: refill stopped, table unchanged")
+    g.assign(t_e2m=t_e2m).to_parquet(path)
+    return name, int(need.sum())
+
+
+def refill(plan):
+    man_path = OUT / "groups_manifest.json"
+    man = json.load(open(man_path))
+    todo = {}
+    for f in man["families"]:
+        g = pd.read_parquet(OUT / f"groups__{f}.parquet")
+        if "t_e2m" not in g:
+            todo[f] = int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum())
+    jobs = {f: j for f, j in {**jobs_stage_b(), **jobs_stage_c()}.items() if f in todo}
+    if plan:
+        for f, (sims, _, _) in jobs.items():
+            print(f, "groups to recompute", todo[f], "seeds", [s for s, _ in sims])
+        return
+    from shahid.world import MAX_WORKERS
+    with ProcessPoolExecutor(max(1, min(MAX_WORKERS, len(jobs)))) as ex:
+        for name, k in ex.map(refill_family, jobs.items()):
+            man["families"][name]["t_e2m"] = f"refilled ({k} groups recomputed)"
+            print("refilled", name, k, flush=True)
+    man["refill_stamp"] = stamp({"families": sorted(jobs)}, "python -m shahid.p11_policy refill")
+    write_json(man_path, man)
+
+
 def select_k():
     """Rule S1 (protocol 11 section 3.2): smallest k in K_GRID whose G1 firing rate on every detected silent
     group of ff_semiurb5, validation week (week mod 4 = 2), is at most 0.01; else the largest. Fault-free
@@ -464,6 +561,8 @@ def main(argv):
         return build(jobs_stage_b(args[1:]), plan)
     if args[0] == "variants":
         return build(jobs_stage_c(), plan)
+    if args[0] == "refill":
+        return refill(plan)
     if args[0] == "select":
         return select_k()
     raise SystemExit(__doc__)

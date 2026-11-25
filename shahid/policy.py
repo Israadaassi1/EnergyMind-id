@@ -32,6 +32,7 @@ _SUB = {"guard": {"k", "k_source"}, "gate": {"min_meters_not_gated", "watch_inte
 _PROFILE = {"guard": (True, False), "gate": ("off", "close", "escalate"),
             "gate_outage": ("off", "same", "evidence"), "recheck": ("off", "decision", "onset"),
             "recheck_rules": None, "content": (True, False)}
+_OPTIONAL = {"recheck_after_intervals": None, "watch_intervals": None, "content_rule": ("any", "majority")}
 _RULE = {"handled_by", "urgency", "queue", "action"}
 _HANDLERS = {"HUMAN", "AUTOMATED", "WATCH"}
 NEW_RULES = {"A1-integrity", "A2-incomplete", "G1-fits-neither", "W-watch", "W-outage-watch", "W-closed",
@@ -72,10 +73,13 @@ def load_config(path="configs/policy_v1_2.yaml", profile=None):
     for k, allowed in _SUB.items():
         _keys(cfg[k], allowed, f"{path}:{k}")
     for name, p in cfg["profiles"].items():
-        _keys(p, {**_PROFILE, "recheck_after_intervals": None}, f"{path}:profiles.{name}")
-        h = p.get("recheck_after_intervals")  # optional: sensitivity horizon (addendum B)
-        if h is not None and (not isinstance(h, int) or h <= 0):
-            raise ValueError(f"{path}: profile {name}: recheck_after_intervals = {h!r}")
+        _keys(p, {**_PROFILE, **_OPTIONAL}, f"{path}:profiles.{name}")
+        for k in ("recheck_after_intervals", "watch_intervals"):  # optional curves (addenda B, D)
+            h = p.get(k)
+            if h is not None and (not isinstance(h, int) or h <= 0):
+                raise ValueError(f"{path}: profile {name}: {k} = {h!r}")
+        if p.get("content_rule", "any") not in _OPTIONAL["content_rule"]:
+            raise ValueError(f"{path}: profile {name}: content_rule = {p['content_rule']!r}")
         for k, allowed in _PROFILE.items():
             if k not in p:
                 raise ValueError(f"{path}: profile {name} lacks {k}")
@@ -190,12 +194,13 @@ def route(rec, table, cfg):
             return {**base, **_new_rule(cfg, "A2-incomplete"), "v1_rule": v1["rule"],
                     "reason": "decision time missing"}
         outage_ev = cause == "OUTAGE" and prof["gate_outage"] == "evidence"
-        due = int(lat) + cfg["gate"]["watch_intervals"]
+        due = int(lat) + (prof.get("watch_intervals") or cfg["gate"]["watch_intervals"])
         rid = "W-outage-watch" if outage_ev else "W-watch"
         mode = "escalate" if outage_ev else prof["gate"]
         return {**out, **_new_rule(cfg, rid), "reason": "small silent group: watched",
                 "recheck": {"kind": "watch_outage" if outage_ev else "watch", "mode": mode,
                             "anchor": "decision", "due_rel": due, "content": bool(prof["content"]),
+                            "content_rule": prof.get("content_rule", "any"),
                             "onset": rec.get("onset"), "due_at": _due_at(rec, due), "meters": meters}}
     if v1["handled_by"] == "AUTOMATED" and prof["guard"]:
         if ev is None:
@@ -213,7 +218,8 @@ def route(rec, table, cfg):
             due, anchor = int(lat) + cfg["gate"]["watch_intervals"], "decision"
         out.update(handled_by="AUTOMATED", urgency="provisional", queue="provisional",
                    recheck={"kind": "backlog", "mode": prof["recheck"], "anchor": anchor, "due_rel": due,
-                            "content": bool(prof["content"]), "onset": rec.get("onset"),
+                            "content": bool(prof["content"]), "content_rule": prof.get("content_rule", "any"),
+                            "onset": rec.get("onset"),
                             "due_at": _due_at(rec, due), "meters": meters})
     return out
 
@@ -257,13 +263,46 @@ def backlog_times(arrival, energy, cfg, power_fail=None):
     first = np.where(np.isfinite(arrival).any(0), np.min(arrival, 0), INF) if W else np.full(n, INF)
     t_resume = float(np.median(first)) if n else INF
     return {"n": int(n), "delivered": int(np.isfinite(a0).sum()), "t_major": t_major,
-            "t_all_power": t_all_power, "t_e2": t_e2, "t_resume": t_resume}
+            "t_all_power": t_all_power, "t_e2": t_e2, "t_e2m": _e2_majority(arrival, energy, late, c, power_fail),
+            "t_resume": t_resume}
+
+
+def _e2_majority(arrival, energy, late, c, power_fail=None):
+    """Addendum D (profile v1_2m): first arrival time at which at least half of the meters whose backlog can
+    be tested (at least min_readings late readings, or a power-fail reading) show no power; tie -> person."""
+    W, n = arrival.shape
+    ok = np.isfinite(arrival) & late
+    T = np.unique(arrival[ok])
+    if not len(T):
+        return INF
+    D, Pn = np.zeros(len(T)), np.zeros(len(T))
+    for j in range(n):
+        a = arrival[:, j][ok[:, j]]
+        if not len(a):
+            continue
+        order = np.argsort(a, kind="stable")
+        ts = a[order]
+        zero = (np.abs(energy[:, j][ok[:, j]][order]) <= c["max_abs_kwh"]).astype(float)
+        k = np.searchsorted(ts, T, side="right")
+        zc = np.r_[0.0, np.cumsum(zero)][k]
+        pf_t = INF
+        if power_fail is not None:
+            pf = np.asarray(power_fail)[:, j][ok[:, j]].astype(bool)
+            pf_t = float(a[pf].min()) if pf.any() else INF
+        by_count = k >= c["min_readings"]
+        tested = by_count | (T >= pf_t)
+        nopower = (T >= pf_t) | (by_count & (zc >= c["min_share"] * k))
+        D += tested
+        Pn += nopower
+    hit = (D >= 1) & (2 * Pn >= D)
+    return float(T[hit][0]) if hit.any() else INF
 
 
 def resolve(rc, t):
     """Outcome of an open case (route['recheck']) from its event times: (outcome, relative time, human)."""
     due = rc["due_rel"]
-    e2 = t.get("t_e2", INF) if rc.get("content") else INF
+    key = "t_e2m" if rc.get("content_rule") == "majority" else "t_e2"
+    e2 = t.get(key, INF) if rc.get("content") else INF
     e2 = e2 if e2 <= due else INF
     kind, mode = rc["kind"], rc.get("mode")
     if kind == "watch_outage":

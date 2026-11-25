@@ -61,7 +61,8 @@ customer; H5, unknown causes and incomplete records always go to a person.
 3. On every clock tick `now` while the case is open: `b = policy.backlog(readings, route["recheck"]["meters"],
    onset, now)`, then `r = policy.recheck(route, b, now, cfg)`. `r["state"]` is `pending`, `closed` or
    `escalated`. Show `due_at - now` as the countdown.
-4. `escalated` happens at once if a delivered backlog shows no power (E2), otherwise at `due_at` when half
+4. `escalated` happens at once if delivered backlogs show no power (E2; under `v1_2m` at least half of the
+   tested meters), otherwise at `due_at` when half
    or fewer of the meters have delivered their onset-interval reading (E1, W). `closed` happens as soon as
    more than half have delivered. A `watch_outage` is decided only at its `due_at`: it closes if every
    meter's onset-interval reading arrived with an energy clearly above zero (more than `0.005` kWh in
@@ -102,7 +103,13 @@ customer; H5, unknown causes and incomplete records always go to a person.
 | `cp11_v1_1` | closes on resume | yes, like the others | decision `+ 4` intervals, every non-gated COMMS | off |
 | `v1_2` (primary) | escalates | yes, closes only on evidence of power from every meter | onset `+ 32` intervals, R3 only | on |
 | `v1_2_strict` | escalates | no | onset `+ 32` intervals, R3 only | on |
+| `v1_2m` (console) | as `v1_2` | as `v1_2` | as `v1_2`; E2 needs at least half of the tested meters | on |
 
-The console uses `v1_2`. `v1_2_strict` is the price comparison (small outages reach a person without the
-watch delay). `v1` and `cp11_v1_1` exist so that tests can show the code reproduces version 1 and the
-study code (CP11, CP12) exactly.
+The console uses `v1_2m` (the default of `load_config()`), labelled as defined after stage B showed E2
+escalating genuine communication failures (protocol 11 addendum D); the stage C variants are its first
+check. E2 under `v1_2m` escalates only when at least half of the silent meters whose backlog can be tested
+show no power (a tie goes to a person); for one or two meters it is the same as `v1_2`. `v1_2` stays the
+registered primary for reporting; `v1_2_strict` is the price comparison (small outages reach a person
+without the watch delay). `v1` and `cp11_v1_1` exist so that tests can show the code reproduces version 1
+and the study code (CP11, CP12) exactly. Curve profiles (re-check horizon, watch length) are reported,
+never selected.

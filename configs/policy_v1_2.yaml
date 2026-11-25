@@ -3,8 +3,8 @@
 # Read by shahid/policy.py, which rejects unknown keys. The version 1 table (configs/escalation.yaml) is
 # read unchanged next to this file; nothing here dispatches a crew or contacts a customer.
 version: v1.2
-default_profile: v1_2
-guard:                       # G1 "evidence fits neither cause", in the u = sign(M) * R coordinate
+default_profile: v1_2m        # the console's profile: defined after stage B (protocol 11 addendum D)
+guard:                      # G1 "evidence fits neither cause", in the u = sign(M) * R coordinate
   k: 3
   k_source: "selected by rule S1 (protocol 11, section 3.2): results/p11/guard_select.json (e571cea), ff_semiurb5 week 2, firing rate 0.0048 <= 0.01"
 gate:                        # protocol 01 / CP12 addendum C meter-count gate, not re-chosen
@@ -31,7 +31,17 @@ profiles:
                     recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 8}
   v1_2_recheck_4h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
                     recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 16}
-rules:                      # routes added by v1.2 (version 1 rules keep their own text)
+  # addendum D: v1_2m = v1_2 with the majority E2 rule, defined after stage B (development-only there;
+  # the stage C variants are its first check); the watch-length curve is reported, never selected
+  v1_2m:           {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, content_rule: majority}
+  v1_2m_watch_2h:  {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, content_rule: majority,
+                    watch_intervals: 8}
+  v1_2m_watch_4h:  {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, content_rule: majority,
+                    watch_intervals: 16}
+rules:                     # routes added by v1.2 (version 1 rules keep their own text)
   A1-integrity:
     handled_by: HUMAN
     urgency: immediate

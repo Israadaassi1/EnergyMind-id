@@ -19,7 +19,7 @@ EQ_FAMS = ["feeder_semiurb5", "cp7_heldout_urban6", "cp6_unmetered_profile_10.0k
 
 @pytest.fixture(scope="module")
 def cfg():
-    return P.load_config()
+    return P.load_config(profile="v1_2")  # the registered primary; v1_2m has its own tests
 
 
 @pytest.fixture(scope="module")
@@ -160,6 +160,7 @@ def test_e2_on_a_backfill_on_simulator_slice(cfg):
     b = P.backlog(sim["observed"]["meter_readings"], ms, ep.start, ep.start + STEP * 32, cfg)
     assert b["delivered"] == len(ms) and np.isfinite(b["t_e2"]) and b["t_e2"] <= 32
     assert not np.isfinite(b["t_all_power"])  # zero readings are never evidence of power
+    assert np.isfinite(b["t_e2m"])  # every outage meter shows no power: the majority rule fires too
 
 
 # ------------------------------------------------------------------ authority (I5)
@@ -347,7 +348,7 @@ def test_table_metrics_on_a_synthetic_regenerated_table(tmp_path, monkeypatch, c
     eps.to_parquet(tmp_path / "episodes__fake.parquet")
     (tmp_path / "groups_manifest.json").write_text(json.dumps({"families": {"fake": {"transformer_days": 2.0}}}))
     monkeypatch.setattr(Q, "OUT", tmp_path)
-    days, load, em, xc = Q.table_metrics("fake", cfg, table)
+    days, load, em, xc, _ = Q.table_metrics("fake", cfg, table)
     v = load["v1_2"]
     assert days == 2.0 and v["human_items"]["k"] == 2 and v["human_items"]["per_day"] == 1.0
     assert v["immediate_alarms"]["k"] == 1 and v["deferred_reviews"]["k"] == 1
@@ -403,5 +404,61 @@ def test_table_metrics_on_a_fault_free_table_without_episodes(tmp_path, monkeypa
         tmp_path / "episodes__ff.parquet")
     (tmp_path / "groups_manifest.json").write_text(json.dumps({"families": {"ff": {"transformer_days": 1.0}}}))
     monkeypatch.setattr(Q, "OUT", tmp_path)
-    days, load, em, xc = Q.table_metrics("ff", cfg, table)
+    days, load, em, xc, _ = Q.table_metrics("ff", cfg, table)
     assert em == {} and load["v1_2"]["human_items"]["k"] == 1 and load["v1"]["human_items"]["k"] == 1
+
+
+# ------------------------------------------------------------------ addendum D: v1_2m (majority E2) and the watch curve
+def test_console_default_profile_is_v1_2m():
+    assert P.load_config()["profile_name"] == "v1_2m"
+
+
+def test_majority_e2_needs_half_of_the_tested_meters(cfg, table):
+    m = P.with_profile(cfg, "v1_2m")
+    _, _, rec = scored(3.0, 3.1, 0.2, 0.9, n=4)
+    r = P.route(rec, table, m)
+    assert r["recheck"]["content_rule"] == "majority"
+    ms = rec["evidence"]["meters"]
+    for zeros, state in [(1, "closed"), (2, "escalated"), (3, "escalated")]:  # 2 of 4 is a tie: a person
+        en = {mm: [0.0] * 4 if i < zeros else [0.3] * 4 for i, mm in enumerate(ms)}
+        b = P.backlog(readings({mm: 6 for mm in ms}, energy=en, intervals=4), ms, ONSET, at(8), m)
+        out = P.recheck(r, b, at(8), m)
+        assert out["state"] == state, zeros
+        if state == "escalated":
+            assert out["rule"] == "E2-backlog-shows-no-power"
+    assert P.recheck(P.route(rec, table, cfg), b, at(8), cfg)["state"] == "escalated"  # v1_2: any meter
+
+
+def test_majority_equals_any_meter_for_one_or_two_meters(cfg):
+    rng = np.random.default_rng(3)
+    for _ in range(200):
+        n = int(rng.integers(1, 3))
+        arr = np.where(rng.random((8, n)) < 0.7, rng.integers(1, 12, (8, n)).astype(float), np.inf)
+        en = np.where(rng.random((8, n)) < 0.5, 0.0, 0.2)
+        t = P.backlog_times(arr, en, cfg)
+        assert t["t_e2m"] == t["t_e2"]
+
+
+@pytest.mark.parametrize("profile,watch", [("v1_2m", 4), ("v1_2m_watch_2h", 8), ("v1_2m_watch_4h", 16)])
+def test_watch_curve_profiles(cfg, table, profile, watch):
+    _, _, rec = scored(0.5, 0.6, 0.3, 0.5, n=2, lat=6)
+    r = P.route(rec, table, P.with_profile(cfg, profile))
+    assert r["handled_by"] == "WATCH" and r["recheck"]["due_rel"] == 6 + watch
+
+
+def test_v1_2m_bounds_until_refill(tmp_path, monkeypatch, cfg, table):
+    base = dict(seed=1, p_comms=0.999, latency=2, R=3.0, M=3.1, sd_O=0.2, sd_C=0.9, t_major=3.0,
+                t_all_power=np.inf, t_e2=2.0, t_resume=5.0, t0=2000, t_fill_study=np.inf, t_resume_study=2005.0,
+                truth="COMMS_FAILURE", outage_cells=0, matched_episode=-1, week=0, verdict="COMMS_FAILURE")
+    g = pd.DataFrame([{**base, "n_meters": 5}, {**base, "n_meters": 1, "verdict": "UNCERTAIN", "p_comms": 0.5}])
+    g.to_parquet(tmp_path / "groups__x.parquet")
+    pd.DataFrame(columns=["seed", "episode_id", "cause", "n_meters", "start", "week"]).to_parquet(
+        tmp_path / "episodes__x.parquet")
+    (tmp_path / "groups_manifest.json").write_text(json.dumps({"families": {"x": {"transformer_days": 1.0}}}))
+    monkeypatch.setattr(Q, "OUT", tmp_path)
+    _, load, _, _, b = Q.table_metrics("x", cfg, table)
+    assert b["n_groups_bounded"] == 1
+    assert load["v1_2m"]["human_items"]["k"] == 2 and b["lower"]["v1_2m"]["human_items_per_transformer_day"] == 1.0
+    g.assign(t_e2m=[np.inf, 2.0]).to_parquet(tmp_path / "groups__x.parquet")
+    _, load, _, _, b = Q.table_metrics("x", cfg, table)
+    assert b == {"t_e2m": "exact"} and load["v1_2m"]["human_items"]["k"] == 1
