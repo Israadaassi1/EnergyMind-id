@@ -29,8 +29,15 @@ Dated decisions and next actions. Newest first. Times are Africa/Tunis.
 - Usage limit: two concurrent Opus agents hit the 5-hour usage limit at about 00:00. The plan therefore runs
   at most one Opus worker at a time and uses Sonnet by default.
 
+**G2 reached (25 Nov, about 05:00).** Setup committed on `phase2` (`501a7a7`, `abb413b`); verification
+scripts merged (`3ffd3e7`, task G2-VERIFY). Haiku and the orchestrator both reran `run_all.sh baseline`
+(PASS, V1-V10 exit 0) and `selftest.sh` (17 of 17 deliberate breaks caught). oh-my-claudecode installed
+and restricted; its guard was proven in a fresh session. Known gaps found by G2-VERIFY: 4 result files
+have no top-level stamp and `shahid/figures.py`, `shahid/cp10.py` print no SIMULATED label, so V3/V9 will
+fail any task that regenerates them until fixed (assigned to T03 and T05).
+
 **Next actions**
-1. Finish G2: merge the proven `scripts/verify/` (task G2-VERIFY), install oh-my-claudecode with the
+1. (done) Finish G2: merge the proven `scripts/verify/` (task G2-VERIFY), install oh-my-claudecode with the
    restrictions from its review, fill the plugin section of `CLAUDE.md`, commit the setup on `phase2`.
 2. Present `docs/PHASE2_PLAN.md` for G1 approval (due Thu 26 Nov). No task is dispatched before approval.
 3. Ask the team lead the still-open questions: original git history (Q2), Phase 1 judge feedback (Q3),
