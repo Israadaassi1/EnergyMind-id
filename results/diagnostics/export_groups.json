@@ -1,4 +1,24 @@
 {
+ "stamp": {
+  "commit": "6a2d478",
+  "config_hash": "e759ece4ca08",
+  "config": {
+   "cases": [
+    [
+     "feeder_outage",
+     10.0
+    ],
+    [
+     "showcase",
+     9.75
+    ]
+   ]
+  },
+  "command": "python -m shahid.diag_export",
+  "date": "2026-11-25T06:59:43",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "note": "post-hoc diagnostic, SIMULATED; reads simulation truth (evaluation side only)",
  "cases": [
   {
@@ -25,7 +45,7 @@
     }
    ],
    "stamp": {
-    "commit": "fdeb289",
+    "commit": "6a2d478",
     "config_hash": "ed4c402d67d5",
     "config": {
      "world": {
@@ -73,9 +93,9 @@
      ]
     },
     "command": "python -m shahid.diag_export (feeder_outage)",
-    "date": "2026-10-13T22:32:28",
-    "python": "3.11.7",
-    "platform": "Windows-10-10.0.26200-SP0"
+    "date": "2026-11-25T06:59:28",
+    "python": "3.11.14",
+    "platform": "Windows-10-10.0.26300-SP0"
    }
   },
   {
@@ -174,7 +194,7 @@
     }
    ],
    "stamp": {
-    "commit": "fdeb289",
+    "commit": "6a2d478",
     "config_hash": "d4233c3d3d4c",
     "config": {
      "world": {
@@ -248,9 +268,9 @@
      ]
     },
     "command": "python -m shahid.diag_export (showcase)",
-    "date": "2026-10-13T22:32:36",
-    "python": "3.11.7",
-    "platform": "Windows-10-10.0.26200-SP0"
+    "date": "2026-11-25T06:59:43",
+    "python": "3.11.14",
+    "platform": "Windows-10-10.0.26300-SP0"
    }
   }
  ]
