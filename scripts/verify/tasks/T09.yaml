@@ -1,0 +1,16 @@
+id: T09
+title: "REPORT skeleton: IEEE LaTeX report with the brief's headings, settled sections written, the rest as shells"
+kind: none
+results: []
+dod:
+  - latexmk -cd -pdf -interaction=nonstopmode -halt-on-error -outdir=build report/main.tex >/dev/null
+  - >-
+    $PY -c "import glob; s=' '.join(open(p,encoding='utf8').read() for p in glob.glob('report/**/*.tex', recursive=True));
+    miss=[h for h in ['Complete Workflow','Escalation Logic','Collective-Defense Design','Changes since Phase 1','Business'] if h not in s];
+    assert not miss, miss"
+  - test -s docs/process/ledger_pending/T09.md
+  - git diff --quiet "$BASE" HEAD -- proposal SHAHID_Phase1_Proposal.pdf
+allowed_paths:
+  - report/*
+  - .gitignore
+  - docs/process/ledger_pending/T09.md
