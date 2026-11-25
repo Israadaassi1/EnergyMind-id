@@ -69,3 +69,11 @@ under load; the three CP5 simulations are unmeasured and assumed similar, about 
 about 4 h under load, well under 10 h; with the restructure the rescoring should be a few seconds or less.
 Rescoring above a few seconds would trigger the pre-stated fallback: seeds 931-933 for the four
 deterministic attacks, 931-939 for NOISE only (all attacks, rules and f kept).
+
+## Addendum A (25 Nov 2026, before any run of `build`, `evaluate` or the default command)
+Recorded under protocol 00 section 5. No result of protocol 13 had been seen. These are choices made after registration:
+- **Breaking point combination**: a cell is broken if the fault-free harmful flip rate OR the CP5 wrong-flip rate exceeds 0.01, or fault-free outage verdicts exceed 0.001 per meter-day.
+- **H13 is judged on the seed mean** over seeds 931-939 for each (attack, f, rule); minimum and maximum over seeds are reported beside it.
+- **Overlap**: the receiver's 7-day fit (first 7 days after warm-up) overlaps honest peer 0's block. Only shape parameters are shared, so the overlap is stated, not removed.
+- `shahid/p8_shared.py` was not touched, so no protocol 08 reproduction test was added.
+- The `build` function (simulation and fit wiring) has no test until its first run; the rescoring, aggregation and metrics are tested on tiny synthetic evidence.
