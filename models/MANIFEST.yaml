@@ -1,15 +1,67 @@
-# Artefacts the method and the console load at decision time. Nothing is copied: "path" points at the
-# stamped file that is the single source of truth (regenerate it with its command, never edit it).
-# Verify: python -m shahid.models verify   (every sha256 matches and every loader loads; exit 0)
+# Fitted artefacts of the method and its studies. Nothing is copied: "path" points at the stamped file
+# that is the single source of truth (regenerate it with its command, never edit it).
+# Verify: python -m shahid.models verify   (every sha256 matches, every loader loads, every card exists; exit 0)
 # Load:   from shahid.models import load; load("detector_v1")
 # sha256 is over the raw bytes; .gitattributes pins LF line endings so it is the same on every OS.
-# All artefacts are SIMULATED (fitted on SimBench simulations; no utility data).
+# status: frozen v1 = used by the shipped detector or console; development-only / study = stored for the
+# record, not used at decision time. stored: false = fitted at run time and never saved: the entry names the
+# command that fits it. All artefacts are SIMULATED (fitted on SimBench simulations; no utility data).
 # Not listed on purpose: configs/escalation.yaml (authority policy, a config), results/cp10.json (a
-# measured result the console only displays) and the per-meter expected-load fits (refitted at run time).
+# measured result the console only displays). results/p2/cache/*.pkl are caches of simulated records
+# (gitignored), not fitted models.
 models:
   detector_v1:
     path: results/detector_params.json
     sha256: 75bff5fc96cbbc104a690386d609491648549e825be851cd58416bcf09f4b122
     loader: shahid.models:load_detector_v1
+    status: "frozen v1 (shipped)"
+    fit_command: "python -m shahid.cp5_compare"
     card: models/cards/detector_v1.md
     used_by: [shahid.demo, shahid.demo_day, shahid.explain, shahid.business_model, shahid.leak_audit, ui.state]
+  gap_noise_model:
+    path: results/cp5_gap.json
+    sha256: ad78104f4952d92845de9028f3c38d3f1177435da75d98e05587cbd2a0be8764
+    loader: shahid.models:load_gap_model
+    status: "frozen v1 input (study output the detector's gap noise values come from)"
+    fit_command: "python -m shahid.cp5_gap"
+    card: models/cards/gap_noise_model.md
+    used_by: [shahid.cp5_gap]
+  size_prior_p1:
+    path: results/p1/p1_params.json
+    sha256: 1d82df614dfe94889d6dfcca44d51849837bf698179e969fc9302fc0cc55931b
+    loader: shahid.models:load_size_prior
+    status: "study (protocol 01), not shipped"
+    fit_command: "python -m shahid.p1_prior"
+    card: models/cards/size_prior_p1.md
+    used_by: [shahid.p1_prior]
+  size_prior_p15:
+    path: results/p1/p15_params.json
+    sha256: 9e47d8a0b5ca450dd38aa65cc4a50258a7f40f6eabec822238dffca48cc038ac
+    loader: shahid.models:load_size_prior
+    status: "study (protocol 01, split variant), not shipped"
+    fit_command: "python -m shahid.p1_prior --split"
+    card: models/cards/size_prior_p15.md
+    used_by: [shahid.p1_prior]
+  evidence_v2_rules:
+    path: results/p2/v2_params.json
+    sha256: 076e98dede65fe7ed790689ea47205b9a9d9302c7082f2963bbb104b9e73db55
+    loader: shahid.models:load_v2_rules
+    status: "development-only (protocol 02 candidate), not shipped"
+    fit_command: "python -m shahid.p2_v2 select"
+    card: models/cards/evidence_v2_rules.md
+    used_by: [shahid.p2_confirm, shahid.p2_v2]
+  expected_load:
+    stored: false
+    status: "frozen v1 method component, refitted at run time"
+    fit_command: "python -m shahid.cp4_expected_load (study of the estimators); at decision time shahid/detect.py computes it from each meter's last history_days of readings"
+    card: models/cards/expected_load.md
+  isolation_forest_baseline:
+    stored: false
+    status: "study baseline (added after the held-out test), not shipped"
+    fit_command: "python -m shahid.iforest"
+    card: models/cards/isolation_forest_baseline.md
+  classifier_comparison:
+    stored: false
+    status: "study (post-hoc), not shipped"
+    fit_command: "python -m shahid.classifier_study features, then python -m shahid.classifier_study run"
+    card: models/cards/classifier_comparison.md
