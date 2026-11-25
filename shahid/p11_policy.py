@@ -472,6 +472,8 @@ def build(jobs, plan):
     from shahid.world import MAX_WORKERS
     man_path = OUT / "groups_manifest.json"
     man = json.load(open(man_path)) if man_path.exists() else {"families": {}}
+    # shortcut: parallel families on a world not yet in cache/ race on its truth_*.npz (world.build_world writes
+    # without a lock; stage C's first run failed with BadZipFile): build one family per new world first, then the rest
     with ProcessPoolExecutor(max(1, min(MAX_WORKERS, len(jobs)))) as ex:
         for name, meta in ex.map(build_family, jobs.items()):
             man["families"][name] = meta
