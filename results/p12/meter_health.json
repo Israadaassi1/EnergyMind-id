@@ -110,7 +110,302 @@
   "open_maintenance_ticket"
  ],
  "dev": {
-  "status": "NOT RUN"
+  "status": "RUN",
+  "file": "results/p12/dev.json",
+  "sha256_16": "3f37a1c5c9814c05",
+  "label": "development",
+  "grid": "1-LV-semiurb5--0-sw",
+  "thresholds": {
+   "theta1": 5.152609077844411,
+   "theta2": 7.6,
+   "theta2_feasible": true
+  },
+  "E1_false_alarms": {
+   "M1": {
+    "k": 7,
+    "n": 1352,
+    "rate": 0.005177514792899409,
+    "wilson95": [
+     0.00251019258828729,
+     0.01064886670005436
+    ],
+    "per_meter_day": 0.0007396449704142013
+   },
+   "M2": {
+    "k": 7,
+    "n": 1352,
+    "rate": 0.005177514792899409,
+    "wilson95": [
+     0.00251019258828729,
+     0.01064886670005436
+    ],
+    "per_meter_day": 0.0007396449704142013
+   },
+   "R1": {
+    "k": 0,
+    "n": 1352,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0028333693257383457
+    ],
+    "per_meter_day": 0.0
+   },
+   "R2": {
+    "k": 0,
+    "n": 1352,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0028333693257383457
+    ],
+    "per_meter_day": 0.0
+   },
+   "union": {
+    "k": 13,
+    "n": 1352,
+    "rate": 0.009615384615384616,
+    "wilson95": [
+     0.005627788943353277,
+     0.016381861741505487
+    ],
+    "per_meter_day": 0.0013736263736263737,
+    "share_of_meters_with_a_false_alarm": 0.11538461538461539
+   },
+   "fa_condition": {
+    "M1": true,
+    "M2": true
+   },
+   "meter_week_alarms_by_route_class": {
+    "H4_OR_H5": 9,
+    "H4": 4
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "meter_weeks": 1352,
+   "weeks": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31,
+    35,
+    39,
+    43,
+    47,
+    51
+   ],
+   "n_meters_unscored_d2": 0
+  },
+  "hypotheses": {
+   "H12a": {
+    "M1_within_14_days": 0.5266666666666666,
+    "fa_condition_M1": true,
+    "supported": true
+   },
+   "H12b_drift_0.02": {
+    "M2_median_days": null,
+    "M1_median_days": null,
+    "fa_condition_M2": true,
+    "supported": false
+   },
+   "H12b_drift_-0.02": {
+    "M2_median_days": null,
+    "M1_median_days": null,
+    "fa_condition_M2": true,
+    "supported": false
+   }
+  },
+  "world": {
+   "file": "cache/truth_0281acb86e51.npz",
+   "sha256_16": "66aa1e5062541c4a",
+   "existed_before_run": true,
+   "note": "content-addressed world cache, present before the run: copied from another worktree (protocol 12 addendum A) or built by the `worlds` subcommand"
+  },
+  "detection_by_setting": {
+   "drift_-0.02": {
+    "M1": 0.08666666666666667,
+    "M2": 0.2,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.21333333333333335,
+    "union": 0.21333333333333335,
+    "paired_null_union": 0.06666666666666667,
+    "median_days_union": null
+   },
+   "drift_-0.01": {
+    "M1": 0.1,
+    "M2": 0.12,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.17333333333333334,
+    "union": 0.17333333333333334,
+    "paired_null_union": 0.10666666666666667,
+    "median_days_union": null
+   },
+   "drift_-0.005": {
+    "M1": 0.04666666666666667,
+    "M2": 0.08666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.08666666666666667,
+    "union": 0.08666666666666667,
+    "paired_null_union": 0.05333333333333334,
+    "median_days_union": null
+   },
+   "drift_0.005": {
+    "M1": 0.06666666666666667,
+    "M2": 0.06666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.10666666666666667,
+    "union": 0.10666666666666667,
+    "paired_null_union": 0.13333333333333333,
+    "median_days_union": null
+   },
+   "drift_0.01": {
+    "M1": 0.04666666666666667,
+    "M2": 0.12,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.13333333333333333,
+    "union": 0.13333333333333333,
+    "paired_null_union": 0.1,
+    "median_days_union": null
+   },
+   "drift_0.02": {
+    "M1": 0.04,
+    "M2": 0.12,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.12,
+    "union": 0.12,
+    "paired_null_union": 0.05333333333333334,
+    "median_days_union": null
+   },
+   "offset_-0.05": {
+    "M1": 0.07333333333333333,
+    "M2": 0.06666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.10666666666666667,
+    "union": 0.10666666666666667,
+    "paired_null_union": 0.1,
+    "median_days_union": null
+   },
+   "offset_-0.02": {
+    "M1": 0.05333333333333334,
+    "M2": 0.08666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.09333333333333334,
+    "union": 0.09333333333333334,
+    "paired_null_union": 0.08666666666666667,
+    "median_days_union": null
+   },
+   "offset_0.02": {
+    "M1": 0.06666666666666667,
+    "M2": 0.07333333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.09333333333333334,
+    "union": 0.09333333333333334,
+    "paired_null_union": 0.09333333333333334,
+    "median_days_union": null
+   },
+   "offset_0.05": {
+    "M1": 0.04666666666666667,
+    "M2": 0.08666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.10666666666666667,
+    "union": 0.10666666666666667,
+    "paired_null_union": 0.1,
+    "median_days_union": null
+   },
+   "gain_0.8": {
+    "M1": 0.22666666666666666,
+    "M2": 0.4266666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.44,
+    "union": 0.44,
+    "paired_null_union": 0.08,
+    "median_days_union": null
+   },
+   "gain_0.9": {
+    "M1": 0.12,
+    "M2": 0.24666666666666667,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.25333333333333335,
+    "union": 0.25333333333333335,
+    "paired_null_union": 0.08666666666666667,
+    "median_days_union": null
+   },
+   "gain_1.1": {
+    "M1": 0.06,
+    "M2": 0.18,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.2,
+    "union": 0.2,
+    "paired_null_union": 0.1,
+    "median_days_union": null
+   },
+   "gain_1.2": {
+    "M1": 0.10666666666666667,
+    "M2": 0.35333333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.36,
+    "union": 0.36,
+    "paired_null_union": 0.09333333333333334,
+    "median_days_union": null
+   },
+   "scale_0.3": {
+    "M1": 0.48,
+    "M2": 0.8333333333333334,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.84,
+    "union": 0.84,
+    "paired_null_union": 0.11333333333333333,
+    "median_days_union": 28.0
+   },
+   "scale_0.5": {
+    "M1": 0.8933333333333333,
+    "M2": 0.9933333333333333,
+    "R1": 0.0,
+    "R2": 0.0,
+    "D2": 0.9933333333333333,
+    "union": 0.9933333333333333,
+    "paired_null_union": 0.07333333333333333,
+    "median_days_union": 13.0
+   },
+   "replay_0": {
+    "M1": 0.4,
+    "M2": 0.41333333333333333,
+    "R1": 0.5466666666666666,
+    "R2": 0.0,
+    "D2": 0.4666666666666667,
+    "union": 0.6466666666666666,
+    "paired_null_union": 0.006666666666666667,
+    "median_days_union": 6.0
+   },
+   "frozen_0": {
+    "M1": 0.26,
+    "M2": 0.23333333333333334,
+    "R1": 0.56,
+    "R2": 0.72,
+    "D2": 0.3,
+    "union": 0.7733333333333333,
+    "paired_null_union": 0.02,
+    "median_days_union": 6.0
+   }
+  }
  },
  "variant": {
   "status": "NOT RUN"
@@ -119,7 +414,7 @@
   "status": "NOT RUN"
  },
  "stamp": {
-  "commit": "ba620a4",
+  "commit": "8e4cee1",
   "config_hash": "daf23e09ea0e",
   "config": {
    "monitor": {
@@ -273,7 +568,7 @@
    }
   },
   "command": "python -m shahid.p12_meter_health",
-  "date": "2026-11-25T14:36:42",
+  "date": "2026-11-25T18:22:57",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  }
