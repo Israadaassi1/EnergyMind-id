@@ -1,6 +1,6 @@
 # Reproduce
 
-Each stage is a Python entry point that writes a stamped JSON (commit, config hash, date) under `results/`.
+Each stage is a Python entry point that writes a stamped JSON (commit, config hash, date) under `results/`. Every result is SIMULATED (SimBench networks, no utility data).
 
 | Stage | Command | Rough time, ESTIMATE (4 workers) |
 |-------|---------|------|
