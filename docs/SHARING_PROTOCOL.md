@@ -52,11 +52,19 @@ A receiving node holds its own fit and a set of peer bulletins. Options (all fix
 - **trim**: coordinate-wise trimmed mean, dropping the largest and smallest value (robust).
 
 Bulletins are first validated: schema, ranges of section 2, finite numbers. An invalid bulletin is
-dropped and logged. A node distrusts a bulletin that fails validation or lies far from the median
-aggregate; it excludes it, records the exclusion, and falls back to its own local fit when fewer than
-three valid peers remain. Shared parameters never replace local calibration: the node keeps checking its
-own coverage on its own fault-free days. A coordinated majority of poisoned peers defeats any
-coordinate-wise robust rule; protocol 13 measures where the break happens.
+dropped and logged. A node excludes a bulletin that fails validation, records the exclusion, and falls
+back to its own local fit when fewer than three valid peers remain. Shared parameters never replace local
+calibration: the node keeps checking its own coverage on its own fault-free days.
+
+**What protocol 13 measured** (six simulated peers on one grid, development data, ledger P13-01 to
+P13-05; SIMULATED). Only one attack hurt: narrowing the noise multipliers (intervals too tight, so more
+false outage verdicts). Against it, the plain mean broke when two peers were coordinated, and so did the
+trimmed mean that drops one value per side, because two attackers on the same side survive a one-per-side
+trim. The median held with two coordinated attackers and broke at three of six, where every rule broke.
+The other four attacks did not break any rule. So the design recommendation is the median, with at most
+about a third of peers assumed hostile, and a trim must drop at least as many values per side as there
+are assumed attackers. The margins are small and the limits are design choices, so this is a development
+result on simulated peers, not a guarantee. A coordinated majority defeats any coordinate-wise rule.
 
 ## 4. Mapping to the brief's concepts
 
