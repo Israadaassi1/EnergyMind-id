@@ -112,7 +112,7 @@
  "dev": {
   "status": "RUN",
   "file": "results/p12/dev.json",
-  "sha256_16": "3f37a1c5c9814c05",
+  "sha256_16": "1510e29ac34f2ab1",
   "label": "development",
   "grid": "1-LV-semiurb5--0-sw",
   "thresholds": {
@@ -410,7 +410,7 @@
  "variant": {
   "status": "RUN",
   "file": "results/p12/variant.json",
-  "sha256_16": "0e49c18ba937785a",
+  "sha256_16": "088c2afed329e757",
   "label": "partly new: scenario-1 variant of an examined grid (urban6), run once; not confirmatory, not an untouched grid",
   "grid": "1-LV-urban6--1-sw",
   "thresholds": {
@@ -726,7 +726,7 @@
  "e6": {
   "status": "RUN",
   "file": "results/p12/e6.json",
-  "sha256_16": "77a7ff8a296f85c6",
+  "sha256_16": "216ac259da2fea15",
   "label": "development",
   "grid": "1-LV-semiurb5--0-sw",
   "limit_per_meter_day": 0.001,
@@ -802,7 +802,7 @@
   }
  },
  "stamp": {
-  "commit": "f7c0afe",
+  "commit": "3683a61",
   "config_hash": "daf23e09ea0e",
   "config": {
    "monitor": {
@@ -956,7 +956,7 @@
    }
   },
   "command": "python -m shahid.p12_meter_health",
-  "date": "2026-11-25T23:04:43",
+  "date": "2026-11-25T23:23:15",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  }
