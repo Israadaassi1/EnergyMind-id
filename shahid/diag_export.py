@@ -52,7 +52,8 @@ def decompose(name, hour):
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     cases = [decompose(n, h) for n, h in CASES]
-    write_json(OUT, {"note": "post-hoc diagnostic, SIMULATED; reads simulation truth (evaluation side only)",
+    write_json(OUT, {"stamp": stamp({"cases": [[n, h] for n, h in CASES]}, "python -m shahid.diag_export"),
+                     "note": "post-hoc diagnostic, SIMULATED; reads simulation truth (evaluation side only)",
                      "cases": cases})
     for c in cases:
         print(c["scenario"], c["onset"], "R", round(c["R"], 3), "M", round(c["M"], 3), "posterior", round(c["posterior_comms"], 4),
