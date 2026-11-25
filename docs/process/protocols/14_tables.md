@@ -12,23 +12,26 @@ Registered 2026-11-25, before any code for it exists (task T05). Frame: protocol
   evaluation side (`tests/test_no_leak.py` still covers version 1; new code lives in `shahid/p14_tables.py`).
 - No outcome of this protocol may be quoted as a result of a new confirmatory run. Rerunning seeds
   801–803 on rural2 and semiurb4 only regenerates the per-episode records of protocol 05 (section 3).
-- Policy lines: **v1** = frozen version 1 with the version 1 escalation table; **v1.1** = the post-hoc
-  variant of CP11/CP12 (meter-count gate n < 3, 1 h window, comms re-check as in
-  `results/cp11_eval.json`, key `v1.1`). Every line says which of the two it describes.
+- Policy lines: **v1** = frozen version 1 with the version 1 escalation table; **v1.1** = CP11 post-hoc
+  gate policy (study code; meter-count gate n < 3, 1 h window, comms re-check as in
+  `results/cp11_eval.json`, key `v1.1`; ledger CP11-T2b to T2f). The wired policy that task T01 builds
+  is called v1.2 and is not in this protocol; a v1.2 line may be added later by a dated addendum, once
+  T01's results exist. Every line says which of the two it describes.
 
 ## 2. Grids and their roles
 
 | Grid | Role in the table | Fit | Event seeds (test weeks, week mod 4 = 3) |
 |---|---|---|---|
-| `1-LV-semiurb5--0-sw` | development (selection grid); fresh seeds, but the grid is not independent | own fault-free year, seed 1 | 301, 302, 303 (`cp7_dev_semiurb5`) |
-| `1-LV-urban6--0-sw` | held-out (CP7, run once; later reused by p8, 07a, cadence, Tunisia) | own year, seed 1 | 301, 302, 303 (`cp7_heldout_urban6`) |
-| `1-LV-rural3--0-sw` | "untouched, run once" in Phase 1; later reused, so not untouched now | own year | 501, 502 stored; **503 added by this protocol** |
-| `1-LV-rural2--0-sw` | confirmatory primary, **spent by P2C-01 (protocol 05)** | own year | 801, 802, 803 |
-| `1-LV-semiurb4--0-sw` | confirmatory secondary, **spent by P2C-01** | own year | 801, 802, 803 |
-| never used | **empty column, kept on purpose**: rural1 (13 loads) is untouched but declared unusable (protocol 00) and is not loaded; scenario-1 variants are not run here | — | — |
+| `1-LV-semiurb5--0-sw` | **development** (selection grid); fresh seeds, but the grid is not independent | own fault-free year, seed 1 | 301, 302, 303 (`cp7_dev_semiurb5`) |
+| `1-LV-urban6--0-sw` | **held-out** (CP7, run once; later reused by p8, 07a, cadence, Tunisia) | own year, seed 1 | 301, 302, 303 (`cp7_heldout_urban6`) |
+| `1-LV-rural3--0-sw` | **untouched**: "untouched, run once in Phase 1, since reused" | own year | 501, 502 stored; **503 added by this protocol** |
+| `1-LV-rural2--0-sw` | **never used** before P2C-01: confirmatory (primary), run once; now spent | own year | 801, 802, 803 |
+| `1-LV-semiurb4--0-sw` | **never used** before P2C-01: confirmatory (secondary), run once; now spent | own year | 801, 802, 803 |
+
+Role names are those of the results README so the two never disagree. **Note:** no grid is untouched today (the role name "untouched" is the Phase 1 label of rural3); rural1 (13 loads) is unusable (protocol 00) and is not loaded; scenario-1 variants are not run here.
 
 Seed 503 on rural3 is new (seeds used before: 1, 101–103, 201–202, 301–303, 401–458, 501–502, 701–721,
-801–843, 851). It exists only to give three seeds; it is labelled "added post hoc" and nothing depends on it.
+801–843, 851). It exists only to give three seeds; it is labelled "added post hoc, not independent evidence" and nothing depends on it.
 The role column is copied into every output.
 
 ## 3. Consolidated results table (`results/p14/results_table.json`)
@@ -64,7 +67,8 @@ The tracked parquet files and JSON files are read as they are; they are never re
 rural2 and semiurb4 (v1 only, seeds 801–803, same config as protocol 05: `p2_confirm.base/eps`, own fitted
 year, band 0.03, test weeks) must reproduce `confirm.json` `<grid>.detection.v1` exactly on the keys
 above. If it does not, that is reported with both values (protocol 00, section 3) and the stored value
-remains the registered one.
+remains the registered one. On any mismatch the run stops and the orchestrator is told before anything
+else is built on it.
 
 **Seed spread.** Per grid and per seed (listed above) every column except ECE is computed separately.
 Reported: the three per-seed values, their min and max, and the pooled Wilson interval over all seeds.
@@ -95,7 +99,9 @@ thresholds; no parameter is searched.
   test: with history it reproduces `detect.evidence` bit for bit). The expected energy of a silent group is
   the sum of per-meter means over the grid's training weeks (week mod 4 in {0, 1}), with no same-slot
   history, no anchoring on the last reading (rho = 0) and sd taken from the training weeks; the noise
-  multipliers of `detect.fit` are fixed to 1 because they were fitted for the history estimator. Gap
+  multipliers of `detect.fit` are fixed to 1 because they were fitted for the history estimator. **Label on every A3 output: "rough
+  ablation: noise multipliers not refitted; not a clean estimate of what load history contributes;
+  direction of the bias unknown".** No search over multipliers is made. Gap
   parameters, thresholds, abstention band and K, L are v1's. Also reported from stored families (dev only):
   history of 7 days and 28 days (`cp6_history_7`, `cp6_history_28`), which shorten the history but do not
   remove it. Fault-free false outages per transformer-year for A3 use the fitting year's test weeks (seed 1).
@@ -204,9 +210,8 @@ Changes after registration are committed as a dated addendum before the run they
 no p14 output had been seen.
 
 ## 12. Items for the orchestrator's review (not decisions)
-1. The "never used" column is empty by construction (no usable untouched grid exists).
-2. rural3 has two stored seeds; a third (503) is added post hoc, not independent evidence.
-3. "Without the feeder split" is read as v1 against P5, since v1 contains no split.
-4. A3 needs a new evidence function; its multipliers cannot be refitted without a search, so they are
-   fixed to 1 (a rough variant by design).
+1. Role names follow the results README; no grid is untouched today.
+2. rural3 has two stored seeds; a third (503) is added post hoc, not independent evidence (accepted).
+3. "Without the feeder split" is read as v1 against P5, since v1 contains no split (accepted).
+4. A3 needs a new evidence function; multipliers fixed to 1, with the label above (accepted).
 5. rural2 and semiurb4 records are rerun only to regenerate protocol 05's per-episode data.
