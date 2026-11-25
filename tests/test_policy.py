@@ -354,3 +354,40 @@ def test_table_metrics_on_a_synthetic_regenerated_table(tmp_path, monkeypatch, c
     assert load["v1"]["human_items"]["k"] == 3  # version 1: every UNCERTAIN and OUTAGE goes to a person
     assert em["v1_2"]["real_outages_closed_automatically"] == 0 and em["v1_2"]["never_detected_outages"] == 0
     assert em["v1_2"]["false_outage_rate"]["n"] == 1 and xc == {}
+
+
+# ------------------------------------------------------------------ addendum B: horizon curve, small-outage timing
+@pytest.mark.parametrize("profile,due", [("v1_2_recheck_1h", 6), ("v1_2_recheck_2h", 8), ("v1_2_recheck_4h", 16),
+                                         ("v1_2", 32)])
+def test_recheck_horizon_counts_from_onset_and_never_before_the_decision(cfg, table, profile, due):
+    _, _, rec = scored(3.0, 3.1, 0.2, 0.9, n=4, lat=6)
+    r = P.route(rec, table, P.with_profile(cfg, profile))
+    base = P.route(rec, table, cfg)
+    assert r["recheck"]["anchor"] == "onset" and r["recheck"]["due_rel"] == due
+    assert all(r[k] == base[k] for k in ("rule", "action", "handled_by", "urgency", "queue"))
+
+
+def test_horizon_profiles_change_only_r3_rechecks(stored):
+    for f, (e, g, res) in stored.items():
+        b = res["v1_2"]
+        r3 = (b.rule == "R3-confident-comms-provisional").to_numpy()
+        for p in Q.HORIZONS_H:
+            x = res[p]
+            assert (x.outcome.to_numpy()[~r3] == b.outcome.to_numpy()[~r3]).all(), (f, p)
+            hb, hx = b.human_rel.to_numpy()[r3], x.human_rel.to_numpy()[r3]
+            both = np.isfinite(hb) & np.isfinite(hx)
+            assert (hx[both] <= hb[both]).all(), (f, p)  # a shorter horizon never reaches a person later
+
+
+def test_curve_and_small_outage_timing_are_reported(stored):
+    e, g, res = stored["feeder_semiurb5"]
+    em = Q.episode_metrics(e, res, g)
+    curve = Q.recheck_curve(em)
+    assert [c["horizon_h"] for c in curve] == [1, 2, 4, 8] and not any(c["selected"] for c in curve)
+    for p in ("v1_2", "v1_2_strict"):
+        s = em[p]["small_outages_1_2_meters"]
+        assert {"within_1h", "within_2h", "never_reach_person"} <= set(s)
+        assert {"p50_h", "p90_h"} <= set(s["time_to_person"])
+        assert s["within_2h"]["k"] >= s["within_1h"]["k"]
+    t = Q.hours([4, 8, 12, 16, 40])
+    assert t["p50_h"] == 3.0 and t["max_h"] == 10.0 and 4.0 < t["p90_h"] < 10.0

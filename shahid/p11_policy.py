@@ -27,7 +27,8 @@ from shahid.stamp import config_hash, stamp, write_json
 
 OUT = Path("results/p11")
 REC = Path("results/records")
-PROFILES = ["v1", "cp11_v1_1", "v1_2", "v1_2_strict"]
+HORIZONS_H = {"v1_2_recheck_1h": 1, "v1_2_recheck_2h": 2, "v1_2_recheck_4h": 4, "v1_2": 8}  # addendum B
+PROFILES = ["v1", "cp11_v1_1", "v1_2", "v1_2_strict", "v1_2_recheck_1h", "v1_2_recheck_2h", "v1_2_recheck_4h"]
 PRIMARY = "v1_2"
 NU, BAND = 4, 0.03
 K_GRID = [3, 4, 5, 6]
@@ -66,8 +67,18 @@ def poisson(k, days):
 
 def hours(x):
     x = pd.Series(x, dtype=float).dropna() / 4
-    return {"n": int(len(x)), "median_h": float(x.median()) if len(x) else None,
+    q = (lambda p: float(x.quantile(p))) if len(x) else (lambda p: None)
+    return {"n": int(len(x)), "median_h": q(0.5), "p50_h": q(0.5), "p90_h": q(0.9),
             "max_h": float(x.max()) if len(x) else None}
+
+
+def recheck_curve(em, load=None):
+    """Addendum B: re-check horizon against time to a person for misrouted outages (and load). Not selected."""
+    return [{"horizon_h": h, "profile": p, "selected": False,
+             "misrouted_time_to_person": em[p]["misrouted_outages"]["time_to_person"] if em else None,
+             "misrouted_within_1h": em[p]["misrouted_outages"]["within_1h"]["rate"] if em else None,
+             "human_items_per_transformer_day": None if load is None else load[p]["human_items"]["per_day"]}
+            for p, h in HORIZONS_H.items()]
 
 
 # ------------------------------------------------------------------ stage A input
@@ -139,6 +150,7 @@ def episode_metrics(e, res, g):
                                    "time_to_person": hours(r.human_rel[mis])},
              "small_outages_1_2_meters": {"n": int(small.sum()),
                                           "within_1h": wilson((small & (r.human_rel <= 4).to_numpy()).sum(), small.sum()),
+                                          "within_2h": wilson((small & (r.human_rel <= 8).to_numpy()).sum(), small.sum()),
                                           "never_reach_person": int((small & ~human).sum()),
                                           "time_to_person": hours(r.human_rel[small])},
              "price": {"comms_v1_auto_now_person_by_G1": int((c_mask & auto_v1 & (r.outcome == "guard_fits_neither")).sum()),
@@ -279,6 +291,7 @@ def evaluate_all():
                    "missed_outage_rate": em[PRIMARY]["missed_outage_rate"]["rate"],
                    "detector_v1": {kk: evaluate.rates(e)[kk] for kk in ("false_outage_rate", "missed_outage_rate",
                                                                        "abstention_rate")},
+                   "recheck_curve": recheck_curve(em),
                    "profiles": em, "equivalence": equivalence(e, g, res), "equality_v1": equality_v1(g, cfg, table),
                    "even_n_note": "median t_fill: exact for odd n; for even n closures are upper bounds"}
         fams[fam] = fam_out
@@ -294,7 +307,7 @@ def evaluate_all():
                                     "real_outages_closed_automatically_label": M1_LABEL,
                                     "false_outage_rate": em[PRIMARY]["false_outage_rate"]["rate"] if em else None,
                                     "missed_outage_rate": em[PRIMARY]["missed_outage_rate"]["rate"] if em else None,
-                                    "load": load, "profiles": em}
+                                    "recheck_curve": recheck_curve(em, load), "load": load, "profiles": em}
     allg = pd.concat(all_g, ignore_index=True)
     res = {"stamp": stamp({"protocol": "docs/process/protocols/11_policy_v1_2.md", "profiles": PROFILES,
                            "primary": PRIMARY, "config_hash": config_hash(cfg), "families": list(ROLES)},

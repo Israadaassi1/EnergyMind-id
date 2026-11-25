@@ -24,7 +24,14 @@ profiles:
                 recheck_rules: [R3-confident-comms-provisional], content: true}
   v1_2_strict: {guard: true, gate: escalate, gate_outage: "off", recheck: onset,
                 recheck_rules: [R3-confident-comms-provisional], content: true}
-rules:                       # routes added by v1.2 (version 1 rules keep their own text)
+  # addendum B: re-check horizon sensitivity, reported as a curve, never selected (v1_2 keeps 32)
+  v1_2_recheck_1h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 4}
+  v1_2_recheck_2h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 8}
+  v1_2_recheck_4h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 16}
+rules:                      # routes added by v1.2 (version 1 rules keep their own text)
   A1-integrity:
     handled_by: HUMAN
     urgency: immediate

@@ -72,7 +72,10 @@ def load_config(path="configs/policy_v1_2.yaml", profile=None):
     for k, allowed in _SUB.items():
         _keys(cfg[k], allowed, f"{path}:{k}")
     for name, p in cfg["profiles"].items():
-        _keys(p, _PROFILE, f"{path}:profiles.{name}")
+        _keys(p, {**_PROFILE, "recheck_after_intervals": None}, f"{path}:profiles.{name}")
+        h = p.get("recheck_after_intervals")  # optional: sensitivity horizon (addendum B)
+        if h is not None and (not isinstance(h, int) or h <= 0):
+            raise ValueError(f"{path}: profile {name}: recheck_after_intervals = {h!r}")
         for k, allowed in _PROFILE.items():
             if k not in p:
                 raise ValueError(f"{path}: profile {name} lacks {k}")
@@ -201,7 +204,8 @@ def route(rec, table, cfg):
             return {**out, **_new_rule(cfg, "G1-fits-neither"), "reason": "evidence fits neither cause"}
     if prof["recheck"] != "off" and v1["rule"] in prof["recheck_rules"]:
         if prof["recheck"] == "onset":
-            due, anchor = cfg["recheck"]["after_intervals"], "onset"
+            horizon = prof.get("recheck_after_intervals") or cfg["recheck"]["after_intervals"]
+            due, anchor = max(horizon, int(lat or 0)), "onset"  # never due before the decision
         else:  # CP11: re-check one watch length after the decision
             if lat is None:
                 return {**base, **_new_rule(cfg, "A2-incomplete"), "v1_rule": v1["rule"],
