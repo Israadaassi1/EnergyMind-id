@@ -35,7 +35,10 @@ TABLES = ["observed/meter_readings", "observed/transformer", "context/meters", "
           "labels/episodes", "labels/cells"]
 
 
-IGNORE = ("stamp", "files_mb", "dir", "ms_per_step", "cell_commits", "runtime_s")
+# Provenance and wall-clock fields. The last five are the machine-dependent timing benchmark in
+# results/business/business.json (key compute, ledger BUS-04), the only result that uses these names.
+IGNORE = ("stamp", "files_mb", "dir", "ms_per_step", "cell_commits", "runtime_s",
+          "wall_seconds", "seconds_per_transformer_year", "cpu", "logical_cpus", "os")
 
 
 def report_path(name):
