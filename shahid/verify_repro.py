@@ -3,10 +3,17 @@
 Meant for a fresh clone: `git clone ...; python -m shahid.verify_repro`. Stamps are ignored; every
 other value must be identical. The long stages (cp4, cp5_compare, cp6, cp7) are not included here
 because together they take hours; `python -m shahid.reproduce` runs everything.
-Run: python -m shahid.verify_repro   (writes results/repro_check.json)
-     python -m shahid.verify_repro --all [--compare-only]   (writes results/repro_check_all.json;
+Run: python -m shahid.verify_repro   (quick check; report in results/local/repro_check.json)
+     python -m shahid.verify_repro --compare-only   (no pipeline: compares the quick-check files with git
+     HEAD, seconds; exit 1 on a difference)
+     python -m shahid.verify_repro --all [--compare-only]   (report results/local/repro_check_all.json;
      --compare-only skips the pipeline and compares the existing results with git HEAD)
-     python -m shahid.verify_repro --summary   (writes results/repro_summary.json: counts only)
+     python -m shahid.verify_repro --long   (report results/local/repro_check_long.json)
+     python -m shahid.verify_repro --summary   (report results/local/repro_summary.json: counts only)
+Reports go to the untracked results/local/ by default: the tracked results/repro_check*.json files are
+cited by the claims ledger, so a rerun must not rewrite them (they would no longer match the ledger).
+Add --write-tracked to overwrite the tracked report on purpose, e.g. to record a fresh-clone run.
+The quick check restores every compared result file it regenerated and found identical.
 """
 import io
 import json
@@ -29,6 +36,13 @@ TABLES = ["observed/meter_readings", "observed/transformer", "context/meters", "
 
 
 IGNORE = ("stamp", "files_mb", "dir", "ms_per_step", "cell_commits", "runtime_s")
+
+
+def report_path(name):
+    """Where a report goes: results/local/ (untracked) unless --write-tracked is given."""
+    p = Path("results") / name if "--write-tracked" in sys.argv else Path("results/local") / name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
 
 
 def strip(d):
@@ -65,7 +79,7 @@ def long_check():
             out["checks"][f] = strip(json.load(open(ref / f))) ==                 strip(json.load(open(Path("results") / f)))
         print(stage, out["runtime_s"][stage], {f: out["checks"][f] for f in files}, flush=True)
     out["all_identical"] = all(out["checks"].values())
-    write_json("results/repro_check_long.json", out)
+    write_json(report_path("repro_check_long.json"), out)
 
 
 def committed_results():
@@ -101,7 +115,7 @@ def all_check(compare_only=False):
     out = {"stamp": stamp({"mode": "all", "compare_only": compare_only}, cmd),
            "runtime_s": runtime, "checks": checks, "all_identical": all(checks.values()),
            "differences": [k for k, v in checks.items() if not v]}
-    write_json("results/repro_check_all.json", out)
+    write_json(report_path("repro_check_all.json"), out)
     print("files", len(checks), "differences", out["differences"])
 
 
@@ -115,8 +129,24 @@ def summary():
                   "n_parquet_differences": sum(x.endswith(".parquet") for x in d["differences"])}
     v = json.load(open("results/records/verify.json"))
     out["records/verify.json"] = {"n_checked": v["checked"], "n_mismatches": len(v["mismatches"])}
-    write_json("results/repro_summary.json", out)
+    write_json(report_path("repro_summary.json"), out)
     print(json.dumps(out, indent=1))
+
+
+def quick_compare_only():
+    """No pipeline: compare the quick-check result files in the working tree with git HEAD."""
+    ref = committed_results()
+    rec = lambda p: [{k: v for k, v in json.loads(l)["record"].items() if k != "detector_version"}
+                     for l in open(p, encoding="utf8")]
+    out = {"stamp": stamp({"stages": list(JSON_STAGES), "compare_only": True},
+                          "python -m shahid.verify_repro --compare-only"), "checks": {}}
+    for f in JSON_STAGES.values():
+        out["checks"][f] = strip(json.load(open(ref / f))) == strip(json.load(open(Path("results") / f)))
+    out["checks"]["decision_log_demo.jsonl"] = rec(ref / "decision_log_demo.jsonl") ==         rec("results/decision_log_demo.jsonl")
+    out["all_identical"] = all(out["checks"].values())
+    write_json(report_path("repro_check.json"), out)
+    print(out["checks"], "ALL IDENTICAL" if out["all_identical"] else "DIFFERENCES FOUND")
+    sys.exit(0 if out["all_identical"] else 1)
 
 
 def main():
@@ -127,6 +157,8 @@ def main():
     if "--long" in sys.argv:
         return long_check()
     ref = Path(tempfile.mkdtemp())
+    if "--compare-only" in sys.argv:
+        return quick_compare_only()
     for f in [*JSON_STAGES.values(), "decision_log_demo.jsonl"]:
         shutil.copy(Path("results") / f, ref / f)
     out = {"stamp": stamp({"stages": list(JSON_STAGES), "tables": TABLES},
@@ -153,7 +185,7 @@ def main():
     from shahid import commits  # the compared files' stamps cite commits that exist here
     out["stamp_commits"] = commits.check(commits.stamp_hashes())
     out["stamp_commits_resolve"] = not out["stamp_commits"]["missing"]
-    write_json("results/repro_check.json", out)
+    write_json(report_path("repro_check.json"), out)
     print(out["checks"], "ALL IDENTICAL" if out["all_identical"] else "DIFFERENCES FOUND")
 
 
