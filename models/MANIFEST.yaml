@@ -1,0 +1,15 @@
+# Artefacts the method and the console load at decision time. Nothing is copied: "path" points at the
+# stamped file that is the single source of truth (regenerate it with its command, never edit it).
+# Verify: python -m shahid.models verify   (every sha256 matches and every loader loads; exit 0)
+# Load:   from shahid.models import load; load("detector_v1")
+# sha256 is over the raw bytes; .gitattributes pins LF line endings so it is the same on every OS.
+# All artefacts are SIMULATED (fitted on SimBench simulations; no utility data).
+# Not listed on purpose: configs/escalation.yaml (authority policy, a config), results/cp10.json (a
+# measured result the console only displays) and the per-meter expected-load fits (refitted at run time).
+models:
+  detector_v1:
+    path: results/detector_params.json
+    sha256: 75bff5fc96cbbc104a690386d609491648549e825be851cd58416bcf09f4b122
+    loader: shahid.models:load_detector_v1
+    card: models/cards/detector_v1.md
+    used_by: [shahid.demo, shahid.demo_day, shahid.explain, shahid.business_model, shahid.leak_audit, ui.state]
