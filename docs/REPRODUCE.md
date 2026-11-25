@@ -1,5 +1,7 @@
 # Reproduce
 
+**One command:** `python -m shahid.reproduce` regenerates everything, in order. Expected runtime: about two hours on a 4-worker laptop (ESTIMATE; basis: ledger row CP11-REPRO, `--all` run of 6 600 s; task T04 will measure it from a clean clone). The quick check `python -m shahid.verify_repro` takes about 7 minutes (measured once on this machine) and `python -m shahid.verify_repro --compare-only` takes seconds.
+
 Each stage is a Python entry point that writes a stamped JSON (commit, config hash, date) under `results/`. Every result is SIMULATED (SimBench networks, no utility data).
 
 | Stage | Command | Rough time, ESTIMATE (4 workers) |

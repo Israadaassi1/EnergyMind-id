@@ -2,7 +2,7 @@ id: T07
 title: "COLLECTIVE: sharing protocol (what is shared, what stays local, why) and a poisoning test (protocol 13)"
 protocol: docs/process/protocols/13_poisoning.md
 # Order-checked by V4. Development data only.
-kind: confirmatory
+kind: registered
 results: [results/p13]
 determinism:
   cmd: $PY -m shahid.p13_poisoning
