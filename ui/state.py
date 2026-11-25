@@ -6,6 +6,7 @@ interval o becomes visible at o + K (the detector's silence rule) and shows its 
 min(c - o - K, L_max); its verdict is final once c >= o + K + decided_lead.
 """
 import functools
+import hashlib
 import json
 from pathlib import Path
 
@@ -17,6 +18,16 @@ DEMO = ROOT / "results" / "demo"
 K, L_MAX, INTERVALS = 2, 4, 96
 AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic comms closures sent to audit
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
+LANES = ("AUDIT", "SUPERVISOR")  # beside the three queues, never merged into them
+REQUIRED = ("configs/demo_scenarios.yaml", "configs/escalation.yaml", "results/detector_params.json", "results/cp10.json")
+
+
+def missing_files():
+    """Files the console needs and does not find, as repository-relative paths (plain message in the app)."""
+    miss = [r for r in REQUIRED if not (ROOT / r).exists()]
+    if not DEMO.is_dir() or not any(DEMO.glob("*.json")):
+        miss.append("results/demo/*.json (python -m shahid.demo_day)")
+    return miss
 
 
 def scenarios():
@@ -25,11 +36,26 @@ def scenarios():
 
 
 def load(name):
+    """Scenario with its decision log verified on load: scn['log_check'] = (ok, reason, line). A short or
+    unreadable log never raises; its groups get a placeholder hash and the check says what is wrong."""
+    from shahid.explain import verify_log_ex
     scn = json.loads((DEMO / f"{name}.json").read_text(encoding="utf8"))
-    log = [json.loads(x) for x in (DEMO / f"{name}_log.jsonl").read_text(encoding="utf8").splitlines()]
+    lp = DEMO / f"{name}_log.jsonl"
+    ok, reason, line = verify_log_ex(lp)
+    log = []
+    for x in (lp.read_bytes().decode("utf8", errors="replace").splitlines() if lp.exists() else []):
+        try:
+            e = json.loads(x)
+            log.append(e["hash"] if isinstance(e, dict) and isinstance(e.get("hash"), str) else None)
+        except ValueError:
+            log.append(None)
+    if len(log) != len(scn["groups"]):
+        ok, reason, line = False, f"decision log has {len(log)} entries for {len(scn['groups'])} silent groups", len(log)
+    scn["log_check"] = (ok, reason, line)
     day0 = pd.Timestamp(scn["trace"][0]["interval_start"])
-    for i, (g, entry) in enumerate(zip(scn["groups"], log)):
-        g["index"], g["hash"], g["scenario"] = i, entry["hash"], name
+    for i, g in enumerate(scn["groups"]):
+        g["index"], g["scenario"] = i, name
+        g["hash"] = log[i] if i < len(log) and log[i] else f"unlogged-{name}-{i}"
         g["onset_i"] = int((pd.Timestamp(g["onset"]) - day0) / pd.Timedelta(minutes=15))
         g["decided_i"] = g["onset_i"] + K + g["decided_lead"]
     scn["day0"] = day0
@@ -75,10 +101,17 @@ def acted(oplog_entries):
     return out
 
 
+def audit_key(g):
+    """Sample key from stable record fields (scenario, onset, meters, verdict), not from the entry hash, which
+    depends on the code version that wrote the log."""
+    s = "|".join([g["scenario"], str(g["onset"]), ",".join(sorted(g["meters"])), g["verdict"]])
+    return int(hashlib.sha256(s.encode()).hexdigest()[:8], 16) % 100
+
+
 def in_audit_sample(g, share=AUDIT_SHARE):
-    """Deterministic sample of automatically handled comms verdicts (by record hash)."""
+    """Deterministic sample of automatically handled comms verdicts (by stable record fields)."""
     return (g["verdict"] == "COMMS_FAILURE" and g["escalation"]["handled_by"] == "AUTOMATED"
-            and int(g["hash"][:8], 16) % 100 < share * 100)
+            and audit_key(g) < share * 100)
 
 
 def recheck_pending(g, c, escalation):
@@ -88,11 +121,17 @@ def recheck_pending(g, c, escalation):
 
 
 def queues(scn, c, oplog_entries):
-    """The three queues, never merged, plus the separate audit sample. Decided, un-closed items only."""
-    done = {h for h, a in acted(oplog_entries).items() if a in ("APPROVED", "OVERRIDDEN", "ESCALATED")}
-    q = {k: [] for k in (*QUEUE_ORDER, "AUDIT")}
+    """The three queues, never merged, plus the audit sample and the supervisor lane. Decided items only."""
+    last = acted(oplog_entries)
+    done = {h for h, a in last.items() if a in ("APPROVED", "OVERRIDDEN", "ESCALATED")}
+    q = {k: [] for k in (*QUEUE_ORDER, *LANES)}
     for g in visible(scn, c):
-        if status(g, c) != "decided" or g["hash"] in done:
+        if status(g, c) != "decided":
+            continue
+        if last.get(g["hash"]) == "ESCALATED":  # an escalation moves to the supervisor lane, it does not vanish
+            q["SUPERVISOR"].append(g)
+            continue
+        if g["hash"] in done:
             continue
         q[g["verdict"]].append(g)
         if in_audit_sample(g):
@@ -233,11 +272,11 @@ def shift_report(name, scn, c, log):
              "## Decisions", "", "| Decided | Onset | Meters | Verdict | P(comms) | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {fmt_hm(g['decided_i'])} | {fmt_hm(g['onset'])} | {fmt_int(g['n_meters'])} | {g['verdict']} | "
               f"{fmt_p(g['posterior_comms'])} | {g['escalation']['handled_by']} | {g['escalation']['rule']} |" for g in dec]
-    lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, "AUDIT")]
+    lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, *LANES)]
     lines += ["", "## Operator actions", "", "| Time (UTC) | Action | User | Item onset | Seconds | Reason |", "|---|---|---|---|---|---|"]
     for e in log:
         g = by_hash.get(e["item"])
         lines.append(f"| {e['timestamp']} | {e['action']} | {e['user']} | {fmt_hm(g['onset']) if g else 'other scenario'} | "
-                     f"{e.get('seconds', '')} | {e.get('reason', '')} |")
+                     f"{e.get('seconds', '')} | {e.get('reason', '')}{' (replacement: ' + e['replacement'] + ')' if e.get('replacement') else ''} |")
     lines += ["", f"Operator-log chain head: `{log[-1]['hash'] if log else 'genesis (no action)'}`", ""]
     return "\n".join(lines)

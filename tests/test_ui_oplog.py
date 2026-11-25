@@ -34,3 +34,58 @@ def test_escalate_and_fast_approval_flag(tmp_path):
     assert a["scenario"] == "calm" and oplog.verify_log(p) == (True, None)
     oplog.reset(p)
     assert oplog.read(p) == []
+
+
+def test_operator_log_carries_seq_and_anchor_and_tamper_variants(tmp_path):
+    p = tmp_path / "log.jsonl"
+    for i in range(4):
+        oplog.append_action(p, f"{i}" * 64, "DEFERRED", "op", "later")
+    es = oplog.read(p)
+    assert [e["seq"] for e in es] == [0, 1, 2, 3] and len({e["log_id"] for e in es}) == 1
+    assert oplog.read_anchor(p)["count"] == 4 and oplog.read_anchor(p)["head"] == es[-1]["hash"]
+    assert oplog.verify_log_ex(p)[:2] == (True, "anchored: count and head match the anchor")
+    lines = p.read_bytes().splitlines(keepends=True)
+    p.write_bytes(b"".join(lines[:3]))
+    ok, reason, _ = oplog.verify_log_ex(p)
+    assert not ok and "truncated" in reason
+    p.unlink()
+    assert not oplog.verify_log_ex(p)[0]
+    with pytest.raises(ValueError):  # a deleted log is not silently restarted
+        oplog.append_action(p, "a" * 64, "APPROVED", "op")
+
+
+def test_corrupt_operator_log_is_read_without_raising(tmp_path):
+    p = tmp_path / "log.jsonl"
+    oplog.append_action(p, "a" * 64, "APPROVED", "op")
+    with open(p, "ab") as f:
+        f.write(b"{broken\n\xff\xfe\n[1]\n")
+    assert len(oplog.read(p)) == 1
+    ok, reason, line = oplog.verify_log_ex(p)
+    assert not ok and line == 1 and reason
+    with pytest.raises(ValueError):  # and nothing is appended to a broken log
+        oplog.append_action(p, "b" * 64, "APPROVED", "op")
+
+
+def test_reset_archives_and_next_session_records_the_head(tmp_path):
+    p = tmp_path / "log.jsonl"
+    oplog.append_action(p, "a" * 64, "APPROVED", "op")
+    head = oplog.read(p)[-1]["hash"]
+    arch = oplog.reset(p)
+    assert arch.exists() and not p.exists() and oplog.archives(p) == [arch]
+    assert oplog.verify_log_ex(p)[0] and oplog.verify_log_ex(arch)[0]
+    e = oplog.append_action(p, "b" * 64, "APPROVED", "op")
+    assert e["archived_head"] == head and e["archived_log"] == arch.name and e["seq"] == 0
+    assert oplog.verify_log_ex(p)[0]
+
+
+def test_override_records_the_replacement_and_the_console_requires_reasons(tmp_path):
+    p = tmp_path / "log.jsonl"
+    e = oplog.append_action(p, "a" * 64, "OVERRIDDEN", "op", "late readings arrived", replacement="COMMS_FAILURE")
+    assert e["replacement"] == "COMMS_FAILURE" and e["reason"] == "late readings arrived"
+    oplog.require("APPROVED", "")
+    for action in ("OVERRIDDEN", "DEFERRED", "ESCALATED"):
+        with pytest.raises(ValueError):
+            oplog.require(action, "  ", "OUTAGE")
+    with pytest.raises(ValueError):
+        oplog.require("OVERRIDDEN", "why", None)
+    oplog.require("ESCALATED", "needs a supervisor")

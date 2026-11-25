@@ -1,0 +1,210 @@
+"""Console scenarios and the Phase 2 console fixes (T02 part A): every demo scenario and every view under
+Streamlit AppTest with no exception, and one test per fixed finding (3, 6, 7, 8, 9, 10, 12)."""
+import builtins
+import io
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+UI = ROOT / "ui"
+sys.path.insert(0, str(UI))
+import oplog  # noqa: E402
+import state  # noqa: E402
+
+VIEWS = ["Situation", "Queues", "Network", "Trace", "Audit", "Trust"]
+NAMES = list(state.scenarios())
+
+
+@pytest.fixture(autouse=True)
+def session_log(tmp_path, monkeypatch):
+    p = tmp_path / "operator_log.jsonl"
+    monkeypatch.setenv("SHAHID_OPLOG", str(p))
+    return p
+
+
+def app():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    return AppTest.from_file(str(UI / "app.py"), default_timeout=240)
+
+
+def test_every_demo_scenario_is_listed():
+    on_disk = {f.name[: -len("_log.jsonl")] for f in (ROOT / "results" / "demo").glob("*_log.jsonl")}
+    assert set(NAMES) == on_disk and len(NAMES) >= 8
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_scenario_loads_verifies_and_renders(name):
+    s = state.load(name)
+    assert s["log_check"][0], s["log_check"]  # the decision log verifies on load (finding 7)
+    at = app()
+    at.query_params["scenario"] = name
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    at.session_state["cursor"] = state.INTERVALS - 1  # the end of the day: every decision is final
+    at.session_state["view"] = "Queues"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+
+
+@pytest.mark.parametrize("view", VIEWS)
+def test_every_view_renders_on_the_showcase_day(view):
+    at = app()
+    at.query_params["scenario"] = "showcase"
+    at.run()
+    at.session_state["sel"] = ("showcase", 0)
+    at.session_state["view"] = view
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+
+
+# ---- finding 6: a corrupted operator log shows a banner, not an exception ---------------------------------------
+def test_corrupt_operator_log_shows_a_banner(session_log):
+    oplog.append_action(session_log, "a" * 64, "APPROVED", "op")
+    with open(session_log, "ab") as f:
+        f.write(b"{broken\n\xff\xfe\n")
+    at = app()
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("does not verify" in e.value for e in at.error)
+    at.session_state["view"] = "Audit"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+
+
+# ---- finding 7: a short or damaged demo decision log raises no KeyError ---------------------------------------
+def test_short_decision_log_raises_nothing(tmp_path, monkeypatch):
+    d = tmp_path / "demo"
+    d.mkdir()
+    for f in (ROOT / "results" / "demo").glob("calm*"):
+        shutil.copy(f, d / f.name)
+    lines = (d / "calm_log.jsonl").read_text(encoding="utf8").splitlines()
+    (d / "calm_log.jsonl").write_text("\n".join(lines[:3]) + "\n", encoding="utf8")
+    monkeypatch.setattr(state, "DEMO", d)
+    s = state.load("calm")
+    assert s["log_check"][0] is False and "3 entries" in s["log_check"][1]
+    assert all("hash" in g for g in s["groups"])
+    assert state.queues(s, state.INTERVALS - 1, []) is not None  # no KeyError downstream
+    (d / "calm_log.jsonl").unlink()
+    assert state.load("calm")["log_check"][0] is False
+
+
+# ---- finding 8: missing result files give a plain message -----------------------------------------------------
+def test_missing_result_files_give_a_plain_message(monkeypatch):
+    with monkeypatch.context() as m:
+        m.setattr(state, "ROOT", ROOT / "does_not_exist")
+        m.setattr(state, "DEMO", ROOT / "does_not_exist" / "results" / "demo")
+        assert state.missing_files()
+    assert state.missing_files() == []
+    monkeypatch.setattr(state, "missing_files", lambda: ["results/cp10.json"])
+    at = app()
+    at.run()
+    assert not at.exception and any("cannot start" in e.value and "results/cp10.json" in e.value for e in at.error)
+
+
+# ---- finding 9: the Trust panel reads simulated truth only behind the evaluation switch -----------------------
+def test_trust_panel_is_label_free_until_switched_on(monkeypatch):
+    seen = []
+    real_open = builtins.open
+
+    def guard(path, *a, **k):
+        seen.append(Path(str(path)).as_posix())
+        return real_open(path, *a, **k)
+
+    monkeypatch.setattr(builtins, "open", guard)
+    monkeypatch.setattr(io, "open", guard)
+    at = app()
+    at.run()
+    at.session_state["view"] = "Trust"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert not [p for p in seen if p.endswith("_eval.json")], "operator path opened simulation outcomes"
+    assert any("evaluation only: uses simulated truth, never shown to an operator" in t.label for t in at.toggle)
+    next(t for t in at.toggle if t.key == "trust_eval").set_value(True)
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any(p.endswith("_eval.json") for p in seen)
+
+
+# ---- finding 10: escalate lands in a supervisor lane; override, defer, escalate record a reason --------------
+def _decided_item(name="showcase"):
+    s = state.load(name)
+    q = state.queues(s, state.INTERVALS - 1, [])
+    return next(g for k in state.QUEUE_ORDER for g in q[k])
+
+
+def test_supervisor_lane_in_state():
+    s, g = state.load("showcase"), _decided_item()
+    c = state.INTERVALS - 1
+    q = state.queues(s, c, [{"item": g["hash"], "action": "ESCALATED"}])
+    assert g in q["SUPERVISOR"] and all(g not in q[k] for k in state.QUEUE_ORDER)
+    assert state.queues(s, c, [])["SUPERVISOR"] == []
+    assert g in state.queues(s, c, [{"item": g["hash"], "action": "DEFERRED"}])[g["verdict"]]  # defer stays open
+
+
+def _act(action, reason, replacement=None):
+    at = app()
+    at.query_params["scenario"] = "showcase"
+    at.run()
+    g = _decided_item()
+    at.session_state["cursor"] = state.INTERVALS - 1
+    at.session_state["sel"] = ("showcase", g["index"])
+    at.run()
+    at.session_state[f"reason_{g['hash']}"] = reason
+    if replacement:
+        at.session_state[f"repl_{g['hash']}"] = replacement
+    next(b for b in at.button if b.key == f"{action}_{g['hash']}").click()
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    return at, g
+
+
+def test_escalate_with_a_reason_is_logged_and_listed(session_log):
+    at, g = _act("ESCALATED", "second opinion on the evidence")
+    e = oplog.read(session_log)[-1]
+    assert e["action"] == "ESCALATED" and e["reason"] == "second opinion on the evidence" and e["item"] == g["hash"]
+    at.session_state["view"] = "Queues"
+    at.run()
+    assert not at.exception
+    assert any("Escalated to supervisor" in t.label for t in at.tabs)
+
+
+@pytest.mark.parametrize("action", ["DEFERRED", "ESCALATED", "OVERRIDDEN"])
+def test_console_refuses_an_action_without_a_reason(action, session_log):
+    at, _ = _act(action, "")
+    assert not oplog.read(session_log)
+    assert any("needs a reason" in w.value for w in at.warning)
+
+
+def test_override_records_replacement_and_reason(session_log):
+    g = _decided_item()
+    repl = "OUTAGE" if g["verdict"] != "OUTAGE" else "COMMS_FAILURE"
+    _act("OVERRIDDEN", "meters came back online", repl)
+    e = oplog.read(session_log)[-1]
+    assert e["action"] == "OVERRIDDEN" and e["reason"] == "meters came back online" and e["replacement"] == repl
+
+
+def test_console_offers_no_dispatch_or_disconnect():
+    at = app()
+    at.run()
+    labels = [b.label.lower() for b in at.button]
+    assert labels and not [x for x in labels if "dispatch" in x or "disconnect" in x]
+
+
+# ---- finding 12: the audit sample does not depend on the entry hash ----------------------------------------------
+def test_audit_sample_key_ignores_the_entry_hash():
+    for name in NAMES:
+        for g in state.load(name)["groups"]:
+            g2 = {**g, "hash": "f" * 64}
+            assert state.audit_key(g2) == state.audit_key(g) and state.in_audit_sample(g2) == state.in_audit_sample(g)
+
+
+# ---- item 7: bound to localhost ---------------------------------------------------------------------------------
+def test_server_binds_to_localhost():
+    text = (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf8")
+    assert re.search(r'(?m)^address *= *"(localhost|127\.0\.0\.1)"', text)
+    assert "[server]" in text and "[theme]" in text
