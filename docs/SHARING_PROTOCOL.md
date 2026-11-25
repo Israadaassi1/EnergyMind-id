@@ -71,7 +71,6 @@ coordinate-wise robust rule; protocol 13 measures where the break happens.
 ## 5. Legal note
 
 Meter readings and customer identifiers are treated as personal data and never leave the node, which is
-the conservative reading under any personal-data regime. Tunisia's personal-data law (Organic Law
-2004-63) is deliberately not cited: the official pages (inpdp.tn, legislation.tn) could not be opened from
+the conservative reading under any personal-data regime. Tunisia's organic personal-data law is deliberately not cited: the official pages (inpdp.tn, legislation.tn) could not be opened from
 the work environment on 25 Nov 2026, and under I4 an unsourced legal statement is not made. A human must
 source it before the report cites it.
