@@ -215,3 +215,20 @@ every delivered reading for intervals in [t0, t). After a restoration the meter'
 outage. Clarified definition: E2 uses the meter's **backlog**, the readings for intervals in [t0, t) that
 arrived after the end of their own interval; at least 2 of them, at least 80% with |energy| ≤ 0.005 kWh.
 Thresholds unchanged. E2 is still not exercised by the evaluation data (section 2).
+
+## Addendum B, 2026-11-25: re-check horizon curve and small-outage timing (before stage B or C)
+Registered after stage A (results/p11/policy_eval.json at b9df909) and before any stage B or C run;
+the orchestrator asked for both items on reading stage A. No threshold is chosen from them.
+1. **Re-check horizon, reported as a curve, not selected.** Sensitivity profiles `v1_2_recheck_1h`,
+   `v1_2_recheck_2h` and `v1_2_recheck_4h` equal `v1_2` except that the R3 re-check is due 4, 8 or 16
+   intervals after the onset instead of 32. The hour values reuse CP12's `TIMEOUTS` grid (1, 2, 4, 8 h);
+   CP12 counted from the decision, these count from the onset as R3 does, and a re-check is never due
+   before the decision (due = max(horizon, decision time)). For each horizon the outputs report the
+   time from onset to a person for misrouted outages (M5) and, on stage B tables, human items per
+   transformer-day (M2). None of them is selected: `v1_2` keeps the registered 8 h of
+   `configs/escalation.yaml` R3 (Phase 1). The horizon is a utility policy choice; the report shows it as
+   a curve.
+2. **Small outages (M6).** "Reached within 1 h" is degenerate when the watch itself lasts 1 h; it is kept,
+   and the outputs add the time from onset to a person (p50 and p90, hours, over the outages that reach a
+   person, with the count that never does) and the share reached within 2 h, for 1-2-meter outages under
+   `v1_2` and `v1_2_strict`.
