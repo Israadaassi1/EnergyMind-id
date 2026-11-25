@@ -6,7 +6,7 @@ numpy (`evaluate`, seconds). Equality with `detect.evidence` + `detect.score` is
 
 Commands (run in the project root with the project venv):
   python -m shahid.p13_poisoning build      heavy: simulate semiurb5 fault-free year + CP5 seeds 101-103,
-                                            store per-group evidence components in cache/p13/evidence.npz
+                                            store per-group evidence components in results/p13/evidence.npz (tracked)
   python -m shahid.p13_poisoning evaluate   rescore every condition, cache/p13/cells.json (prints timings)
   python -m shahid.p13_poisoning            deterministic assembly: results/p13/poisoning.json (stamped)
 Labels are read only in `_truth` (evaluation side, at build time); the rescoring never sees them.
@@ -23,6 +23,8 @@ from shahid import detect
 
 PROTOCOL = "docs/process/protocols/13_poisoning.md"
 CACHE = Path("cache/p13")
+# tracked input of the assemble step, so a fresh clone reproduces results/p13 without the 1-2 h build
+EVIDENCE = Path("results/p13/evidence.npz")
 GRID = "1-LV-semiurb5--0-sw"
 SEEDS = list(range(931, 940))
 CP5_SEEDS = [101, 102, 103]
@@ -228,7 +230,7 @@ def broken(ff, cp):
 
 # ---------------------------------------------------------------- evaluation of every condition
 def load_cache():
-    z = np.load(CACHE / "evidence.npz", allow_pickle=False)
+    z = np.load(EVIDENCE, allow_pickle=False)
     meta = json.loads(str(z["meta"]))
     sets = {}
     for ds in ("ff", "cp5"):
@@ -359,14 +361,15 @@ def build():
     CACHE.mkdir(parents=True, exist_ok=True)
     arrs = {f"ff_{k}": v for k, v in ff.items()}
     arrs.update({f"cp5_{k}": v for k, v in cp.items()})
-    np.savez_compressed(CACHE / "evidence.npz", meta=json.dumps(meta), cp5_truth=np.concatenate(truths),
+    EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(EVIDENCE, meta=json.dumps(meta), cp5_truth=np.concatenate(truths),
                         honest=honest, **arrs)
-    print("stored", (CACHE / "evidence.npz").stat().st_size, "bytes; ff groups", len(ff["n"]),
+    print("stored", (EVIDENCE).stat().st_size, "bytes; ff groups", len(ff["n"]),
           "cp5 groups", len(cp["n"]))
 
 
 def main_evaluate(write_cells=True):
-    if not (CACHE / "evidence.npz").exists():
+    if not (EVIDENCE).exists():
         sys.exit("cache/p13/evidence.npz missing: run `python -m shahid.p13_poisoning build` first")
     meta, sets, truth, honest = load_cache()
     cells, tim = evaluate(meta, sets, truth, honest)
