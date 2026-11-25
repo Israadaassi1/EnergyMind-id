@@ -1,0 +1,280 @@
+{
+ "status": "SIMULATED",
+ "protocol": "docs/process/protocols/12_meter_health.md",
+ "note": "R1 and R2 rates are properties of the simulator, not results; only M1 and M2 rates are claims",
+ "injection_classes": [
+  {
+   "class": "drift",
+   "label": "METER_DRIFT",
+   "settings": [
+    -0.02,
+    -0.01,
+    -0.005,
+    0.005,
+    0.01,
+    0.02
+   ],
+   "horizon_days": 56,
+   "persistent": true,
+   "layer": "observation (one meter's reported energy; truth and delivery unchanged)"
+  },
+  {
+   "class": "offset",
+   "label": "METER_BIAS",
+   "settings": [
+    -0.05,
+    -0.02,
+    0.02,
+    0.05
+   ],
+   "horizon_days": 56,
+   "persistent": true,
+   "layer": "observation (one meter's reported energy; truth and delivery unchanged)"
+  },
+  {
+   "class": "gain",
+   "label": "METER_BIAS",
+   "settings": [
+    0.8,
+    0.9,
+    1.1,
+    1.2
+   ],
+   "horizon_days": 56,
+   "persistent": true,
+   "layer": "observation (one meter's reported energy; truth and delivery unchanged)"
+  },
+  {
+   "class": "scale",
+   "label": "FALSIFIED_SCALE",
+   "settings": [
+    0.3,
+    0.5
+   ],
+   "horizon_days": 56,
+   "persistent": true,
+   "layer": "observation (one meter's reported energy; truth and delivery unchanged)"
+  },
+  {
+   "class": "replay",
+   "label": "FALSIFIED_REPLAY",
+   "settings": [
+    0
+   ],
+   "horizon_days": 7,
+   "persistent": false,
+   "layer": "observation (one meter's reported energy; truth and delivery unchanged)"
+  },
+  {
+   "class": "frozen",
+   "label": "FALSIFIED_FROZEN",
+   "settings": [
+    0
+   ],
+   "horizon_days": 7,
+   "persistent": false,
+   "layer": "observation (one meter's reported energy; truth and delivery unchanged)"
+  }
+ ],
+ "routing": {
+  "M_HIGH": {
+   "class": "H4",
+   "automatic": [
+    "annotate_low_trust",
+    "open_maintenance_ticket"
+   ],
+   "human": "decides any visit or replacement"
+  },
+  "R2_FROZEN": {
+   "class": "H4",
+   "automatic": [
+    "annotate_low_trust",
+    "open_maintenance_ticket"
+   ],
+   "human": "decides any visit or replacement"
+  },
+  "M_LOW": {
+   "class": "H4_OR_H5",
+   "automatic": [],
+   "human": "decides whether it is a meter fault or an integrity case",
+   "reason": "energy data cannot tell a meter fault from tampering, so nothing happens automatically"
+  },
+  "R1_REPLAY": {
+   "class": "H5",
+   "automatic": [],
+   "human": "integrity investigator, the whole investigation"
+  }
+ },
+ "allowed_automatic": [
+  "annotate_low_trust",
+  "open_maintenance_ticket"
+ ],
+ "dev": {
+  "status": "NOT RUN"
+ },
+ "variant": {
+  "status": "NOT RUN"
+ },
+ "e6": {
+  "status": "NOT RUN"
+ },
+ "stamp": {
+  "commit": "04ddc5a",
+  "config_hash": "daf23e09ea0e",
+  "config": {
+   "monitor": {
+    "rules": {
+     "start_week": 2,
+     "d2": {
+      "window_days": 7
+     },
+     "m1": {
+      "fa_target": 0.01
+     },
+     "m2": {
+      "k": 0.5,
+      "fa_target": 0.01,
+      "h_min": 0.5,
+      "h_max": 30.0,
+      "h_step": 0.1
+     },
+     "r1": {
+      "min_run": 24,
+      "min_expected_kwh": 0.05,
+      "history_days": 14
+     },
+     "r2": {
+      "min_run": 8,
+      "min_expected_kwh": 0.05,
+      "history_days": 14
+     }
+    },
+    "allowed_automatic": [
+     "annotate_low_trust",
+     "open_maintenance_ticket"
+    ],
+    "weekly_review": true,
+    "routing": {
+     "M_HIGH": {
+      "class": "H4",
+      "automatic": [
+       "annotate_low_trust",
+       "open_maintenance_ticket"
+      ],
+      "human": "decides any visit or replacement"
+     },
+     "R2_FROZEN": {
+      "class": "H4",
+      "automatic": [
+       "annotate_low_trust",
+       "open_maintenance_ticket"
+      ],
+      "human": "decides any visit or replacement"
+     },
+     "M_LOW": {
+      "class": "H4_OR_H5",
+      "automatic": [],
+      "human": "decides whether it is a meter fault or an integrity case",
+      "reason": "energy data cannot tell a meter fault from tampering, so nothing happens automatically"
+     },
+     "R1_REPLAY": {
+      "class": "H5",
+      "automatic": [],
+      "human": "integrity investigator, the whole investigation"
+     }
+    },
+    "templates": {
+     "M_HIGH": "Meter {meter}, week {week}: its readings are higher than the transformer balance supports (rule {rule}, statistic {stat:.2f}, threshold {thr:.2f}). Treated as a meter fault: trust in this meter is lowered and a maintenance ticket is open. A person decides any visit or replacement.",
+     "R2_FROZEN": "Meter {meter}, week {week}: it reported the same value for {stat:.0f} or more consecutive intervals while its usual consumption is not small (rule {rule}). Treated as a stuck register: trust in this meter is lowered and a maintenance ticket is open. A person decides any visit or replacement.",
+     "M_LOW": "Meter {meter}, week {week}: its readings are lower than the transformer balance supports (rule {rule}, statistic {stat:.2f}, threshold {thr:.2f}). Energy data cannot tell a meter fault from tampering. Nothing was done automatically; a person decides what this case is.",
+     "R1_REPLAY": "Meter {meter}, week {week}: one day of its readings repeats the day before for {stat:.0f} or more consecutive intervals (rule {rule}). This is an integrity question. Nothing was done automatically; the case is in the investigator's queue."
+    }
+   },
+   "study": {
+    "grids": {
+     "dev": "1-LV-semiurb5--0-sw",
+     "variant": "1-LV-urban6--1-sw"
+    },
+    "seeds": {
+     "dev_obs": 921,
+     "dev_episodes": 922,
+     "variant_obs": 923,
+     "variant_episodes": 924,
+     "e6_placement": 925,
+     "bootstrap": 926
+    },
+    "week_roles": {
+     "train": [
+      0,
+      1
+     ],
+     "validation": [
+      2
+     ],
+     "test": [
+      3
+     ]
+    },
+    "variant_fa_weeks": [
+     2,
+     3
+    ],
+    "episodes_per_setting": 150,
+    "onset_min_day": 28,
+    "horizon_days": {
+     "drift": 56,
+     "offset": 56,
+     "gain": 56,
+     "scale": 56,
+     "replay": 7,
+     "frozen": 7
+    },
+    "settings": {
+     "drift": [
+      -0.02,
+      -0.01,
+      -0.005,
+      0.005,
+      0.01,
+      0.02
+     ],
+     "offset": [
+      -0.05,
+      -0.02,
+      0.02,
+      0.05
+     ],
+     "gain": [
+      0.8,
+      0.9,
+      1.1,
+      1.2
+     ],
+     "scale": [
+      0.3,
+      0.5
+     ],
+     "replay": [
+      0
+     ],
+     "frozen": [
+      0
+     ]
+    },
+    "bootstrap_resamples": 1000,
+    "within_days_h12a": 14,
+    "h12b_max_days": 28,
+    "e6": {
+     "placements": 8,
+     "f": 0.5,
+     "start_day": 14,
+     "fault_free_limit_per_meter_day": 0.001
+    }
+   }
+  },
+  "command": "python -m shahid.p12_meter_health",
+  "date": "2026-11-25T14:29:05",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}
