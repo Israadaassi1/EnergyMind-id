@@ -1,0 +1,19 @@
+\section{Changes since Phase 1}\label{sec:changes}
+Phase 1 is frozen. A number that differs from the Phase 1 paper appears here with its reason.
+
+\begin{table*}[t]
+\caption{Changes since Phase 1 (SIMULATED system; each row names the reason).}\label{tab:changes}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
+\toprule
+\textbf{Phase 1 claim} & \textbf{Phase 2 value} & \textbf{Reason} \\
+\midrule
+Rule R3 can handle confident communication verdicts alone & R3 is provisional; a re-check escalates after 8 hours & Finding F30: a 38-meter outage was called a communication failure at 0.9992 (EXP-01). \todo{T01: wired v1.2 status} \\
+The re-check and the gate belong to the design & Both were evaluated in study code only; wiring is Phase 2 work & Review found they were not executed by the product code. \todo{T01: confirm wired} \\
+Hash chain breaks on any edit or deletion & Tail truncation and whole-log deletion were not detected by the first chain & Phase 2 review. \todo{T02: anchors} \\
+Commits cited by ledger stamps resolve in git & Some cited commits are missing; the missing set is frozen in a committed baseline & The repository history was lost and rebuilt; see \texttt{docs/process/LOST\_HISTORY.md}. Protocol order before runs is unproven for Phase 1, and checked from git for Phase 2. \\
+Escalation gate listed as a result & Gate rows reported as study code, not wired & Wording corrected to match the code. \todo{T01} \\
+\todo{T05, T08: further rows} & \todo{T05} & \todo{T05} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
