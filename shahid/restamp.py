@@ -3,6 +3,8 @@
 Run: python -m shahid.restamp plan                 ordered commands, groups, files left out and why
      python -m shahid.restamp run [--from STEP]    run the plan one command at a time (STEP: name or number;
                                                    stops on the first failure; resume with --from)
+     python -m shahid.restamp finalize   (also at the end of run: manifest files identical in value are
+                                                   restored byte for byte; a value difference stops, restores nothing)
      python -m shahid.restamp compare --base <commit>   every result file against the same file at <commit>
 All results are SIMULATED. This proves the results reproduce from this repository; it does NOT prove the
 Phase 1 run order (docs/process/LOST_HISTORY.md). Documents are never rewritten: shahid.make_docs
@@ -168,6 +170,32 @@ def plan():
     return groups
 
 
+def manifest_files():
+    """Stored artefacts listed in models/MANIFEST.yaml (frozen v1 and the other stored models): their bytes
+    are pinned by sha256, so a restamp must leave them byte-identical."""
+    import yaml
+    m = yaml.safe_load(open("models/MANIFEST.yaml", encoding="utf8"))["models"]
+    return [v["path"] for v in m.values() if v.get("path") and v.get("stored", True)]
+
+
+def finalize(files=None, ref=None):
+    """Compare each manifest file with git HEAD by value (stamps ignored). All identical: restore the
+    committed bytes (git checkout -- file). Any difference: restore nothing and stop loudly."""
+    files = manifest_files() if files is None else files
+    ref = Path(ref) if ref else _base_results("HEAD").parent
+    bad = []
+    for f in files:
+        a, b = ref / f, Path(f)
+        if not a.exists() or not b.exists() or not same(a, b):
+            bad.append(f)
+    if bad:
+        sys.exit("FINALIZE STOPPED: frozen/stored artefacts differ in value from HEAD, nothing restored: "
+                 + ", ".join(bad))
+    for f in files:
+        subprocess.run(["git", "checkout", "--", f], check=True)
+    print(f"finalize: {len(files)} manifest files identical in value, committed bytes restored")
+
+
 def log(rec):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf8") as f:
@@ -210,6 +238,7 @@ def run(argv):
         if r.returncode:
             sys.exit(f"step {s['n']} ({s['cmd']}) failed with exit code {r.returncode}; fix it, then run "
                      f"`python -m shahid.restamp run --from {s['n']}`")
+    finalize()
     print("restamp done. Next: compare --base <pre-restamp commit>; then python -m shahid.make_docs by hand")
 
 
@@ -290,6 +319,8 @@ def main(argv):
         plan()
     elif cmd == "run":
         run(argv[1:])
+    elif cmd == "finalize":
+        finalize()
     elif cmd == "compare":
         if "--base" not in argv:
             sys.exit("usage: python -m shahid.restamp compare --base <commit>")

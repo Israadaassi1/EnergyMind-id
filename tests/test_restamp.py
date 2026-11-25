@@ -49,3 +49,32 @@ def test_compare_catches_value_and_ignores_stamp(tmp_path):
     assert restamp.compare("ref", tmp_path / "ref", tmp_path / "pq") == [("a/t.parquet", "value differs")]
     (tmp_path / "same/a/log.jsonl").unlink()
     assert restamp.compare("ref", tmp_path / "ref", tmp_path / "same") == [("a/log.jsonl", "missing now")]
+
+
+def test_finalize_restores_stamp_only_and_stops_on_value(tmp_path, monkeypatch):
+    import subprocess
+    import pytest
+    run = lambda *a: subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True)
+    run("init", "-q"); run("config", "user.email", "t@t"); run("config", "user.name", "t")
+    f = tmp_path / "p.json"
+    f.write_text(json.dumps({"stamp": {"date": "a"}, "v": 1}))
+    run("add", "."); run("commit", "-qm", "x")
+    committed = f.read_bytes()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(restamp, "_base_results", lambda base: _head(tmp_path))
+    f.write_text(json.dumps({"stamp": {"date": "b"}, "v": 1}))
+    restamp.finalize(["p.json"])
+    assert f.read_bytes() == committed
+    f.write_text(json.dumps({"stamp": {"date": "b"}, "v": 2}))
+    with pytest.raises(SystemExit):
+        restamp.finalize(["p.json"])
+    assert json.loads(f.read_text())["v"] == 2
+
+
+def _head(root):
+    import subprocess
+    out = root / "ref" / "results"
+    out.mkdir(parents=True, exist_ok=True)
+    (root / "ref" / "p.json").write_bytes(subprocess.run(["git", "show", "HEAD:p.json"], cwd=root,
+                                                        capture_output=True).stdout)
+    return out
