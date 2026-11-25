@@ -244,3 +244,32 @@ These items go to a person (safe direction) and count in the operator load. The 
 tuned after seeing this: any change (for example a majority of meters) would be a new, development-only
 variant under its own addendum, registered before its run. Outputs carry the corrected note and a
 per-outcome breakdown of human items.
+
+## Addendum D, 2026-11-25: profile v1_2m (majority E2) and the small-group watch curve (before any further run)
+Registered after stage B (tables 18190e7, results c1d5f2e) and before stage C or any other run.
+**Disclosure:** v1_2m was defined after stage B showed E2 escalating genuine comms failures on feeder
+events; it is development-only on the stage B tables; the stage C scenario-1 variants are its first
+check (partly new).
+1. `v1_2` stays exactly as registered and is reported as measured, E2's feeder escalations included; it
+   remains the primary profile of the DoD keys. **`v1_2m`** equals `v1_2` except E2: the case escalates only
+   when at least half of the silent meters whose backlog can be tested (at least 2 backlog readings
+   delivered) show no power by the same per-meter test (at least 80% of those readings with |e| ≤
+   0.005 kWh, or a power-fail status), evaluated at every arrival time; a tie goes to a person. For groups
+   of 1 or 2 meters this is the any-meter rule. `v1_2m` is the profile the console runs, labelled as
+   defined after stage B.
+2. **Watch curve, reported, not selected:** `v1_2m_watch_2h` and `v1_2m_watch_4h` equal `v1_2m` with the
+   1-2-meter watch at 8 and 16 intervals after the decision (`v1_2m` itself is 1 h). Outputs report human
+   items per transformer-day and the time from onset to a person for 1-2-meter outages along the curve.
+   The watch length, like the re-check horizon, is a utility choice shown as a trade-off. The report says
+   whether any point reaches 1.93 on rural2 and at what delay; the text states that no safe configuration
+   measured before this addendum reaches 1.93 on rural2.
+3. **Measurement on the stage B tables.** The tables hold the any-meter E2 time only. The majority time
+   equals it for groups of 1-2 meters and for groups where no meter fires; for groups of 3 or more meters
+   with an any-meter firing (386 groups over the 11 tables) it needs the per-meter backlog. Until
+   `python -m shahid.p11_policy refill` (re-simulation with the same seeds and configs on the cached
+   worlds, frozen v1 unchanged; it first checks that the recomputed any-meter time equals the stored one)
+   adds it, `v1_2m` is reported with exact bounds: E2 as in `v1_2` for those groups (upper bound on human
+   items and false outage alarms) and no E2 for them (lower bound). Stage A holds no energies, so there
+   `v1_2m` equals `v1_2`.
+4. **Stage C** evaluates v1, cp11_v1_1, v1_2, v1_2_strict and v1_2m with both curves (re-check horizon on
+   `v1_2`, watch length on `v1_2m`); its builder stores the majority time directly.
