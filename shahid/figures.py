@@ -31,6 +31,7 @@ def cp4():
     axes[0].set_ylabel("abs error / group energy (validation)")
     axes[1].legend(frameon=False)
     fig.tight_layout()
+    fig.text(0.995, 0.005, "SIMULATED (SimBench grids)", ha="right", va="bottom", fontsize=7, color="0.35")
     fig.savefig(OUT / "cp4_expected_load.png", dpi=130)
 
 
@@ -86,6 +87,7 @@ def cp6():
     for ax in axes:
         ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
+    fig.text(0.995, 0.005, "SIMULATED (SimBench grids)", ha="right", va="bottom", fontsize=7, color="0.35")
     fig.savefig(OUT / "cp6_detectability.png", dpi=130)
     # robustness summary across cells
     rows = []
@@ -106,6 +108,7 @@ def cp6():
         ax.set(xlim=(0, 1), title=f"Robustness cells ({main_m}, frozen thresholds)")
         ax.legend(frameon=False, fontsize=8, loc="lower right")
         fig.tight_layout()
+        fig.text(0.995, 0.005, "SIMULATED (SimBench grids)", ha="right", va="bottom", fontsize=7, color="0.35")
         fig.savefig(OUT / "cp6_robustness.png", dpi=130)
 
 
@@ -124,6 +127,7 @@ def cp7():
            title="Reliability (test weeks)")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
+    fig.text(0.995, 0.005, "SIMULATED (SimBench grids)", ha="right", va="bottom", fontsize=7, color="0.35")
     fig.savefig(OUT / "cp7_reliability.png", dpi=130)
 
 

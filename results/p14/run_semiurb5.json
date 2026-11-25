@@ -1,0 +1,74 @@
+{
+ "label": "SIMULATED",
+ "grid": "1-LV-semiurb5--0-sw",
+ "seeds": [
+  301,
+  302,
+  303
+ ],
+ "tag": "R1",
+ "a3_label": "rough ablation: noise multipliers not refitted; not a clean estimate of what load history contributes; direction of the bias unknown",
+ "check": {
+  "against": "cp7_dev_semiurb5",
+  "rows": 1020,
+  "equal": true
+ },
+ "post_hoc_seed": false,
+ "fault_free": {
+  "test_week_days": 91.0,
+  "bayes": {
+   "k": 8,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 32.08791208791209,
+   "per_year_ci95": [
+    13.853282906738496,
+    63.22597874033581
+   ]
+  },
+  "bayes_nohist": {
+   "k": 0,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 0.0,
+   "per_year_ci95": [
+    0.0,
+    14.796054953314137
+   ]
+  },
+  "structure": {
+   "k": 105,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 421.15384615384613,
+   "per_year_ci95": [
+    344.46212111979696,
+    509.83240859478104
+   ]
+  },
+  "count": {
+   "k": 115,
+   "transformer_years": 0.2493150684931507,
+   "per_year": 461.26373626373623,
+   "per_year_ci95": [
+    380.8205209371719,
+    553.6772584715748
+   ]
+  }
+ },
+ "stamp": {
+  "commit": "5707340",
+  "config_hash": "ccf56765e523",
+  "config": {
+   "protocol": "docs/process/protocols/14_tables.md",
+   "tag": "R1",
+   "grid": "semiurb5",
+   "seeds": [
+    301,
+    302,
+    303
+   ]
+  },
+  "command": "python -m shahid.p14_tables runs R1",
+  "date": "2026-11-25T08:24:11",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}
