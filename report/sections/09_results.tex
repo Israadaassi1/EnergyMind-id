@@ -1,0 +1,70 @@
+\section{Results}\label{sec:results}
+All results are SIMULATED. Coverage is always reported next to accuracy. Development data choose settings;
+held-out and confirmatory grids were run once with frozen settings.
+
+\subsection{Held-out and Confirmatory Grids}
+\begin{table}[t]
+\caption{Frozen version 1 on unseen simulated grids, test weeks, run once (SIMULATED).}\label{tab:heldout}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\toprule
+\textbf{Measure} & \textbf{urban6} & \textbf{rural2} & \textbf{semiurb4} \\
+\midrule
+Coverage (share decided) & 0.723 & 0.6705 & 0.5265 \\
+Missed-outage rate & 0.009 & 0.0093 & 0.0 \\
+False-outage rate & 0 & 0.0 & 0.0 \\
+Accuracy when deciding & 0.995 & 1.0 & 1.0 \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\scriptsize Ledger: C7-01 (urban6), P2C-01 and RPT-01 (rural2, semiurb4). Untouched grid rural3: coverage 0.494, false and missed outage 0.000 (CP11-T2f).
+\end{table}
+Over the three Phase 1 evaluations, coverage was 0.49 to 0.72 with a false-outage rate of 0.00 and a missed-outage
+rate of 0.00 to 0.01 (CP12-T5). Fault-free false outages were 0.0004 per meter-day on rural2 (P2C-01).
+
+\subsection{Resolution Limit and Reporting Interval}
+The detector picks the right cause 0.90 of the time at a signal-to-noise ratio of 6.1 (CP10-T3). Below that
+it abstains. Quarter-hour readings are safe. Half-hour readings are inconclusive (missed outages 0.036, upper
+bound 0.0518, RPT-02). Hourly readings are outside the envelope (missed 0.245, CAD-4). Deployment therefore
+needs quarter-hour data.
+
+\subsection{Negative Results Kept In}
+A size-dependent prior to cut false outages was not supported: missed outages were 0.1071 to 0.3214, above the
+0.05 limit (P2D-01). Evidence accounting version 2 was not adopted (P2C-05). Per-meter fault detection was not
+supported on the confirmatory grid: gain $\times 0.5$ was detected at 0.3467 (P2C-06). Mid-range probabilities are
+not calibrated (P2D-09). Sharing noise parameters gave a negligible benefit (P2D-10).
+
+\subsection{Phase 2 Result Tables}
+\todo{T05: consolidated results table with held-out column and three seeds; ablations; calibration figure (ECE); latency; precision and recall; ledger rows}
+
+\begin{table}[t]
+\caption{Shell for the consolidated results table (SIMULATED).}\label{tab:consolidated}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\toprule
+\textbf{Measure} & \textbf{Dev.} & \textbf{Held-out} & \textbf{Seeds} \\
+\midrule
+Precision, recall per class & \todo{T05} & \todo{T05} & \todo{T05} \\
+Calibration error & \todo{T05} & \todo{T05} & \todo{T05} \\
+Latency & \todo{T05} & \todo{T05} & \todo{T05} \\
+Ablation: no abstention & \todo{T05} & \todo{T05} & \todo{T05} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pack_3_risk_coverage.png}
+\caption{Risk against coverage on simulated validation episodes (SIMULATED).}\label{fig:riskcov}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pack_1_snr_detectability.png}
+\caption{Detectability against signal-to-noise ratio (SIMULATED).}\label{fig:snr}
+\end{figure}
+
+\subsection{Operator Load}
+\todo{T01: operator load per transformer-day under policy v1.2, with the rural2 and semiurb4 rows; replaces the earlier gate-only figures}
+
+\subsection{Drift, Falsified Readings and Red Team}
+\todo{T06: fault-free false-alarm rate of the meter-health test, drift and falsification detection; T07: poisoning results; ledger rows}

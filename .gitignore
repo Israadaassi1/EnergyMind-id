@@ -41,3 +41,5 @@ docs/build/
 .claude/settings.local.json
 .omc/
 results/local/
+# Report build
+report/build/
