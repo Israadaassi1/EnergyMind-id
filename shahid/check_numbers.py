@@ -240,6 +240,20 @@ def check_external(path, extra_ledger=None, result_files=()):
     return total, bad
 
 
+BASELINE = Path(__file__).resolve().parents[1] / "scripts" / "verify" / "level4_baseline.txt"
+
+
+def level4_baseline(path=None):
+    """Commits already missing when the original history was lost (docs/process/LOST_HISTORY.md)."""
+    path = Path(path or BASELINE)
+    return set(path.read_text(encoding="utf8").split()) if path.exists() else set()
+
+
+def level4_new(missing, known):
+    """Missing cited commits that are not in the baseline: these fail LEVEL 4."""
+    return [h for h in missing if h not in known]
+
+
 def main():
     if "--doc" in sys.argv:
         doc = sys.argv[sys.argv.index("--doc") + 1]
@@ -265,11 +279,14 @@ def main():
     print(f"LEVEL 3 (rounding rule in generated documents): checked {t3} estimates, violations {len(bad3)}")
     counts, untagged = allowlist_tags()
     print(f"ALLOWLIST: {counts}; untagged {len(untagged)}")
-    from shahid import commits  # every cited commit must exist in this repository
+    from shahid import commits  # every cited commit must exist in this repository or be in the lost-history baseline
     c4 = {k: commits.check(f()) for k, f in (("ledger", commits.ledger_hashes), ("stamps", commits.stamp_hashes))}
+    known = level4_baseline()
     for k, r in c4.items():
-        print(f"LEVEL 4 ({k} commits): found {r['found']}, missing {len(r['missing'])} {r['missing'][:5]}")
-    missing4 = any(r["missing"] for r in c4.values())
+        new = level4_new(r["missing"], known)
+        print(f"LEVEL 4 ({k} commits): found {r['found']}, missing {len(r['missing'])} "
+              f"(in lost-history baseline {len(r['missing']) - len(new)}), NEW {len(new)} {new[:5]}")
+    missing4 = any(level4_new(r["missing"], known) for r in c4.values())
     sys.exit(1 if bad or bad2 or bad3 or untagged or missing4 else 0)
 
 
