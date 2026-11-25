@@ -37,3 +37,4 @@ docs/build/
 # machine-local Claude Code settings and plugin state (never commit)
 .claude/settings.local.json
 .omc/
+results/local/
