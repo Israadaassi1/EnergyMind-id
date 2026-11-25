@@ -661,7 +661,9 @@ def assemble():
         d = json.load(open(p))
         keep = ["label", "grid", "thresholds", "E1_false_alarms", "hypotheses", "world"] if name != "e6" else \
             ["label", "grid", "limit_per_meter_day", "no_tamper", "one_tampered_meter", "world"]
-        parts[name] = {"status": "RUN", "file": p.as_posix(), "sha256_16": hashlib.sha256(p.read_bytes()).hexdigest()[:16],
+        # hash with LF line endings: git checks result JSON out as LF, Windows writes it as CRLF
+        lf = p.read_bytes().replace(b"\r\n", b"\n")
+        parts[name] = {"status": "RUN", "file": p.as_posix(), "sha256_16": hashlib.sha256(lf).hexdigest()[:16],
                        **{k: d[k] for k in keep if k in d}}
         if name != "e6":
             parts[name]["detection_by_setting"] = {
