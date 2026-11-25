@@ -5,8 +5,8 @@
 version: v1.2
 default_profile: v1_2
 guard:                       # G1 "evidence fits neither cause", in the u = sign(M) * R coordinate
-  k: 4
-  k_source: "default, not selected: rule S1 (protocol 11, section 3.2) needs the stage B table of ff_semiurb5"
+  k: 3
+  k_source: "selected by rule S1 (protocol 11, section 3.2): results/p11/guard_select.json (e571cea), ff_semiurb5 week 2, firing rate 0.0048 <= 0.01"
 gate:                        # protocol 01 / CP12 addendum C meter-count gate, not re-chosen
   min_meters_not_gated: 3    # groups of fewer meters are watched
   watch_intervals: 4         # 1 h after the decision
