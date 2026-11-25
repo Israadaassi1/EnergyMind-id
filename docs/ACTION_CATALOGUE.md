@@ -2,7 +2,7 @@
 
 **Status.** Design document with a plain "implemented or design-only" column. Everything here is about the
 SIMULATED prototype; there is no utility deployment. The class list and default authorities come from the
-project handbook (part 8.1 and table 20.2). Nothing in this file is a measured result.
+project handbook (the verdict classes and the authority table). Nothing in this file is a measured result.
 
 **Two rules that never change (invariant I5).**
 
