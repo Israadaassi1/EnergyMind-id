@@ -1,0 +1,172 @@
+{
+ "status": "SIMULATED",
+ "label": "development",
+ "protocol": "docs/process/protocols/12_meter_health.md",
+ "grid": "1-LV-semiurb5--0-sw",
+ "observation_seed": 921,
+ "placement_seed": 925,
+ "world": {
+  "file": "cache/truth_0281acb86e51.npz",
+  "sha256_16": "66aa1e5062541c4a",
+  "existed_before_run": true,
+  "note": "content-addressed world cache, present before the run: copied from another worktree (protocol 12 addendum A) or built by the `worlds` subcommand"
+ },
+ "detector": "frozen version 1 (shahid/detect.py, results/detector_params.json, bayes), unchanged",
+ "limit_per_meter_day": 0.001,
+ "no_tamper": {
+  "false_outage_verdicts": 32,
+  "per_transformer_year": 31.91256830601093,
+  "per_meter_day": 0.0008406893652795292,
+  "groups_scored": 4052
+ },
+ "one_tampered_meter": [
+  {
+   "meter": 78,
+   "false_outage_verdicts": 32,
+   "per_transformer_year": 31.91256830601093,
+   "per_meter_day": 0.0008406893652795292,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 31,
+   "false_outage_verdicts": 31,
+   "per_transformer_year": 30.915300546448087,
+   "per_meter_day": 0.000814417822614544,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 90,
+   "false_outage_verdicts": 38,
+   "per_transformer_year": 37.89617486338798,
+   "per_meter_day": 0.000998318621269441,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 101,
+   "false_outage_verdicts": 37,
+   "per_transformer_year": 36.89890710382514,
+   "per_meter_day": 0.0009720470786044557,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 6,
+   "false_outage_verdicts": 47,
+   "per_transformer_year": 46.87158469945355,
+   "per_meter_day": 0.0012347625052543086,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 54,
+   "false_outage_verdicts": 33,
+   "per_transformer_year": 32.90983606557377,
+   "per_meter_day": 0.0008669609079445146,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 8,
+   "false_outage_verdicts": 35,
+   "per_transformer_year": 34.904371584699454,
+   "per_meter_day": 0.0009195039932744851,
+   "groups_scored": 4052
+  },
+  {
+   "meter": 26,
+   "false_outage_verdicts": 29,
+   "per_transformer_year": 28.920765027322403,
+   "per_meter_day": 0.0007618747372845734,
+   "groups_scored": 4052
+  }
+ ],
+ "wall_seconds": 187.6,
+ "stamp": {
+  "commit": "e06a90a",
+  "config_hash": "a35fa7fc508c",
+  "config": {
+   "study": {
+    "grids": {
+     "dev": "1-LV-semiurb5--0-sw",
+     "variant": "1-LV-urban6--1-sw"
+    },
+    "seeds": {
+     "dev_obs": 921,
+     "dev_episodes": 922,
+     "variant_obs": 923,
+     "variant_episodes": 924,
+     "e6_placement": 925,
+     "bootstrap": 926
+    },
+    "week_roles": {
+     "train": [
+      0,
+      1
+     ],
+     "validation": [
+      2
+     ],
+     "test": [
+      3
+     ]
+    },
+    "variant_fa_weeks": [
+     2,
+     3
+    ],
+    "episodes_per_setting": 150,
+    "onset_min_day": 28,
+    "horizon_days": {
+     "drift": 56,
+     "offset": 56,
+     "gain": 56,
+     "scale": 56,
+     "replay": 7,
+     "frozen": 7
+    },
+    "settings": {
+     "drift": [
+      -0.02,
+      -0.01,
+      -0.005,
+      0.005,
+      0.01,
+      0.02
+     ],
+     "offset": [
+      -0.05,
+      -0.02,
+      0.02,
+      0.05
+     ],
+     "gain": [
+      0.8,
+      0.9,
+      1.1,
+      1.2
+     ],
+     "scale": [
+      0.3,
+      0.5
+     ],
+     "replay": [
+      0
+     ],
+     "frozen": [
+      0
+     ]
+    },
+    "bootstrap_resamples": 1000,
+    "within_days_h12a": 14,
+    "h12b_max_days": 28,
+    "e6": {
+     "placements": 8,
+     "f": 0.5,
+     "start_day": 14,
+     "fault_free_limit_per_meter_day": 0.001
+    }
+   }
+  },
+  "command": "python -m shahid.p12_meter_health e6",
+  "date": "2026-11-25T18:28:46",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}

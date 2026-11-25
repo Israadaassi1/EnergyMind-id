@@ -1,0 +1,35 @@
+{
+ "stamp": {
+  "commit": "18190e7",
+  "config_hash": "0350f88361e4",
+  "config": {
+   "grid": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "alpha": 0.01,
+   "data": "ff_semiurb5 week 2"
+  },
+  "command": "python -m shahid.p11_policy select",
+  "date": "2026-11-25T15:36:42",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "label": "development, selection data; SIMULATED",
+ "n_groups": 1051,
+ "firing_rate": {
+  "3": 0.004757373929590866,
+  "4": 0.0028544243577545195,
+  "5": 0.0019029495718363464,
+  "6": 0.0
+ },
+ "boundary_sup_posterior": {
+  "3": 0.7841753398899521,
+  "4": 0.8888888854546413,
+  "5": 0.9418711675248143,
+  "6": 0.9679177555913306
+ },
+ "chosen_k": 3
+}

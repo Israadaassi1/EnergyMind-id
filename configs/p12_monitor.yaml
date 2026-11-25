@@ -1,0 +1,52 @@
+# Weekly meter-health monitor of protocol 12 (docs/process/protocols/12_meter_health.md). SIMULATED.
+# Every value is a DESIGN CHOICE fixed by the protocol. The thresholds theta1 (M1) and theta2 (M2) are
+# NOT here: they are chosen on fault-free development data only and frozen in results/p12/dev.json.
+rules:
+  start_week: 2                 # 14 days of history first
+  d2: {window_days: 7}          # protocol 06 D2 unchanged (ridge 1.0 on standardised regressors)
+  m1: {fa_target: 0.01}         # theta1 = 0.99 quantile of |z| on validation meter-weeks
+  m2: {k: 0.5, fa_target: 0.01, h_min: 0.5, h_max: 30.0, h_step: 0.1}
+  r1: {min_run: 24, min_expected_kwh: 0.05, history_days: 14}   # replay: day equals the day before
+  r2: {min_run: 8, min_expected_kwh: 0.05, history_days: 14}    # frozen: equal consecutive readings
+
+# Authority (invariant I5, docs/ACTION_CATALOGUE.md). Routing follows what the monitor sees, never the
+# injected class. No entry may act on a customer: no dispatch, no disconnection, no billing change.
+allowed_automatic: [annotate_low_trust, open_maintenance_ticket]
+weekly_review: true             # every finding is also listed for a person each week
+routing:
+  M_HIGH:
+    class: H4
+    automatic: [annotate_low_trust, open_maintenance_ticket]
+    human: decides any visit or replacement
+  R2_FROZEN:
+    class: H4
+    automatic: [annotate_low_trust, open_maintenance_ticket]
+    human: decides any visit or replacement
+  M_LOW:
+    class: H4_OR_H5
+    automatic: []
+    human: decides whether it is a meter fault or an integrity case
+    reason: energy data cannot tell a meter fault from tampering, so nothing happens automatically
+  R1_REPLAY:
+    class: H5
+    automatic: []
+    human: integrity investigator, the whole investigation
+
+# Explanations (invariant I6): templates filled from the finding record, never generated text.
+templates:
+  M_HIGH: >-
+    Meter {meter}, week {week}: its readings are higher than the transformer balance supports
+    (rule {rule}, statistic {stat:.2f}, threshold {thr:.2f}). Treated as a meter fault: trust in this
+    meter is lowered and a maintenance ticket is open. A person decides any visit or replacement.
+  R2_FROZEN: >-
+    Meter {meter}, week {week}: it reported the same value for {stat:.0f} or more consecutive intervals
+    while its usual consumption is not small (rule {rule}). Treated as a stuck register: trust in this
+    meter is lowered and a maintenance ticket is open. A person decides any visit or replacement.
+  M_LOW: >-
+    Meter {meter}, week {week}: its readings are lower than the transformer balance supports
+    (rule {rule}, statistic {stat:.2f}, threshold {thr:.2f}). Energy data cannot tell a meter fault
+    from tampering. Nothing was done automatically; a person decides what this case is.
+  R1_REPLAY: >-
+    Meter {meter}, week {week}: one day of its readings repeats the day before for {stat:.0f} or more
+    consecutive intervals (rule {rule}). This is an integrity question. Nothing was done
+    automatically; the case is in the investigator's queue.

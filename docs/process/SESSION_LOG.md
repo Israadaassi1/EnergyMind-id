@@ -207,3 +207,40 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
   - Add a small-group watch-length curve (1/2/4 h), reported and not selected.
   - The console will run v1_2m, labelled as post hoc.
 - Usage limit hit a second time at about 17:00 (reset 17:40).
+
+## Wed 25 Nov 2026 (night): T06 and T01 merged; stage C; the guide
+- **Speed-up adopted** (team lead): one review loop per feature, the ponytail build rule, heavy jobs
+  chained in a one-at-a-time queue (`run_all.sh` itself may run there), at most three agents.
+- **Guide.** `docs/process/guide/` (LaTeX source); the PDF goes to the excluded `reports/` folder:
+  29 pages, the state at `a9269bf`.
+- **Merged tonight:**
+  - T08 final (`7e5f19a`);
+  - T04 scripts (`a9269bf`);
+  - T06 (`e096e10`, ledger P12-01 to P12-06);
+  - T01 (`30a1ff4`, ledger P11-01 to P11-25).
+- **T06 runs:**
+  - Development: false alarms 0.0096 per meter-week; H12a supported; H12b (drift) not supported.
+  - Variant urban6--1-sw: H12c supported, H12a not supported (0.34 within 14 days).
+  - E6: 29 to 47 false outage verdicts with one tampered meter, against 32 without.
+  - V5 failed once because the assembler hashed CRLF bytes; the hash now uses LF line endings
+    (`3683a61`).
+- **T01 stage C** (scenario-1 variants, partly new).
+  - Real outages closed automatically: 0 for every v1.2 profile.
+  - v1_2m passes its first check: feeder-event false-outage rate 0.0086 (rural2s1) and 0.0057
+    (urban6s1), against 0.4371 and 0.0857 for v1_2.
+  - The promise metric on the variants is 4.6831 and 4.8893, so promise 1 is still not met.
+  - The first attempt failed on a cache race: two families wrote and read the same new world at once
+    (BadZipFile). The retry read the completed cache. A `shortcut:` comment marks the race.
+- **Escalation table: comments only.** T01's tests require every rule to be reachable by a version 1
+  verdict and reject unknown keys. H5 and the meter-health routing therefore stay where they are: in
+  `shahid/policy.py` and `configs/p12_monitor.yaml`.
+- **T02 part B** is on its branch (the console runs v1_2m); its final verification is in the queue.
+- **Usage limit** hit a third time at about 21:00 (reset 23:00).
+
+**Next actions**
+1. Merge T02 after its full verification.
+2. Run the restamp alone overnight: T04 worktree at `bfdb003`, cache set aside, `restamp run`, then
+   `compare`, finalize, update the ledger's commit column, merge.
+3. T09 part 2b-2 (policy v1.2 and meter-health sections, Changes since Phase 1 with promise 1). Move the
+   gain row from Changes to Results.
+4. T10 part 2 after T02 merges. T11 after the freeze.
