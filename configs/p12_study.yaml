@@ -1,0 +1,23 @@
+# Study settings of protocol 12 (docs/process/protocols/12_meter_health.md, sections 2, 5, 6). SIMULATED.
+# Every value is a DESIGN CHOICE fixed by the protocol before any run.
+grids:
+  dev: 1-LV-semiurb5--0-sw       # development: calibration, selection, evaluation
+  variant: 1-LV-urban6--1-sw     # partly new: scenario-1 variant of an examined grid, run once
+seeds: {dev_obs: 921, dev_episodes: 922, variant_obs: 923, variant_episodes: 924, e6_placement: 925,
+        bootstrap: 926}
+week_roles: {train: [0, 1], validation: [2], test: [3]}   # week mod 4, from rules.start_week on
+variant_fa_weeks: [2, 3]
+episodes_per_setting: 150
+onset_min_day: 28
+horizon_days: {drift: 56, offset: 56, gain: 56, scale: 56, replay: 7, frozen: 7}
+settings:
+  drift: [-0.02, -0.01, -0.005, 0.005, 0.01, 0.02]   # gain change per week
+  offset: [-0.05, -0.02, 0.02, 0.05]                 # kWh per interval
+  gain: [0.8, 0.9, 1.1, 1.2]
+  scale: [0.3, 0.5]                                  # under-reporting share f
+  replay: [0]
+  frozen: [0]
+bootstrap_resamples: 1000
+within_days_h12a: 14
+h12b_max_days: 28
+e6: {placements: 8, f: 0.5, start_day: 14, fault_free_limit_per_meter_day: 0.001}

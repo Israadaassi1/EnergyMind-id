@@ -1,0 +1,194 @@
+\section{What is built so far}
+
+\subsection{The groundwork (Phase 0 to G2, 24--25 November)}
+\begin{itemize}
+\item \textbf{Phase 0 evaluation.} Read-only evaluators reran every documented command and checked every
+  claim. Result: \file{docs/PHASE2_STATUS.md}, the G0 status report, with 18 quality findings (F30, the
+  unexecuted re-check, hash-chain gaps and others) and a coverage matrix of every requirement.
+\item \textbf{The plan.} \file{docs/PHASE2_PLAN.md}: tasks, waves, cuts, decisions; approved on 25 Nov.
+\item \textbf{The workspace.} \file{CLAUDE.md} (the rules every session reads), \file{.claude/} (permissions
+  that block pushes and history rewrites, a Stop hook that runs the leak, number and hygiene tests, agent
+  definitions), a Python 3.11.14 environment in \file{.venv}, and the agent plug-in oh-my-claudecode pinned to
+  v5.8.7, installed from a reviewed copy with its autonomous modes disabled.
+\item \textbf{The verification system.} \file{scripts/verify/}: checks V1--V10, \texttt{run\_all.sh}, the self-test.
+\item \textbf{The root move} (decision D2, \texttt{534e16a}): the project moved from a nested folder to the
+  repository root, so CI and the README commands work from a fresh clone.
+\end{itemize}
+
+\subsection{Merged into \texttt{phase2}}
+\begin{center}
+\begin{tabularx}{\linewidth}{l l Y}
+\toprule
+Merge & Task & What it brought\\
+\midrule
+\texttt{3ffd3e7} & G2 & the ten verification checks and the self-test\\
+\texttt{534e16a} & D2 & project at the git root\\
+\texttt{b97177e} & T03 & CI steps, lock files (Streamlit 1.65.0), \file{pyproject.toml} (Python 3.11 only),
+  \file{models/}, lost-history note, LEVEL 4 baseline in \texttt{check\_numbers}, \texttt{verify\_repro} no longer
+  rewrites tracked files, quickstart check, export dry run\\
+\texttt{a75bb94} & T08 wave 1 & action catalogue; 7 of 9 missing prices sourced, 2 left ``ask STEG''; three
+  labour rates; ledger \texttt{BIZ-01} to \texttt{BIZ-06}\\
+\texttt{3708700} & T09 skeleton & the report's structure, settled sections written\\
+\texttt{579a974} & T03 follow-up & \file{models/} lists all 8 fitted artefacts; reproduce runtime; licences\\
+\texttt{1f65610} & T02 part A & log format 2 with anchors, Reset archives, crash fixes, supervisor lane,
+  evaluation-only Trust panel, label-free operator path, localhost binding, scenario tests; ledger
+  \texttt{C9-01} corrected\\
+\texttt{1d6f7b9} & T05 & consolidated results (protocol 14); ledger \texttt{P14-01} to \texttt{P14-14}\\
+\texttt{0c934a3} & T07 & sharing protocol and poisoning test (protocol 13); ledger \texttt{P13-01} to \texttt{P13-05}\\
+\texttt{7e5f19a} & T08 final & the business-case text with the brief's six cost labels and three labour rates;
+  \texttt{BUS-05} corrected to 1875 bytes per decision-log entry (log format 2)\\
+\texttt{a9269bf} & T04 scripts & the restamp tool: plan, run, compare, finalize (the run itself comes later)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Results: the Phase 1 headline (unchanged)}
+Frozen version 1, test weeks, each evaluation run once (README; \textsc{simulated}):
+\begin{center}\small
+\begin{tabular}{lccccl}
+\toprule
+Network & Coverage & Accuracy & False-outage & Missed-outage & Ledger\\
+\midrule
+held-out urban6 (111 meters) & 0.723 & 0.995 & 0.000 & 0.009 & C7-01\\
+untouched rural3 (118 meters) & 0.494 & 1.000 & 0.000 & 0.000 & CP11-T2f\\
+never used rural2 (99 meters) & 0.6705 & 1.0 & 0.0 & 0.0093 & P2C-01, RPT-01\\
+never used semiurb4 (41 meters) & 0.5265 & 1.0 & 0.0 & 0.0 & P2C-01, RPT-01\\
+\bottomrule
+\end{tabular}
+\end{center}
+The demo dataset (a whole simulated year, not a held-out result) has 340 labelled outage and
+communication-failure events: 200 decided correctly, 139 abstained, 1 decided wrongly, 0 never detected
+(\texttt{DEMO-01}).
+
+\subsection{Results: the consolidated table (task T05, merged)}
+Protocol 14 is post hoc and descriptive: it re-reads and reruns, it chooses nothing.
+\begin{itemize}
+\item \textbf{Coverage, pooled over seeds} (here MISSED episodes count as not covered, which gives 0.667 for
+  rural2 where the README's convention gives 0.6705): semiurb5 0.689, urban6 0.723, rural3 0.494, rural2
+  0.667, semiurb4 0.527. Per seed: semiurb5 0.66--0.75, urban6 0.69--0.76 (\texttt{P14-01}).
+\item \textbf{Outage recall, pooled}: 0.619, 0.670, 0.424, 0.602, 0.491 (\texttt{P14-02}).
+\item \textbf{False outages on fault-free days} (version 1, per transformer-year): semiurb5 32.7, urban6 33.3,
+  rural3 26.9, rural2 14.6, semiurb4 9.3; under CP11's study gate: 0.20, 0.40, 1.0 (\texttt{P14-04}).
+\item \textbf{The safety cell}: of the silent groups version 1 scores P(comms) below 0.1 (leaning outage),
+  about half are in fact communication failures, for example 78 of 156 on urban6 (\texttt{P14-07}).
+\item \textbf{Latency}: a verdict arrives after a median of 2 intervals (30 minutes) on semiurb5, urban6 and
+  rural2; the 90th percentile is 6 intervals (90 minutes) everywhere (\texttt{P14-09}).
+\item \textbf{Ablation without the energy balance} (structure only): false-outage rates 0.32--0.44 instead of
+  0 (\texttt{P14-10}). The energy balance is what makes SHAHID safe.
+\item \textbf{Ablation without load history} (labelled rough): coverage falls to 0.19--0.46
+  (\texttt{P14-11}).
+\item \textbf{Reproduction}: rerunning the evaluations at a Phase 2 commit reproduces the stored verdicts of
+  all five grids and the confirmatory batch \texttt{P2C-01} exactly (\texttt{P14-14}).
+\end{itemize}
+
+\subsection{Results: policy v1.2 (task T01, measured, on branch, not yet merged)}
+These numbers come from \file{results/p11/policy_eval.json} on branch \texttt{p2/T01}; their ledger rows
+(\texttt{P11-01} to \texttt{P11-18}) are pending until the merge.
+
+\textbf{Promise 1.} The Phase 1 proposal promised at most 1.93 human items per transformer-day. Measured
+on fault-free years at 1\% data loss (\texttt{P11-09}):
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Grid & version 1 & CP11 study gate & v1.2 & v1.2-strict\\
+\midrule
+rural2 & 9.7992 & 0.015 & 4.3033 & 4.3265\\
+semiurb4 & 4.0273 & 0.0 & 1.7951 & 1.8142\\
+semiurb5 (development) & 10.2295 & 0.0219 & 4.5574 & 4.612\\
+urban6 (held-out, post hoc) & 11.3443 & 0.0355 & 4.9454 & 5.0027\\
+\bottomrule
+\end{tabular}
+\end{center}
+\warning{Promise 1 is not met by any safe policy. Only CP11's study gate goes below 1.93, and it does so by
+closing real outages automatically. On rural2, 4.1352 of v1.2's 4.3033 items per transformer-day are 1--2-meter
+silences still unresolved after the 1-hour watch (P11-10). This is a negative result and it is reported
+as such.}
+
+\textbf{Safety.} Under v1.2, on all 11 tables, no real outage is closed automatically and no outage meter
+sits inside an automatically closed group; version 1 leaves up to 939 outage meters in closed groups and
+CP11's gate up to 55 (\texttt{P11-12}).
+
+\textbf{The price of safety.}
+\begin{itemize}
+\item Outages that version 1 called COMMS reach a person after a median of 8.0 hours under v1.2 (the 8-hour
+  re-check), and 4.25 hours on held-out urban6 (\texttt{P11-04}). With a 1, 2 or 4-hour re-check the median is
+  1.0, 2.0 or 4.0 hours, at almost no extra load (\texttt{P11-07}); the horizon is a utility's choice.
+\item Small (1--2-meter) outages: under v1.2 almost none reach a person within 1 hour (0 to 0.027,
+  \texttt{P11-05}), because the watch itself lasts 1 hour; the median is 1.5 hours on semiurb5 feeder events
+  (\texttt{P11-08}).
+\item The guard sends 2 to 11 genuine communication failures per family to a person (45 in the hardest stress
+  cell, where it also catches 27 of 75 misrouted outages at decision time; \texttt{P11-04}, \texttt{P11-06}).
+\end{itemize}
+
+\textbf{The small-group watch curve} (\texttt{P11-17}, reported, not selected): watching 1--2-meter silences
+for 1, 2 or 4 hours gives 4.3033, 3.7568 and 3.515 items per transformer-day on rural2; none reaches 1.93.
+The price is time: the median small outage then reaches a person after 1.5, 2.5 or 4.5 hours on semiurb5
+feeder events.
+
+\subsection{The E2 flaw and profile v1.2m}\label{sec:e2}
+The no-power backlog test E2 was a design suggestion from the orchestrator's review. Measured on the stage B
+tables, its \emph{any meter} rule escalates whole feeders when one low-consumption customer reads near zero
+at night: 80 of 350 genuine communication failures on rural2 feeder events reach a person as possible
+outages (\texttt{P11-13}), and the policy-level false-outage rate on those events rises to 0.2343, against
+0.0029 under version 1 (\texttt{P11-14}). Registered as addendum C; the registered rule is kept and reported.
+Addendum D adds profile \texttt{v1\_2m} (E2 fires only if at least half of the delivering meters show no
+power). It was defined after seeing these tables, so it is \emph{development-only} there; the scenario-1
+variants of stage C, not yet run, are its first independent check. Its false-outage rate on feeder events is
+known only within bounds until a short refill run (rural2 0.0057 to 0.2343; \texttt{P11-18}).
+
+\subsection{Results: the meter-health monitor (task T06, measured, on branch)}
+Development run on semiurb5 (\file{results/p12/dev.json}, branch \texttt{p2/T06}; ledger rows pending):
+\begin{itemize}
+\item False alarms of the monitor on fault-free test weeks: M1 alone 7 of 1352 meter-weeks (0.0052); all
+  rules together 13 of 1352 (0.0096).
+\item Under-reporting by half: M1 detects 0.89 of episodes and 0.53 within 14 days, so hypothesis H12a is
+  \textbf{supported}. Under-reporting by 30\%: M1 0.48, M2 0.83.
+\item Drift of 2\% per week (up or down): detection is close to the no-injection baseline (for $+2\%$: 0.04
+  against 0.04), so hypothesis H12b is \textbf{not supported}: drift this slow is not caught within 8 weeks.
+\item Replayed days: 0.65 caught by any rule (M1 0.40, the replay rule 0.55); frozen registers: 0.77
+  (the frozen rule 0.72).
+\item E6: with no tampering, version 1 makes 32 false outage verdicts in the development year; with one
+  tampered meter, 29 to 47 depending on which meter (8 placements). Tampering barely changes the outage
+  detector, which is the point: it is not an anti-theft tool.
+\end{itemize}
+
+\subsection{Results: poisoning of shared parameters (task T07, merged)}\label{sec:p13}
+Six simulated peers on semiurb5; five attack types; $f$ of them poisoned (\texttt{P13-01} to \texttt{P13-05}):
+\begin{itemize}
+\item Only the NARROW attack (shrinking the shared spreads) breaks anything. WIDEN, RHO\_UP, RHO\_DOWN and
+  NOISE break no rule up to $f = 3$.
+\item Under NARROW the mean and the trimmed mean (1 dropped per side) break at $f = 2$; the median holds at
+  $f = 1$ and 2 and breaks at $f = 3$. At $f = 3$ of 6, every rule breaks.
+\item The registered hypothesis H13 (median and trim both hold at $f \le 2$) is therefore \textbf{not
+  supported}. The sharing protocol now recommends the median and states its limit: no rule resists a
+  coordinated half.
+\end{itemize}
+
+\subsection{Results: the business case (task T08)}
+At three labour rates (the legal minimum 2.713 TND/h, 8.1 and 11.48 TND/h), one district of 149 substations,
+rural2 rates and 5 minutes per item, operator review costs per year: version 1 120486.23, 359726.68 and
+509834.86 TND; the gate that escalates 51046.66, 152406.16 and 216002.81 TND (\texttt{BIZ-01}). One crew visit
+costs about 34.96, 78.06 or 105.1 TND (\texttt{BIZ-03}). Hosting 155.04 to 966.0 TND per year (\texttt{BIZ-04});
+integration 1596.0 to 8145.0 TND (\texttt{BIZ-05}). The transformer meter's price and operator training have no
+public source and stay ``ask STEG''. The business-case text (\file{docs/BUSINESS_CASE.md}) presents all of
+this under the brief's six labels.
+
+\subsection{What Phase 2 found and corrected}
+\begin{longtable}{L{4.4cm} L{10.6cm}}
+\toprule
+Finding & What was done\\
+\midrule
+\endhead
+F30, confident COMMS for impossible R & guard G1 in policy v1.2; detector left frozen\\
+The 8 h re-check never ran & executable re-check E1 in policy v1.2; console wiring in T02 part B\\
+Hash chain missed truncation, deletion, rewrite; Reset deleted the log & log format 2 with anchors; Reset archives\\
+The stored Phase 1 hash-chained logs did not verify under the shipped verifier & regenerated in format 2;
+  ledger \texttt{C9-01} re-pointed; cause undetermined (the history that would show it is lost)\\
+Lost git history & frozen LEVEL 4 baseline; \file{docs/process/LOST_HISTORY.md}; restamp (T04)\\
+``v1.1'' already meant CP11's study gate & the wired policy is v1.2\\
+Workers generated results from uncommitted code (\texttt{-dirty} stamps) & V3 now rejects them\\
+The UI tests polluted Python's main module and broke simulator workers & \file{tests/conftest.py} restores it after every test\\
+The E2 any-meter rule escalates genuine comms failures & addendum C (reported); profile \texttt{v1\_2m} (addendum D)\\
+Parallel heavy jobs filled the disk through Windows' page file & one heavy job at a time, two workers, a queue\\
+\bottomrule
+\end{longtable}

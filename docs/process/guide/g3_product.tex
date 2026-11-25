@@ -1,0 +1,150 @@
+\section{The final product}
+
+\subsection{What the judges will receive}
+\begin{enumerate}
+\item \textbf{The report} (task T09): an IEEE-style LaTeX paper built with \texttt{latexmk}. It uses the
+  brief's exact headings \emph{Complete Workflow}, \emph{Escalation Logic} and \emph{Collective-Defense
+  Design}, plus: Scope, Data and anomaly generation (class by class), Method, Results (held-out, ablations,
+  calibration, latency, operator load), Explanation quality, Governance and trust, \emph{Changes since
+  Phase 1}, Limitations, Business case (the brief's six cost labels), Reproducibility and verified
+  references, with a goal-coverage table. Source: \file{report/}.
+\item \textbf{The repository} (tasks T03, T04): code, tests, configuration, results, dataset, models,
+  README with a short quickstart, CI, licences. Judges should receive it as a clean export (decision D8).
+\item \textbf{The console} (task T02): an offline, deterministic replay of simulated days in a web page
+  (Streamlit), the working prototype.
+\item \textbf{The demo video} (task T10): the console working, with narration, English subtitles and
+  \textsc{simulated} on every scene, plus a recorded fallback for the live demo.
+\item \textbf{The pitch kit} (task T11): a 5-minute deck, a 3-minute demo script, a speaker script and
+  prepared answers to the 20 hardest questions.
+\end{enumerate}
+
+\subsection{The complete workflow, end to end}
+This is the path a silent group takes through SHAHID, from the moment readings stop to the moment a person
+acts. Each step names the code that does it.
+
+\begin{enumerate}
+\item \textbf{Observe.} Meters report every 15 minutes; the transformer meter reports its total
+  (\file{shahid/observe.py}, \file{shahid/world.py} in simulation).
+\item \textbf{Group.} Meters that stop reporting together form a silent group
+  (\file{shahid/detect.py}).
+\item \textbf{Evidence.} For the group: M from each meter's history, R from the transformer balance, and
+  the spreads (\file{shahid/detect.py}).
+\item \textbf{Verdict.} Frozen version 1 returns OUTAGE, COMMS\_FAILURE or UNCERTAIN with a posterior, or
+  abstains with a reason.
+\item \textbf{Escalation.} Policy v1.2 (\file{shahid/policy.py}, task T01) decides who handles it: a human
+  now, a human after a watch, or the system provisionally, with a re-check. It never dispatches a crew.
+\item \textbf{Explanation.} A template fills a plain-language explanation from the verdict record
+  (\file{shahid/explain.py}); no language model writes any text.
+\item \textbf{Log.} The decision is appended to a hash-chained decision log; operator actions go to a
+  hash-chained operator log (\file{ui/oplog.py}).
+\item \textbf{Console.} The operator sees separate queues (outages, comms failures, uncertain cases,
+  supervisor lane, audit sample), the evidence, the alternative hypothesis and the explanation, and approves,
+  overrides (with a replacement cause and a reason), defers or escalates (\file{ui/}).
+\end{enumerate}
+
+\subsection{The escalation table (version 1)}
+The authority table \file{configs/escalation.yaml} is applied first-match-wins:
+\begin{center}
+\begin{tabularx}{\linewidth}{l Y l}
+\toprule
+Rule & When & Handled by\\
+\midrule
+R1 large outage & OUTAGE, at least 20 meters & human\\
+R2 confident outage & OUTAGE, probability at least 0.95 & human\\
+R3 confident comms, provisional & COMMS\_FAILURE, probability at least 0.95, at most 40 meters & automated, provisional,
+  re-checked after 32 intervals (8 h)\\
+R4 other comms & COMMS\_FAILURE & human\\
+R5 uncertain & UNCERTAIN & human\\
+default & anything else & human\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\warning{Two weaknesses of this table were found in Phase 2. (1) The re-check of R3 existed only as text
+and as a display timer in the console: no code escalated anything. (2) Every decided verdict already has a
+probability of at least 0.97, so the ``at least 0.95'' conditions can never be false. Policy v1.2 fixes the
+first; the second is a proposed change to the table.}
+
+\subsection{Policy v1.2: the escalation step rebuilt}\label{sec:policy}
+Policy v1.2 (protocol 11, task T01) wraps the frozen detector. It changes \emph{who handles} a verdict, never
+the verdict itself. It has four parts.
+
+\textbf{1. The ``evidence fits neither cause'' guard (G1).} It uses $u = \mathrm{sign}(M)\cdot R$, so that groups
+that export solar energy (M below zero) are handled correctly. The guard fires when
+$u < -k\cdot\mathrm{sd}_O$ or $u > |M| + k\cdot\mathrm{sd}_C$: R lies far outside both stories. It moves only items
+version 1 would close automatically; items already going to a person keep their rule and get a flag. The
+threshold $k$ was chosen by \emph{rule S1}, fixed in the protocol before the run: the smallest $k$ in
+\{3, 4, 5, 6\} that fires on at most 1\% of fault-free development silences. It chose $k = 3$ (fires on 0.48\%;
+ledger \texttt{P11-15}). An analytic bound shows that at $k = 3$ no confident COMMS verdict can sit just inside
+the guard: the largest possible posterior there is 0.784 (\texttt{P11-03}).
+
+\textbf{2. The small-group gate.} Silences of 1 or 2 meters are watched for 1 hour before anyone is
+alerted, because most of them resolve by themselves. In v1.2 the gate \emph{escalates} instead of closing:
+at the end of the watch, a case closes only if every silent meter delivered a reading showing it had power;
+otherwise it goes to a person. The stricter profile \texttt{v1\_2\_strict} never gates OUTAGE verdicts; it is
+reported for comparison.
+
+\textbf{3. The executable re-check (E1).} A provisional automatic COMMS case (rule R3) is re-checked at the
+silence onset plus 32 intervals (8 h). It closes only if more than half of its meters have delivered the
+reading of the onset interval; a tie goes to a person.
+
+\textbf{4. The no-power backlog test (E2).} When meters deliver their stored readings late, readings at or
+near zero during the silence show the meter had no power. E2 escalates such a case at once instead of
+waiting 8 hours. The registered rule fires if \emph{any} meter shows no power; profile \texttt{v1\_2m} fires
+only if \emph{at least half} of the delivering meters do (Section~\ref{sec:e2}).
+
+\textbf{Authority, always.} OUTAGE is never closed without a person unless every meter proved it had power;
+H5 (integrity) and unknown causes always go to a person; nothing dispatches a crew or contacts a customer.
+
+\keyidea{The policy that runs is the policy that was measured. With the guard switched off and four named
+switches set to CP11's values, v1.2's code reproduces the Phase 1 study policy (CP11 v1.1) on 9040 matched
+episodes with 0 mismatches; where neither the guard nor the gate fires it equals version 1 on 7376
+decisions with 0 mismatches (\texttt{P11-02}).}
+
+\note{Naming: ``v1.1'' in the ledger means CP11's post-hoc study policy (the gate that \emph{closes}). The
+wired Phase 2 policy is therefore called v1.2, so the two sets of numbers can never be confused.}
+
+\subsection{Who may do what: the action catalogue}
+The handbook defines eight classes of situation. \file{docs/ACTION_CATALOGUE.md} (task T08) maps each to what
+SHAHID may do alone and what needs a human:
+\begin{center}
+\begin{tabularx}{\linewidth}{l l Y Y}
+\toprule
+Class & Meaning & SHAHID may, alone & A human must\\
+\midrule
+H0 & normal & nothing & --\\
+H1 & physical event (outage, sag) & raise an alert with evidence, localise & approve any crew dispatch\\
+H2 & planned load shedding & inform only & --\\
+H3 & communication failure & provisional flag and concentrator ticket, no crew & review what the re-check hands back\\
+H4 & meter fault (drift, bias, stuck) & lower trust in the meter, open a maintenance ticket & replace or reconfigure it\\
+H5 & integrity violation (tampering) & nothing; may only queue it for a person & the whole investigation\\
+H6 & compound (H1 plus H4) & H1 path and H4 path & as H1 and H4\\
+HU & uncertain & abstain, state the reason, ask for data & review the case\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The prototype detects H1, H3 and HU directly; H4 and H5 come from the meter-health monitor (task T06);
+H0, H2 and H6 are design-only.
+
+\subsection{The logs: tamper-evident by design}
+Every decision and every operator action is appended to a \textbf{hash-chained log}: each entry stores the
+hash of the previous entry, so editing any entry breaks the chain. Phase 2 found that the Phase 1 chain
+missed three attacks (cutting entries off the end, deleting the whole log, rewriting from the start) and
+that Reset deleted the log. Format 2 (task T02) adds a sequence number, a log identifier, canonical JSON
+without NaN, a file lock, a verifier that never crashes, and an \textbf{anchor} file holding the entry count
+and the head hash, so truncation, deletion and rewrites are all detected. Reset now archives the log.
+
+\subsection{The meter-health monitor (task T06)}
+The brief's anomaly classes are added in the \emph{observation layer only} (the physics is unchanged):
+gain drift (\% per week), offset and gain bias, under-reporting (a fraction of real use), replayed days and
+frozen registers. A weekly per-meter monitor scores each meter against its own history (M1, the Phase 1
+statistic D2), with a cumulative version for drift (M2) and exact-repetition rules for replay (R1) and
+frozen registers (R2). Thresholds are chosen only on fault-free development data. Findings follow the
+catalogue: over-reporting and frozen registers are H4; under-reporting goes to a person only, because
+energy data cannot tell a fault from tampering; replay is H5.
+
+\subsection{Collective defense (task T07)}
+Several substations (nodes) can learn better spreads together. \file{docs/SHARING_PROTOCOL.md} fixes what a
+node shares (the spread and noise parameters per group size), what stays local (readings, identities,
+topology, verdicts, crew decisions) and a bulletin format. Protocol 13 then tests poisoning: some simulated
+peers share deliberately wrong parameters, and the receiver aggregates with the mean, the median or a
+trimmed mean (Section~\ref{sec:p13}).
