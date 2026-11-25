@@ -34,6 +34,7 @@ generated into [docs/RESULTS.md](../docs/RESULTS.md) by `python -m shahid.make_d
 | `p7/` | 07a reliability of P(comms); 07b people-study item pool | `reliability.json`, `people_key.json` | P2D-09 |
 | `p8/` | 08 shared learning between simulated nodes | `shared.json` | P2D-10 |
 | `p14/` | 14 consolidated results table, seed spread, ablations, calibration, latency (post hoc, descriptive) | `results_table.json`, `ablation.json`, `calibration.json`, `latency.json`, `run_*.json` and `run_*_{episodes,groups}.parquet` (reruns R1-R3) | P14-01 to P14-13 |
+| `p13/` | 13 poisoned shared parameters (development, semiurb5, six simulated peers) | `poisoning.json`, `evidence.npz` (tracked input of the assemble step) | P13-01 to P13-05 |
 
 ## Studies, demo and diagnostics
 
