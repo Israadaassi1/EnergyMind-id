@@ -29,7 +29,7 @@ def kpi_strip(ctx, k):
     ago = f"Δ vs {fmt_int(DELTA_BACK * 15 // 60)} h ago"
     subs = {"OUTAGE": f"awaiting approval · of {fmt_int(k['decided'])} decided",
             "UNCERTAIN": f"abstained · accumulating {fmt_int(k['forming'])}",
-            "COMMS_FAILURE": f"unconfirmed · re-check {fmt_int(k['recheck'])}"}
+            "COMMS_FAILURE": f"unconfirmed · {fmt_int(k['recheck'])} provisional"}
     names = {"OUTAGE": "Outages", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms"}
     for col, key in zip(cols, VERDICTS):
         with col, st.container(key=f"kpi_{key}", height=KPI_H):
@@ -126,7 +126,7 @@ def feed_items(scn, c, log):
         title = (f"{fmt_int(g['n_meters'])} m silent — {SHORT[v] if dec else 'evidence accumulating'}"
                  + (f" · P(comms) {fmt_p(p)}" if p is not None else ""))
         sub = " · ".join([fmt_hm(g["onset"]), f"feeder {fmt_int(f)}" if f is not None else "several feeders",
-                          ("to human" if g["escalation"]["handled_by"] == "HUMAN" else "automatic") if dec else "forming",
+                          {"HUMAN": "to human", "AUTOMATED": "provisional", "WATCH": "watch"}[g["escalation"]["handled_by"]] if dec else "forming",
                           g["escalation"]["rule"].split("-")[0]] + (["closed"] if g["hash"] in done else []))
         out.append({"g": g, "v": v, "title": title, "sub": sub, "active": g["hash"] not in done})
     return out
