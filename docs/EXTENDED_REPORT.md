@@ -8,9 +8,11 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` �
 
 **Five verified contributions.**
 
-1. **A safe diagnosis with honest coverage.** A transformer-side energy balance with abstention kept the
-   false-outage rate at 0.00 on every evaluated grid: coverage 0.49–0.72 over three evaluations
-   (CP12-T5), and 0.6705 and 0.5265 on two grids no earlier work had used (P2C-01, RPT-01).
+1. **A safe diagnosis with honest coverage.** A transformer-side energy balance with abstention called no
+   labelled communication failure an outage on any evaluated grid (false-outage rate 0.00): coverage
+   0.49–0.72 over three evaluations (CP12-T5), and 0.6705 and 0.5265 on two grids no earlier work had used
+   (P2C-01, RPT-01). On fault-free days it still gives 9.3 to 33.3 false outage verdicts per
+   transformer-year (P14-04), which is one reason a person approves every dispatch.
 2. **A declared operating envelope.** The resolution limit is measured (correct cause 0.90 of the time at
    an SNR of 6.1, CP10-T3), and so is the reporting interval: quarter-hour readings safe, hourly readings
    outside the envelope (missed 0.245, CAD-4).
@@ -304,7 +306,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B8 | Meter and comms parameters are assumptions | no standard or utility values | `docs/ASSUMPTIONS.md` | rates depend on them | DEFERRED (field data) |
 | B9 | Escalation table not validated with operators | no operators available | — | policy is a configurable design | people study REGISTERED 2026-10-14 |
 | B10 | Groups formed by common onset | silence is the only shared signal | simultaneous outage and comms: missed 0.373 (C6-06) | merged events are a known blind spot | split by feeder (protocol 03) — DONE as an option |
-| B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3) | abstention, not a wrong verdict | DONE by design (abstention) |
+| B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (evaluated in study code, P11-03, P11-08) |
 | B12 | Confident wrong comms verdicts possible | merged or delayed powered meter | smoke demo 0.996 (C9-01); held-out missed 0.009 (C7-01) | R3 made provisional | DONE (provisional R3; split option) |
 | B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DEFERRED (Phase 2 plan priority 4) |
 | B14 | Single-meter faults | the balance localises to a group, not a meter | at most 20% detected (C8-01) | goal G1 partly covered | dedicated test, see B33 |
@@ -317,7 +319,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B21 | Fitted statistics, no trained classifier | measured (M2) | CLF-02 | "AI" means automated statistical decision | DONE by design |
 | B22 | Closing gate can lose small outages | gate design | 16 of 350 lost on development (P2D-02) | — | escalating gate evaluated (study code), not wired |
 | B23 | Re-check judged on simulated durations | no field durations | 0.729 to 0.000 over 1–8 h (CP12-T2b) | timeout is a utility choice | DEFERRED (field durations) |
-| B24 | False outage verdicts on tiny groups | base rate under a 50/50 prior | 32.1–40.1 per transformer-year (CP10-T2) | handled by policy | prior tested and rejected (B30); gate — DONE |
+| B24 | False outage verdicts on tiny groups | base rate under a 50/50 prior | 32.1–40.1 per transformer-year (CP10-T2); 9.3 to 33.3 on the five Phase 2 grids (P14-04) | handled by policy | prior tested and rejected (B30); gate — DONE |
 | B25 | Number checker weak for two-decimal rates | tolerance | CHK-01 | generated documents are the real protection | DONE (stated) |
 | B26 | Console is a preview on replayed simulation | scope | decisions 0006, 0007 | not a deployed system | DEFERRED (operator trials) |
 | B27 | Powered meter merged into an outage group | common-onset grouping | posterior 0.9992 wrong (EXP-01); 15.0 merges per transformer-year (P2C-02) | split option removes the confident wrong ones | DONE as option (P2C-02) |
@@ -337,7 +339,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 
 **What SHAHID commits to.**
 
-- It separates power outages from communication failures in simulation, for silent groups above its measured resolution limit, with the false-outage rate at 0.0 on every evaluated grid (CP12-T5, P2C-01).
+- It separates power outages from communication failures in simulation, for silent groups above its measured resolution limit, calling no labelled communication failure an outage on any evaluated grid (false-outage rate 0.0; CP12-T5, P2C-01); fault-free days still give 9.3 to 33.3 false outage verdicts per transformer-year (P14-04).
 - It abstains when the evidence is weak, and says so; coverage is always reported next to accuracy.
 - It quantifies its own boundaries: resolution limit, reporting interval, unmetered energy, transformer-meter error, merges.
 - Every verdict carries its evidence, its probability, the alternative cause and a tamper-evident record.

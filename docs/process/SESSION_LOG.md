@@ -244,3 +244,78 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 3. T09 part 2b-2 (policy v1.2 and meter-health sections, Changes since Phase 1 with promise 1). Move the
    gain row from Changes to Results.
 4. T10 part 2 after T02 merges. T11 after the freeze.
+
+## Thu 26 Nov 2026 (morning): restamp restarted detached
+- **What happened.** The previous Claude Code session ended overnight. Every background task it had
+  started died with it, including the restamp, which was in step 1 of 59 (started 00:15). T10 and T11
+  had uncommitted work in their worktrees, which is kept.
+- **Restart.** At 08:50 the restamp was restarted in the T04 worktree at `9c990cf`, from an empty world
+  cache, as a Windows process started through WMI (`Win32_Process.Create`). That puts it outside the
+  session's process tree, so a session end no longer kills it.
+  - Script: `restamp_job2.sh` in the session scratchpad.
+  - Log: `queue/logs/restamp_run.log`.
+  - The 153 deleted files in the worktree are the restamp's own first step; git restores them.
+- **Rule.** Any job over about an hour is started detached like this, and watched through its log.
+- T10 (video part 2a) and T11 (pitch kit) resumed on light work only.
+- **Done on branches (fast checks pass; full checks queued for after the restamp):**
+  - T09 report, all sections: `bcb0df5`, including the orchestrator's Fig. 4 fix (branch order of
+    `policy.route`).
+  - T10 video part 2a: numbers filled, scenes 3, 5 and 7b reworked, storyboard under the checks, console
+    beats, a 3-minute cut; not rendered.
+  - T11 pitch kit: `c45ebd1`; 10 slides, 669-word speaker script, 20 Q&A answers.
+- **Gap found by T10 and T11:** there is no ledger row for v1.2's operator review cost in dinars. Add one
+  (a `business_model` field at the v1.2 rates, row BIZ-07) after the restamp merges; the restamp
+  regenerates `business.json`.
+- A read-only check of the team lead's two strategy PDFs (19 and 21 Nov) against the plan is running.
+
+**Next actions (after the restamp):** compare it, merge T04, update the ledger's commit column; start the
+queue runner (full checks T09, T10, T11), then merge them; add BIZ-07 and update the deck, the narration
+and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate review.
+- **Strategy-PDF check.** A read-only agent compared the team lead's audit (19 Nov) and roadmap (21 Nov)
+  with the plan. The team lead adopted only "cheap evidence and polish":
+  - T05: pooled safety bounds (protocol 14 addendum B).
+  - T13 (new): READ_ME_FIRST, the docs index, EXTENDED_REPORT consistency, the integration contract.
+  - T11: the fallback kit and pitch hygiene.
+  - T02, after the restamp: probabilities shown as '>0.999'.
+
+  Not adopted: the status-quo baseline, the red-team realism family, French cards and the three-node
+  demo. The orchestrator fixed the EXTENDED_REPORT sentence "false-outage rate 0.00 on every grid"
+  (`a607a1b`).
+- **09:20: verifications alongside the restamp.** Free: 11.5 GB of disk, 16.5 GB of RAM; commit charge
+  21.9 of 38.4 GB, mostly other applications; Python 0.5 GB. One queued verification at a time may now
+  run next to the detached restamp, under the floors written into CLAUDE.md. This saves about eight hours
+  of waiting for merges.
+- **Merged:**
+  - T05 follow-up (`69d82d2`, ledger P14-15 and P14-16): missed outages 2 of 391 and false outages 0 of
+    577 over the four unseen grids.
+  - T09, the report (`6dd923a`).
+- **Stop-hook incident (09:40).** `test_every_operator_view_is_label_free...[Network]` failed once in the
+  stop hook while a queued verification ran pytest elsewhere; it passed in every rerun (21 of 21). Cause:
+  all pytest sessions shared `pytest-of-<user>`, which keeps the newest three run folders, so one session's
+  cleanup could remove another's `tmp_path`. Fix `c83325b`: every pytest run in V1, V3, V6 and the hook
+  gets its own `--basetemp`, and the hook shows the failing assertion. The leak test itself is
+  deterministic.
+- **Team lead request (09:50):** notify them when it is the proper time to commit and push, with
+  structured, organized commits. Proper time = after the restamp and the pending merges and a passing G3
+  review. Then present a push plan (branch, history structure, the D8 export question, CI) for their
+  approval. No push before that approval (I8, D5).
+- **Merged:**
+  - T11, the pitch kit (`96b64ac`).
+  - T13 (`3b8f7b0`).
+- `check_numbers` now covers every judge-facing document on every run (8065 numbers, 0 unmatched):
+  - the Phase 2 docs, the report sections and the pitch kit;
+  - READ_ME_FIRST and INTEGRATION.md;
+  - the video docs join after the T10 merge.
+- For the D8 export, drop the `phase2/` row from `docs/README.md` (line 48) along with the folder.
+- **Merged, late morning:**
+  - T08 follow-up (`21bc30f`, ledger BIZ-07: v1.2 review cost on rural2, 52911.14 TND per district-year
+    at the legal minimum, against 120486.23 for version 1).
+  - T11 and T09 follow-ups: the pitch kit and the report use BIZ-07 and the pooled bounds; documents
+    only, so V2, V3, V7, V9 and V10 ran. This rule is now in CLAUDE.md.
+  - T10, video parts 1 and 2a (`3a0798a`).
+- **Checker gap found and fixed (`2baf767`).** LEVEL 2 silently skipped rows citing `.jsonl` logs
+  (C9-01 had never been checked against its source). Now:
+  - it reads `.jsonl` line by line, with a test;
+  - C9-01's "7" (true outage size, from the labels) is allowlisted with its reason;
+  - new row C9-03 traces the demo numbers the video narrates (M 4.32, R 3.93);
+  - the video docs are checked too: 8582 document numbers, 0 unmatched.

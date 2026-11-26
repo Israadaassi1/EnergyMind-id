@@ -1,6 +1,6 @@
 # Videos
 
-Three cuts, each rebuilt from source by one command: 1920×1080, 30 fps, H.264 + AAC, −16 LUFS, with
+Three cuts, each rebuilt from source by one command: Full HD, 30 fps, H.264 + AAC, −16 LUFS, with
 subtitles. Everything shown is SIMULATED; [STORYBOARD.md](STORYBOARD.md) traces every number.
 
 | Cut | Length | Command (from the repository root) |
@@ -23,7 +23,7 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
    protocol commits for the closing scene. A failing check stops the build.
 4. scenes: renders [scenes/](scenes/), each beat as long as its narration. An animation that outruns its
    narration stops the build.
-5. console (short and summary): records the `showcase` replay at 1920×1080, page only, with SIMULATED
+5. console (short and summary): records the `showcase` replay at Full HD, page only, with SIMULATED
    and CONSTRUCTED DEMONSTRATION DAY chips. It stops if the approval is not flagged as fast, since the
    caption says it is.
 6. assemble: crossfades the scenes, normalises loudness in two passes, and writes and burns in the
@@ -36,23 +36,18 @@ Extra steps: `preview` renders the scenes at low resolution; `subtitles` re-burn
 
 - Project environment `.venv` (console and checks): `py -3.11 -m venv .venv`, then
   `pip install -r requirements.lock -r requirements-dev.txt streamlit==1.65.0`.
-- Video environment `video/.venv`, apart from `requirements.lock`:
-  `py -3.11 -m venv video/.venv`, then `video/.venv/Scripts/pip install manim kokoro soundfile playwright pillow`
-  and `video/.venv/Scripts/python -m playwright install chromium`.
+- Video environment `video/.venv` (Python 3.11, from the pinned `requirements.lock`; large: the Kokoro model
+  goes to the Hugging Face cache and Chromium inside `video/.venv`). With uv:
+  `uv venv video/.venv --python 3.11`, then
+  `uv pip install --python video/.venv/Scripts/python.exe --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -r video/requirements.lock`,
+  then `PLAYWRIGHT_BROWSERS_PATH=0 video/.venv/Scripts/python -m playwright install chromium`
+  (`build.py` sets the same variable, so the console step finds it).
+  The lock pins the CPU PyTorch wheel and `en_core_web_sm` 3.8.0 (a URL line).
 - ffmpeg on PATH: `winget install Gyan.FFmpeg`.
 
-Versions of the committed builds:
-
-| Package | Version |
-|---|---|
-| Python | 3.11.7 |
-| Manim Community Edition | 0.22.0 (ManimPango 0.7.0, PyAV 18.1.0) |
-| Kokoro text-to-speech | 0.9.4, model Kokoro-82M (misaki 0.9.4, spaCy 3.8.16 with en_core_web_sm 3.8.0, espeakng-loader 0.2.4) |
-| PyTorch | 2.14.1 |
-| Playwright | 1.64.0, Chromium |
-| Pillow, soundfile, SciPy, NumPy | 12.3.0, 0.14.0, 1.17.1, 2.4.6 |
-| ffmpeg | 9.0.2 (gyan.dev full build) |
-| Streamlit (console) | 1.65.0 |
+Versions: every package of the video environment is pinned in `requirements.lock` (Manim CE, Kokoro with
+its model Kokoro-82M, PyTorch CPU, Playwright with Chromium, spaCy with en_core_web_sm); ffmpeg and Streamlit
+are as in the setup above and the project `requirements.lock`.
 
 The build needs no TeX: every symbol is Unicode text.
 

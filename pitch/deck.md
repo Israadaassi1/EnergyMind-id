@@ -1,0 +1,173 @@
+# SHAHID pitch deck: 5 minutes, 10 slides (SIMULATED)
+
+Status: content for the finals. Everything shown is SIMULATED on SimBench networks. There is no utility
+data, no Tunisian data, and no operator or STEG has validated any part of it. Every number below traces to a
+row of `docs/CLAIMS_LEDGER.md` (ids in brackets). Policy versions are named on every results slide:
+**v1** is the frozen Phase 1 method and table, **CP11 v1.1** is a study-code gate, **v1.2** and **v1_2m**
+are the Phase 2 routing policy (the console runs v1_2m).
+
+**The one sentence.** "When the meters go quiet, the transformer still talks."
+
+Footer on every slide: `SIMULATED, SimBench networks. No utility data.`
+
+Hygiene: slides 1 and 2 open on the problem, not on caveats or ablations; all limits live on slide 9, and each results slide keeps only its SIMULATED label and version tag. In the Q&A, the rural2 false outage figure 14.6355 per transformer-year [P2C-01] and the classifier comparison caveat (run after freezing) are answered on request.
+
+Rules: one idea per slide, at most one figure or table, no accuracy figure without the share decided beside
+it. The word "AI" appears once, on slide 4. The 3-minute live demo runs between slides 6 and 7
+([demo_script.md](demo_script.md)). The speaker script has one paragraph per slide, in order
+([speaker_script.md](speaker_script.md)).
+
+| # | Time | Slide |
+|---|---|---|
+| 1 | 0:15 | Hook |
+| 2 | 0:20 | Why a wrong call hurts |
+| 3 | 0:30 | The transformer is the witness |
+| 4 | 0:25 | Where the AI is |
+| 5 | 0:35 | Results of frozen v1 on four networks |
+| 6 | 0:40 | We tested our own rule and fixed it |
+| demo | 3:00 | Live console demo |
+| 7 | 0:35 | Promise 1 not met |
+| 8 | 0:35 | Collective defense and poisoning |
+| 9 | 0:35 | Limits and Tunisia |
+| 10 | 0:30 | Cost and what we ask |
+
+Total spoken time 5:00 (slides only), plus the demo.
+
+---
+
+## Slide 1. When the meters go quiet, the transformer still talks.
+
+- **On screen:** the title; the network map from the console with one grey silent group of meters; the
+  question "Crew or data fix?". Footer tag SIMULATED.
+- **Figure:** `docs/media/shahid_explainer_poster.png` or a console capture of the Situation view.
+- **Numbers:** none.
+
+## Slide 2. A wrong call costs a truck roll or leaves customers in the dark
+
+- **On screen:** two columns. "Called an outage, only data was lost: a crew drives out for nothing."
+  "Called a data fault, power was really lost: customers wait." One line: "One crew visit costs 34.96 to
+  105.1 TND in labour and diesel (ESTIMATE, design-choice crew)."
+- **Figure:** two outcome boxes, no chart.
+- **Numbers:** 34.96 to 105.1 TND per visit [BIZ-03] (ESTIMATE on sourced prices, not a STEG figure).
+- **Why it matters:** the second error is the dangerous one. We count it separately as the missed-outage rate.
+
+## Slide 3. The transformer is the witness
+
+- **On screen:** the explainer chart. R is the energy the transformer meter sees that no reporting meter
+  explains. M is what the silent customers would normally use. "Power lost: R near zero. Only data lost: R
+  near M." Caption: "Each hypothesis has a spread fitted on fault-free days."
+- **Figure:** the explainer chart of R against M with the two curves and the band
+  (`docs/media/shahid_explainer.mp4`, 88 s; use the still, not the video).
+- **Numbers:** none shown. The method is described in `docs/METHOD.md`; detector v1 is frozen.
+- **Note:** the data behind the chart is a SIMULATED replay.
+
+## Slide 4. It decides only when the evidence is decisive. Otherwise a person does.
+
+- **On screen:** a probability scale with the abstain band 0.03 at each end [C5-05]. Text: "The AI here is a
+  fitted likelihood-ratio test with a rule to abstain. No black box." Comparison line: "Trained classifiers
+  missed 0.089 to 0.250 of validation outages under the same limits; the frozen test missed 0.036 [CLF-02]."
+- **Figure:** the probability scale with the band (one figure).
+- **Numbers:** band 0.03 [C5-05]; classifiers 0.089 to 0.250 missed, frozen 0.036 [CLF-02]. Policy: v1
+  detector, validation weeks (SIMULATED).
+
+## Slide 5. Frozen v1 on four networks: no false outage verdicts, the rest goes to a person
+
+- **On screen:** one table, title "SIMULATED. Policy v1 (frozen Phase 1 method), test weeks, each run once."
+
+| Network (SIMULATED) | Decided | Accuracy when deciding | False outage | Missed outage | Ledger |
+|---|---|---|---|---|---|
+| held-out urban (111 meters) | 0.723 | 0.995 | 0.000 | 0.009 | CLF-03 |
+| untouched rural (118 meters) | 0.494 | 1.000 | 0.000 | 0.000 | CP11-T2f |
+| never used, rural (99 meters) | 0.6705 | 1.0 | 0.0 | 0.0093 | P2C-01, RPT-01 |
+| never used, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
+
+- **Safety line (SIMULATED, post hoc, descriptive):** pooled over the four networks not used for design, frozen
+  v1 missed 2 of 391 outages (exact 95% interval 0.0006 to 0.0184) and made 0 false outages in 577 (0 to
+  0.0064) [P14-15, P14-16]. This describes the simulated event mix, not a field guarantee.
+- **Figure:** this table only. The first row is the Phase 1 held-out grid; the last two had never been used.
+- **Say on slide:** "Decided is the share of events the test settles. The rest, a person reviews."
+
+## Slide 6. We tested our own rule against itself, and fixed it
+
+- **On screen:** before and after bars (SIMULATED). Left, policy v1: the automatic rule R3 closed real
+  outages in 0.9% to 1.8% of cases and in 24.1% under load-shaped unmetered energy of 10 kW [CP10-T0]. Right,
+  policy v1.2 (console profile v1_2m): real outages closed automatically 0 on all stored families and on six
+  scenario-1 variant families [P11-01, P11-12, P11-19].
+- **Second line, the price, stated first:** "The guard sends 2 to 11 genuine communication failures per
+  family to a person that v1 closed [P11-06]. A misrouted outage still waits for the 8-hour re-check, median
+  8.0 h [P11-04]."
+- **Figure:** one before-and-after bar chart of real outages closed with no person.
+- **Policy label:** "v1 vs v1.2 (v1_2m is defined after stage B, development-only, first checked on variants
+  [P11-18, P11-20])."
+- **Transition:** "Now watch it work." Start the demo.
+
+## Demo (3:00)
+
+See [demo_script.md](demo_script.md). Switch to the recorded fallback video at the marked point if the console
+fails.
+
+## Slide 7. Promise 1 was not met, and that is the safe choice
+
+- **On screen:** one table, title "SIMULATED. Human items per transformer-day, fault-free year, 1% data loss."
+
+| Policy (SIMULATED) | rural2 | semiurb4 | Real outages closed with no person |
+|---|---|---|---|
+| v1 (Phase 1 table) | 9.7992 | 4.0273 | yes, see slide 6 |
+| CP11 v1.1 (study code) | 0.015 | 0.0 | yes, 10 to 43 per family [P11-01] |
+| v1.2 | 4.3033 | 1.7951 | 0 |
+| Phase 1 promise | at most 1.93 | at most 1.93 | |
+
+- **Ledger:** P11-09 (all four cells), P11-01. On the variant networks v1_2m gives 4.8893 and 4.6831
+  [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.515 on rural2, never 1.93 [P11-17].
+- **Say on slide:** "Only the policy that lets real outages close with no person gets below 1.93. We did not
+  ship it."
+
+## Slide 8. Collective defense: share what transfers, not what is personal
+
+- **On screen:** node diagram. Readings, meter ids and topology stay local. Shape parameters and anonymous
+  failure signatures travel (signatures are PROPOSED, not built). Beside it, a short table of what was
+  measured:
+
+| Test (SIMULATED) | Result | Ledger |
+|---|---|---|
+| Share noise parameters to a new site, one day of data | coverage 0.96 shared, 0.978 local: no gain | P2D-10 |
+| Frozen thresholds on never-used grids | false outage 0.0 | P2C-01 |
+| Poisoned peers, 6 sites, NARROW attack | mean and trim break at 2 bad sites, median at 3 | P13-02 |
+| H13 (trim survives two attackers) | not supported | P13-01 |
+
+- **Say on slide:** "We claim no robustness at half the peers [P13-04]."
+- **Figure:** the node diagram from `docs/SHARING_PROTOCOL.md` plus this table.
+
+## Slide 9. We measured where it fails, and say so first
+
+- **On screen:** one table of limits (SIMULATED, policy v1 unless stated):
+
+| Limit | Measure | Ledger |
+|---|---|---|
+| No transformer meter | every energy-balance method answers UNSUPPORTED for 0.997 of episodes | TN-H2 |
+| Slower readings | missed outage 0.006, 0.036, 0.245 at 15, 30, 60 min | CAD-4 |
+| Unmetered load that follows the load shape | missed outage 0.122 at 5 kW | C6-05 |
+| Meter-drift monitor | H12b not supported (2% per week drift never detected in 8 weeks) | P12-03 |
+
+- **Footer line:** "No STEG data. No operator has used the console. The Tunisia facts are sourced secondary press
+  reports (docs/phase2/03_TUNISIA_CONTEXT.md)."
+- **Figure:** this table only.
+
+## Slide 10. What STEG would need, what it would cost, and our ask
+
+- **On screen:** three prerequisites: a transformer meter, quarter-hour readings, a human on every dispatch.
+  One cost line: "Operator review for a 149-substation district at 5 min per item: 121.7 h per day under the
+  Phase 1 table [BUS-02]. At the legal minimum wage that is 120486.23 TND per district-year under v1 and
+  52911.14 TND under policy v1.2, rural2 rates [BIZ-01, BIZ-07] (ESTIMATE, simulated rates)." Closing line: the one
+  sentence, repeated.
+- **Figure:** none; the three prerequisites as three short lines.
+- **Ask:** "Tell us whether LV-side transformer meters exist in your substations. That one answer decides if
+  this works." Nothing here has been validated by STEG.
+- **Honesty line:** semiurb4 rates give 22071.51 TND for v1.2 [BIZ-07]. Rates are estimates on simulated load,
+  not STEG prices.
+
+## Number trace (for the checker and the jury)
+
+Used in this file: BIZ-03, C5-05, CLF-02, CLF-03, CP11-T2f, P2C-01, RPT-01, CP10-T0, P11-01, P11-04, P11-06,
+P11-09, P11-12, P11-17, P11-18, P11-19, P11-20, P11-21, P2D-10, P13-01, P13-02, P13-04, TN-H2, CAD-4,
+C6-05, P12-03, BUS-02, BIZ-01, BIZ-07, P14-15, P14-16.

@@ -17,7 +17,9 @@ in kWh that an operator can check against the transformer reading. Post-hoc expl
 \textbf{Auditable log.} Each record (evidence, verdict, explanation, escalation rule) is appended to a log. Each
 entry stores the SHA-256 hash of the previous one, so an edit breaks the chain, and a test checks that a single
 edit is detected. Operator actions go into a second chain. A Phase 2 review found cases the first design did not
-catch (tail truncation and whole-log deletion). \todo{T02: anchors that close these gaps, and the test that shows it}
+catch: tail truncation, whole-log deletion and a rewrite from the start. Format 2 therefore adds a head anchor (entry
+count and head hash). The chain alone proves that no entry was edited in place; only the anchor also reveals a deleted
+tail or log (Section~\ref{sec:governance}).
 
 \textbf{Usefulness for people.} Whether operators can act on the explanations alone is registered as a study
-(protocol 07b). \todo{T12: results of the people study, or the cut, stated plainly in Limitations}
+(protocol 07b). \todo{T12: the outcome of the people study, or its cut, will be stated here and in Limitations}
