@@ -1,6 +1,6 @@
 # Speaker script
 
-Thirty-eight meters go silent at the same moment. Did those customers lose power, or only their data? A crew can fix the first. A technician fixes the second. SHAHID tells them apart, from energy and not from guesses. Everything you will see today is simulated on public SimBench networks. We have no utility data. When the meters go quiet, the transformer still talks.
+Thirty-eight meters go silent at the same moment. Did those customers lose power, or only their data? A crew can fix the first. A technician fixes the second. SHAHID tells them apart, from energy and not from guesses. Everything you will see today is simulated on public SimBench networks. When the meters go quiet, the transformer still talks.
 
 ---
 

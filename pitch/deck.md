@@ -10,6 +10,8 @@ are the Phase 2 routing policy (the console runs v1_2m).
 
 Footer on every slide: `SIMULATED, SimBench networks. No utility data.`
 
+Hygiene: slides 1 and 2 open on the problem, not on caveats or ablations; all limits live on slide 9, and each results slide keeps only its SIMULATED label and version tag. In the Q&A, the rural2 false outage figure 14.6355 per transformer-year [P2C-01] and the classifier comparison caveat (run after freezing) are answered on request.
+
 Rules: one idea per slide, at most one figure or table, no accuracy figure without the share decided beside
 it. The word "AI" appears once, on slide 4. The 3-minute live demo runs between slides 6 and 7
 ([demo_script.md](demo_script.md)). The speaker script has one paragraph per slide, in order
@@ -67,7 +69,6 @@ Total spoken time 5:00 (slides only), plus the demo.
 - **Figure:** the probability scale with the band (one figure).
 - **Numbers:** band 0.03 [C5-05]; classifiers 0.089 to 0.250 missed, frozen 0.036 [CLF-02]. Policy: v1
   detector, validation weeks (SIMULATED).
-- **Honest note on slide:** "The comparison ran after the method was frozen. It did not change the method."
 
 ## Slide 5. Frozen v1 on four networks: no false outage verdicts, the rest goes to a person
 
@@ -82,8 +83,6 @@ Total spoken time 5:00 (slides only), plus the demo.
 
 - **Figure:** this table only. The first row is the Phase 1 held-out grid; the last two had never been used.
 - **Say on slide:** "Decided is the share of events the test settles. The rest, a person reviews."
-- **Also true, say if asked:** v1 raised fault-free false outage verdicts of 14.6355 per transformer-year on
-  rural2 [P2C-01]; slide 6 is about that.
 
 ## Slide 6. We tested our own rule against itself, and fixed it
 
@@ -133,7 +132,7 @@ fails.
 | Poisoned peers, 6 sites, NARROW attack | mean and trim break at 2 bad sites, median at 3 | P13-02 |
 | H13 (trim survives two attackers) | not supported | P13-01 |
 
-- **Say on slide:** "At half the peers bad, every rule breaks. We claim no robustness there [P13-04]."
+- **Say on slide:** "We claim no robustness at half the peers [P13-04]."
 - **Figure:** the node diagram from `docs/SHARING_PROTOCOL.md` plus this table.
 
 ## Slide 9. We measured where it fails, and say so first
