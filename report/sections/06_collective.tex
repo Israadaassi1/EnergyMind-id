@@ -27,18 +27,41 @@ gave more fault-free outage verdicts (9 against 4). Local calibration is fast. C
 therefore not rest on sharing noise parameters. It rests on what did transfer: the frozen thresholds kept the
 false-outage rate at 0.0 on two unseen grids (P2C-01).
 
-\textbf{Phase 2 sharing protocol and poisoning test.}
-\todo{T07: sharing protocol (what is shared, what stays local, why), bulletin schema, ledger rows}
+\textbf{Data minimisation.} A field leaves a node only if the receiving node cannot use it to recover any reading or
+identity, and only if a measured or argued benefit exists. Verdicts and crew decisions stay local: authority stays
+with the local human operator.
+
+\textbf{Bulletin schema (proposed, not built).} A bulletin is a small JSON object, \texttt{shahid-bulletin/1}. It carries a
+pseudonymous node id, a fit counter, the days of fault-free data behind the fit, the number of silent groups, the
+dimensionless shape parameters (persistence and spread multipliers by lead, and the gap autocorrelation), an optional
+list of confirmed events (cause class, lead, group-size class, no identifiers) and a hash of the canonical content for
+integrity. A receiving node validates the schema and ranges, drops and logs an invalid bulletin, and keeps its own fit
+as the fallback (\texttt{docs/SHARING\_PROTOCOL.md}).
+
+\textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes, with $f$
+of them poisoned, and tested three aggregation rules: the mean, a trimmed mean that drops one value per side, and the
+median. The registered hypothesis H13 was that the median holds where the mean breaks. It is \emph{not supported} by its
+criterion (P13-01), for a reason that is worth stating: the narrowing attack (NARROW) breaks the mean at $f=2$ as expected,
+but the trimmed mean breaks too, because two coordinated attackers on the same side survive a one-per-side trim.
+The median held at $f=1$ and $f=2$. At $f=3$ of 6, half the nodes, every rule breaks and no robustness is claimed
+(P13-04). The other four attacks (WIDEN, RHO\_UP, RHO\_DOWN, NOISE) never broke any rule at $f \le 3$ (P13-02).
 
 \begin{table}[t]
-\caption{Shell for the poisoning analysis: effect of one corrupted site on the others (SIMULATED).}\label{tab:poison}
+\caption{Poisoning test, attack NARROW at $f=2$ of 6 nodes (SIMULATED, development data). A rule breaks if fault-free outage verdicts exceed 0.001 per meter-day or the harmful flip rate exceeds 0.01.}\label{tab:poison}
 \tabfont
-\begin{tabularx}{\columnwidth}{@{}Y l l@{}}
+\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
 \toprule
-\textbf{Attack on a shared item} & \textbf{Effect} & \textbf{Ledger} \\
+\textbf{Rule} & \textbf{Smallest $f$ that breaks} & \textbf{Fault-free outage verdicts per meter-day} & \textbf{Fault-free harmful flip rate} \\
 \midrule
-\todo{T07: attack 1} & \todo{T07} & \todo{T07} \\
-\todo{T07: attack 2} & \todo{T07} & \todo{T07} \\
+Mean & 2 & 0.0011 & 0.0052 \\
+Trimmed mean (1+1) & 2 & 0.0010 & 0.0043 \\
+Median & 3 & 0.0006 & 0.0006 \\
 \bottomrule
 \end{tabularx}
+\\[2pt]\scriptsize Ledger: P13-02 and P13-03. The trimmed mean at 0.0010 is just above the 0.001 limit. All rules break only through the fault-free outage limit at $f=2$, never through the flip limit.
 \end{table}
+
+\textbf{Reading the result.} With no attack, local-only fitting gives 0.00042 fault-free outage verdicts per meter-day
+and the mean aggregate 0.00053 (P13-05). Sharing is therefore a convenience, not a necessity, and a node that cannot trust
+its peers loses little by fitting locally. The design recommendation is the median, with the stated limit that it does not
+survive half the nodes being poisoned.

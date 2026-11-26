@@ -17,7 +17,22 @@ the network map and trust devices (Fig.~\ref{fig:console}). It replays stored si
 pipeline. It is a preview, not a deployed system, and no operator has used it.
 \item \textbf{Share.} Only fitted parameters or anonymous signatures leave a site (Section~\ref{sec:collective}).
 \end{enumerate}
-\todo{T09 numbers pass: a workflow diagram drawn from the code, with the T01 guard and re-check in place}
+\newcommand{\fbx}[1]{\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize #1}}}
+\newcommand{\farr}{\\[-1pt]$\downarrow$\\[-1pt]}
+\begin{figure}[t]
+\centering
+\begin{tabular}{c}
+\fbx{\textbf{Ingest} customer readings with arrival times, transformer series, context files}\farr
+\fbx{\textbf{Group} silent meters with the same onset}\farr
+\fbx{\textbf{Score} expected energy, residual, two likelihoods, probability (frozen version 1)}\farr
+\fbx{\textbf{Decide} OUTAGE, COMMUNICATION FAILURE or UNCERTAIN, with a reason}\farr
+\fbx{\textbf{Escalate} policy v1.2: guard, small-group watch, re-check from the onset; a person decides on every dispatch}\farr
+\fbx{\textbf{Explain} template filled from the verdict record}\farr
+\fbx{\textbf{Record} hash-chained decision log with an anchor; operator log in a second chain}\farr
+\fbx{\textbf{Review} operator console, three queues, supervisor lane}
+\end{tabular}
+\caption{Workflow from readings to a recorded human decision (schematic; the prototype is SIMULATED). Only fitted parameters or anonymous bulletins leave a site.}\label{fig:workflow}
+\end{figure}
 
 \begin{figure}[t]
 \centering
