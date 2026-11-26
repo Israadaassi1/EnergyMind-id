@@ -16,7 +16,8 @@ streamlit run ui/app.py                # from the repository root (ui/dashboard.
 Control-room style after ISA-101 high-performance HMI practice. Surfaces are grey; colour marks only the
 verdict classes (outage red, uncertain amber, communication failure blue) and a verified chain (green).
 Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and
-probabilities read ">0.999" or "<0.001" at the ends. Values come from `results/demo/*.json` and
+probabilities read ">0.999" or "<0.001" at the ends; the explanation text uses the same rule
+(`shahid.explain.shown_p`), so no rounded 1.0 reads as certain. Values come from `results/demo/*.json` and
 `ui/operator_log.jsonl` at render time.
 
 ## Scenarios (`configs/demo_scenarios.yaml`)
