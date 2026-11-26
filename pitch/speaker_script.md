@@ -16,7 +16,7 @@ The only AI here is that fitted statistical test. It is no black box. It decides
 
 ---
 
-Now the results of the frozen Phase 1 method, each run once. On a held-out urban network it decided 0.723 of events, with no false outage verdicts and 0.009 missed. On two networks never used before, it decided 0.6705 and 0.5265, with no false outages and at most 0.0093 missed. The rest goes to a person. All simulated.
+Now the results of the frozen Phase 1 method, each run once. On a held-out urban network it decided 0.723 of events, with no false outage verdicts and 0.009 missed. Pooled over four networks, it missed 2 of 391 outages and made no false outage in 577. On two networks never used before, it decided 0.6705 and 0.5265, with no false outages and at most 0.0093 missed. The rest goes to a person. All simulated.
 
 ---
 
@@ -36,4 +36,4 @@ We measured where it fails. Without a transformer meter, every method of this ki
 
 ---
 
-For a district of 149 substations, reviewing every item takes 121.7 hours a day under the Phase 1 table, and 51.5 hours with the escalating gate. These are estimates on simulated rates, not STEG prices. We ask STEG one question. Do your substations have a meter on the low-voltage side of the transformer? That answer decides whether this works. Every number here traces to our claims ledger. When the meters go quiet, the transformer still talks. Thank you.
+For a district of 149 substations, reviewing every item costs 120486.23 dinars a year at minimum wage under the Phase 1 table, and 52911.14 under policy v1.2. These are estimates on simulated rates, not STEG prices. We ask STEG one question. Do your substations have a meter on the low-voltage side of the transformer? That answer decides whether this works. Every number here traces to our claims ledger. When the meters go quiet, the transformer still talks. Thank you.
