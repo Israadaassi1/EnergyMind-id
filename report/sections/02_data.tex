@@ -24,9 +24,11 @@ Unmetered energy & truth & Energy the transformer sees and no meter reports, con
 Meter and transformer-meter error & observation & Fixed gain error, noise and quantisation per meter & none \\
 Single-meter faults (stuck, gain, bias, noise) & observation & Injected for the single-meter study only & single-meter study \\
 \midrule
-Drift injection & observation & \todo{T06: injector, protocol, ledger rows} & \todo{T06} \\
-Falsified readings & observation & \todo{T06: injector, ledger rows} & \todo{T06} \\
-Scenario-1 variants & observation & \todo{T06, T01: variants under a new protocol} & \todo{T06} \\
+Sensor drift & observation & The gain of one meter rises or falls linearly over eight weeks, at 0.5\% to 2\% per week & METER\_DRIFT \\
+Biased reading, offset and gain & observation & A persistent offset or a persistent gain error on one meter & METER\_BIAS \\
+Falsified, under-reporting & observation & One meter reports a fixed share less than it used & FALSIFIED\_SCALE \\
+Falsified, replay & observation & The day before onset is played in a loop & FALSIFIED\_REPLAY \\
+Falsified, frozen & observation & The last reading before onset is held constant & FALSIFIED\_FROZEN \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -39,6 +41,25 @@ No label column reaches the detector.
 subtraction by a median of 0.0015 kWh per interval and at most 0.047 kWh (C3-01). A fault-free year has
 1.006\% of readings that never arrive (C3-03). Customer diversity is our own uncalibrated model, so results
 are reported over its range (Section~\ref{sec:limits}).
+
+\textbf{Meter-side faults (protocol 12).} The five classes above are injected in the observation layer only: truth, the
+transformer reading and delivery are unchanged, and the class rules draw no random numbers. The labels go to a separate
+file that only the evaluation side reads. A weekly meter-health monitor looks for them. Its thresholds were chosen on
+fault-free development weeks only (P12-01). On the test weeks it raised 7 false alarms in 1352 meter-weeks with its main
+rule (0.0052), and 13 (0.0096) with all rules together. Results:
+\begin{itemize}
+\item Under-reporting by half is found in 0.89 of episodes, against 0.047 with no injection (P12-02). H12a, that it is caught within
+14 days in at least the registered share, is supported on development (0.527 of episodes) and \emph{not supported} on the scenario-1
+variant of urban6 (0.34 within 14 days, 0.82 detected overall; P12-03, P12-05).
+\item Drift of 2\% per week, up or down, is not found: H12b is not supported on either set (P12-03, P12-05). A drift of $-2$\% per
+week is detected in 0.087 of episodes against 0.033 with no injection (P12-02).
+\item H12c, that the development thresholds hold on the variant, is supported: 21 false alarms in 2912 meter-weeks (P12-04).
+\item The replay and frozen rules look for exact repetition, which the simulator never produces by itself, so their rates (0.547 and
+0.72, P12-02) are properties of the simulator, not results.
+\item E6: with one meter under-reporting by half, frozen version 1 gives 29 to 47 false outage verdicts in the year, against 32 with no
+tampering (P12-06). The detector neither notices tampering nor reliably worsens because of it.
+\end{itemize}
+Nothing here acts on a customer: a meter-health alert goes to a person.
 
 \textbf{Grids.} Development data choose settings. Held-out and confirmatory grids are evaluated once with
 frozen settings and never used to change the method.

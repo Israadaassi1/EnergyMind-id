@@ -19,7 +19,7 @@ H2 & Planned load shedding & Inform only & Nothing & Design only \\
 H3 & Communication failure & Provisional data-quality flag and ticket, no crew & Review, and every case the re-check hands back & Partly implemented \\
 H4 & Meter fault & Reduce trust, open a maintenance ticket & Replace or reconfigure the meter & Design only \\
 H5 & Integrity violation & Nothing except placing the case in a human queue & The whole investigation and any action & Design only \\
-H6 & Compound event & Treat as H1 and H4 & As H1 and H4 & Design only \todo{T01: guard} \\
+H6 & Compound event & Treat as H1 and H4 & As H1 and H4 & Partly: the guard sends a case that fits neither cause to a person \\
 HU & Uncertain & Abstain, state the reason & Review with the evidence & Partly implemented \\
 \bottomrule
 \end{tabularx}
@@ -32,4 +32,14 @@ under-trust, it keeps a track record per verdict class and records overrides wit
 \textbf{Data protection.} Interval consumption is personal data. Readings stay inside the utility. Only fitted,
 dimensionless parameters may leave a site.
 
-\textbf{What was validated with people.} No operator has used the console. \todo{T12: people-study outcome or cut}
+\textbf{The console as built (Phase 2).} The operator console replays SIMULATED days through the frozen pipeline. It is a
+preview, not a deployed system.
+\begin{itemize}
+\item \emph{Hash chain, format 2, with an anchor.} The Audit view shows the chain state and the head anchor, and runs a tamper test on a copy.
+\item \emph{Reset archives, it does not delete.} Reset session moves the operator log to a dated archive, so the chip cannot show an intact chain over a log that was thrown away.
+\item \emph{Supervisor lane.} Escalate moves an item to a supervisor tab in the queues. The console never dispatches a crew.
+\item \emph{Trust panel.} It shows approval times with fast approvals flagged, the audit sample and the override count. Its track record derives from simulated labels standing in for field confirmations, so it appears only with the evaluation toggle.
+\item \emph{Label-free operator path.} A test checks that no operator view opens the outcomes, labels or truth files (\texttt{tests/test\_ui\_panels.py}).
+\end{itemize}
+
+\textbf{What was validated with people.} No operator has used the console (Section~\ref{sec:explain}).

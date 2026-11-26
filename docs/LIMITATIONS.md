@@ -33,7 +33,8 @@ Read these before any number in this repository.
 12. **Confidently wrong comms verdicts can happen.** In the smoke demo
     (`results/decision_log_demo.jsonl`) a 7-meter outage is called a comms failure with
     probability 0.996. A delayed reading from another meter with unusually high consumption
-    inflated the residual. The outage hypothesis's spread (0.13 kWh) is too narrow for such
+    inflated the residual; that meter fell silent at the same moment, so the log scores it with the
+    outage as one silent group. The outage hypothesis's spread (0.13 kWh) is too narrow for such
     heavy-tailed surprises. Under the current escalation table (rule R3) the system would handle
     this alone. On the held-out grid, missed outages were 0.9% (CI 0–2.8%). They are rare, but
     the confidence attached to them is not trustworthy. Upgrade paths, not done: wait for delayed

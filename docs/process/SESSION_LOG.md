@@ -271,3 +271,27 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 **Next actions (after the restamp):** compare it, merge T04, update the ledger's commit column; start the
 queue runner (full checks T09, T10, T11), then merge them; add BIZ-07 and update the deck, the narration
 and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate review.
+- **Strategy-PDF check.** A read-only agent compared the team lead's audit (19 Nov) and roadmap (21 Nov)
+  with the plan. The team lead adopted only "cheap evidence and polish":
+  - T05: pooled safety bounds (protocol 14 addendum B).
+  - T13 (new): READ_ME_FIRST, the docs index, EXTENDED_REPORT consistency, the integration contract.
+  - T11: the fallback kit and pitch hygiene.
+  - T02, after the restamp: probabilities shown as '>0.999'.
+
+  Not adopted: the status-quo baseline, the red-team realism family, French cards and the three-node
+  demo. The orchestrator fixed the EXTENDED_REPORT sentence "false-outage rate 0.00 on every grid"
+  (`a607a1b`).
+- **09:20: verifications alongside the restamp.** Free: 11.5 GB of disk, 16.5 GB of RAM; commit charge
+  21.9 of 38.4 GB, mostly other applications; Python 0.5 GB. One queued verification at a time may now
+  run next to the detached restamp, under the floors written into CLAUDE.md. This saves about eight hours
+  of waiting for merges.
+- **Merged:**
+  - T05 follow-up (`69d82d2`, ledger P14-15 and P14-16): missed outages 2 of 391 and false outages 0 of
+    577 over the four unseen grids.
+  - T09, the report (`6dd923a`).
+- **Stop-hook incident (09:40).** `test_every_operator_view_is_label_free...[Network]` failed once in the
+  stop hook while a queued verification ran pytest elsewhere; it passed in every rerun (21 of 21). Cause:
+  all pytest sessions shared `pytest-of-<user>`, which keeps the newest three run folders, so one session's
+  cleanup could remove another's `tmp_path`. Fix `c83325b`: every pytest run in V1, V3, V6 and the hook
+  gets its own `--basetemp`, and the hook shows the failing assertion. The leak test itself is
+  deterministic.
