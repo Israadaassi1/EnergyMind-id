@@ -84,6 +84,10 @@ round; trivial fixes the orchestrator makes itself. Ledger-only follow-ups need 
 goes to `docs/process/verification_log.jsonl`, batched per merge.
 **Compute:** one heavy job at a time (simulation, full pytest, full run_all), `SHAHID_WORKERS=2`, queued back
 to back by the orchestrator; at most three agents at once (usage limit); drive C: has little headroom.
+Exception (26 Nov): one queued verification may run alongside a detached multi-hour run (the restamp) when
+at least 8 GB of disk and 10 GB of commit headroom are free, with a watcher below 3 GB; stop the
+verification, never the long run. Start any job over about an hour detached (WMI `Win32_Process.Create`):
+background tasks die when the session ends.
 
 ## Plugin: oh-my-claudecode (pinned v5.8.7, reviewed)
 Installed from a reviewed local clone (tag v5.8.7, local patch commit `7a6d31f` on branch

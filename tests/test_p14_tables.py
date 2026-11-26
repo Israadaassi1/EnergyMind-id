@@ -131,3 +131,17 @@ def test_detector_side_never_names_labels_and_outputs_are_labelled():
     plt.close(fig)
     assert p14.A3_LABEL.startswith("rough ablation") and "bias unknown" in p14.A3_LABEL and "A3_LABEL" in full
     assert p14.LABEL == "SIMULATED"
+
+
+def test_pooled_safety_counts_match_per_grid_and_bootstrap_is_deterministic():
+    a, b = p14.pooled_safety(), p14.pooled_safety()
+    assert a == b and a["label"] == "SIMULATED"
+    for q, nk in (("missed_outage", "n_outage"), ("false_outage", "n_comms")):
+        assert a["pooled"][q]["k"] == sum(g[q]["k"] for g in a["per_grid"].values())
+        assert a["pooled"][q]["n"] == sum(g[q]["n"] for g in a["per_grid"].values())
+        lo, hi = a["pooled"][q]["ci95_exact"]
+        assert 0 <= lo <= a["pooled"][q]["rate"] <= hi <= 1
+    rt = p14.results_table()["rows"]
+    assert a["per_grid"]["urban6"]["missed_outage"]["k"] == rt["urban6"]["pooled"]["missed_outage_rate"]["k"]
+    assert set(a["per_grid"]) == {"urban6", "rural3", "rural2", "semiurb4"}
+    assert a["cluster_bootstrap"]["B"] == 2000

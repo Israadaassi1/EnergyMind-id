@@ -60,3 +60,18 @@ def test_workload_uses_the_confirmatory_rates():
     assert w["human_items_per_transformer_year"] == rate * cfg["design"]["days_per_year"]["value"]
     b = w["by_review_minutes"]["5"]
     assert b["district_cost"]["tnd"] == round(b["hours_per_district_year"] * cfg["unit_costs"]["operator_hourly_cost"]["value"], 2)
+
+
+def test_v1_2_costs_use_the_policy_rates_and_v1_matches_the_confirmatory_row():
+    cfg = yaml.safe_load(open(bm.CFG_PATH, encoding="utf8"))
+    gate = {k: json.load(open("results/p2/confirm.json"))[k]["gate"] for k in bm.GRIDS}
+    w12 = bm.workload_v1_2(cfg)
+    fam = json.load(open(bm.P11, encoding="utf8"))["families"]
+    for grid in bm.GRIDS:
+        assert w12[f"{grid}/ff_1pct/v1_2"]["human_items_per_transformer_day"] == \
+            fam[f"conf_{grid}_ff/table"]["load"]["v1_2"]["human_items"]["per_day"]
+        # P11-11: the policy tables reproduce P2C-04, so version 1 costs the same from either source
+        assert abs(w12[f"{grid}/ff_1pct/v1"]["human_items_per_transformer_day"]
+                   - gate[grid]["ff_1pct"]["v1"]["human_items_per_transformer_day"]) < 1e-9
+        assert w12[f"{grid}/ff_1pct/v1_2"]["by_review_minutes"]["5"]["district_cost_three_rates"]["mid"] < \
+            w12[f"{grid}/ff_1pct/v1"]["by_review_minutes"]["5"]["district_cost_three_rates"]["mid"]

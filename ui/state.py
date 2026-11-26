@@ -18,8 +18,12 @@ DEMO = ROOT / "results" / "demo"
 K, L_MAX, INTERVALS = 2, 4, 96
 AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic comms closures sent to audit
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
-LANES = ("AUDIT", "SUPERVISOR")  # beside the three queues, never merged into them
-REQUIRED = ("configs/demo_scenarios.yaml", "configs/escalation.yaml", "results/detector_params.json", "results/cp10.json")
+LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR")  # beside the three queues, never merged into them
+POLICY_PROFILE = "v1_2m"
+POLICY_LABEL = "policy v1.2m: defined after stage B, development-only; first independent check: scenario-1 variants"
+QKEY = {"outage": "OUTAGE", "uncertain": "UNCERTAIN", "comms": "COMMS_FAILURE", "integrity": "UNCERTAIN",
+        "provisional": "PROVISIONAL"}  # policy queue name -> console lane
+REQUIRED = ("configs/policy_v1_2.yaml","configs/demo_scenarios.yaml", "configs/escalation.yaml", "results/detector_params.json", "results/cp10.json")
 
 
 def missing_files():
@@ -58,8 +62,26 @@ def load(name):
         g["hash"] = log[i] if i < len(log) and log[i] else f"unlogged-{name}-{i}"
         g["onset_i"] = int((pd.Timestamp(g["onset"]) - day0) / pd.Timedelta(minutes=15))
         g["decided_i"] = g["onset_i"] + K + g["decided_lead"]
+        g["v1_escalation"], g["policy_rec"], g["route"] = _routed(g)
+        g["escalation"] = g["route"]  # the initial route: a superset of the version 1 fields
     scn["day0"] = day0
     return scn
+
+
+@functools.lru_cache(1)
+def policy_cfg():
+    from shahid import policy
+    return policy.load_config(ROOT / "configs" / "policy_v1_2.yaml", POLICY_PROFILE)
+
+
+def _routed(g):
+    """Initial route under the console profile (shahid.policy). The record is the stored verdict record plus the
+    unrounded evidence of the decided lead; nothing here reads a label."""
+    from shahid import policy
+    ev = g["leads"][g["decided_lead"]]
+    rec = {**g["record"], "evidence_raw": {k: ev[k] for k in ("R", "M", "sd_O", "sd_C")}}
+    table = policy.load_table(ROOT / "configs" / "escalation.yaml")
+    return g["escalation"], rec, policy.route(rec, table, policy_cfg())
 
 
 def thresholds():
@@ -110,14 +132,62 @@ def audit_key(g):
 
 def in_audit_sample(g, share=AUDIT_SHARE):
     """Deterministic sample of automatically handled comms verdicts (by stable record fields)."""
-    return (g["verdict"] == "COMMS_FAILURE" and g["escalation"]["handled_by"] == "AUTOMATED"
+    return (g["verdict"] == "COMMS_FAILURE" and g["route"]["handled_by"] == "AUTOMATED"
             and audit_key(g) < share * 100)
 
 
-def recheck_pending(g, c, escalation):
-    rule = next((r for r in escalation["rules"] if r["id"] == g["escalation"]["rule"]), {})
-    n = rule.get("recheck_after_intervals")
-    return bool(n) and c < g["decided_i"] + n
+def _readings(scn, g):
+    """Readings of the group's meters in the re-check window, as delivered in the replay (arrival >= 0). The
+    replay stores arrivals, not energy: energy is NaN, so no delivered reading counts as evidence of power or of
+    no power. The console decides on arrival only; the watch of an OUTAGE verdict (it needs energy to close)
+    therefore always ends with a person (fail closed)."""
+    W = policy_cfg()["recheck"]["after_intervals"]
+    ids, rows = scn["meter_id"], []
+    for m in g["meters"]:
+        j = ids.index(m)
+        for t in range(g["onset_i"], min(g["onset_i"] + W, INTERVALS)):
+            a = scn["arrival"][t][j]
+            if a >= 0:
+                rows.append({"meter_id": m, "interval_start": time_of(scn, t), "energy_kwh": float("nan"),
+                             "arrival_ts": time_of(scn, a)})
+    return pd.DataFrame(rows, columns=["meter_id", "interval_start", "energy_kwh", "arrival_ts"])
+
+
+def case(scn, g, c):
+    """State of a decided group at replay time c: 'final', 'pending' (provisional, re-check open), 'closed' (the
+    re-check closed it) or 'escalated' (the re-check sent it to a person), with its lane. Driven by
+    shahid.policy.recheck on the readings delivered by c; the clock runs from the silence onset."""
+    from shahid import policy
+    route = g["route"]
+    if route["recheck"] is None:
+        return {"state": "final", "lane": QKEY[route["queue"]], "entered_i": g["decided_i"], "result": None}
+    memo = scn.setdefault("_cases", {})
+    if (g["index"], c) not in memo:
+        now, rc = time_of(scn, c), route["recheck"]
+        b = policy.backlog(_readings(scn, g), rc["meters"], rc["onset"], now, policy_cfg())
+        r = policy.recheck(route, b, now, policy_cfg())
+        out = {"state": r["state"], "result": r, "lane": None, "entered_i": g["decided_i"]}
+        if r["state"] == "pending":
+            out["lane"] = "PROVISIONAL"  # automatic or watched: not human work until the re-check says so
+        elif r["state"] == "escalated":
+            out["lane"] = QKEY[r["queue"]]
+            out["entered_i"] = int(round((pd.Timestamp(r["at"]) - scn["day0"]) / pd.Timedelta(minutes=15)))
+        memo[(g["index"], c)] = out
+    return memo[(g["index"], c)]
+
+
+def policy_notes(g, cs, c):
+    """Template sentences (shahid.explain, invariant I6) for the item detail: the guard, the watch, the
+    provisional re-check with its due time, and the re-check outcome. Numbers come from the record and route."""
+    from shahid import explain
+    route, notes = g["route"], [t for t in (explain.explain_route(g["policy_rec"], g["route"]),) if t]
+    rc = route["recheck"]
+    if rc and cs["state"] == "pending":
+        due_i = g["onset_i"] + round((pd.Timestamp(rc["due_at"]) - pd.Timestamp(g["onset"])) / pd.Timedelta(minutes=15))
+        notes.append(f"Re-check due at {rc['due_at']}, {due_i - c} interval(s) from now; until then this is not human work.")
+    if cs["state"] in ("closed", "escalated"):
+        notes.append(explain.explain_recheck(g["policy_rec"], cs["result"]))
+    return notes
 
 
 def queues(scn, c, oplog_entries):
@@ -133,9 +203,11 @@ def queues(scn, c, oplog_entries):
             continue
         if g["hash"] in done:
             continue
-        q[g["verdict"]].append(g)
+        cs = case(scn, g, c)
         if in_audit_sample(g):
             q["AUDIT"].append(g)
+        if cs["state"] != "closed":  # a re-check that closed the item takes it out of every queue
+            q[cs["lane"]].append(g)
     return q
 
 
@@ -186,7 +258,7 @@ def kpis(scn, c, log):
     return {"queue": {key: len(q[key]) for key in QUEUE_ORDER}, "queue_before": {key: len(q0[key]) for key in QUEUE_ORDER},
             "decided": len(dec), "abstained": k, "share_series": share,
             "forming": sum(status(g, c) == "forming" for g in scn["groups"]),
-            "recheck": sum(recheck_pending(g, c, escalation()) for g in q["COMMS_FAILURE"]),
+            "recheck": len(q["PROVISIONAL"]),
             "latency_median": quart(0.5), "latency_q1": quart(0.25), "latency_q3": quart(0.75),
             "latency_series": [g["decided_lead"] + K for g in dec],
             "n_meters": scn["n_meters"], "reporting": s["n_reporting"], "reporting_before": s0["n_reporting"],

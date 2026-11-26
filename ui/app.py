@@ -110,6 +110,7 @@ with st.sidebar:
                         label_visibility="collapsed")
     sp = state.spec(name)
     st.caption(sp["description"])
+    st.caption(state.POLICY_LABEL)
     st.html('<ul class="shows">' + "".join(f"<li>{s}</li>" for s in sp["shows"]) + "</ul>")
     st.html('<div class="micro">Replay</div>')
     st.select_slider("Replay time", list(range(state.INTERVALS)), value=sp["default_cursor"], format_func=fmt_hm,

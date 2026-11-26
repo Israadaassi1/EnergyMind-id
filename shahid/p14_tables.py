@@ -700,14 +700,72 @@ def figures(rt, cal, lat):
     plt.close(fig)
 
 
+POOLED_GRIDS = ["urban6", "rural3", "rural2", "semiurb4"]
+POOLED_B = 2000
+
+
+def _safety_counts(t):
+    o, c = t[t.cause == "OUTAGE"], t[t.cause == "COMMS_FAILURE"]
+    return (int(o.verdict.isin(["COMMS_FAILURE", "MISSED"]).sum()), len(o),
+            int((c.verdict == "OUTAGE").sum()), len(c))
+
+
+def pooled_safety():
+    """Addendum B: pooled missed and false outages over urban6, rural3 (501, 502), rural2, semiurb4; exact
+    Clopper-Pearson plus a cluster bootstrap over (grid, seed, calendar week). Seed 503 is separate."""
+    parts = []
+    for g in POOLED_GRIDS:
+        e = pd.read_parquet(OUT / f"run_{g}_episodes.parquet")
+        e = e[(e.method == "bayes") & (e.week == TEST)].copy()
+        e["grid"] = g
+        parts.append(e)
+    t = pd.concat(parts, ignore_index=True)
+    t["cal_week"] = ((pd.to_datetime(t.start) - pd.Timestamp("2016-01-01")) // pd.Timedelta(days=7)).astype(int)
+    t["cluster"] = t.grid + "/" + t.seed.astype(str) + "/" + t.cal_week.astype(str)
+
+    def block(x):
+        km, nm, kf, nf = _safety_counts(x)
+        return {"missed_outage": {"k": km, "n": nm, "rate": km / nm, "ci95_exact": clopper(km, nm)},
+                "false_outage": {"k": kf, "n": nf, "rate": kf / nf, "ci95_exact": clopper(kf, nf)}}
+
+    out = {"label": LABEL, "protocol": PROTOCOL + " Addendum B",
+           "definitions": "missed = OUTAGE episode with verdict COMMS_FAILURE or MISSED; false outage = COMMS_FAILURE "
+                          "episode with verdict OUTAGE (as ledger P14-03); frozen v1, method bayes, test weeks",
+           "note": "descriptive and post hoc; simulated event mix, not a field guarantee; rural2 and semiurb4 are spent",
+           "pooled": block(t), "per_grid": {g: block(t[t.grid == g]) for g in POOLED_GRIDS}}
+    keys = sorted(t.cluster.unique())
+    cnt = {k: np.array(_safety_counts(t[t.cluster == k])) for k in keys}
+    arr = np.array([cnt[k] for k in keys])
+    rng = np.random.default_rng(BOOT_SEED)
+    mm, ff = [], []
+    for _ in range(POOLED_B):
+        s = arr[rng.integers(0, len(keys), len(keys))].sum(0)
+        mm.append(s[0] / s[1] if s[1] else np.nan)
+        ff.append(s[2] / s[3] if s[3] else np.nan)
+    out["cluster_bootstrap"] = {
+        "clusters": len(keys), "cluster_definition": "(grid, seed, calendar week of the episode start)",
+        "B": POOLED_B, "seed": BOOT_SEED,
+        "missed_outage_ci95": [float(np.nanquantile(mm, 0.025)), float(np.nanquantile(mm, 0.975))],
+        "false_outage_ci95": [float(np.nanquantile(ff, 0.025)), float(np.nanquantile(ff, 0.975))],
+        "share_resamples_with_zero_events": {"missed": float(np.mean(np.array(mm) == 0)),
+                                             "false": float(np.mean(np.array(ff) == 0))}}
+    f3 = OUT / "run_rural3_s503_episodes.parquet"
+    if f3.exists():
+        e3 = pd.read_parquet(f3)
+        out["rural3_seed_503_separate_not_pooled"] = block(e3[(e3.method == "bayes") & (e3.week == TEST)])
+    return out
+
+
+
 def assemble():
     OUT.mkdir(parents=True, exist_ok=True)
     rt, cal, ab, lat = results_table(), calibration(), ablation(), latency_out()
     cmd = "python -m shahid.p14_tables"
     for name, body in [("results_table", rt), ("calibration", cal), ("ablation", ab), ("latency", lat)]:
         write_json(OUT / f"{name}.json", {"stamp": stamp_all(cmd), **body})
+    write_json(OUT / "pooled_safety.json", {"stamp": stamp_all(cmd), **pooled_safety()})
     figures(rt, cal, lat)
-    print("wrote results/p14/{results_table,ablation,calibration,latency}.json and docs/figures/p14_*.png")
+    print("wrote results/p14/{results_table,ablation,calibration,latency,pooled_safety}.json and docs/figures/p14_*.png")
     return 0
 
 
