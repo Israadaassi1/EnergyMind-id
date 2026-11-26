@@ -1,0 +1,66 @@
+# Judges' Q&A: the 20 hardest questions (SIMULATED)
+
+Every answer is at most 65 words and cites a claims-ledger row (`docs/CLAIMS_LEDGER.md`) or a file. Everything
+is SIMULATED on SimBench networks. We have no utility or STEG data, and nothing here has been validated with
+operators or STEG. Policy names: v1 is the frozen Phase 1 method and table; CP11 v1.1 is a study-code gate;
+v1.2 and v1_2m are the Phase 2 routing policy.
+
+**Q1. Where is the Tunisian data?**
+**A:** There is none for this problem, and we say so. Every result is simulated on public SimBench networks with a power flow. We sent STEG our questions and have no answers yet. Nothing is claimed about Tunisian loads. The first thing a pilot would do is replay real history through the frozen method. See docs/LIMITATIONS.md items 1 and 4.
+
+**Q2. Why not deep learning?**
+**A:** We tried it, after freezing the method. Under the same limits, trained classifiers missed 0.089 to 0.250 of validation outages; the frozen test missed 0.036 (CLF-02). On held-out urban weeks, boosted trees missed 0.064 to 0.073 and neural nets 0.165 to 0.229, against 0.009 for the frozen test (CLF-03, CLF-05, CLF-06). Simpler was safer here.
+
+**Q3. Do STEG substations even have a transformer meter?**
+**A:** Unknown. No public source says so (docs/phase2/03_TUNISIA_CONTEXT.md). Without that meter, every energy-balance method answers UNSUPPORTED for 0.997 of episodes (TN-H2), so SHAHID says "unsupported" instead of guessing. A delayed transformer series gives the same verdicts, only slower (TN-H1). This is our first question to STEG.
+
+**Q4. What is the harm of a false outage verdict?**
+**A:** A crew drives out for nothing: 34.96 to 105.1 TND per visit, an estimate (BIZ-03). On the stored fault-free years, v1 raised 14.959 false outage verdicts per transformer-year on rural2; a gate cut that to 0.4986 (P2C-04). Under v1_2m the policy-level false outage rate on feeder events was 0.0114 (P11-18).
+
+**Q5. What is the harm of a missed outage?**
+**A:** Customers wait in the dark, and nobody knows. That is why we count missed outages separately and treat them as the dangerous error. v1's automatic rule closed real outages in 0.9% to 1.8% of cases, and 24.1% with heavy unmetered load (CP10-T0). Under v1.2 the count of real outages closed automatically was 0 on every family tested (P11-01, P11-19).
+
+**Q6. Why an 8-hour re-check, and what is its cost?**
+**A:** It is a design choice, not an optimum. The share of genuine communication failures sent to a person at 1, 2, 4 and 8 hours is 0.729, 0.523, 0.074 and 0.000 (CP12-T2b). A misrouted outage waits a median 8.0 hours (P11-04). Our simulated failures last 1 to 4 hours; real durations only a utility can supply.
+
+**Q7. What is the small-group blind spot?**
+**A:** Groups of one or two meters carry too little energy to decide. v1_2m watches them for an hour, then a person sees them. Small outages reach a person after a median 2.5 hours on the scenario-1 variants, and within 2 hours in only 0.14, 0.2667 and 0.1087 of cases (P11-23). Single-meter coverage was 0.224 (CP10-T4).
+
+**Q8. Promise 1 said 1.93 items per transformer-day. Why not met?**
+**A:** Because meeting it means letting real outages close with no person. v1.2 gives 4.3033 on rural2 and 1.7951 on semiurb4; v1 gave 9.7992 and 4.0273 (P11-09). On variants only CP11 v1.1 is below 1.93, and it closes real outages (P11-21). We chose the safe side. Longer watches never reached 1.93 (P11-17).
+
+**Q9. Why does this matter for Tunisia?**
+**A:** STEG is rolling out smart meters, and press describes remote fault detection as a purpose (docs/phase2/03_TUNISIA_CONTEXT.md; secondary sources). Silent meters will be common, and crews are costly. But the method needs a transformer meter and quarter-hour readings: with daily batches, coverage falls to 0.332 (TN-H3). We do not claim fit until STEG answers.
+
+**Q10. Does it scale?**
+**A:** Compute is not the limit. The frozen detector scored one simulated transformer-year in 13.32 seconds on one laptop (BUS-04), and a log entry is 1875 bytes (BUS-05). Human review is the limit: 121.7 hours per day for 149 substations under the Phase 1 table, 51.5 with the gate (BUS-02). Other network sizes are untested (docs/LIMITATIONS.md item 18).
+
+**Q11. What would it cost?**
+**A:** Estimates only, none is a STEG price. Hosting is 155.04 to 966.0 TND a year (BIZ-04). Integration is 1596.0 to 8145.0 TND (BIZ-05). Operator review at the legal minimum wage is 120486.23 TND per district-year under v1 and 51046.66 with the gate, at 5 minutes per item (BUS-06). The transformer meter price is unknown.
+
+**Q12. Your repository history was lost. Why trust the numbers?**
+**A:** We say it openly: the original Phase 1 history is lost and rebuilt (docs/process/LOST_HISTORY.md), so Phase 1 protocol order cannot be proven from git. What we can show: a fresh clone reproduced 177 of 178 result files (CP11-REPRO2), and Phase 2 protocols are checked against git order. The check of commits is limited to a frozen baseline.
+
+**Q13. Where is the AI?**
+**A:** In the decision to decide or abstain. It is a fitted likelihood-ratio test on the energy balance, with a Student-t spread fitted on fault-free days and a band of 0.03 at each end (C5-05). There is no trained classifier and no language model in the product. Explanations are templates filled from the verdict record (docs/LIMITATIONS.md item 21).
+
+**Q14. Why is abstention a feature?**
+**A:** Because a wrong confident answer costs more than a person's glance. On held-out urban weeks the test decided 0.723 of events with 0.995 accuracy and 0.000 false outages (CLF-03). A naive rule decided more but had a false outage rate of 0.065 (C7-04). The undecided cases go to a person with the evidence attached.
+
+**Q15. What if a shared parameter is poisoned?**
+**A:** We tested six simulated peers. Under the narrowing attack, the mean and trimmed mean break at 2 bad sites and the median at 3; other attacks never broke any rule up to 3 (P13-02). Our hypothesis that trimming survives two attackers was not supported (P13-01). At half the peers, every rule breaks, and we claim nothing there (P13-04).
+
+**Q16. Who is accountable when it is wrong?**
+**A:** A person. The system never dispatches a crew and never disconnects a customer; integrity cases go to a human only (docs/ACTION_CATALOGUE.md, configs/escalation.yaml). Each decision and each operator action enters a hash-chained log, so the record shows what it saw and why. The chain verifies in the demo (C9-01). No operator has used the console.
+
+**Q17. Is the probability calibrated?**
+**A:** Only at the extremes. Over all silent groups the expected calibration error is 0.494, and the hypothesis that it is calibrated was not supported (P2D-09). On labelled episodes it is 0.043 (P2D-09). Per grid it is 0.030 to 0.065 (P14-06). So we show the probability as evidence strength, not as a validated accuracy.
+
+**Q18. Tunisia has high losses and theft. Does it survive?**
+**A:** Partly. Constant unmetered energy of 2 to 10 kW changes nothing. Unmetered energy that follows the load shape does: missed outages 0.122 at 5 kW and 0.241 at 10 kW (C6-05). The frozen method fails to transfer in every such family (TN-H4). Whether real losses look like this is unknown.
+
+**Q19. You wrote the simulator and the detector. Is it overfitted?**
+**A:** It may be; we flag it as limitation 2 (docs/LIMITATIONS.md). Held-out and never-used networks reduce the risk. Frozen v1 run once on two never-used grids gave false outage 0.0 and missed 0.0093 and 0.0 (P2C-01). Real data could still break it. We make no claim beyond simulation.
+
+**Q20. Your own demo shows a confident wrong verdict. Why show it?**
+**A:** Because hiding it would be worse. In the feeder_outage replay a 38-meter outage was called a communication failure at 0.9992 (EXP-01). We built the guard for that case: it sends such evidence to a person. On the variants, v1_2m cut the feeder-event false outage rate to 0.0057 and 0.0086 (P11-03, P11-20).
