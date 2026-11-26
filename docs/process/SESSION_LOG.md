@@ -257,3 +257,17 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
   - The 153 deleted files in the worktree are the restamp's own first step; git restores them.
 - **Rule.** Any job over about an hour is started detached like this, and watched through its log.
 - T10 (video part 2a) and T11 (pitch kit) resumed on light work only.
+- **Done on branches (fast checks pass; full checks queued for after the restamp):**
+  - T09 report, all sections: `bcb0df5`, including the orchestrator's Fig. 4 fix (branch order of
+    `policy.route`).
+  - T10 video part 2a: numbers filled, scenes 3, 5 and 7b reworked, storyboard under the checks, console
+    beats, a 3-minute cut; not rendered.
+  - T11 pitch kit: `c45ebd1`; 10 slides, 669-word speaker script, 20 Q&A answers.
+- **Gap found by T10 and T11:** there is no ledger row for v1.2's operator review cost in dinars. Add one
+  (a `business_model` field at the v1.2 rates, row BIZ-07) after the restamp merges; the restamp
+  regenerates `business.json`.
+- A read-only check of the team lead's two strategy PDFs (19 and 21 Nov) against the plan is running.
+
+**Next actions (after the restamp):** compare it, merge T04, update the ledger's commit column; start the
+queue runner (full checks T09, T10, T11), then merge them; add BIZ-07 and update the deck, the narration
+and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate review.
