@@ -1,0 +1,21 @@
+id: T13
+title: "JUDGE-PATH: READ_ME_FIRST, docs index, EXTENDED_REPORT consistency, integration contract (schemas, file outbox)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_schemas.py
+  - >-
+    $PY -c "import re; s=open('READ_ME_FIRST.md',encoding='utf8').read(); n=len(re.findall(r'\S+', s));
+    assert 300 <= n <= 950, n"
+  - test -s docs/INTEGRATION.md && test -s docs/process/ledger_pending/T13.md
+  - $PY -m shahid.check_numbers
+allowed_paths:
+  - READ_ME_FIRST.md
+  - README.md
+  - docs/README.md
+  - docs/EXTENDED_REPORT.md
+  - docs/INTEGRATION.md
+  - schemas/*
+  - shahid/outbox.py
+  - tests/test_schemas.py
+  - docs/process/ledger_pending/T13.md
