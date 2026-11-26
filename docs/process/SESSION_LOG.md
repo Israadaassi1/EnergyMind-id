@@ -281,3 +281,7 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   Not adopted: the status-quo baseline, the red-team realism family, French cards and the three-node
   demo. The orchestrator fixed the EXTENDED_REPORT sentence "false-outage rate 0.00 on every grid"
   (`a607a1b`).
+- **09:20: verifications alongside the restamp.** Free: 11.5 GB of disk, 16.5 GB of RAM; commit charge
+  21.9 of 38.4 GB, mostly other applications; Python 0.5 GB. One queued verification at a time may now
+  run next to the detached restamp, under the floors written into CLAUDE.md. This saves about eight hours
+  of waiting for merges.
