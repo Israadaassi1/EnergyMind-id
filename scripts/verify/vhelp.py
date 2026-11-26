@@ -200,6 +200,23 @@ def stamp_date(data):
     return str(d["stamp"]["date"]), None
 
 
+def log_commit(rev, path):
+    """The commit a hash-chained decision log cites: record.detector_version = '<method>@<commit>' on its
+    first entry (the log's per-record stamp). For '<log>.anchor' the log next to it is read."""
+    log = path[: -len(".anchor")] if path.endswith(".jsonl.anchor") else path
+    if not log.endswith(".jsonl"):
+        return None
+    data = show(rev, log)
+    if not data:
+        return None
+    try:
+        first = json.loads(data.decode("utf8").splitlines()[0])
+    except (ValueError, IndexError, UnicodeDecodeError):
+        return None
+    v = str((first.get("record") or {}).get("detector_version", "")) if isinstance(first, dict) else ""
+    return v.rsplit("@", 1)[-1] if "@" in v else None
+
+
 def cmd_v3(argv):
     task = task_arg(argv)
     b = base()
@@ -239,7 +256,15 @@ def cmd_v3(argv):
             d = Path(p).parent
             chain = {d.as_posix(), *(x.as_posix() for x in d.parents)}
             if not chain & stamped_dirs:
-                fails.append((p, "changed non-JSON result without a newly stamped JSON in its folder or a parent folder"))
+                c, c0 = log_commit("HEAD", p), log_commit(b, p)
+                if c and c.endswith("-dirty"):
+                    fails.append((p, f"log records cite {c}: generated from uncommitted code"))
+                elif c and c != c0 and git("cat-file", "-e", c + "^{commit}").returncode == 0:
+                    continue  # a regenerated hash-chained log, stamped per record
+                elif c and c == c0:
+                    fails.append((p, f"log changed but still cites the base version's commit {c} (hand edit?)"))
+                else:
+                    fails.append((p, "changed non-JSON result without a newly stamped JSON in its folder or a parent folder"))
     allowed = manifest(task).get("allowed_paths")
     if allowed:
         allowed = [*allowed, f"scripts/verify/tasks/{task}.yaml"]

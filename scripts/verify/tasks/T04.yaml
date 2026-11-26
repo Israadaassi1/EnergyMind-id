@@ -1,0 +1,17 @@
+id: T04
+title: "RESTAMP: regenerate every regenerable result at a Phase 2 commit; compare with the pre-restamp values"
+kind: none
+results: []
+# Step 1 builds the plan and the comparison; step 2 (the run) is the orchestrator's, overnight.
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_restamp.py
+  - $PY -m shahid.restamp plan > /dev/null
+  - test -s docs/process/ledger_pending/T04.md
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json proposal SHAHID_Phase1_Proposal.pdf
+allowed_paths:
+  - shahid/restamp.py
+  - tests/test_restamp.py
+  - docs/REPRODUCE.md
+  - docs/process/LOST_HISTORY.md
+  - docs/process/ledger_pending/T04.md
+  - results/*

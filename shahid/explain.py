@@ -7,8 +7,11 @@ Every number in an explanation is copied from the verdict record (tests/test_exp
 this). The decision log is append-only JSON lines; each entry carries the SHA-256 of the previous
 entry, so any edit or deletion breaks the chain (`verify_log`).
 """
+import contextlib
 import hashlib
 import json
+import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -78,6 +81,59 @@ def explain(rec):
     return " ".join(lines)
 
 
+def explain_route(rec, route):
+    """Policy v1.2 (protocol 11): template sentences for the new routes. Every number comes from `rec` or
+    `route`; no generated text. Returns "" for an unchanged version 1 route."""
+    e = rec.get("evidence") or {}
+    rid = route.get("rule")
+    lines = []
+    if rid == "G1-fits-neither":
+        lines.append(f"The transformer balance fits neither cause: {e.get('visible_kwh')} kWh is unexplained, "
+                     f"while an outage predicts about zero (spread {e.get('sd_if_outage_kwh')} kWh) and a "
+                     f"communication failure about {e.get('expected_kwh')} kWh (spread "
+                     f"{e.get('sd_if_comms_kwh')} kWh). Sent to an operator at once as a possible outage; it is "
+                     f"not closed as a communication failure.")
+    elif route.get("fits_neither"):
+        lines.append("The balance also fits neither cause well.")
+    if rid in ("W-watch", "W-outage-watch"):
+        lines.append(f"Only {e.get('n_meters')} meters went silent, too few to decide from the balance. The "
+                     f"system waits until {route['recheck']['due_at']} for their late readings.")
+        if rid == "W-outage-watch":
+            lines.append("The case is closed only if every meter delivers a reading that shows energy; "
+                         "otherwise an operator is alerted as a possible outage.")
+    if rid == "A1-integrity":
+        lines.append("An integrity violation was flagged: a person investigates; the system takes no action.")
+    if rid == "A2-incomplete" or route.get("reason") == "unknown cause":
+        lines.append(f"Sent to operator review: {route.get('reason')}.")
+    if route.get("recheck") and route["recheck"]["kind"] == "backlog":
+        lines.append(f"Provisional: re-checked against the stored readings by {route['recheck']['due_at']}.")
+    return " ".join(lines)
+
+
+def explain_recheck(rec, result):
+    """Template sentence for a re-check outcome of policy v1.2 (numbers from `result`)."""
+    o, at, k, n = result.get("outcome"), result.get("at"), result.get("delivered"), result.get("n")
+    text = {
+        "watch_resolved_comms": f"Closed at {at}: {k} of {n} meters delivered their reading for the silent "
+                                f"interval, so they had power.",
+        "comms_confirmed": f"Communication failure confirmed at {at}: {k} of {n} silent meters delivered their "
+                           f"stored readings.",
+        "watch_outage_closed": f"Outage verdict withdrawn at {at}: all {n} meters delivered a reading that shows "
+                               f"energy.",
+        "watch_escalated": f"Sent to an operator at {at}: only {k} of {n} meters delivered their reading for the "
+                           f"silent interval during the watch.",
+        "watch_timeout": f"Sent to an operator at {at}: the meters were still silent ({k} of {n} delivered).",
+        "watch_closed_no_verdict": f"Closed without a verdict at {at} ({k} of {n} delivered).",
+        "watch_outage_escalated": f"Operator alerted at {at} as a possible outage: {k} of {n} meters delivered "
+                                  f"a reading, and every meter must show energy to close.",
+        "comms_unconfirmed_timeout": f"Sent to an operator at {at} as a possible outage: {k} of {n} silent meters "
+                                     f"delivered their stored readings, and more than half are needed to close.",
+        "e2_no_power": f"Sent to an operator at {at} as a possible outage: a meter's delivered readings show no "
+                       f"energy.",
+    }
+    return text.get(o, "")
+
+
 def load_escalation(path="configs/escalation.yaml"):
     return yaml.safe_load(open(path))
 
@@ -100,31 +156,174 @@ def escalate(rec, table):
     return {"rule": "default", "action": d["action"], "handled_by": d["handled_by"]}
 
 
+def _canon(entry):
+    """Canonical JSON of an entry. allow_nan=False: a NaN must fail loudly, never write invalid JSON."""
+    return json.dumps(entry, sort_keys=True, allow_nan=False)
+
+
 def _hash(entry):
-    return hashlib.sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest()
+    return hashlib.sha256(_canon(entry).encode()).hexdigest()
+
+
+@contextlib.contextmanager
+def _locked(path, timeout=30.0):
+    """Exclusive lock while appending: one byte far past the end of the log itself (msvcrt on Windows,
+    flock elsewhere), so no extra lock file is left in the results folder."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a+b") as f:
+        t0 = time.time()
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    f.seek(1 << 40)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.time() - t0 > timeout:
+                    raise TimeoutError(f"could not lock {path}")
+                time.sleep(0.01)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                import msvcrt
+                f.seek(1 << 40)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+
+
+def anchor_path(path):
+    return Path(str(path) + ".anchor")
+
+
+def read_anchor(path):
+    """The head anchor {format, log_id, count, head} stored next to the log, or None (absent or unreadable)."""
+    try:
+        a = json.loads(anchor_path(path).read_text(encoding="utf8"))
+        return a if isinstance(a, dict) and {"count", "head", "log_id"} <= set(a) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _write_anchor(path, log_id, count, head):
+    p = anchor_path(path)
+    tmp = Path(str(p) + ".tmp")
+    tmp.write_text(json.dumps({"format": 2, "log_id": log_id, "count": count, "head": head}, sort_keys=True),
+                   encoding="utf8")
+    os.replace(tmp, p)
+
+
+def append_entry(path, fields, log_id=None, anchor=True, fresh_ok=True):
+    """Append one hash-chained entry (format 2: seq, log_id, prev, hash) under a file lock and refresh the
+    head anchor. Returns the entry. Refuses to extend a log that is already broken.
+    log_id applies to a new log only. fresh_ok=False also refuses to start a new log while an anchor records earlier entries (deleted log)."""
+    path = Path(path)
+    with _locked(path):
+        lines = path.read_text(encoding="utf8").split("\n") if path.exists() else []
+        lines = [x for x in lines if x != ""]
+        if lines:
+            ok, reason, line = _verify(path, check_anchor=False)
+            if not ok:
+                raise ValueError(f"log is broken, not appending: {reason} (line {line})")
+            last = json.loads(lines[-1])
+            prev, seq = last["hash"], len(lines)
+            log_id = last.get("log_id") or "legacy-" + json.loads(lines[0])["hash"][:12]
+        else:
+            a = read_anchor(path)
+            if a and a["count"] > 0 and not fresh_ok:
+                raise ValueError(f"log is missing but its anchor records {a['count']} entries")
+            prev, seq = GENESIS, 0
+            log_id = log_id or hashlib.sha256(_canon(fields).encode()).hexdigest()[:16]
+        entry = {**fields, "seq": seq, "log_id": log_id, "prev": prev}
+        entry["hash"] = _hash(entry)
+        with open(path, "a", encoding="utf8", newline="\n") as f:  # append-only
+            f.write(_canon(entry) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        if anchor:
+            _write_anchor(path, log_id, seq + 1, entry["hash"])
+    return entry
 
 
 def append_log(path, rec, explanation, escalation):
+    """Append one decision-log entry; returns its hash."""
+    return append_entry(path, {"record": rec, "explanation": explanation, "escalation": escalation})["hash"]
+
+
+def _verify(path, check_anchor=True):
     path = Path(path)
-    prev = GENESIS
-    if path.exists() and path.stat().st_size:
-        prev = json.loads(path.read_text(encoding="utf8").splitlines()[-1])["hash"]
-    entry = {"record": rec, "explanation": explanation, "escalation": escalation, "prev": prev}
-    entry["hash"] = _hash(entry)
-    with open(path, "a", encoding="utf8") as f:  # append-only
-        f.write(json.dumps(entry, sort_keys=True) + "\n")
-    return entry["hash"]
+    a = read_anchor(path) if check_anchor else None
+    if not path.exists():
+        if check_anchor and anchor_path(path).exists():
+            if a and a["count"] > 0:
+                return False, f"log is missing; its anchor records {a['count']} entries (deleted)", 0
+            if not a:
+                return False, "log is missing and its anchor is unreadable", None
+        return True, "empty", None
+    lines = path.read_bytes().decode("utf8", errors="replace").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    prev, hashes, log_id, fmt2 = GENESIS, [], None, False
+    for i, line in enumerate(lines):
+        try:
+            e = json.loads(line)
+            h, p = e.pop("hash"), e["prev"]
+            assert isinstance(h, str) and isinstance(p, str)
+        except (ValueError, KeyError, AttributeError, TypeError, AssertionError):
+            return False, "malformed line (not a JSON entry with prev and hash)", i
+        if p != prev:
+            return False, "prev hash does not match: an entry was deleted, inserted or reordered", i
+        try:
+            ok_hash = _hash(e) == h
+        except (ValueError, TypeError):
+            return False, "entry cannot be serialised", i
+        if not ok_hash:
+            return False, "hash does not match: the entry was edited", i
+        if "seq" in e:
+            if e["seq"] != i:
+                return False, f"sequence number {e['seq']} where {i} was expected", i
+            if log_id is not None and e.get("log_id") != log_id:
+                return False, "log_id changed inside the log", i
+            log_id, fmt2 = e.get("log_id"), True
+        elif fmt2:
+            return False, "format-1 entry after a format-2 entry", i
+        prev = h
+        hashes.append(h)
+    if a is not None:
+        n = a["count"]
+        if len(hashes) < n:
+            return False, f"truncated: the log has {len(hashes)} entries, its anchor records {n}", len(hashes)
+        if n > 0 and hashes[n - 1] != a["head"]:
+            return False, "rewritten: the entry the anchor records as head is not in this chain", n - 1
+        if n > 0 and fmt2 and log_id != a["log_id"]:
+            return False, "rewritten: log_id differs from the anchor", 0
+        return True, "anchored: count and head match the anchor", None
+    if not lines:
+        return True, "empty", None
+    if not fmt2:
+        return True, "format 1, no anchor: proves no entry was edited in place, not that nothing was deleted", None
+    return True, "no anchor: proves no entry was edited in place, not that nothing was deleted", None
+
+
+def verify_log_ex(path):
+    """Total verifier: (ok, reason, line) on any input; never raises. Checks the head anchor when one exists."""
+    try:
+        return _verify(path)
+    except Exception as err:  # noqa: BLE001 - a verifier must report, not crash
+        return False, f"unreadable: {type(err).__name__}", None
 
 
 def verify_log(path):
-    prev = GENESIS
-    for i, line in enumerate(Path(path).read_text(encoding="utf8").splitlines()):
-        e = json.loads(line)
-        h = e.pop("hash")
-        if e["prev"] != prev or _hash(e) != h:
-            return False, i
-        prev = h
-    return True, None
+    """(True, None) or (False, line index); same contract as before, now total."""
+    ok, _, line = verify_log_ex(path)
+    return (True, None) if ok else (False, line)
 
 
 def demo(config="configs/smoke.yaml", out="results/decision_log_demo.jsonl"):

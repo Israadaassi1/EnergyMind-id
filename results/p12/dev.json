@@ -1,0 +1,6480 @@
+{
+ "status": "SIMULATED",
+ "label": "development",
+ "protocol": "docs/process/protocols/12_meter_health.md",
+ "grid": "1-LV-semiurb5--0-sw",
+ "observation_seed": 921,
+ "episode_seed": 922,
+ "world": {
+  "file": "cache/truth_0281acb86e51.npz",
+  "sha256_16": "66aa1e5062541c4a",
+  "existed_before_run": true,
+  "note": "content-addressed world cache, present before the run: copied from another worktree (protocol 12 addendum A) or built by the `worlds` subcommand"
+ },
+ "thresholds_source": "selected here on fault-free validation weeks",
+ "thresholds": {
+  "theta1": 5.152609077844411,
+  "theta2": 7.6,
+  "theta2_feasible": true
+ },
+ "weeks": 52,
+ "meters": 104,
+ "E1_false_alarms": {
+  "M1": {
+   "k": 7,
+   "n": 1352,
+   "rate": 0.005177514792899409,
+   "wilson95": [
+    0.00251019258828729,
+    0.01064886670005436
+   ],
+   "per_meter_day": 0.0007396449704142013
+  },
+  "M2": {
+   "k": 7,
+   "n": 1352,
+   "rate": 0.005177514792899409,
+   "wilson95": [
+    0.00251019258828729,
+    0.01064886670005436
+   ],
+   "per_meter_day": 0.0007396449704142013
+  },
+  "R1": {
+   "k": 0,
+   "n": 1352,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.0028333693257383457
+   ],
+   "per_meter_day": 0.0
+  },
+  "R2": {
+   "k": 0,
+   "n": 1352,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.0028333693257383457
+   ],
+   "per_meter_day": 0.0
+  },
+  "union": {
+   "k": 13,
+   "n": 1352,
+   "rate": 0.009615384615384616,
+   "wilson95": [
+    0.005627788943353277,
+    0.016381861741505487
+   ],
+   "per_meter_day": 0.0013736263736263737,
+   "share_of_meters_with_a_false_alarm": 0.11538461538461539
+  },
+  "fa_condition": {
+   "M1": true,
+   "M2": true
+  },
+  "meter_week_alarms_by_route_class": {
+   "H4_OR_H5": 9,
+   "H4": 4
+  },
+  "meter_weeks_R1_and_R2": 0,
+  "meter_weeks": 1352,
+  "weeks": [
+   3,
+   7,
+   11,
+   15,
+   19,
+   23,
+   27,
+   31,
+   35,
+   39,
+   43,
+   47,
+   51
+  ],
+  "n_meters_unscored_d2": 0
+ },
+ "E1_on_selection_weeks": {
+  "M1": {
+   "k": 14,
+   "n": 1352,
+   "rate": 0.010355029585798817,
+   "wilson95": [
+    0.0061781552922329265,
+    0.017306593958712025
+   ],
+   "per_meter_day": 0.0014792899408284025
+  },
+  "M2": {
+   "k": 13,
+   "n": 1352,
+   "rate": 0.009615384615384616,
+   "wilson95": [
+    0.005627788943353277,
+    0.016381861741505487
+   ],
+   "per_meter_day": 0.0013736263736263737
+  },
+  "R1": {
+   "k": 0,
+   "n": 1352,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.0028333693257383457
+   ],
+   "per_meter_day": 0.0
+  },
+  "R2": {
+   "k": 0,
+   "n": 1352,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.0028333693257383457
+   ],
+   "per_meter_day": 0.0
+  },
+  "union": {
+   "k": 22,
+   "n": 1352,
+   "rate": 0.016272189349112426,
+   "wilson95": [
+    0.010770114441646762,
+    0.024515423337987678
+   ],
+   "per_meter_day": 0.002324598478444632,
+   "share_of_meters_with_a_false_alarm": 0.17307692307692307
+  },
+  "fa_condition": {
+   "M1": true,
+   "M2": true
+  },
+  "meter_week_alarms_by_route_class": {
+   "H4_OR_H5": 10,
+   "H4": 12
+  },
+  "meter_weeks_R1_and_R2": 0,
+  "meter_weeks": 1352,
+  "weeks": [
+   2,
+   6,
+   10,
+   14,
+   18,
+   22,
+   26,
+   30,
+   34,
+   38,
+   42,
+   46,
+   50
+  ],
+  "n_meters_unscored_d2": 0
+ },
+ "E2_E5_by_setting": {
+  "drift_-0.02": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "paired_null": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 30,
+     "n": 150,
+     "rate": 0.2,
+     "wilson95": [
+      0.14383992805606738,
+      0.27114275543136385
+     ]
+    },
+    "paired_null": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 32,
+     "n": 150,
+     "rate": 0.21333333333333335,
+     "wilson95": [
+      0.15536143670182534,
+      0.28562201640838675
+     ]
+    },
+    "paired_null": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "within_14_days": {
+     "k": 2,
+     "n": 150,
+     "rate": 0.013333333333333334,
+     "wilson95": [
+      0.0036640523882232115,
+      0.047307856380276334
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 32,
+     "n": 150,
+     "rate": 0.21333333333333335,
+     "wilson95": [
+      0.15536143670182534,
+      0.28562201640838675
+     ]
+    },
+    "paired_null": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "within_14_days": {
+     "k": 2,
+     "n": 150,
+     "rate": 0.013333333333333334,
+     "wilson95": [
+      0.0036640523882232115,
+      0.047307856380276334
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 8,
+    "n": 13,
+    "rate": 0.6153846153846154,
+    "wilson95": [
+     0.35522480972268555,
+     0.8229055341876319
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 993,
+     "n": 137299,
+     "rate": 0.0072323906219273265,
+     "wilson95": [
+      0.006797756292843972,
+      0.007694599268135184
+     ]
+    },
+    "paired_null": {
+     "k": 1024,
+     "n": 137299,
+     "rate": 0.007458175223417505,
+     "wilson95": [
+      0.007016647283480019,
+      0.007927264846012284
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 19,
+    "n": 30,
+    "rate": 0.6333333333333333,
+    "wilson95": [
+     0.45513246433604937,
+     0.7812629779598231
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1107,
+     "n": 137299,
+     "rate": 0.008062695285471853,
+     "wilson95": [
+      0.007603218274559536,
+      0.008549700151274415
+     ]
+    },
+    "paired_null": {
+     "k": 1106,
+     "n": 137299,
+     "rate": 0.008055411911230236,
+     "wilson95": [
+      0.007596146979720247,
+      0.008542205105193924
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 38,
+    "H4": 3
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1333,
+   "by_energy_tercile": {
+    "0": {
+     "M1": {
+      "k": 2,
+      "n": 55,
+      "rate": 0.03636363636363636,
+      "wilson95": [
+       0.010029330855724924,
+       0.1232369297490173
+      ]
+     },
+     "M2": {
+      "k": 4,
+      "n": 55,
+      "rate": 0.07272727272727272,
+      "wilson95": [
+       0.028643596503688543,
+       0.17260178091636796
+      ]
+     },
+     "D2": {
+      "k": 4,
+      "n": 55,
+      "rate": 0.07272727272727272,
+      "wilson95": [
+       0.028643596503688543,
+       0.17260178091636796
+      ]
+     },
+     "union": {
+      "k": 4,
+      "n": 55,
+      "rate": 0.07272727272727272,
+      "wilson95": [
+       0.028643596503688543,
+       0.17260178091636796
+      ]
+     }
+    },
+    "1": {
+     "M1": {
+      "k": 2,
+      "n": 42,
+      "rate": 0.047619047619047616,
+      "wilson95": [
+       0.013157248639206365,
+       0.1579013531547973
+      ]
+     },
+     "M2": {
+      "k": 8,
+      "n": 42,
+      "rate": 0.19047619047619047,
+      "wilson95": [
+       0.09981889609856436,
+       0.33301067354996444
+      ]
+     },
+     "D2": {
+      "k": 9,
+      "n": 42,
+      "rate": 0.21428571428571427,
+      "wilson95": [
+       0.11705668531051237,
+       0.3594013789804373
+      ]
+     },
+     "union": {
+      "k": 9,
+      "n": 42,
+      "rate": 0.21428571428571427,
+      "wilson95": [
+       0.11705668531051237,
+       0.3594013789804373
+      ]
+     }
+    },
+    "2": {
+     "M1": {
+      "k": 9,
+      "n": 53,
+      "rate": 0.16981132075471697,
+      "wilson95": [
+       0.09199841772223752,
+       0.29225536823734133
+      ]
+     },
+     "M2": {
+      "k": 18,
+      "n": 53,
+      "rate": 0.33962264150943394,
+      "wilson95": [
+       0.22686862857429074,
+       0.4740546388917903
+      ]
+     },
+     "D2": {
+      "k": 19,
+      "n": 53,
+      "rate": 0.3584905660377358,
+      "wilson95": [
+       0.2430176984112362,
+       0.4930910670000117
+      ]
+     },
+     "union": {
+      "k": 19,
+      "n": 53,
+      "rate": 0.3584905660377358,
+      "wilson95": [
+       0.2430176984112362,
+       0.4930910670000117
+      ]
+     }
+    }
+   }
+  },
+  "drift_-0.01": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "paired_null": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 18,
+     "n": 150,
+     "rate": 0.12,
+     "wilson95": [
+      0.0772684043967938,
+      0.18170966135395242
+     ]
+    },
+    "paired_null": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 26,
+     "n": 150,
+     "rate": 0.17333333333333334,
+     "wilson95": [
+      0.12111982318473372,
+      0.24186132105713584
+     ]
+    },
+    "paired_null": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 26,
+     "n": 150,
+     "rate": 0.17333333333333334,
+     "wilson95": [
+      0.12111982318473372,
+      0.24186132105713584
+     ]
+    },
+    "paired_null": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 7,
+    "n": 15,
+    "rate": 0.4666666666666667,
+    "wilson95": [
+     0.24809225259746442,
+     0.6988336984894921
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 964,
+     "n": 136578,
+     "rate": 0.007058237783537613,
+     "wilson95": [
+      0.0066278998358499566,
+      0.007516305406730402
+     ]
+    },
+    "paired_null": {
+     "k": 990,
+     "n": 136578,
+     "rate": 0.007248605192637174,
+     "wilson95": [
+      0.006812360495458502,
+      0.007712568856497168
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 13,
+    "n": 18,
+    "rate": 0.7222222222222222,
+    "wilson95": [
+     0.49126922453805477,
+     0.8750043085364452
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1069,
+     "n": 136578,
+     "rate": 0.007827029243362767,
+     "wilson95": [
+      0.007373307243757708,
+      0.008308437671299873
+     ]
+    },
+    "paired_null": {
+     "k": 1066,
+     "n": 136578,
+     "rate": 0.007805063773082048,
+     "wilson95": [
+      0.007351993172598905,
+      0.008285822037530755
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 27,
+    "H4": 6
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1326
+  },
+  "drift_-0.005": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "paired_null": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "paired_null": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 4,
+    "n": 7,
+    "rate": 0.5714285714285714,
+    "wilson95": [
+     0.2504542304090258,
+     0.8417830777373732
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1045,
+     "n": 136166,
+     "rate": 0.007674456178488022,
+     "wilson95": [
+      0.00722461964416828,
+      0.008152071518847656
+     ]
+    },
+    "paired_null": {
+     "k": 1082,
+     "n": 136166,
+     "rate": 0.007946183335046928,
+     "wilson95": [
+      0.007488273057579977,
+      0.008431857086714767
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 5,
+    "n": 13,
+    "rate": 0.38461538461538464,
+    "wilson95": [
+     0.17709446581236818,
+     0.6447751902773146
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1174,
+     "n": 136166,
+     "rate": 0.008621829237842046,
+     "wilson95": [
+      0.008144435794046535,
+      0.009126948033427933
+     ]
+    },
+    "paired_null": {
+     "k": 1170,
+     "n": 136166,
+     "rate": 0.008592453329024866,
+     "wilson95": [
+      0.008115890369903933,
+      0.009096743297432286
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 14,
+    "H4": 1
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1322
+  },
+  "drift_0.005": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "paired_null": {
+     "k": 12,
+     "n": 150,
+     "rate": 0.08,
+     "wilson95": [
+      0.0463531819392169,
+      0.13462257494318683
+     ]
+    },
+    "within_14_days": {
+     "k": 4,
+     "n": 150,
+     "rate": 0.02666666666666667,
+     "wilson95": [
+      0.010417772291104764,
+      0.06655490610017561
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 2,
+     "n": 150,
+     "rate": 0.013333333333333334,
+     "wilson95": [
+      0.0036640523882232115,
+      0.047307856380276334
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 20,
+     "n": 150,
+     "rate": 0.13333333333333333,
+     "wilson95": [
+      0.08799732892586415,
+      0.19698150644766288
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 20,
+     "n": 150,
+     "rate": 0.13333333333333333,
+     "wilson95": [
+      0.08799732892586415,
+      0.19698150644766288
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 5,
+    "n": 10,
+    "rate": 0.5,
+    "wilson95": [
+     0.23658959361548731,
+     0.7634104063845126
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1000,
+     "n": 136063,
+     "rate": 0.007349536611716632,
+     "wilson95": [
+      0.0069093870738785946,
+      0.007817504330647106
+     ]
+    },
+    "paired_null": {
+     "k": 1028,
+     "n": 136063,
+     "rate": 0.007555323636844697,
+     "wilson95": [
+      0.007108909090726806,
+      0.008029544744009662
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 5,
+    "n": 10,
+    "rate": 0.5,
+    "wilson95": [
+     0.23658959361548731,
+     0.7634104063845126
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1143,
+     "n": 136063,
+     "rate": 0.00840052034719211,
+     "wilson95": [
+      0.007929246506971537,
+      0.008899553023273455
+     ]
+    },
+    "paired_null": {
+     "k": 1143,
+     "n": 136063,
+     "rate": 0.00840052034719211,
+     "wilson95": [
+      0.007929246506971537,
+      0.008899553023273455
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 14,
+    "H4": 9
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1321
+  },
+  "drift_0.01": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "paired_null": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 18,
+     "n": 150,
+     "rate": 0.12,
+     "wilson95": [
+      0.0772684043967938,
+      0.18170966135395242
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 20,
+     "n": 150,
+     "rate": 0.13333333333333333,
+     "wilson95": [
+      0.08799732892586415,
+      0.19698150644766288
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 20,
+     "n": 150,
+     "rate": 0.13333333333333333,
+     "wilson95": [
+      0.08799732892586415,
+      0.19698150644766288
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 4,
+    "n": 7,
+    "rate": 0.5714285714285714,
+    "wilson95": [
+     0.2504542304090258,
+     0.8417830777373732
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1000,
+     "n": 136681,
+     "rate": 0.007316305850849789,
+     "wilson95": [
+      0.006878139758589719,
+      0.00778216621640729
+     ]
+    },
+    "paired_null": {
+     "k": 1025,
+     "n": 136681,
+     "rate": 0.007499213497121034,
+     "wilson95": [
+      0.007055474493847424,
+      0.007970636492259172
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 11,
+    "n": 18,
+    "rate": 0.6111111111111112,
+    "wilson95": [
+     0.3861866858065617,
+     0.7969500807306884
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1100,
+     "n": 136681,
+     "rate": 0.008047936435934768,
+     "wilson95": [
+      0.007587882937323495,
+      0.008535643082111858
+     ]
+    },
+    "paired_null": {
+     "k": 1099,
+     "n": 136681,
+     "rate": 0.008040620130083918,
+     "wilson95": [
+      0.007580780351346332,
+      0.008528113467644637
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 9,
+    "H4": 15
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1327
+  },
+  "drift_0.02": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "paired_null": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 18,
+     "n": 150,
+     "rate": 0.12,
+     "wilson95": [
+      0.0772684043967938,
+      0.18170966135395242
+     ]
+    },
+    "paired_null": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 18,
+     "n": 150,
+     "rate": 0.12,
+     "wilson95": [
+      0.0772684043967938,
+      0.18170966135395242
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 18,
+     "n": 150,
+     "rate": 0.12,
+     "wilson95": [
+      0.0772684043967938,
+      0.18170966135395242
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 2,
+    "n": 6,
+    "rate": 0.3333333333333333,
+    "wilson95": [
+     0.09676933255921683,
+     0.7000116786584712
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 993,
+     "n": 136887,
+     "rate": 0.007254158539525302,
+     "wilson95": [
+      0.006818220407965987,
+      0.007717752756801231
+     ]
+    },
+    "paired_null": {
+     "k": 1015,
+     "n": 136887,
+     "rate": 0.007414875042918612,
+     "wilson95": [
+      0.006974018961469775,
+      0.00788337818963372
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 11,
+    "n": 18,
+    "rate": 0.6111111111111112,
+    "wilson95": [
+     0.3861866858065617,
+     0.7969500807306884
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1087,
+     "n": 136887,
+     "rate": 0.007940856326751263,
+     "wilson95": [
+      0.0074842746027824385,
+      0.008425055594512515
+     ]
+    },
+    "paired_null": {
+     "k": 1084,
+     "n": 136887,
+     "rate": 0.007918940439924901,
+     "wilson95": [
+      0.007463003130064018,
+      0.008402496523639624
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 2,
+    "H4": 31
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1329,
+   "by_energy_tercile": {
+    "0": {
+     "M1": {
+      "k": 1,
+      "n": 52,
+      "rate": 0.019230769230769232,
+      "wilson95": [
+       0.0034027204090655225,
+       0.10120746268024422
+      ]
+     },
+     "M2": {
+      "k": 2,
+      "n": 52,
+      "rate": 0.038461538461538464,
+      "wilson95": [
+       0.010611488322077554,
+       0.12981428744365978
+      ]
+     },
+     "D2": {
+      "k": 2,
+      "n": 52,
+      "rate": 0.038461538461538464,
+      "wilson95": [
+       0.010611488322077554,
+       0.12981428744365978
+      ]
+     },
+     "union": {
+      "k": 2,
+      "n": 52,
+      "rate": 0.038461538461538464,
+      "wilson95": [
+       0.010611488322077554,
+       0.12981428744365978
+      ]
+     }
+    },
+    "1": {
+     "M1": {
+      "k": 2,
+      "n": 51,
+      "rate": 0.0392156862745098,
+      "wilson95": [
+       0.010820856268751206,
+       0.13216548986265267
+      ]
+     },
+     "M2": {
+      "k": 3,
+      "n": 51,
+      "rate": 0.058823529411764705,
+      "wilson95": [
+       0.020206272864052077,
+       0.15924873938941972
+      ]
+     },
+     "D2": {
+      "k": 3,
+      "n": 51,
+      "rate": 0.058823529411764705,
+      "wilson95": [
+       0.020206272864052077,
+       0.15924873938941972
+      ]
+     },
+     "union": {
+      "k": 3,
+      "n": 51,
+      "rate": 0.058823529411764705,
+      "wilson95": [
+       0.020206272864052077,
+       0.15924873938941972
+      ]
+     }
+    },
+    "2": {
+     "M1": {
+      "k": 3,
+      "n": 47,
+      "rate": 0.06382978723404255,
+      "wilson95": [
+       0.0219449870207728,
+       0.17162877934377904
+      ]
+     },
+     "M2": {
+      "k": 13,
+      "n": 47,
+      "rate": 0.2765957446808511,
+      "wilson95": [
+       0.16936405991152936,
+       0.41758835700689967
+      ]
+     },
+     "D2": {
+      "k": 13,
+      "n": 47,
+      "rate": 0.2765957446808511,
+      "wilson95": [
+       0.16936405991152936,
+       0.41758835700689967
+      ]
+     },
+     "union": {
+      "k": 13,
+      "n": 47,
+      "rate": 0.2765957446808511,
+      "wilson95": [
+       0.16936405991152936,
+       0.41758835700689967
+      ]
+     }
+    }
+   }
+  },
+  "offset_-0.05": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "paired_null": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "paired_null": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 6,
+    "n": 11,
+    "rate": 0.5454545454545454,
+    "wilson95": [
+     0.28008775568998817,
+     0.7872904245601196
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 961,
+     "n": 136681,
+     "rate": 0.007030969922666647,
+     "wilson95": [
+      0.006601641457932643,
+      0.007488008699733411
+     ]
+    },
+    "paired_null": {
+     "k": 972,
+     "n": 136681,
+     "rate": 0.007111449287025995,
+     "wilson95": [
+      0.006679609927085578,
+      0.007570994435468695
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 8,
+    "n": 10,
+    "rate": 0.8,
+    "wilson95": [
+     0.49015684672072335,
+     0.9433190520193067
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1042,
+     "n": 136681,
+     "rate": 0.00762359069658548,
+     "wilson95": [
+      0.00717610165953605,
+      0.008098756734125063
+     ]
+    },
+    "paired_null": {
+     "k": 1004,
+     "n": 136681,
+     "rate": 0.007345571074253188,
+     "wilson95": [
+      0.006906508577086093,
+      0.007812326199688451
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 15,
+    "H4": 4
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1327
+  },
+  "offset_-0.02": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 2,
+     "n": 150,
+     "rate": 0.013333333333333334,
+     "wilson95": [
+      0.0036640523882232115,
+      0.047307856380276334
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "paired_null": {
+     "k": 12,
+     "n": 150,
+     "rate": 0.08,
+     "wilson95": [
+      0.0463531819392169,
+      0.13462257494318683
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 3,
+    "n": 8,
+    "rate": 0.375,
+    "wilson95": [
+     0.13684175946152105,
+     0.6942621454161981
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1045,
+     "n": 136578,
+     "rate": 0.0076513054811170175,
+     "wilson95": [
+      0.007202821144773405,
+      0.008127486130860812
+     ]
+    },
+    "paired_null": {
+     "k": 1046,
+     "n": 136578,
+     "rate": 0.007658627304543923,
+     "wilson95": [
+      0.007209923512871079,
+      0.00813502699773911
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 4,
+    "n": 13,
+    "rate": 0.3076923076923077,
+    "wilson95": [
+     0.12680497161618087,
+     0.5763111218666236
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1110,
+     "n": 136578,
+     "rate": 0.008127224003865922,
+     "wilson95": [
+      0.007664691498730059,
+      0.008617426050342438
+     ]
+    },
+    "paired_null": {
+     "k": 1088,
+     "n": 136578,
+     "rate": 0.007966143888473986,
+     "wilson95": [
+      0.007508317880359519,
+      0.008451648499241562
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 14,
+    "H4": 4
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1326
+  },
+  "offset_0.02": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "paired_null": {
+     "k": 10,
+     "n": 150,
+     "rate": 0.06666666666666667,
+     "wilson95": [
+      0.03661146073480972,
+      0.11836352652481316
+     ]
+    },
+    "within_14_days": {
+     "k": 2,
+     "n": 150,
+     "rate": 0.013333333333333334,
+     "wilson95": [
+      0.0036640523882232115,
+      0.047307856380276334
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "paired_null": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "within_14_days": {
+     "k": 2,
+     "n": 150,
+     "rate": 0.013333333333333334,
+     "wilson95": [
+      0.0036640523882232115,
+      0.047307856380276334
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "paired_null": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "paired_null": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 5,
+    "n": 10,
+    "rate": 0.5,
+    "wilson95": [
+     0.23658959361548731,
+     0.7634104063845126
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1022,
+     "n": 136681,
+     "rate": 0.007477264579568484,
+     "wilson95": [
+      0.00703419063466797,
+      0.007948023750105475
+     ]
+    },
+    "paired_null": {
+     "k": 1026,
+     "n": 136681,
+     "rate": 0.007506529802971883,
+     "wilson95": [
+      0.0070625693344465515,
+      0.007978173852104427
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 5,
+    "n": 11,
+    "rate": 0.45454545454545453,
+    "wilson95": [
+     0.21270957543988045,
+     0.7199122443100118
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1117,
+     "n": 136681,
+     "rate": 0.008172313635399215,
+     "wilson95": [
+      0.007708641988262695,
+      0.008663631438727174
+     ]
+    },
+    "paired_null": {
+     "k": 1095,
+     "n": 136681,
+     "rate": 0.008011354906680519,
+     "wilson95": [
+      0.007552371003451582,
+      0.008497994013761855
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 10,
+    "H4": 8
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1327
+  },
+  "offset_0.05": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "paired_null": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 3,
+    "n": 7,
+    "rate": 0.42857142857142855,
+    "wilson95": [
+     0.15821692226262685,
+     0.7495457695909742
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 989,
+     "n": 136578,
+     "rate": 0.0072412833692102685,
+     "wilson95": [
+      0.0068052643813534775,
+      0.00770502173562622
+     ]
+    },
+    "paired_null": {
+     "k": 994,
+     "n": 136578,
+     "rate": 0.0072778924863448,
+     "wilson95": [
+      0.006840746112830489,
+      0.007742756179029077
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 7,
+    "n": 13,
+    "rate": 0.5384615384615384,
+    "wilson95": [
+     0.2914343243183205,
+     0.7679424569851186
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1104,
+     "n": 136578,
+     "rate": 0.008083293063304485,
+     "wilson95": [
+      0.007622039380821666,
+      0.008572218758394992
+     ]
+    },
+    "paired_null": {
+     "k": 1061,
+     "n": 136578,
+     "rate": 0.007768454655947517,
+     "wilson95": [
+      0.007316471805776011,
+      0.008248127229473781
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 13,
+    "H4": 5
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1326
+  },
+  "gain_0.8": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 34,
+     "n": 150,
+     "rate": 0.22666666666666666,
+     "wilson95": [
+      0.1669808346497373,
+      0.3000033880832556
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 64,
+     "n": 150,
+     "rate": 0.4266666666666667,
+     "wilson95": [
+      0.3503195687405146,
+      0.5066761983341909
+     ]
+    },
+    "paired_null": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 31.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      58.0,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 66,
+     "n": 150,
+     "rate": 0.44,
+     "wilson95": [
+      0.3630436095097045,
+      0.5199529271877817
+     ]
+    },
+    "paired_null": {
+     "k": 12,
+     "n": 150,
+     "rate": 0.08,
+     "wilson95": [
+      0.0463531819392169,
+      0.13462257494318683
+     ]
+    },
+    "within_14_days": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 31.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      54.0,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 66,
+     "n": 150,
+     "rate": 0.44,
+     "wilson95": [
+      0.3630436095097045,
+      0.5199529271877817
+     ]
+    },
+    "paired_null": {
+     "k": 12,
+     "n": 150,
+     "rate": 0.08,
+     "wilson95": [
+      0.0463531819392169,
+      0.13462257494318683
+     ]
+    },
+    "within_14_days": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 31.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      54.0,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 19,
+    "n": 34,
+    "rate": 0.5588235294117647,
+    "wilson95": [
+     0.3945361778918369,
+     0.7111675978470325
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 923,
+     "n": 136475,
+     "rate": 0.006763143432863162,
+     "wilson95": [
+      0.006341970829712221,
+      0.007212083251590885
+     ]
+    },
+    "paired_null": {
+     "k": 938,
+     "n": 136475,
+     "rate": 0.0068730536728338525,
+     "wilson95": [
+      0.006448385008246969,
+      0.0073254833655010095
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 53,
+    "n": 64,
+    "rate": 0.828125,
+    "wilson95": [
+     0.7178655850983409,
+     0.9012235873268377
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1022,
+     "n": 136475,
+     "rate": 0.00748855101666972,
+     "wilson95": [
+      0.007044810581416738,
+      0.007960017830022533
+     ]
+    },
+    "paired_null": {
+     "k": 1000,
+     "n": 136475,
+     "rate": 0.007327349331379373,
+     "wilson95": [
+      0.006888524079766936,
+      0.00779391003608652
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 130,
+    "H4": 3
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1325
+  },
+  "gain_0.9": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 18,
+     "n": 150,
+     "rate": 0.12,
+     "wilson95": [
+      0.0772684043967938,
+      0.18170966135395242
+     ]
+    },
+    "paired_null": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "within_14_days": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 37,
+     "n": 150,
+     "rate": 0.24666666666666667,
+     "wilson95": [
+      0.18458062005199127,
+      0.3214047571151728
+     ]
+    },
+    "paired_null": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "within_14_days": {
+     "k": 6,
+     "n": 150,
+     "rate": 0.04,
+     "wilson95": [
+      0.018458908886903574,
+      0.08451453912715763
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 38,
+     "n": 150,
+     "rate": 0.25333333333333335,
+     "wilson95": [
+      0.190490201872526,
+      0.32849556010602865
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 61.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 38,
+     "n": 150,
+     "rate": 0.25333333333333335,
+     "wilson95": [
+      0.190490201872526,
+      0.32849556010602865
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 61.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 13,
+    "n": 18,
+    "rate": 0.7222222222222222,
+    "wilson95": [
+     0.49126922453805477,
+     0.8750043085364452
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 976,
+     "n": 136372,
+     "rate": 0.007156894377144869,
+     "wilson95": [
+      0.006723168225955987,
+      0.007618386532229277
+     ]
+    },
+    "paired_null": {
+     "k": 1006,
+     "n": 136372,
+     "rate": 0.007376880884639075,
+     "wilson95": [
+      0.006936378371384055,
+      0.007845137008096468
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 25,
+    "n": 37,
+    "rate": 0.6756756756756757,
+    "wilson95": [
+     0.5146336850482394,
+     0.8036692217918453
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1060,
+     "n": 136372,
+     "rate": 0.007772856598128648,
+     "wilson95": [
+      0.007320411628973348,
+      0.008253032868838644
+     ]
+    },
+    "paired_null": {
+     "k": 1050,
+     "n": 136372,
+     "rate": 0.007699527762297246,
+     "wilson95": [
+      0.007249270499810328,
+      0.00817752045756991
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 66,
+    "H4": 3
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1324
+  },
+  "gain_1.1": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "paired_null": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 27,
+     "n": 150,
+     "rate": 0.18,
+     "wilson95": [
+      0.1267568486333268,
+      0.24922468041993318
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 30,
+     "n": 150,
+     "rate": 0.2,
+     "wilson95": [
+      0.14383992805606738,
+      0.27114275543136385
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 30,
+     "n": 150,
+     "rate": 0.2,
+     "wilson95": [
+      0.14383992805606738,
+      0.27114275543136385
+     ]
+    },
+    "paired_null": {
+     "k": 15,
+     "n": 150,
+     "rate": 0.1,
+     "wilson95": [
+      0.06154083683597323,
+      0.15843607448060176
+     ]
+    },
+    "within_14_days": {
+     "k": 5,
+     "n": 150,
+     "rate": 0.03333333333333333,
+     "wilson95": [
+      0.014320220695575196,
+      0.07565284250709559
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 2,
+    "n": 9,
+    "rate": 0.2222222222222222,
+    "wilson95": [
+     0.06322376231222723,
+     0.5474166563271946
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1018,
+     "n": 137093,
+     "rate": 0.007425616187551516,
+     "wilson95": [
+      0.006984754890083342,
+      0.00789408240619468
+     ]
+    },
+    "paired_null": {
+     "k": 1033,
+     "n": 137093,
+     "rate": 0.007535030964381843,
+     "wilson95": [
+      0.007090857544248891,
+      0.008006803173851856
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 14,
+    "n": 27,
+    "rate": 0.5185185185185185,
+    "wilson95": [
+     0.3398532458621043,
+     0.6925704935029092
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1096,
+     "n": 137093,
+     "rate": 0.007994573027069216,
+     "wilson95": [
+      0.007536749927717618,
+      0.008479969162038569
+     ]
+    },
+    "paired_null": {
+     "k": 1087,
+     "n": 137093,
+     "rate": 0.00792892416097102,
+     "wilson95": [
+      0.0074730260032640486,
+      0.008412399033398504
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 2,
+    "H4": 42
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1331
+  },
+  "gain_1.2": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 16,
+     "n": 150,
+     "rate": 0.10666666666666667,
+     "wilson95": [
+      0.06672979536363804,
+      0.16624750076432737
+     ]
+    },
+    "paired_null": {
+     "k": 9,
+     "n": 150,
+     "rate": 0.06,
+     "wilson95": [
+      0.031883682005327776,
+      0.11009092044290468
+     ]
+    },
+    "within_14_days": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 53,
+     "n": 150,
+     "rate": 0.35333333333333333,
+     "wilson95": [
+      0.28137142404545956,
+      0.4326201101039513
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 38.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 54,
+     "n": 150,
+     "rate": 0.36,
+     "wilson95": [
+      0.28756459447316396,
+      0.4394273244876372
+     ]
+    },
+    "paired_null": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "within_14_days": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 38.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 54,
+     "n": 150,
+     "rate": 0.36,
+     "wilson95": [
+      0.28756459447316396,
+      0.4394273244876372
+     ]
+    },
+    "paired_null": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "within_14_days": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 38.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 7,
+    "n": 16,
+    "rate": 0.4375,
+    "wilson95": [
+     0.2309836333518552,
+     0.6682180439322347
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1071,
+     "n": 137402,
+     "rate": 0.00779464636613732,
+     "wilson95": [
+      0.007343204416081714,
+      0.008273610524339278
+     ]
+    },
+    "paired_null": {
+     "k": 1083,
+     "n": 137402,
+     "rate": 0.007881981339427373,
+     "wilson95": [
+      0.0074279609380788455,
+      0.008363519065490377
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 37,
+    "n": 53,
+    "rate": 0.6981132075471698,
+    "wilson95": [
+     0.5646291313003242,
+     0.8048185971239281
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1210,
+     "n": 137402,
+     "rate": 0.008806276473413779,
+     "wilson95": [
+      0.008325816228575781,
+      0.0093142023599789
+     ]
+    },
+    "paired_null": {
+     "k": 1181,
+     "n": 137402,
+     "rate": 0.00859521695462948,
+     "wilson95": [
+      0.008120663942050218,
+      0.0090972474105629
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 2,
+    "H4": 91
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1334
+  },
+  "scale_0.3": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 72,
+     "n": 150,
+     "rate": 0.48,
+     "wilson95": [
+      0.4015497821637989,
+      0.5594490634020298
+     ]
+    },
+    "paired_null": {
+     "k": 14,
+     "n": 150,
+     "rate": 0.09333333333333334,
+     "wilson95": [
+      0.056411348659597745,
+      0.15056517784558682
+     ]
+    },
+    "within_14_days": {
+     "k": 32,
+     "n": 150,
+     "rate": 0.21333333333333335,
+     "wilson95": [
+      0.15536143670182534,
+      0.28562201640838675
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 21.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      50.0,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 125,
+     "n": 150,
+     "rate": 0.8333333333333334,
+     "wilson95": [
+      0.7655327510904788,
+      0.8844864894790421
+     ]
+    },
+    "paired_null": {
+     "k": 13,
+     "n": 150,
+     "rate": 0.08666666666666667,
+     "wilson95": [
+      0.05134668856955886,
+      0.1426294531242353
+     ]
+    },
+    "within_14_days": {
+     "k": 32,
+     "n": 150,
+     "rate": 0.21333333333333335,
+     "wilson95": [
+      0.15536143670182534,
+      0.28562201640838675
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 30.0,
+     "q25_days": 16.0,
+     "q75_days": 53.0,
+     "median_weeks": 4.285714285714286,
+     "median_ci95_days": [
+      24.0,
+      34.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 126,
+     "n": 150,
+     "rate": 0.84,
+     "wilson95": [
+      0.772958942656478,
+      0.8900606827244333
+     ]
+    },
+    "paired_null": {
+     "k": 17,
+     "n": 150,
+     "rate": 0.11333333333333333,
+     "wilson95": [
+      0.07197363837164525,
+      0.17400404256771052
+     ]
+    },
+    "within_14_days": {
+     "k": 42,
+     "n": 150,
+     "rate": 0.28,
+     "wilson95": [
+      0.21432932072113417,
+      0.35665798050298214
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 28.0,
+     "q25_days": 13.0,
+     "q75_days": 52.0,
+     "median_weeks": 4.0,
+     "median_ci95_days": [
+      23.0,
+      34.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 126,
+     "n": 150,
+     "rate": 0.84,
+     "wilson95": [
+      0.772958942656478,
+      0.8900606827244333
+     ]
+    },
+    "paired_null": {
+     "k": 17,
+     "n": 150,
+     "rate": 0.11333333333333333,
+     "wilson95": [
+      0.07197363837164525,
+      0.17400404256771052
+     ]
+    },
+    "within_14_days": {
+     "k": 42,
+     "n": 150,
+     "rate": 0.28,
+     "wilson95": [
+      0.21432932072113417,
+      0.35665798050298214
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 28.0,
+     "q25_days": 13.0,
+     "q75_days": 52.0,
+     "median_weeks": 4.0,
+     "median_ci95_days": [
+      23.0,
+      34.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 53,
+    "n": 72,
+    "rate": 0.7361111111111112,
+    "wilson95": [
+     0.6242391943879235,
+     0.8240635840344728
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1054,
+     "n": 136578,
+     "rate": 0.007717201891959173,
+     "wilson95": [
+      0.007266746301712298,
+      0.008195350088705679
+     ]
+    },
+    "paired_null": {
+     "k": 1057,
+     "n": 136578,
+     "rate": 0.0077391673622398925,
+     "wilson95": [
+      0.007288056599443156,
+      0.008217969495902745
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 100,
+    "n": 125,
+    "rate": 0.8,
+    "wilson95": [
+     0.7214084909988655,
+     0.860701634923197
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1169,
+     "n": 136578,
+     "rate": 0.00855921158605339,
+     "wilson95": [
+      0.008084287753803834,
+      0.009061780658851104
+     ]
+    },
+    "paired_null": {
+     "k": 1113,
+     "n": 136578,
+     "rate": 0.008149189474146641,
+     "wilson95": [
+      0.007686018883541564,
+      0.008640028370458857
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 332,
+    "H4": 3
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1326,
+   "by_energy_tercile": {
+    "0": {
+     "M1": {
+      "k": 17,
+      "n": 54,
+      "rate": 0.3148148148148148,
+      "wilson95": [
+       0.2067911428909822,
+       0.44743695591679633
+      ]
+     },
+     "M2": {
+      "k": 35,
+      "n": 54,
+      "rate": 0.6481481481481481,
+      "wilson95": [
+       0.5148458381779774,
+       0.7617716827757998
+      ]
+     },
+     "D2": {
+      "k": 36,
+      "n": 54,
+      "rate": 0.6666666666666666,
+      "wilson95": [
+       0.5336071462745029,
+       0.7775875647984964
+      ]
+     },
+     "union": {
+      "k": 36,
+      "n": 54,
+      "rate": 0.6666666666666666,
+      "wilson95": [
+       0.5336071462745029,
+       0.7775875647984964
+      ]
+     }
+    },
+    "1": {
+     "M1": {
+      "k": 20,
+      "n": 45,
+      "rate": 0.4444444444444444,
+      "wilson95": [
+       0.30938708549039107,
+       0.5882411658363468
+      ]
+     },
+     "M2": {
+      "k": 41,
+      "n": 45,
+      "rate": 0.9111111111111111,
+      "wilson95": [
+       0.792661488316343,
+       0.9648894518657969
+      ]
+     },
+     "D2": {
+      "k": 41,
+      "n": 45,
+      "rate": 0.9111111111111111,
+      "wilson95": [
+       0.792661488316343,
+       0.9648894518657969
+      ]
+     },
+     "union": {
+      "k": 41,
+      "n": 45,
+      "rate": 0.9111111111111111,
+      "wilson95": [
+       0.792661488316343,
+       0.9648894518657969
+      ]
+     }
+    },
+    "2": {
+     "M1": {
+      "k": 35,
+      "n": 51,
+      "rate": 0.6862745098039216,
+      "wilson95": [
+       0.5497274248374967,
+       0.7967249033221485
+      ]
+     },
+     "M2": {
+      "k": 49,
+      "n": 51,
+      "rate": 0.9607843137254902,
+      "wilson95": [
+       0.8678345101373474,
+       0.9891791437312488
+      ]
+     },
+     "D2": {
+      "k": 49,
+      "n": 51,
+      "rate": 0.9607843137254902,
+      "wilson95": [
+       0.8678345101373474,
+       0.9891791437312488
+      ]
+     },
+     "union": {
+      "k": 49,
+      "n": 51,
+      "rate": 0.9607843137254902,
+      "wilson95": [
+       0.8678345101373474,
+       0.9891791437312488
+      ]
+     }
+    }
+   }
+  },
+  "scale_0.5": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 134,
+     "n": 150,
+     "rate": 0.8933333333333333,
+     "wilson95": [
+      0.8337524992356726,
+      0.9332702046363619
+     ]
+    },
+    "paired_null": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.04666666666666667,
+     "wilson95": [
+      0.02278625890187786,
+      0.09318757392357377
+     ]
+    },
+    "within_14_days": {
+     "k": 79,
+     "n": 150,
+     "rate": 0.5266666666666666,
+     "wilson95": [
+      0.4470991159595076,
+      0.6049024232860539
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 13.0,
+     "q25_days": 9.0,
+     "q75_days": 28.0,
+     "median_weeks": 1.8571428571428572,
+     "median_ci95_days": [
+      12.0,
+      19.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 149,
+     "n": 150,
+     "rate": 0.9933333333333333,
+     "wilson95": [
+      0.9632062470660241,
+      0.9988222289768665
+     ]
+    },
+    "paired_null": {
+     "k": 8,
+     "n": 150,
+     "rate": 0.05333333333333334,
+     "wilson95": [
+      0.027269212890132462,
+      0.1017050047467096
+     ]
+    },
+    "within_14_days": {
+     "k": 61,
+     "n": 150,
+     "rate": 0.4066666666666667,
+     "wilson95": [
+      0.33133978704521405,
+      0.48665482559532014
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 17.0,
+     "q25_days": 11.0,
+     "q75_days": 23.0,
+     "median_weeks": 2.4285714285714284,
+     "median_ci95_days": [
+      15.0,
+      19.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 56
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 149,
+     "n": 150,
+     "rate": 0.9933333333333333,
+     "wilson95": [
+      0.9632062470660241,
+      0.9988222289768665
+     ]
+    },
+    "paired_null": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "within_14_days": {
+     "k": 82,
+     "n": 150,
+     "rate": 0.5466666666666666,
+     "wilson95": [
+      0.46682631163294025,
+      0.6241763820467925
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 13.0,
+     "q25_days": 9.0,
+     "q75_days": 22.0,
+     "median_weeks": 1.8571428571428572,
+     "median_ci95_days": [
+      12.0,
+      16.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 149,
+     "n": 150,
+     "rate": 0.9933333333333333,
+     "wilson95": [
+      0.9632062470660241,
+      0.9988222289768665
+     ]
+    },
+    "paired_null": {
+     "k": 11,
+     "n": 150,
+     "rate": 0.07333333333333333,
+     "wilson95": [
+      0.04143838680502927,
+      0.12653698526598406
+     ]
+    },
+    "within_14_days": {
+     "k": 82,
+     "n": 150,
+     "rate": 0.5466666666666666,
+     "wilson95": [
+      0.46682631163294025,
+      0.6241763820467925
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 13.0,
+     "q25_days": 9.0,
+     "q75_days": 22.0,
+     "median_weeks": 1.8571428571428572,
+     "median_ci95_days": [
+      12.0,
+      16.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 56
+    }
+   },
+   "localisation_M1": {
+    "k": 104,
+    "n": 134,
+    "rate": 0.7761194029850746,
+    "wilson95": [
+     0.6984111983607206,
+     0.8384368939423288
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 1015,
+     "n": 137093,
+     "rate": 0.007403733232185451,
+     "wilson95": [
+      0.006963537342146973,
+      0.007871535269766503
+     ]
+    },
+    "paired_null": {
+     "k": 1000,
+     "n": 137093,
+     "rate": 0.0072943184553551236,
+     "wilson95": [
+      0.006857464758962109,
+      0.007758784431128643
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 121,
+    "n": 149,
+    "rate": 0.8120805369127517,
+    "wilson95": [
+     0.7418089851065219,
+     0.866664100754919
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 1181,
+     "n": 137093,
+     "rate": 0.0086145900957744,
+     "wilson95": [
+      0.008138971731940755,
+      0.0091177467481442
+     ]
+    },
+    "paired_null": {
+     "k": 1082,
+     "n": 137093,
+     "rate": 0.007892452568694244,
+     "wilson95": [
+      0.007437627344487333,
+      0.008374856551567646
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 0,
+    "H4_OR_H5": 746,
+    "H4": 4
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 1331,
+   "by_energy_tercile": {
+    "0": {
+     "M1": {
+      "k": 38,
+      "n": 49,
+      "rate": 0.7755102040816326,
+      "wilson95": [
+       0.6412094381295426,
+       0.8697516228527138
+      ]
+     },
+     "M2": {
+      "k": 48,
+      "n": 49,
+      "rate": 0.9795918367346939,
+      "wilson95": [
+       0.8930623153224584,
+       0.9963884204614692
+      ]
+     },
+     "D2": {
+      "k": 48,
+      "n": 49,
+      "rate": 0.9795918367346939,
+      "wilson95": [
+       0.8930623153224584,
+       0.9963884204614692
+      ]
+     },
+     "union": {
+      "k": 48,
+      "n": 49,
+      "rate": 0.9795918367346939,
+      "wilson95": [
+       0.8930623153224584,
+       0.9963884204614692
+      ]
+     }
+    },
+    "1": {
+     "M1": {
+      "k": 45,
+      "n": 50,
+      "rate": 0.9,
+      "wilson95": [
+       0.7863950966521162,
+       0.956524876008429
+      ]
+     },
+     "M2": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "wilson95": [
+       0.9286499658256813,
+       1.0
+      ]
+     },
+     "D2": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "wilson95": [
+       0.9286499658256813,
+       1.0
+      ]
+     },
+     "union": {
+      "k": 50,
+      "n": 50,
+      "rate": 1.0,
+      "wilson95": [
+       0.9286499658256813,
+       1.0
+      ]
+     }
+    },
+    "2": {
+     "M1": {
+      "k": 51,
+      "n": 51,
+      "rate": 1.0,
+      "wilson95": [
+       0.9299509861127319,
+       0.9999999999999999
+      ]
+     },
+     "M2": {
+      "k": 51,
+      "n": 51,
+      "rate": 1.0,
+      "wilson95": [
+       0.9299509861127319,
+       0.9999999999999999
+      ]
+     },
+     "D2": {
+      "k": 51,
+      "n": 51,
+      "rate": 1.0,
+      "wilson95": [
+       0.9299509861127319,
+       0.9999999999999999
+      ]
+     },
+     "union": {
+      "k": 51,
+      "n": 51,
+      "rate": 1.0,
+      "wilson95": [
+       0.9299509861127319,
+       0.9999999999999999
+      ]
+     }
+    }
+   }
+  },
+  "replay_0": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 60,
+     "n": 150,
+     "rate": 0.4,
+     "wilson95": [
+      0.3250419076797755,
+      0.4799523201493683
+     ]
+    },
+    "paired_null": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "within_14_days": {
+     "k": 60,
+     "n": 150,
+     "rate": 0.4,
+     "wilson95": [
+      0.3250419076797755,
+      0.4799523201493683
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 7.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 62,
+     "n": 150,
+     "rate": 0.41333333333333333,
+     "wilson95": [
+      0.3376520916836594,
+      0.4933429057682652
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 62,
+     "n": 150,
+     "rate": 0.41333333333333333,
+     "wilson95": [
+      0.3376520916836594,
+      0.4933429057682652
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 8.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 82,
+     "n": 150,
+     "rate": 0.5466666666666666,
+     "wilson95": [
+      0.46682631163294025,
+      0.6241763820467925
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 82,
+     "n": 150,
+     "rate": 0.5466666666666666,
+     "wilson95": [
+      0.46682631163294025,
+      0.6241763820467925
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 7.0,
+     "q25_days": 4.0,
+     "q75_days": null,
+     "median_weeks": 1.0,
+     "median_ci95_days": [
+      6.0,
+      null
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 7
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 70,
+     "n": 150,
+     "rate": 0.4666666666666667,
+     "wilson95": [
+      0.38865912474061715,
+      0.5463389512024308
+     ]
+    },
+    "paired_null": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "within_14_days": {
+     "k": 70,
+     "n": 150,
+     "rate": 0.4666666666666667,
+     "wilson95": [
+      0.38865912474061715,
+      0.5463389512024308
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 6.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      11.0,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 97,
+     "n": 150,
+     "rate": 0.6466666666666666,
+     "wilson95": [
+      0.5673798898960487,
+      0.7186285759545403
+     ]
+    },
+    "paired_null": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "within_14_days": {
+     "k": 97,
+     "n": 150,
+     "rate": 0.6466666666666666,
+     "wilson95": [
+      0.5673798898960487,
+      0.7186285759545403
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 6.0,
+     "q25_days": 4.0,
+     "q75_days": null,
+     "median_weeks": 0.8571428571428571,
+     "median_ci95_days": [
+      6.0,
+      7.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 7
+    }
+   },
+   "localisation_M1": {
+    "k": 47,
+    "n": 60,
+    "rate": 0.7833333333333333,
+    "wilson95": [
+     0.6637973165265748,
+     0.8687707895359299
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 386,
+     "n": 29149,
+     "rate": 0.01324230676867131,
+     "wilson95": [
+      0.011992674183919083,
+      0.014620223819135272
+     ]
+    },
+    "paired_null": {
+     "k": 193,
+     "n": 29149,
+     "rate": 0.006621153384335655,
+     "wilson95": [
+      0.005752921692489831,
+      0.007619414539735297
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 48,
+    "n": 62,
+    "rate": 0.7741935483870968,
+    "wilson95": [
+     0.6559414245921728,
+     0.8604494286070205
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 377,
+     "n": 29149,
+     "rate": 0.012933548320697107,
+     "wilson95": [
+      0.011699121207090758,
+      0.01429634127297156
+     ]
+    },
+    "paired_null": {
+     "k": 227,
+     "n": 29149,
+     "rate": 0.0077875741877937495,
+     "wilson95": [
+      0.0068412879894295085,
+      0.008863582440765534
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 142,
+    "H4_OR_H5": 1,
+    "H4": 25
+   },
+   "meter_weeks_R1_and_R2": 0,
+   "corrupted_meter_weeks": 283
+  },
+  "frozen_0": {
+   "n": 150,
+   "M1": {
+    "detected": {
+     "k": 39,
+     "n": 150,
+     "rate": 0.26,
+     "wilson95": [
+      0.19642034813317322,
+      0.33556579865677183
+     ]
+    },
+    "paired_null": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "within_14_days": {
+     "k": 39,
+     "n": 150,
+     "rate": 0.26,
+     "wilson95": [
+      0.19642034813317322,
+      0.33556579865677183
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 10.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "M2": {
+    "detected": {
+     "k": 35,
+     "n": 150,
+     "rate": 0.23333333333333334,
+     "wilson95": [
+      0.17282533850374257,
+      0.3071592690406407
+     ]
+    },
+    "paired_null": {
+     "k": 1,
+     "n": 150,
+     "rate": 0.006666666666666667,
+     "wilson95": [
+      0.0011777710231334546,
+      0.036793752933975674
+     ]
+    },
+    "within_14_days": {
+     "k": 35,
+     "n": 150,
+     "rate": 0.23333333333333334,
+     "wilson95": [
+      0.17282533850374257,
+      0.3071592690406407
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": null,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "R1": {
+    "detected": {
+     "k": 84,
+     "n": 150,
+     "rate": 0.56,
+     "wilson95": [
+      0.48004707281221837,
+      0.6369563904902955
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 84,
+     "n": 150,
+     "rate": 0.56,
+     "wilson95": [
+      0.48004707281221837,
+      0.6369563904902955
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 8.0,
+     "q25_days": 5.0,
+     "q75_days": null,
+     "median_weeks": 1.1428571428571428,
+     "median_ci95_days": [
+      7.0,
+      null
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 7
+    }
+   },
+   "R2": {
+    "detected": {
+     "k": 108,
+     "n": 150,
+     "rate": 0.72,
+     "wilson95": [
+      0.6433420194970179,
+      0.7856706792788659
+     ]
+    },
+    "paired_null": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.02497113914571871
+     ]
+    },
+    "within_14_days": {
+     "k": 108,
+     "n": 150,
+     "rate": 0.72,
+     "wilson95": [
+      0.6433420194970179,
+      0.7856706792788659
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 6.0,
+     "q25_days": 3.0,
+     "q75_days": null,
+     "median_weeks": 0.8571428571428571,
+     "median_ci95_days": [
+      5.0,
+      7.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 7
+    }
+   },
+   "D2": {
+    "detected": {
+     "k": 45,
+     "n": 150,
+     "rate": 0.3,
+     "wilson95": [
+      0.23240716608801582,
+      0.3775812895702717
+     ]
+    },
+    "paired_null": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "within_14_days": {
+     "k": 45,
+     "n": 150,
+     "rate": 0.3,
+     "wilson95": [
+      0.23240716608801582,
+      0.3775812895702717
+     ]
+    },
+    "time_to_detect": {
+     "median_days": null,
+     "q25_days": 8.0,
+     "q75_days": null,
+     "median_weeks": null,
+     "median_ci95_days": [
+      null,
+      null
+     ],
+     "median_more_than_horizon": true,
+     "horizon_days": 7
+    }
+   },
+   "union": {
+    "detected": {
+     "k": 116,
+     "n": 150,
+     "rate": 0.7733333333333333,
+     "wilson95": [
+      0.6999966119167443,
+      0.8330191653502627
+     ]
+    },
+    "paired_null": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02,
+     "wilson95": [
+      0.006824627715648315,
+      0.05714766586424165
+     ]
+    },
+    "within_14_days": {
+     "k": 116,
+     "n": 150,
+     "rate": 0.7733333333333333,
+     "wilson95": [
+      0.6999966119167443,
+      0.8330191653502627
+     ]
+    },
+    "time_to_detect": {
+     "median_days": 6.0,
+     "q25_days": 3.0,
+     "q75_days": 10.0,
+     "median_weeks": 0.8571428571428571,
+     "median_ci95_days": [
+      5.0,
+      6.0
+     ],
+     "median_more_than_horizon": false,
+     "horizon_days": 7
+    }
+   },
+   "localisation_M1": {
+    "k": 27,
+    "n": 39,
+    "rate": 0.6923076923076923,
+    "wilson95": [
+     0.535784513844354,
+     0.8143424655401694
+    ]
+   },
+   "spillover_M1": {
+    "injected": {
+     "k": 287,
+     "n": 28531,
+     "rate": 0.010059233815849427,
+     "wilson95": [
+      0.008965458251740867,
+      0.01128492926048559
+     ]
+    },
+    "paired_null": {
+     "k": 164,
+     "n": 28531,
+     "rate": 0.005748133609056815,
+     "wilson95": [
+      0.004934991405906465,
+      0.006694356485760121
+     ]
+    }
+   },
+   "localisation_M2": {
+    "k": 25,
+    "n": 35,
+    "rate": 0.7142857142857143,
+    "wilson95": [
+     0.5494475193017891,
+     0.8367363660170444
+    ]
+   },
+   "spillover_M2": {
+    "injected": {
+     "k": 272,
+     "n": 28531,
+     "rate": 0.009533489888191792,
+     "wilson95": [
+      0.008470094872094401,
+      0.010728946344941828
+     ]
+    },
+    "paired_null": {
+     "k": 168,
+     "n": 28531,
+     "rate": 0.005888331989765518,
+     "wilson95": [
+      0.005064632182573034,
+      0.006845074721144279
+     ]
+    }
+   },
+   "meter_week_alarms_by_route_class": {
+    "H5": 125,
+    "H4_OR_H5": 6,
+    "H4": 59
+   },
+   "meter_weeks_R1_and_R2": 125,
+   "corrupted_meter_weeks": 277
+  }
+ },
+ "hypotheses": {
+  "H12a": {
+   "M1_within_14_days": 0.5266666666666666,
+   "fa_condition_M1": true,
+   "supported": true
+  },
+  "H12b_drift_0.02": {
+   "M2_median_days": null,
+   "M1_median_days": null,
+   "fa_condition_M2": true,
+   "supported": false
+  },
+  "H12b_drift_-0.02": {
+   "M2_median_days": null,
+   "M1_median_days": null,
+   "fa_condition_M2": true,
+   "supported": false
+  }
+ },
+ "episodes_file": "results/p12/dev_episodes.parquet",
+ "episodes_sha256_16": "2dcb1bf4e19f7585",
+ "wall_seconds": 356.0,
+ "stamp": {
+  "commit": "1a4da08",
+  "config_hash": "a8814129e861",
+  "config": {
+   "monitor": {
+    "rules": {
+     "start_week": 2,
+     "d2": {
+      "window_days": 7
+     },
+     "m1": {
+      "fa_target": 0.01
+     },
+     "m2": {
+      "k": 0.5,
+      "fa_target": 0.01,
+      "h_min": 0.5,
+      "h_max": 30.0,
+      "h_step": 0.1
+     },
+     "r1": {
+      "min_run": 24,
+      "min_expected_kwh": 0.05,
+      "history_days": 14
+     },
+     "r2": {
+      "min_run": 8,
+      "min_expected_kwh": 0.05,
+      "history_days": 14
+     }
+    },
+    "allowed_automatic": [
+     "annotate_low_trust",
+     "open_maintenance_ticket"
+    ],
+    "weekly_review": true,
+    "routing": {
+     "M_HIGH": {
+      "class": "H4",
+      "automatic": [
+       "annotate_low_trust",
+       "open_maintenance_ticket"
+      ],
+      "human": "decides any visit or replacement"
+     },
+     "R2_FROZEN": {
+      "class": "H4",
+      "automatic": [
+       "annotate_low_trust",
+       "open_maintenance_ticket"
+      ],
+      "human": "decides any visit or replacement"
+     },
+     "M_LOW": {
+      "class": "H4_OR_H5",
+      "automatic": [],
+      "human": "decides whether it is a meter fault or an integrity case",
+      "reason": "energy data cannot tell a meter fault from tampering, so nothing happens automatically"
+     },
+     "R1_REPLAY": {
+      "class": "H5",
+      "automatic": [],
+      "human": "integrity investigator, the whole investigation"
+     }
+    },
+    "templates": {
+     "M_HIGH": "Meter {meter}, week {week}: its readings are higher than the transformer balance supports (rule {rule}, statistic {stat:.2f}, threshold {thr:.2f}). Treated as a meter fault: trust in this meter is lowered and a maintenance ticket is open. A person decides any visit or replacement.",
+     "R2_FROZEN": "Meter {meter}, week {week}: it reported the same value for {stat:.0f} or more consecutive intervals while its usual consumption is not small (rule {rule}). Treated as a stuck register: trust in this meter is lowered and a maintenance ticket is open. A person decides any visit or replacement.",
+     "M_LOW": "Meter {meter}, week {week}: its readings are lower than the transformer balance supports (rule {rule}, statistic {stat:.2f}, threshold {thr:.2f}). Energy data cannot tell a meter fault from tampering. Nothing was done automatically; a person decides what this case is.",
+     "R1_REPLAY": "Meter {meter}, week {week}: one day of its readings repeats the day before for {stat:.0f} or more consecutive intervals (rule {rule}). This is an integrity question. Nothing was done automatically; the case is in the investigator's queue."
+    }
+   },
+   "study": {
+    "grids": {
+     "dev": "1-LV-semiurb5--0-sw",
+     "variant": "1-LV-urban6--1-sw"
+    },
+    "seeds": {
+     "dev_obs": 921,
+     "dev_episodes": 922,
+     "variant_obs": 923,
+     "variant_episodes": 924,
+     "e6_placement": 925,
+     "bootstrap": 926
+    },
+    "week_roles": {
+     "train": [
+      0,
+      1
+     ],
+     "validation": [
+      2
+     ],
+     "test": [
+      3
+     ]
+    },
+    "variant_fa_weeks": [
+     2,
+     3
+    ],
+    "episodes_per_setting": 150,
+    "onset_min_day": 28,
+    "horizon_days": {
+     "drift": 56,
+     "offset": 56,
+     "gain": 56,
+     "scale": 56,
+     "replay": 7,
+     "frozen": 7
+    },
+    "settings": {
+     "drift": [
+      -0.02,
+      -0.01,
+      -0.005,
+      0.005,
+      0.01,
+      0.02
+     ],
+     "offset": [
+      -0.05,
+      -0.02,
+      0.02,
+      0.05
+     ],
+     "gain": [
+      0.8,
+      0.9,
+      1.1,
+      1.2
+     ],
+     "scale": [
+      0.3,
+      0.5
+     ],
+     "replay": [
+      0
+     ],
+     "frozen": [
+      0
+     ]
+    },
+    "bootstrap_resamples": 1000,
+    "within_days_h12a": 14,
+    "h12b_max_days": 28,
+    "e6": {
+     "placements": 8,
+     "f": 0.5,
+     "start_day": 14,
+     "fault_free_limit_per_meter_day": 0.001
+    }
+   },
+   "role": "dev"
+  },
+  "command": "python -m shahid.p12_meter_health dev",
+  "date": "2026-11-25T18:22:38",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}

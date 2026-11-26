@@ -1,0 +1,83 @@
+% SHAHID Phase 2: the complete guide (source of truth for the team lead).
+% Build: pdflatex --disable-installer -interaction=nonstopmode SHAHID_Phase2_Guide.tex (twice, for the contents).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{fancyhdr}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.25em, topsep=0.3em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\definecolor{keyblue}{RGB}{226,236,250}
+\definecolor{warnred}{RGB}{252,229,226}
+\definecolor{okgreen}{RGB}{228,244,230}
+\definecolor{notegray}{RGB}{238,238,238}
+
+\newcommand{\gbox}[3]{\par\smallskip\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textbf{#2}\enspace #3}}\par\smallskip}
+\newcommand{\keyidea}[1]{\gbox{keyblue}{Key idea.}{#1}}
+\newcommand{\warning}[1]{\gbox{warnred}{Watch out.}{#1}}
+\newcommand{\done}[1]{\gbox{okgreen}{Status.}{#1}}
+\newcommand{\note}[1]{\gbox{notegray}{Note.}{#1}}
+\newcommand{\file}[1]{\path{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small SHAHID Phase 2: the complete guide}
+\rhead{\small State of 25 Nov 2026}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries SHAHID\par}
+\vspace{0.4cm}
+{\LARGE Phase 2: the complete guide\par}
+\vspace{0.3cm}
+{\large What is planned, what the final product is, how the work is split,\\
+what is built, what remains, how to improve it, and its limits\par}
+\vspace{1.5cm}
+{\large IEEE TSYP14 EnergyMind Tunisia challenge\par}
+\vspace{0.3cm}
+{\large Written for the team lead, from first principles\par}
+\vfill
+\begin{tabular}{ll}
+State described & Wednesday 25 November 2026, about 19:00 (Africa/Tunis)\\
+Integration branch & \texttt{phase2} at commit \texttt{a9269bf}\\
+Phase 2 deadline & Saturday 12 December 2026\\
+Every result & \textsc{simulated} on public SimBench networks; no utility data\\
+\end{tabular}
+\vspace{1cm}
+
+\small This guide is a snapshot. When it and the repository disagree, the repository wins: read
+\file{docs/process/SESSION_LOG.md} for anything decided after the date above.
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{g1_foundations}
+\input{g2_plan}
+\input{g3_product}
+\input{g4_status}
+\input{g5_remaining}
+\input{g6_limits}
+\input{g7_appendix}
+
+\end{document}

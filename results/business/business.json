@@ -1,7 +1,7 @@
 {
  "stamp": {
-  "commit": "f114880",
-  "config_hash": "f3c45bfa00e6",
+  "commit": "e12418f",
+  "config_hash": "390e2282a859",
   "config": {
    "business": {
     "facts": {
@@ -84,9 +84,65 @@
       "tag": "FACT",
       "source": "La Presse, 11 October 2026, citing the Central Bank of Tunisia (interbank average rate of 8 October 2026), https://www.lapresse.tn/?p=4364398 (accessed 2026-10-14)",
       "note": "the only exchange rate used; update here"
+     },
+     "diesel_pump_price": {
+      "value": 2.21,
+      "unit": "TND per litre",
+      "currency": "TND",
+      "tag": "FACT",
+      "source": "Tunisie Numerique, 8 June 2026, 'Prix des carburants en Tunisie : ou en est-on aujourd'hui', https://www.tunisienumerique.com/prix-des-carburants-en-tunisie-ou-en-est-on-aujourdhui/ (accessed 2026-11-25): 'le gazole avoisine 2,21 dinars le litre'",
+      "note": "approximate pump price as stated ('avoisine'); not an official decree text"
+     },
+     "employer_social_charge_rate": {
+      "value": 0.1707,
+      "unit": "fraction of gross wage",
+      "currency": null,
+      "tag": "FACT",
+      "source": "AfriCarrieres, Tunisia employer charges guide, https://africarrieres.com/tunisie/fr/guide/employeur-entreprise/charges-employeur (accessed 2026-11-25): '17,07 % du salaire brut pour le regime general des salaries non agricoles depuis le 1er janvier 2025'",
+      "note": "private guide, not CNSS; the page body text disagrees (16.57% total, components summing to 17.57%) and says the work-accident share varies by sector; the page's own verified table (17.07%) is used"
+     },
+     "eur_tnd_rate": {
+      "value": 3.3749,
+      "unit": "TND per EUR",
+      "currency": "TND",
+      "tag": "FACT",
+      "source": "Tuniscope, 2 October 2026, 'Taux de change en Tunisie : l'euro a 3,3749 dinars, le dollar a 2,9775 dinars' (rates 'Au 30 septembre'), https://www.tuniscope.com/article/441523/business/economie/taux-de-change-en-tunisie-l-euro-a-3-3749-dinars-le-dollar-a-2-9775-dinars-351411 (accessed 2026-11-25)",
+      "note": "press rate of 30 September 2026; the article does not name the Central Bank as its source; used only for the one euro-priced reference meter_reference_low_tnd. Differs in date from bct_tnd_per_usd (8 October)"
      }
     },
     "design": {
+     "truck_roll_crew": {
+      "value": 2,
+      "unit": "technicians",
+      "currency": null,
+      "tag": "DESIGN CHOICE",
+      "source": null,
+      "note": "crew size of one site visit; not observed"
+     },
+     "truck_roll_hours": {
+      "value": 4,
+      "unit": "hours per technician",
+      "currency": null,
+      "tag": "DESIGN CHOICE",
+      "source": null,
+      "note": "travel plus work for one visit to a rural substation; not observed"
+     },
+     "truck_roll_km": {
+      "value": 60,
+      "unit": "km round trip",
+      "currency": null,
+      "tag": "DESIGN CHOICE",
+      "source": null,
+      "note": "not observed"
+     },
+     "truck_roll_litres_per_100km": {
+      "value": 10,
+      "unit": "litres per 100 km",
+      "currency": null,
+      "tag": "DESIGN CHOICE",
+      "source": null,
+      "note": "light utility vehicle; not observed"
+     },
      "days_per_year": {
       "value": 365,
       "unit": "days",
@@ -139,23 +195,39 @@
       "currency": "TND",
       "tag": "ESTIMATE",
       "source": null,
-      "note": "LV energy meter with current transformers and its communication module; needs a STEG procurement price"
+      "note": "NO USABLE PRICE FOUND (accessed 2026-11-25). Franklin DTM-4 transformer monitors are listed by resellers as 'Price Available Upon Request'; the 3,590 USD in docs/phase2/13_BUSINESS_PRICES_DRAFT.md could not be re-opened (HTTP 403) and is NOT adopted. Only a lower reference was opened: see meter_reference_low_tnd. Ask STEG for its procurement price."
+     },
+     "meter_reference_low_tnd": {
+      "value": 490.04,
+      "unit": "per substation, hardware only, lower reference (not a cost line)",
+      "currency": "TND",
+      "tag": "ESTIMATE",
+      "source": "Wattuneed, 'Compteur intelligent CHINT DTSU triphase avec CT', https://www.wattuneed.com/fr/compteurs-d-energie/27610-compteur-intelligent-chint-dtsu-triphase-avec-ct-compatible-deye-sofar-0768563820656.html (accessed 2026-11-25): '145,20 EUR TTC', '3 pinces fournies'",
+      "note": "145.20 EUR x eur_tnd_rate 3.3749 = 490.04 TND. A French retail CT-connected meter with three clamps and no communication gateway: a floor, not the price of a metering-grade unit with a communication module."
      },
      "transformer_lv_meter_install": {
       "value": null,
+      "range": [
+       106.4,
+       181.0
+      ],
       "unit": "per substation",
       "currency": "TND",
-      "tag": "ESTIMATE",
-      "source": null,
-      "note": "installation labour; needs STEG labour rates"
+      "tag": "ASSUMPTION",
+      "source": "derived from engineer_day_rate",
+      "note": "LABOUR ONLY: 2 technicians x 1 day x engineer_day_rate range [53.2, 90.5] (crew size and one day are DESIGN CHOICES, not observed). Excludes materials, current transformers, travel and any outage permit. Ask STEG for its installation rate."
      },
      "share_substations_without_lv_meter": {
       "value": null,
+      "range": [
+       0.0,
+       1.0
+      ],
       "unit": "fraction",
       "currency": null,
       "tag": "ASSUMPTION",
       "source": null,
-      "note": "unknown; first question to STEG (ledger TN-H2: without a transformer series the method cannot decide)"
+      "note": "unknown; the full span is shown because no source exists. First question to STEG (ledger TN-H2: without a transformer series the method cannot decide)."
      },
      "operator_hourly_cost": {
       "value": 2.713,
@@ -163,39 +235,67 @@
       "currency": "TND",
       "tag": "FACT",
       "source": "Managers, 30 April 2026, 'Voici le nouveau SMIG en Tunisie' (Decree No. 67 of 2026, 40-hour regime, retroactive to 1 January 2026), https://managers.tn/2026/04/30/voici-le-nouveau-smig-en-tunisie/ (accessed 2026-10-14)",
-      "note": "LOWER BOUND: legal wage floor, excludes employer charges and qualification; a grid operator costs more."
+      "note": "LOW RATE and LOWER BOUND: legal wage floor, excludes employer charges and qualification; a grid operator costs more."
      },
-     "integration_person_days": {
-      "value": null,
-      "unit": "person-days",
-      "currency": null,
+     "operator_hourly_cost_mid": {
+      "value": 8.1,
+      "unit": "per hour",
+      "currency": "TND",
       "tag": "ESTIMATE",
-      "source": null,
-      "note": "head-end export adapter, ticketing or outage-management link, GIS zone register"
+      "source": "Tanitjobs, 'Salaires en Tunisie 2026', https://www.tanitjobs.com/emploi/salaire-tunisie/ (accessed 2026-11-25): 'Les candidats en ingenierie visent une mediane de l'ordre de 1 200 DT (la moitie entre 1 000 et 1 700 DT)'; 'Ce sont des souhaits de candidats, pas des salaires verses' (candidate CVs, January 2024 to 28 October 2026); the page does not separate gross from net",
+      "note": "MIDDLE RATE. 1200 TND per month / 173.33 h per month (40 h x 52 / 12, DESIGN CHOICE) x (1 + employer_social_charge_rate 0.1707) = 8.105, rounded to 8.1. Engineering candidates are a proxy for a control-room operator or technician; stated expectations are not paid salaries."
+     },
+     "operator_hourly_cost_high": {
+      "value": 11.48,
+      "unit": "per hour",
+      "currency": "TND",
+      "tag": "ESTIMATE",
+      "source": "same page as operator_hourly_cost_mid",
+      "note": "HIGH RATE. Upper quartile 1700 TND per month / 173.33 h x 1.1707 = 11.48. Same proxy and caveats as the middle rate."
      },
      "engineer_day_rate": {
       "value": null,
+      "range": [
+       53.2,
+       90.5
+      ],
       "unit": "per person-day",
       "currency": "TND",
       "tag": "ESTIMATE",
+      "source": "same page as operator_hourly_cost_mid (Tanitjobs, accessed 2026-11-25)",
+      "note": "Quartiles 1000 and 1700 TND per month / 22 working days (DESIGN CHOICE) x 1.1707 = 53.2 and 90.5. Candidate expectations, not salary grids; probably low for a software engineer. Replace with a STEG or tender rate."
+     },
+     "integration_person_days": {
+      "value": null,
+      "range": [
+       30,
+       90
+      ],
+      "unit": "person-days",
+      "currency": null,
+      "tag": "ASSUMPTION",
       "source": null,
-      "note": "needs a public tender or salary grid"
+      "note": "NOT SOURCED. Three interfaces (head-end export adapter, ticketing or outage-management link, GIS zone register) x 10 to 30 person-days each: a team planning assumption, to be replaced by STEG's integration estimate."
      },
      "hosting_monthly": {
       "value": null,
+      "range": [
+       12.92,
+       80.5
+      ],
       "unit": "per month",
       "currency": "TND",
       "tag": "ESTIMATE",
-      "source": null,
-      "note": "one on-premise server or virtual machine; compute need is measured below"
+      "source": "Low: OVHcloud Tunisia VPS page, https://www.ovhcloud.com/fr-tn/vps/ (accessed 2026-11-25): VPS-1, 2 vCores, 4 GB, 40 GB NVMe, '12,920 DT' HT per month ('a partir de'). High: whtop.com listing of ATI (Tunisie Internet), https://www.whtop.com/plans/ati.tn/157848 (accessed 2026-11-25): 'VPS OPTIMIZED', 4 vCores, 8 GB, 200 GB, 'TND 80.50/mo', excluding tax, one-year commitment; the page says the plan is discontinued",
+      "note": "Both prices exclude VAT. One district runs one process (BUS-04), so a small virtual server is enough. The OVH server is abroad and interval readings are personal data (Organic Law 2004-63), so the high end is the Tunisian provider. The 44.90 TND Next Step IT price in the draft could not be re-opened and is not used."
      },
      "storage_per_gb_month": {
-      "value": null,
+      "value": 0.0,
       "unit": "per GB-month",
       "currency": "TND",
-      "tag": "ESTIMATE",
+      "tag": "DESIGN CHOICE",
       "source": null,
-      "note": "storage of readings and audit logs"
+      "note": "Storage is treated as included in the hosting plan: the measured volume (BUS-05) is far below the 40 to 200 GB disks of the plans in hosting_monthly. Revisit if a district keeps many years of audit logs."
      },
      "operator_training_per_person": {
       "value": null,
@@ -203,24 +303,28 @@
       "currency": "TND",
       "tag": "ESTIMATE",
       "source": null,
-      "note": "initial and refresher training"
+      "note": "NO PUBLIC PRICE FOUND (accessed 2026-11-25). A Tunisian training provider document (150 to 200 EUR per day) turned up in search but its page returned HTTP 410 and was not opened, so it is not used. Ask STEG for its internal training cost."
      },
      "pilot_operators": {
       "value": null,
+      "range": [
+       3,
+       16
+      ],
       "unit": "operators",
       "currency": null,
       "tag": "ESTIMATE",
-      "source": null,
-      "note": "operators reviewing SHAHID items in the pilot district"
+      "source": "derived from ledger BUS-02",
+      "note": "Review hours per day at 5 min per item divided by an 8 h operator-day (DESIGN CHOICE): low 22.2 h (semiurb4, gate that escalates) gives 3; high 121.7 h (rural2, version 1) gives 16 (rounded up). One shift only; round-the-clock cover would multiply it."
      }
     }
    },
    "source_rows": "P2C-04 (results/p2/confirm.json *.gate)"
   },
   "command": "python -m shahid.business_model",
-  "date": "2026-10-14T23:13:29",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-25T15:29:10",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "ESTIMATE on SIMULATED rates, except timing (MEASURED); unknown unit costs are formulas",
  "workload": {
@@ -235,6 +339,11 @@
      "district_cost": {
       "tnd": 48194.49,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 48194.49,
+      "mid": 143890.67,
+      "high": 203933.94
      }
     },
     "5": {
@@ -244,6 +353,11 @@
      "district_cost": {
       "tnd": 120486.23,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 120486.23,
+      "mid": 359726.68,
+      "high": 509834.86
      }
     },
     "10": {
@@ -253,6 +367,11 @@
      "district_cost": {
       "tnd": 240972.47,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 240972.47,
+      "mid": 719453.37,
+      "high": 1019669.71
      }
     }
    }
@@ -268,6 +387,11 @@
      "district_cost": {
       "tnd": 53.75,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 53.75,
+      "mid": 160.48,
+      "high": 227.45
      }
     },
     "5": {
@@ -277,6 +401,11 @@
      "district_cost": {
       "tnd": 134.38,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 134.38,
+      "mid": 401.2,
+      "high": 568.62
      }
     },
     "10": {
@@ -286,6 +415,11 @@
      "district_cost": {
       "tnd": 268.76,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 268.76,
+      "mid": 802.4,
+      "high": 1137.23
      }
     }
    }
@@ -301,6 +435,11 @@
      "district_cost": {
       "tnd": 20418.66,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 20418.66,
+      "mid": 60962.46,
+      "high": 86401.12
      }
     },
     "5": {
@@ -310,6 +449,11 @@
      "district_cost": {
       "tnd": 51046.66,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 51046.66,
+      "mid": 152406.16,
+      "high": 216002.81
      }
     },
     "10": {
@@ -319,6 +463,11 @@
      "district_cost": {
       "tnd": 102093.31,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 102093.31,
+      "mid": 304812.32,
+      "high": 432005.61
      }
     }
    }
@@ -334,6 +483,11 @@
      "district_cost": {
       "tnd": 316338.09,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 316338.09,
+      "mid": 944466.85,
+      "high": 1338577.71
      }
     },
     "5": {
@@ -343,6 +497,11 @@
      "district_cost": {
       "tnd": 790845.24,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 790845.24,
+      "mid": 2361167.12,
+      "high": 3346444.27
      }
     },
     "10": {
@@ -352,6 +511,11 @@
      "district_cost": {
       "tnd": 1581690.47,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 1581690.47,
+      "mid": 4722334.25,
+      "high": 6692888.54
      }
     }
    }
@@ -367,6 +531,11 @@
      "district_cost": {
       "tnd": 58615.47,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 58615.47,
+      "mid": 175003.8,
+      "high": 248030.07
      }
     },
     "5": {
@@ -376,6 +545,11 @@
      "district_cost": {
       "tnd": 146538.67,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 146538.67,
+      "mid": 437509.49,
+      "high": 620075.18
      }
     },
     "10": {
@@ -385,6 +559,11 @@
      "district_cost": {
       "tnd": 293077.35,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 293077.35,
+      "mid": 875018.99,
+      "high": 1240150.37
      }
     }
    }
@@ -400,6 +579,11 @@
      "district_cost": {
       "tnd": 300427.8,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 300427.8,
+      "mid": 896964.67,
+      "high": 1271253.63
      }
     },
     "5": {
@@ -409,6 +593,11 @@
      "district_cost": {
       "tnd": 751069.49,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 751069.49,
+      "mid": 2242411.68,
+      "high": 3178134.09
      }
     },
     "10": {
@@ -418,6 +607,11 @@
      "district_cost": {
       "tnd": 1502138.99,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 1502138.99,
+      "mid": 4484823.36,
+      "high": 6356268.17
      }
     }
    }
@@ -433,6 +627,11 @@
      "district_cost": {
       "tnd": 19807.24,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 19807.24,
+      "mid": 59137.0,
+      "high": 83813.92
      }
     },
     "5": {
@@ -442,6 +641,11 @@
      "district_cost": {
       "tnd": 49518.11,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 49518.11,
+      "mid": 147842.5,
+      "high": 209534.81
      }
     },
     "10": {
@@ -451,6 +655,11 @@
      "district_cost": {
       "tnd": 99036.22,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 99036.22,
+      "mid": 295685.0,
+      "high": 419069.61
      }
     }
    }
@@ -466,6 +675,11 @@
      "district_cost": {
       "tnd": 0.0,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 0.0,
+      "mid": 0.0,
+      "high": 0.0
      }
     },
     "5": {
@@ -475,6 +689,11 @@
      "district_cost": {
       "tnd": 0.0,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 0.0,
+      "mid": 0.0,
+      "high": 0.0
      }
     },
     "10": {
@@ -484,6 +703,11 @@
      "district_cost": {
       "tnd": 0.0,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 0.0,
+      "mid": 0.0,
+      "high": 0.0
      }
     }
    }
@@ -499,6 +723,11 @@
      "district_cost": {
       "tnd": 8788.29,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 8788.29,
+      "mid": 26238.53,
+      "high": 37187.45
      }
     },
     "5": {
@@ -508,6 +737,11 @@
      "district_cost": {
       "tnd": 21970.72,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 21970.72,
+      "mid": 65596.33,
+      "high": 92968.63
      }
     },
     "10": {
@@ -517,6 +751,11 @@
      "district_cost": {
       "tnd": 43941.45,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 43941.45,
+      "mid": 131192.67,
+      "high": 185937.26
      }
     }
    }
@@ -532,6 +771,11 @@
      "district_cost": {
       "tnd": 174999.83,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 174999.83,
+      "mid": 522483.83,
+      "high": 740507.94
      }
     },
     "5": {
@@ -541,6 +785,11 @@
      "district_cost": {
       "tnd": 437499.58,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 437499.58,
+      "mid": 1306209.57,
+      "high": 1851269.86
      }
     },
     "10": {
@@ -550,6 +799,11 @@
      "district_cost": {
       "tnd": 874999.15,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 874999.15,
+      "mid": 2612419.14,
+      "high": 3702539.72
      }
     }
    }
@@ -565,6 +819,11 @@
      "district_cost": {
       "tnd": 6208.24,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 6208.24,
+      "mid": 18535.48,
+      "high": 26270.04
      }
     },
     "5": {
@@ -574,6 +833,11 @@
      "district_cost": {
       "tnd": 15520.6,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 15520.6,
+      "mid": 46338.69,
+      "high": 65675.09
      }
     },
     "10": {
@@ -583,6 +847,11 @@
      "district_cost": {
       "tnd": 31041.2,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 31041.2,
+      "mid": 92677.39,
+      "high": 131350.18
      }
     }
    }
@@ -598,6 +867,11 @@
      "district_cost": {
       "tnd": 168845.34,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 168845.34,
+      "mid": 504108.83,
+      "high": 714465.35
      }
     },
     "5": {
@@ -607,6 +881,11 @@
      "district_cost": {
       "tnd": 422113.35,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 422113.35,
+      "mid": 1260272.07,
+      "high": 1786163.39
      }
     },
     "10": {
@@ -616,6 +895,11 @@
      "district_cost": {
       "tnd": 844226.7,
       "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 844226.7,
+      "mid": 2520544.15,
+      "high": 3572326.77
      }
     }
    }
@@ -698,7 +982,7 @@
   "bytes_meter_readings_per_meter_year": 107459.96413934426,
   "mb_per_1000_meter_years": 107.45996413934427,
   "bytes_transformer_series_per_transformer_year": 391817.5273224044,
-  "bytes_per_decision_log_entry": 1603.0,
+  "bytes_per_decision_log_entry": 1875.0,
   "hosting_cost": {
    "tnd": null,
    "formula": "hosting_monthly x 12"
@@ -715,7 +999,9 @@
    },
    "integration": {
     "tnd": null,
-    "formula": "integration_person_days x engineer_day_rate"
+    "formula": "integration_person_days x engineer_day_rate",
+    "tnd_low": 1596.0,
+    "tnd_high": 8145.0
    },
    "operator_training": {
     "tnd": null,
@@ -725,24 +1011,88 @@
   "recurring_per_year": {
    "operator_review_time": {
     "tnd": null,
-    "formula": "hours_per_district_year x operator_hourly_cost (main recurring cost; hours in workload)"
+    "formula": "hours_per_district_year x operator_hourly_cost (main recurring cost; hours and three-rate cost in workload)"
    },
    "hosting": {
     "tnd": null,
-    "formula": "12 x hosting_monthly"
+    "formula": "12 x hosting_monthly",
+    "tnd_low": 155.04,
+    "tnd_high": 966.0
    },
    "storage": {
-    "tnd": null,
+    "tnd": 0.0,
     "formula": "GB stored x 12 x storage_per_gb_month (size in storage)"
    },
    "recalibration_review": {
     "tnd": null,
-    "formula": "(days_per_year / recalibration_interval_days) x review person-days x engineer_day_rate"
+    "formula": "(days_per_year / recalibration_interval_days) x review person-days x engineer_day_rate (review person-days: ask STEG)"
    },
    "operator_refresher_training": {
     "tnd": null,
     "formula": "pilot_operators x operator_training_per_person x refresher share"
    }
-  }
+  },
+  "brief_cost_table": {
+   "budget": {
+    "formula": "deployment + solution implementation + production (first year)",
+    "tnd": null,
+    "note": "not a single number: meter unit price and training price are unknown (ask STEG)"
+   },
+   "solution_implementation": {
+    "formula": "integration_person_days x engineer_day_rate",
+    "tnd": null,
+    "tnd_low": 1596.0,
+    "tnd_high": 8145.0
+   },
+   "production": {
+    "formula": "hosting + storage + operator review time (workload, three rates)",
+    "hosting_tnd_per_year": {
+     "tnd": null,
+     "formula": "12 x hosting_monthly",
+     "tnd_low": 155.04,
+     "tnd_high": 966.0
+    },
+    "operator_review_time": "see workload.*.district_cost_three_rates"
+   },
+   "continuous_training": {
+    "formula": "recalibration review + operator refresher training",
+    "recalibration_review": {
+     "tnd": null,
+     "formula": "(days_per_year / recalibration_interval_days) x review person-days x engineer_day_rate (review person-days: ask STEG)"
+    },
+    "refresher": {
+     "tnd": null,
+     "formula": "pilot_operators x operator_training_per_person x refresher share"
+    }
+   },
+   "integration": {
+    "tnd": null,
+    "formula": "integration_person_days x engineer_day_rate",
+    "tnd_low": 1596.0,
+    "tnd_high": 8145.0
+   },
+   "deployment_cost": {
+    "formula": "transformer LV meters (with installation) + operator training",
+    "meters": {
+     "tnd": null,
+     "formula": "substations x share_without_lv_meter x (meter_unit + install)"
+    },
+    "training": {
+     "tnd": null,
+     "formula": "pilot_operators x operator_training_per_person"
+    }
+   }
+  },
+  "truck_roll": {
+   "status": "ESTIMATE",
+   "fuel_tnd": 13.26,
+   "formula": "crew x hours x hourly_cost + km x litres_per_100km / 100 x diesel_pump_price",
+   "tnd_by_rate": {
+    "low_legal_minimum": 34.96,
+    "mid": 78.06,
+    "high": 105.1
+   }
+  },
+  "meter_reference_low_tnd": 490.04
  }
 }

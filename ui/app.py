@@ -5,6 +5,7 @@
 Replays stored simulations (results/demo, shahid.demo_day) through the operator views. SIMULATED;
 not a deployed or real-time system; not validated with operators.
 """
+import os
 import sys
 import time
 from pathlib import Path
@@ -21,7 +22,7 @@ import state  # noqa: E402
 from panels import audit, detail, network, queues, situation, trace, trust  # noqa: E402
 from theme import BANNER, CSS, VIEWS, chip, fmt_hm, fmt_int, fmt_num  # noqa: E402
 
-OPLOG = ROOT / "ui" / "operator_log.jsonl"
+OPLOG = Path(os.environ.get("SHAHID_OPLOG") or ROOT / "ui" / "operator_log.jsonl")  # the variable is for tests
 SPEEDS = [0.5, 1.0, 2.0, 4.0]  # seconds per interval (A-UI-SPEED)
 
 st.set_page_config(page_title="SHAHID console", page_icon=":material/bolt:", layout="wide")
@@ -79,14 +80,27 @@ def jump():
         select(g)
 
 
-def act(g, action, reason_key):
+def act(g, action, reason_key, replacement_key=None):
+    """Record an operator action. Override, Defer and Escalate need a reason; Override also the replacement cause.
+    The console records the decision only: it never dispatches a crew or contacts a customer (I5)."""
+    reason = ss.get(reason_key, "")
+    repl = ss.get(replacement_key) if action == "OVERRIDDEN" else None
     try:
-        oplog.append_action(OPLOG, g["hash"], action, ss.get("operator", "operator"), ss.get(reason_key, ""),
-                            seconds=time.time() - (ss.opened_at or time.time()), scenario=g["scenario"])
+        oplog.require(action, reason, repl)
+        oplog.append_action(OPLOG, g["hash"], action, ss.get("operator", "operator"), reason,
+                            seconds=time.time() - (ss.opened_at or time.time()), scenario=g["scenario"],
+                            replacement=repl)
         ss.sel, ss.act_error = None, None
-    except ValueError as err:
+    except (ValueError, OSError) as err:
         ss.act_error = str(err)
 
+
+# ---- needed files: a plain message, not a traceback ------------------------------------------------------
+_missing = state.missing_files()
+if _missing:
+    st.error("The console cannot start: missing " + ", ".join(_missing) + ". Run `python -m shahid.demo_day` from "
+             "the repository root (the other files come with the repository), then reload.")
+    st.stop()
 
 # ---- sidebar: scenario, replay, session, evaluation, about, export ------------------------------------------
 names = list(state.scenarios())
@@ -96,6 +110,7 @@ with st.sidebar:
                         label_visibility="collapsed")
     sp = state.spec(name)
     st.caption(sp["description"])
+    st.caption(state.POLICY_LABEL)
     st.html('<ul class="shows">' + "".join(f"<li>{s}</li>" for s in sp["shows"]) + "</ul>")
     st.html('<div class="micro">Replay</div>')
     st.select_slider("Replay time", list(range(state.INTERVALS)), value=sp["default_cursor"], format_func=fmt_hm,
@@ -122,10 +137,14 @@ with st.sidebar:
 scn = load_scenario(name)
 c = ss.cursor
 log = oplog.read(OPLOG)
-ok_chain, bad_line = oplog.verify_log(OPLOG) if log else (True, None)
+chain = oplog.verify_log_ex(OPLOG)  # total: (ok, reason, line), never raises
+ok_chain, chain_reason, bad_line = chain
+anchor = oplog.read_anchor(OPLOG)
+ss.chain_anchor = anchor  # also kept in the session, where the Audit view reads it
 ctx = {"name": name, "scn": scn, "c": c, "log": log, "escalation": state.escalation(), "thr": state.thresholds(),
        "snr_limit": state.resolution_snr(), "select": select, "goto": goto, "oplog_path": OPLOG,
-       "fast_seconds": oplog.FAST_SECONDS, "act": act, "act_error": ss.act_error}
+       "fast_seconds": oplog.FAST_SECONDS, "act": act, "act_error": ss.act_error, "chain": chain, "anchor": anchor,
+       "presentation": ss.get("presentation", False)}
 
 with st.sidebar:
     st.download_button("Export shift report", state.shift_report(name, scn, c, log), file_name=f"shift_report_{name}.md",
@@ -152,7 +171,8 @@ tl.html('<div class="topbar" style="justify-content:space-between">'
         + chip(f"{fmt_num(speed, 1)} s / interval" + (" · playing" if playing else "")) + "</div>"
         f'<div class="topbar"><span class="clock">{scn["day0"]:%Y-%m-%d} {fmt_hm(c)}</span>'
         + chip("LINK: SIMULATED REPLAY", "chip-amber")
-        + (chip(f"chain intact · {fmt_int(len(log))}", "chip-ok") if ok_chain else chip(f"chain broken · line {fmt_int(bad_line)}", "chip-bad"))
+        + (chip(f"chain intact · {fmt_int(len(log))}" + ("" if anchor else " · no anchor"), "chip-ok", chain_reason)
+           if ok_chain else chip("chain broken" + ("" if bad_line is None else f" · line {fmt_int(bad_line)}"), "chip-bad", chain_reason))
         + f'</div></div><div class="simline">{BANNER}</div>')
 with tj:
     st.text_input("Jump", key="jump", on_change=jump, placeholder="m042 · 7 · 10:15", label_visibility="collapsed",
@@ -164,6 +184,15 @@ with tp:
     with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         st.html(f'<span class="chip" style="border-radius:50%;width:30px;height:30px;justify-content:center;padding:0">{initials}</span>')
         st.toggle("Present", key="presentation")  # recording aid: larger type; evaluation toggle disabled
+
+if not ok_chain:
+    st.error(f"Operator log: the chain does not verify. {chain_reason}"
+             + ("" if bad_line is None else f" (line {fmt_int(bad_line)})")
+             + ". Readable entries are still shown; do not rely on this log. Reset session archives it.",
+             icon=":material/gpp_bad:")
+if not scn["log_check"][0]:
+    st.warning(f"Decision log of this scenario does not verify: {scn['log_check'][1]}. The replay is shown, "
+               "but its chain of evidence is not intact.", icon=":material/gpp_maybe:")
 
 # ---- icon rail + main ----------------------------------------------------------------------------------------
 rail, main = st.columns([0.045, 1], gap="small")

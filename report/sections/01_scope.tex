@@ -1,0 +1,40 @@
+\section{Scope and Goal Coverage}\label{sec:scope}
+\textbf{The problem.} A group of smart meters stops reporting at the same time. Two causes look alike in the
+data. Power may be lost, or the communication link may have failed. The cost of a wrong call is not
+symmetric. Calling a real outage a data problem delays a repair. Calling a data problem an outage sends a
+crew for nothing.
+
+\textbf{The witness.} The transformer meter on the low-voltage side measures what the whole neighbourhood
+draws. We use it as a physical witness. If the silent customers still draw power, the energy the transformer
+delivers exceeds what the reporting meters account for by about the silent customers' expected energy. If
+they lost power, it does not.
+
+\textbf{What is in scope.} Silent groups of meters at quarter-hour readings, diagnosed as outage,
+communication failure, or abstention. Escalation of each verdict to a person or to a provisional automatic
+action. A tamper-evident record of every decision. A design for sharing what a site learned without sharing
+customer data.
+
+\textbf{What is out of scope.} Operation on real Tunisian networks. Real-time or deployed operation.
+Detection of faults inside a single meter, which was tested and not detected (Section~\ref{sec:limits}).
+Everything here is SIMULATED on German SimBench grids \cite{meinecke2020simbench}; there is no STEG data.
+
+\begin{table}[t]
+\caption{Goal coverage for the four challenge goals (SIMULATED evidence).}\label{tab:goals}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}l Y Y l@{}}
+\toprule
+\textbf{Goal} & \textbf{Component} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+G1 detect & Energy-balance test with abstention & Sec.~\ref{sec:results} & Measured \\
+G1 single-meter faults & Per-meter gap regression & Sec.~\ref{sec:limits} & Tested, not detected \\
+G1 drift, falsified readings & Injectors, meter-health test & \todo{T06: ledger rows} & In progress \\
+G2 explain, record & Template explanations, hash chain & Sec.~\ref{sec:explain} & Measured \\
+G3 autonomy, oversight & Escalation table, console & Sec.~\ref{sec:escalation} & \todo{T01, T02: status} \\
+G4 knowledge sharing & Sharing protocol & Sec.~\ref{sec:collective} & \todo{T07: status} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Status words.} \emph{Measured}: a stamped result exists. \emph{Implemented}: the code exists.
+\emph{Proposed}: designed, not built or not measured. \emph{Tested, not detected}: tested, and the method does not detect it.
+Every number in this report traces to a row of the claims ledger (\texttt{docs/CLAIMS\_LEDGER.md}), checked by code.

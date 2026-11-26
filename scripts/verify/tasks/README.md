@@ -11,9 +11,12 @@ Every key is optional except `id`.
 - `id`: the task id; the file name without `.yaml`.
 - `title`: one line, for people.
 - `protocol`: path (relative to the project folder) of the pre-registered protocol the results follow.
-- `kind`: `confirmatory`, `development-only` or `none`.
+- `kind`: `confirmatory`, `registered`, `development-only` or `none`.
   - `confirmatory`: V4 checks that the protocol was committed before every result.
   - `development-only`: V4 skips the order check and says so in its evidence.
+  - `registered`: the protocol is registered before its runs and V4 checks that order, but the task
+    makes no confirmatory claim (no untouched grid is left in Phase 2; the protocol states its data
+    roles: development, post hoc, or "partly new" scenario-1 variants).
   - `none`: the task produces no results; if it lists results anyway, V4 checks them as confirmatory.
 - `results`: list of result paths (files or folders) the task produces. V4 finds the first commit in
   BASE..HEAD that added or changed each one; the first commit that added `protocol` must be a proper

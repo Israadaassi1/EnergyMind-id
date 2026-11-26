@@ -7,18 +7,22 @@ import pandas as pd
 import streamlit as st
 
 import oplog
+from shahid.explain import anchor_path
 from theme import chip, fmt_hm, fmt_int
 
 
-def verify_text(text):
-    """Verify a log given as text (the tamper test edits a copy, never the log file)."""
+NL = chr(10)
+
+
+def verify_text(text, anchor=None):
+    """Verify a log given as text (the tamper test edits a copy, never the log file). With the anchor of
+    the real log, truncation and a rewrite of the copy are caught too. Always returns (ok, reason, line)."""
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "log.jsonl"
-        p.write_text(text if text.endswith("\n") or not text else text + "\n", encoding="utf8")
-        try:
-            return oplog.verify_log(p)
-        except (json.JSONDecodeError, KeyError):
-            return False, "unreadable line"
+        p.write_text(text if text.endswith(NL) or not text else text + NL, encoding="utf8")
+        if anchor:
+            anchor_path(p).write_text(json.dumps(anchor, sort_keys=True), encoding="utf8")
+        return oplog.verify_log_ex(p)
 
 
 def table(entries):
@@ -28,18 +32,28 @@ def table(entries):
     return pd.DataFrame(rows, columns=["time", "action", "user", "hash", "reason", "fast"])
 
 
-def chain_state(path, entries):
-    ok, bad = oplog.verify_log(path) if entries else (True, None)
-    return ok, bad
+ANCHOR_NOTE = ("The chain proves that no entry was edited in place. Only the head anchor (entry count and head hash, "
+               "kept next to the log and shown here) also reveals a deleted tail, a deleted log or a log rewritten from "
+               "the start. Write the head down: a copy outside this machine is the strongest check.")
 
 
 def render(ctx):
     entries = ctx["log"]
-    ok, bad = chain_state(ctx["oplog_path"], entries)
+    ok, reason, bad = ctx["chain"]
+    anchor = ctx["anchor"]
     head = entries[-1]["hash"][:10] + "…" if entries else "genesis"
     st.html('<div class="topbar">'
-            + (chip(f"chain intact · {fmt_int(len(entries))}", "chip-ok") if ok else chip(f"chain broken at line {fmt_int(bad)}", "chip-bad"))
-            + chip(f"head {head}") + chip("append-only · SHA-256, same chaining as the decision log") + "</div>")
+            + (chip(f"chain intact · {fmt_int(len(entries))}", "chip-ok") if ok
+               else chip("chain broken" + ("" if bad is None else f" at line {fmt_int(bad)}"), "chip-bad"))
+            + chip(f"head {head}")
+            + (chip(f"anchor: {fmt_int(anchor['count'])} entries, head {anchor['head'][:10]}…", "chip-ok") if anchor
+               else chip("no anchor yet", "chip-amber"))
+            + chip("append-only · SHA-256, same chaining as the decision log") + "</div>")
+    st.caption(f"{reason}. {ANCHOR_NOTE}")
+    arch = oplog.archives(ctx["oplog_path"])
+    if arch:
+        st.caption(f"{fmt_int(len(arch))} archived earlier session log(s); the first entry of this session records the "
+                   "head of the newest one (archived_head).")
     with st.container(key="card_audit"):
         if entries:
             st.dataframe(table(entries), hide_index=True, alt="Operator log", width="stretch")
@@ -47,11 +61,14 @@ def render(ctx):
             st.markdown(":material/receipt_long: **No operator action yet in this session.**")
             st.caption("Approve, override, defer or escalate an item; each action is appended here with the time it took.")
         if st.button("Verify chain", icon=":material/verified:"):
-            (st.success if ok else st.error)("Chain intact" if ok else f"Chain broken at line {fmt_int(bad)}")
+            ok2, reason2, bad2 = oplog.verify_log_ex(ctx["oplog_path"])
+            (st.success if ok2 else st.error)(f"Chain intact: {reason2}" if ok2 else
+                                              f"Chain broken: {reason2}" + ("" if bad2 is None else f" (line {fmt_int(bad2)})"))
     with st.expander("Tamper test — edit a copy of the log, then verify", icon=":material/gpp_maybe:"):
-        text = "\n".join(json.dumps(e, sort_keys=True) for e in entries)
+        text = NL.join(json.dumps(e, sort_keys=True) for e in entries)
         edited = st.text_area("Copy of the operator log", text, height=160, key="tamper")
         if st.button("Verify edited copy", icon=":material/gpp_maybe:"):
-            ok2, bad2 = verify_text(edited) if edited.strip() else (True, None)
-            (st.success if ok2 else st.error)("Copy verifies: no change detected" if ok2
-                                              else f"Verification fails at line {bad2}: the edit is detected")
+            ok3, reason3, bad3 = verify_text(edited, anchor) if edited.strip() else (True, "empty", None)
+            (st.success if ok3 else st.error)(f"Copy verifies: no change detected ({reason3})" if ok3
+                                              else f"Verification fails: the edit is detected. {reason3}"
+                                              + ("" if bad3 is None else f" (line {fmt_int(bad3)})"))

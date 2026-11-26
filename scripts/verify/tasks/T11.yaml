@@ -1,0 +1,16 @@
+id: T11
+title: "PITCH: 5-minute deck content, 3-minute demo script, speaker script, 20 Q&A answers"
+kind: none
+results: []
+dod:
+  - >-
+    $PY -c "import re; s=open('pitch/speaker_script.md',encoding='utf8').read(); n=len(re.findall(r'[A-Za-z0-9][A-Za-z0-9.%-]*', s));
+    assert 650 <= n <= 700, n"
+  - >-
+    $PY -c "import re; s=open('pitch/qa.md',encoding='utf8').read(); a=re.findall(r'^\*\*A:?\*\*:?(.+)$', s, re.M);
+    assert len(a) >= 20, len(a); long=[x for x in a if len(x.split()) > 65]; assert not long, len(long)"
+  - test -s pitch/deck.md && test -s pitch/demo_script.md
+  - test -s docs/process/ledger_pending/T11.md
+allowed_paths:
+  - pitch/*
+  - docs/process/ledger_pending/T11.md

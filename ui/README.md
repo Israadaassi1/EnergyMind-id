@@ -8,7 +8,7 @@ not real-time, and no operator has used or validated it.
 pip install streamlit==1.65.0          # Altair comes with it
 python -m shahid.demo_day              # replays the scenarios (already committed in results/demo)
 python -m shahid.demo_eval             # simulation outcomes for the evaluation and trust views
-streamlit run ui/app.py                # from the repository root (ui/dashboard.py also works)
+streamlit run ui/app.py                # from the repository root (ui/dashboard.py also works); binds to localhost
 ```
 
 ## Design
@@ -55,16 +55,22 @@ results.
 - Evidence card: expected against visible energy with their spreads, the probability on its band, the
   explanation from `shahid.explain`, the rule, and the resolution-limit warning. The actions Approve,
   Override (with a reason), Defer and Escalate each enter the hash-chained operator log with the time
-  taken.
+  taken. Override, Defer and Escalate need a reason, and Override also records the replacement cause.
+  Escalate moves the item to a supervisor lane (a tab in Queues); the console never dispatches a crew or
+  disconnects a customer.
 - Queues: outages awaiting approval, uncertain cases and unconfirmed communication failures, never
   merged, plus the random audit sample. A selected row shows its balance chart.
 - Network: the SimBench LV network at real bus coordinates. Meters are sized by previous-day energy and
   coloured by state; rooftop PV is ringed; the selected group glows. The tooltip shows meter, feeder, PV,
   lag and last voltage.
 - Trace: the balance chart full size, with a group selector.
-- Audit: chain state, the operator log, verification and a tamper test on a copy.
-- Trust: track record per verdict class, overrides, approval times with fast approvals flagged, and the
-  audit sample. Simulated outcomes stand in for field confirmations (decision 0007).
+- Audit: chain state, the head anchor (entry count and head hash), the operator log, verification and a
+  tamper test on a copy. The chain alone proves that no entry was edited in place; only the anchor also
+  reveals a deleted tail, a deleted log or a rewrite from the start, and until an anchor exists the screen
+  says so. A corrupted operator log shows a banner instead of an error.
+- Trust: approval times with fast approvals flagged, the audit sample and the override count. The track
+  record and the override outcomes use simulated truth, so they sit behind an explicit switch labelled
+  "evaluation only: uses simulated truth, never shown to an operator" (decision 0007).
 - Simulation evaluation: verdicts against simulation labels, behind its own toggle and outside the
   operator path.
 
@@ -73,7 +79,8 @@ results.
 - Scenario, with what the day demonstrates.
 - Replay: time as HH:MM; Step, Next event, and Play at 0.5–4 s per interval. Scenario and replay time stay
   in the URL, for example `?scenario=feeder_outage_morning&cursor=06:30`.
-- Session: operator name; Reset session clears `ui/operator_log.jsonl` (not tracked).
+- Session: operator name; Reset session moves `ui/operator_log.jsonl` (not tracked) to a dated archive, and the
+  new session's first entry records the archived log's head hash. Nothing is deleted.
 - Evaluation toggle (decision 0007) and About.
 - Export shift report: the replayed day, open queues, operator actions and chain head hash, in Markdown.
 

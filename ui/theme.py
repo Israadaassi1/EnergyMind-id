@@ -17,10 +17,11 @@ VERDICTS = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
 GLOW = {"OUTAGE": "glow-red", "UNCERTAIN": "glow-amber", "COMMS_FAILURE": "glow-blue"}
 SHORT = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms failure"}
 TABS = {"OUTAGE": "Outages awaiting approval", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms unconfirmed",
-        "AUDIT": "Audit sample"}
+        "PROVISIONAL": "Provisional (re-check pending)", "AUDIT": "Audit sample", "SUPERVISOR": "Escalated to supervisor"}
 LABELS = TABS
 ICONS = {"OUTAGE": ":material/power_off:", "UNCERTAIN": ":material/help:",
-         "COMMS_FAILURE": ":material/signal_wifi_off:", "AUDIT": ":material/fact_check:"}
+         "COMMS_FAILURE": ":material/signal_wifi_off:", "PROVISIONAL": ":material/hourglass_top:", "AUDIT": ":material/fact_check:",
+         "SUPERVISOR": ":material/supervisor_account:"}
 GLYPH = {"OUTAGE": "power_off", "UNCERTAIN": "help", "COMMS_FAILURE": "signal_wifi_off"}  # Material Symbols names
 BANNER = "SIMULATED DATA — Phase 1/2 prototype, not a deployed system."
 VIEWS = {"Situation": ":material/dashboard:", "Queues": ":material/inbox:", "Network": ":material/hub:",
