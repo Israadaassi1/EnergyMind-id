@@ -307,3 +307,15 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   - READ_ME_FIRST and INTEGRATION.md;
   - the video docs join after the T10 merge.
 - For the D8 export, drop the `phase2/` row from `docs/README.md` (line 48) along with the folder.
+- **Merged, late morning:**
+  - T08 follow-up (`21bc30f`, ledger BIZ-07: v1.2 review cost on rural2, 52911.14 TND per district-year
+    at the legal minimum, against 120486.23 for version 1).
+  - T11 and T09 follow-ups: the pitch kit and the report use BIZ-07 and the pooled bounds; documents
+    only, so V2, V3, V7, V9 and V10 ran. This rule is now in CLAUDE.md.
+  - T10, video parts 1 and 2a (`3a0798a`).
+- **Checker gap found and fixed (`2baf767`).** LEVEL 2 silently skipped rows citing `.jsonl` logs
+  (C9-01 had never been checked against its source). Now:
+  - it reads `.jsonl` line by line, with a test;
+  - C9-01's "7" (true outage size, from the labels) is allowlisted with its reason;
+  - new row C9-03 traces the demo numbers the video narrates (M 4.32, R 3.93);
+  - the video docs are checked too: 8582 document numbers, 0 unmatched.
