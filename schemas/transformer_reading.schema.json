@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shahid.example/schemas/transformer_reading.schema.json",
+  "title": "Transformer meter reading (SIMULATED data contract)",
+  "description": "One row of observed/transformer.parquet: the independent meter on the low-voltage side of the MV/LV transformer, one row per interval.",
+  "type": "object",
+  "required": ["interval_start", "energy_kwh"],
+  "additionalProperties": false,
+  "properties": {
+    "interval_start": {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}$","description":"interval start, timezone-naive, local clock of the data"},
+    "energy_kwh": {"type": "number", "description": "energy delivered into the LV network; negative = reverse flow to MV"}
+  }
+}

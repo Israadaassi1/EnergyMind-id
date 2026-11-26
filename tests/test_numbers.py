@@ -13,6 +13,15 @@ def test_ledger_numbers_match_cited_result_files():
     assert total > 200 and not bad, bad[:10]
 
 
+def test_rows_citing_a_jsonl_log_are_checked():
+    # a hash-chained log is a .jsonl file: its rows must be checked, not skipped as unreadable
+    good = "| X-01 | expected energy 4.32 kWh | results/decision_log_demo.jsonl | cmd | c | h |"
+    bad = "| X-02 | expected energy 9.87 kWh | results/decision_log_demo.jsonl | cmd | c | h |"
+    assert cn.level2([good]) == (1, [])
+    total, failures = cn.level2([bad])
+    assert total == 1 and failures and failures[0][1] == "9.87"
+
+
 def test_generated_estimates_follow_rounding_rule():
     total, bad = cn.level3()
     assert total > 20 and not bad, bad[:10]

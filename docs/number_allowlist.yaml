@@ -69,6 +69,8 @@ ledger:
   C2-01:
     7: "[parameter] episode size in the smoke config"
     34: "[parameter] episode size in the smoke config"
+  C9-01:
+    7: "[parameter] true outage size in the smoke scenario labels (data/smoke_c4e97238145a/labels/episodes.parquet); the cited log scores it as an 8-meter silent group with one delayed meter (docs/LIMITATIONS.md item 12)"
   C3-01:
     0.1: "[parameter] selection threshold abs(lost) > 0.1 kWh"
   C6-01:

@@ -20,7 +20,12 @@ import yaml
 
 DOCS = ["README.md", "docs/METHOD.md", "docs/REPRODUCE.md", "docs/COMPLIANCE.md", "docs/BRIEF_COVERAGE.md", "docs/BUSINESS_CASE.md", "docs/tunisia/README.md", "docs/tunisia/TUNISIA_COMPARISON.md", "docs/PRELIMINARY_DESIGN.md",
         *sorted(glob.glob("docs/studies/*/README.md")), "docs/process/AUDIT.md", "docs/RESULTS.md",
-        *sorted(glob.glob("docs/process/checkpoints/CP*.md")), *sorted(Path(x).as_posix() for x in glob.glob("proposal/sections/*.tex"))]
+        *sorted(glob.glob("docs/process/checkpoints/CP*.md")), *sorted(Path(x).as_posix() for x in glob.glob("proposal/sections/*.tex")),
+        # Phase 2 judge-facing documents (26 Nov): checked on every run, not only when a task changes them
+        "docs/LIMITATIONS.md", "docs/EXTENDED_REPORT.md", "docs/ACTION_CATALOGUE.md", "docs/SHARING_PROTOCOL.md",
+        "docs/policy_v1_2.md", "docs/anomaly_generation.md", "READ_ME_FIRST.md", "docs/INTEGRATION.md",
+        "video/README.md", "video/STORYBOARD.md",
+        *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex")), *sorted(glob.glob("pitch/*.md"))]
 # LaTeX: comments, cross-reference and file commands, and layout lengths are not numbers of the paper
 TEX_SKIP = [re.compile(p) for p in [r"(?<!\\)%.*", r"\\(?:label|ref|eqref|cite|input|includegraphics|url)(?:\[[^\]]*\])?\{[^}]*\}",
                                     r"\d*\.?\d+\\(?:textwidth|columnwidth|linewidth)", r"\b\d+(?:\.\d+)?(?:pt|mm|cm|em|ex)\b",
@@ -117,6 +122,10 @@ def level2(rows):
         for f in files:
             if f.endswith(".json"):
                 harvest(json.load(open(f, encoding="utf8")), vals)
+            elif f.endswith(".jsonl"):  # hash-chained logs: one JSON entry per line
+                for line in open(f, encoding="utf8"):
+                    if line.strip():
+                        harvest(json.loads(line), vals)
         if not vals:
             continue  # source not machine-readable here (parquet, test output, arithmetic)
         sets = rounded_sets(vals)
