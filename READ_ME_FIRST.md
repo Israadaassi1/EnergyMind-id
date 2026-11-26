@@ -56,7 +56,7 @@ Method and thresholds frozen on one network, then each evaluation run once (all 
 The rest goes to a person. Trained classifiers missed more outages under the same safety limits: 0.089
 (logistic regression), 0.179 to 0.196 (gradient boosting), 0.232 to 0.250 (neural network), against 0.036
 for SHAHID (CLF-02). Replacing the transformer series by a copy shifted by seven days drops outage recall
-from 0.641 to 0.103 (C7-06), so the decisions come from the transformer physics.
+to 0.103 and raises missed outages to 0.513 (C7-06), so the decisions come from the transformer physics.
 
 ## What it may do alone
 

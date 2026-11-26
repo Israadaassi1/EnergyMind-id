@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shahid.example/schemas/ticket.schema.json",
+  "title": "SHAHID outbox ticket (SIMULATED)",
+  "description": "One JSON file per routed item, written by shahid.outbox. Nothing here dispatches a crew or disconnects a customer: those are human decisions outside SHAHID.",
+  "type": "object",
+  "required": ["schema_version", "simulated", "ticket_id", "kind", "cause", "probability", "onset", "n_meters", "meters", "rule", "handled_by", "action", "explanation", "provisional", "recheck_due_at", "human_decision_required"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "simulated": {"const": true},
+    "ticket_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "kind": {"enum": ["concentrator_ticket", "maintenance_ticket", "human_review", "integrity_queue"]},
+    "cause": {"enum": ["OUTAGE", "COMMS_FAILURE", "UNCERTAIN"]},
+    "probability": {"type": ["number", "null"]},
+    "onset": {"type": "string"},
+    "n_meters": {"type": "integer", "minimum": 1},
+    "meters": {"type": "array", "items": {"type": "string"}},
+    "rule": {"type": "string"},
+    "handled_by": {"enum": ["HUMAN", "AUTOMATED", "WATCH"]},
+    "action": {"type": "string"},
+    "explanation": {"type": "string", "description": "template text filled from the verdict record (shahid.explain.explain)"},
+    "provisional": {"type": "boolean", "description": "true while a re-check may still reopen the case"},
+    "recheck_due_at": {"type": ["string", "null"]},
+    "human_decision_required": {"type": "boolean"}
+  }
+}
