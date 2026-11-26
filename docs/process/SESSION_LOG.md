@@ -319,3 +319,9 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   - C9-01's "7" (true outage size, from the labels) is allowlisted with its reason;
   - new row C9-03 traces the demo numbers the video narrates (M 4.32, R 3.93);
   - the video docs are checked too: 8582 document numbers, 0 unmatched.
+- **Probability display (`>0.999`): code ready on p2/T02.** `explain.shown_p` is now shared by the console
+  and the explanation text, with tests. After the T04 merge:
+  1. merge phase2 into p2/T02;
+  2. regenerate the demo logs (`python -m shahid.explain`, `python -m shahid.demo_day`) at a clean commit;
+  3. run T02's full check;
+  4. merge.
