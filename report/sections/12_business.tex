@@ -9,20 +9,42 @@ outside the measured envelope (CAD-4).
 \textbf{Main finding so far.} In simulation, compute and storage cost very little. The cost is operator time:
 one transformer-year is scored in 13.32 seconds on one laptop process (BUS-04).
 
-\textbf{Items to fill from the business-case task.}
-\todo{T08: budget, implementation plan for a pilot district, production operation, continuous training (recalibration), integration, deployment cost table with formulas, ledger rows BUS-xx}
+\textbf{The six cost labels.} Table~\ref{tab:cost} follows the brief. A range is a low and a high case. ``Ask STEG'' marks
+a price that no public source gives, and it stays a formula (\texttt{docs/BUSINESS\_CASE.md}). The district is the size
+of the STEG agency of Douz, 149 substations.
 
-\begin{table}[t]
-\caption{Shell for the deployment cost table (ESTIMATE on SIMULATED rates; TND).}\label{tab:cost}
+\begin{table*}[t]
+\caption{Business case, six cost labels (TND; ESTIMATE on SIMULATED rates; no figure is a STEG price).}\label{tab:cost}
 \tabfont
-\begin{tabularx}{\columnwidth}{@{}Y l@{}}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
 \toprule
-\textbf{Line} & \textbf{Amount or formula} \\
+\textbf{Label} & \textbf{What it covers} & \textbf{Amount} \\
 \midrule
-Operator review time & \todo{T08} \\
-Transformer LV meters & \todo{T08} \\
-Integration & \todo{T08} \\
-Training and recalibration & \todo{T08} \\
+Budget & Deployment, implementation and production, first year & Not one number: two prices are unknown (ask STEG) \\
+Solution implementation & Integration work and the historical replay & Integration range below; replay is engineer person-days $\times$ day rate (ask STEG) \\
+Production & Hosting, storage, operator review time & Hosting 155.04 to 966.0 per year (BIZ-04); review time in the next table \\
+Continuous training & Recalibration review, operator refresher & Formulas, ask STEG \\
+Integration & Head-end, ticketing and GIS adapters & 1596.0 to 8145.0 (BIZ-05), an assumed 30 to 90 person-days at 53.2 to 90.5 per day \\
+Deployment cost & LV meters with installation, operator training & Formulas, ask STEG. Reference only: a retail CT-connected meter, 490.04 per substation (BIZ-06) \\
 \bottomrule
 \end{tabularx}
+\end{table*}
+
+\begin{table}[t]
+\caption{Operator review cost per district-year at three labour rates, 5 minutes per item, 1\% data loss (TND; ESTIMATE on SIMULATED rates).}\label{tab:review}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\toprule
+\textbf{Policy, rural2 rates} & \textbf{2.713 per h} & \textbf{8.1 per h} & \textbf{11.48 per h} \\
+\midrule
+Version 1 & 120486.23 & 359726.68 & 509834.86 \\
+Gate that escalates & 51046.66 & 152406.16 & 216002.81 \\
+Gate that closes & 134.38 & 401.2 & 568.62 \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\scriptsize Ledger: BIZ-01. The lowest rate is the legal minimum wage, so it is a floor. With semiurb4 rates, version 1 costs 49518.11 to 209534.81 (BIZ-02).
 \end{table}
+
+\textbf{Context.} One crew visit costs 34.96, 78.06 or 105.1 at the three rates, for two technicians for four hours plus fuel
+(BIZ-03). A decision-log entry is 1875 bytes (BUS-05). The conclusion stands: the cost is operator time, and it depends on
+the escalation policy and on STEG's real data-loss level, both to be settled with STEG.

@@ -30,41 +30,99 @@ needs quarter-hour data.
 \subsection{Negative Results Kept In}
 A size-dependent prior to cut false outages was not supported: missed outages were 0.1071 to 0.3214, above the
 0.05 limit (P2D-01). Evidence accounting version 2 was not adopted (P2C-05). Per-meter fault detection was not
-supported on the confirmatory grid: gain $\times 0.5$ was detected at 0.3467 (P2C-06). Mid-range probabilities are
-not calibrated (P2D-09). Sharing noise parameters gave a negligible benefit (P2D-10).
+supported on the confirmatory grid: the per-meter gap regression detected a gain error of $\times 0.5$ in 0.613 of cases
+on development and in only 0.3467 on rural2 (P2D-08, P2C-06). Mid-range probabilities are
+not calibrated (P2D-09). Sharing noise parameters gave a negligible benefit (P2D-10). Policy v1.2 does not meet the
+Phase 1 load promise (Section~\ref{sec:escalation}), and half under-reporting is not caught within 14 days on the scenario-1
+variant (Section~\ref{sec:data}).
 
-\subsection{Phase 2 Result Tables}
-\todo{T05: consolidated results table with held-out column and three seeds; ablations; calibration figure (ECE); latency; precision and recall; ledger rows}
+\subsection{Consolidated Results Table (Protocol 14)}
+Table~\ref{tab:consolidated} pools the test weeks of every grid for frozen version 1. It is post-hoc and descriptive:
+nothing in it selects a setting. \emph{Coverage convention.} Protocol 14 counts a missed episode as not covered, so it
+gives 0.667 on rural2 where the abstention convention of Table~\ref{tab:heldout} gives 0.6705 (P2C-01, RPT-01). The two
+conventions agree elsewhere or differ in the third decimal; the development grid reads 0.689 here and 0.697 on the
+abstention convention. The reruns behind the table reproduce the stored results and P2C-01 exactly (P14-14), so
+the table adds no new draw on the spent grids.
 
-\begin{table}[t]
-\caption{Shell for the consolidated results table (SIMULATED).}\label{tab:consolidated}
+\begin{table*}[t]
+\caption{Frozen version 1, pooled test weeks, five simulated grids (SIMULATED; ledger P14-01 to P14-06, P14-09). Seed ranges are min and max over seeds, not intervals.}\label{tab:consolidated}
 \tabfont
-\begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
+\begin{tabularx}{\textwidth}{@{}Y l l l l l@{}}
 \toprule
-\textbf{Measure} & \textbf{Dev.} & \textbf{Held-out} & \textbf{Seeds} \\
+\textbf{Measure} & \textbf{semiurb5 (dev.)} & \textbf{urban6 (held-out)} & \textbf{rural3} & \textbf{rural2} & \textbf{semiurb4} \\
 \midrule
-Precision, recall per class & \todo{T05} & \todo{T05} & \todo{T05} \\
-Calibration error & \todo{T05} & \todo{T05} & \todo{T05} \\
-Latency & \todo{T05} & \todo{T05} & \todo{T05} \\
-Ablation: no abstention & \todo{T05} & \todo{T05} & \todo{T05} \\
+Coverage, pooled & 0.689 & 0.723 & 0.494 & 0.667 & 0.527 \\
+Coverage, per-seed range & 0.66--0.75 & 0.69--0.76 & 0.47--0.52 & 0.65--0.68 & 0.49--0.57 \\
+Outage recall, pooled & 0.619 & 0.670 & 0.424 & 0.602 & 0.491 \\
+Accuracy when deciding & 1.000 & 0.995 & 1.000 & 1.000 & 1.000 \\
+False-outage rate & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+Missed-outage rate & 0.000 & 0.009 & 0.000 & 0.009 & 0.000 \\
+Fault-free false outages per transformer-year & 32.7 & 33.3 & 26.9 & 14.6 & 9.3 \\
+Calibration error, labelled episodes & 0.059 & 0.030 & 0.065 & 0.047 & 0.056 \\
+Calibration error, all silent groups & 0.483 & 0.492 & 0.496 & 0.478 & 0.452 \\
+Median detection latency (intervals) & 2 & 2 & 6 & 2 & 5 \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
+The per-seed spread covers the event draw and the observation noise, not the world or the fitted parameters (P14-02).
+A fourth rural3 seed was added after the fact and is shown beside, not inside, the pooled value: coverage 0.59,
+outage recall 0.45 (P14-13). The simulator has few single-customer outages, and the precision of an OUTAGE verdict is
+1.000 on an artificial labelled mix, not in the field (P14-03).
+
+\subsection{Precision, Calibration and Latency}
+Fault-free false outage verdicts come from thousands of tiny random-loss groups a year, so the precision of an OUTAGE
+verdict depends on how often real outages occur. On urban6, version 1 has precision 0.02 at one real outage per
+transformer-year and 0.17 at ten (P14-05). The post-hoc gate policy raises these to 0.60 and 0.94. Fig.~\ref{fig:precision} shows the
+curves with exact Poisson bands.
+
+Calibration is good on decided labelled episodes (0.005 to 0.007, P14-06) and poor over all silent groups
+(0.452 to 0.496), because almost every silent group is a one- or two-meter data loss decided under an equal prior.
+Of the groups scored below 0.1 for communication failure, between 0.41 and 0.52 were in fact communication failures
+(customers had power); among groups of three or more meters the same cell holds 0 of 67, 3 of 81, 0 of 31, 3 of 72
+and 1 of 56 (P14-07). A display map fitted on semiurb5 only brings the group-level calibration error to 0.024 or less
+(P14-08). It is shown to operators as ``P(comms given simulated base rates)'' and never re-decides a case.
+Detection latency of the 90th percentile is 6 intervals (90 minutes) on all five grids. It excludes human approval
+and the 8-hour re-check (P14-09).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{pack_3_risk_coverage.png}
-\caption{Risk against coverage on simulated validation episodes (SIMULATED).}\label{fig:riskcov}
+\includegraphics[width=\columnwidth]{p14_precision_curve.png}
+\caption{Precision of an OUTAGE verdict against the real outage rate (SIMULATED).}\label{fig:precision}
 \end{figure}
-
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{pack_1_snr_detectability.png}
-\caption{Detectability against signal-to-noise ratio (SIMULATED).}\label{fig:snr}
+\includegraphics[width=\columnwidth]{p14_reliability.png}
+\caption{Reliability of the communication-failure probability (SIMULATED).}\label{fig:reliability}
 \end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{p14_latency.png}
+\caption{Detection latency on matched labelled episodes (SIMULATED).}\label{fig:latency}
+\end{figure}
+
+\subsection{Ablations}
+\begin{table*}[t]
+\caption{Ablations, coverage / false-outage / missed-outage rate, test weeks (SIMULATED; ledger P14-10, P14-11). A3 is a rough ablation: noise multipliers were not refitted, so it is not a clean estimate of what load history contributes and the direction of its bias is unknown.}\label{tab:ablation}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}Y l l l l l@{}}
+\toprule
+\textbf{Variant} & \textbf{semiurb5} & \textbf{urban6} & \textbf{rural3} & \textbf{rural2} & \textbf{semiurb4} \\
+\midrule
+A1 no energy balance (structure baseline) & 0.845 / 0.415 / 0.171 & 0.765 / 0.394 / 0.174 & 0.767 / 0.318 / 0.152 & 0.833 / 0.410 / 0.194 & 0.822 / 0.436 / 0.093 \\
+A3 no load history (rough) & 0.341 / 0.006 / 0.000 & 0.458 / 0.013 / 0.000 & 0.188 / 0.000 / 0.000 & 0.246 / 0.013 / 0.009 & 0.394 / 0.000 / 0.000 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+Without the energy balance, the structure baseline decides more events and calls many of them wrongly; the count
+baseline's false-outage rate is 0.604 to 0.673, against 0.000 for version 1 (P14-10). Without load history, coverage
+falls on every grid, for example by 0.348 on semiurb5 and 0.420 on rural2 (P14-11). On development, shortening the history to 7 days
+gives coverage 0.565 and lengthening it to 28 days gives 0.603, against 0.593 at 14 days (P14-12).
 
 \subsection{Operator Load}
-\todo{T01: operator load per transformer-day under policy v1.2, with the rural2 and semiurb4 rows; replaces the earlier gate-only figures}
+Operator load under policy v1.2 is in Table~\ref{tab:policy}: 4.3033 items per transformer-day on rural2 and 1.7951 on
+semiurb4 (P11-09), against 9.7992 and 4.0273 for version 1. This replaces the earlier gate-only figures (P2C-04). The
+Phase 1 target of 1.93 is met on semiurb4 only; see Section~\ref{sec:escalation}.
 
 \subsection{Drift, Falsified Readings and Red Team}
-\todo{T06: fault-free false-alarm rate of the meter-health test, drift and falsification detection; T07: poisoning results; ledger rows}
+Meter-health results are in Section~\ref{sec:data} (P12-01 to P12-06). The poisoning test of shared parameters is in
+Section~\ref{sec:collective} (P13-01 to P13-05).
