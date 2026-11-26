@@ -145,7 +145,7 @@ devices and "effect not measured": `ui/panels/trust.py`, `docs/BRIEF_COVERAGE.md
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
 | 7a | A grid of 149 transformer glyphs; one lights blue; `13.3 s` to score one transformer-year. | `a Douz-sized district: 149 substations` · `one laptop process` | For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of one transformer is scored in about thirteen seconds. |
-| 7b | Two bars: `≥ 120486 TND` (Phase 1 policy, 9.8 items per transformer-day) and an outlined bar of the share 4.3 / 9.8 for policy v1.2, labelled `less than half`; no cost figure for v1.2 until a ledger row exists. | `operator review: the main cost` · `lower bound per district-year: minimum wage, 5 min per item` | The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items, so less than half of that, but it still has a cost. |
+| 7b | Two bars: `≥ 120486 TND` (Phase 1 policy, 9.8 items per transformer-day) and an outlined bar of the share 4.3 / 9.8 for policy v1.2, labelled `≈ 52,911 TND, less than half` (BIZ-07, rural2, same assumptions). | `operator review: the main cost` · `lower bound per district-year: minimum wage, 5 min per item` | The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items, so less than half of that, but it still has a cost. |
 | 7c | A transformer with its kWh meter, ringed amber. | `prerequisite: an energy meter at each transformer` | And it all needs an energy meter at each transformer. |
 
 Sources, read at render time: 149 substations: `configs/business.yaml`
@@ -212,8 +212,8 @@ shows its track record.
 
 **7.** For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of
 one transformer is scored in about thirteen seconds. The real cost is people. At minimum wage, reviewing the
-cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items,
-so less than half of that, but it still has a cost. And it
+cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items:
+about 53,000 dinars, less than half, but still a cost. And it
 all needs an energy meter at each transformer.
 
 **8.** Every protocol was committed before its run. Every number traces to a claims ledger, and every check
@@ -403,5 +403,5 @@ integrated in two passes (ffmpeg `loudnorm`). Subtitles at most two lines.
 | R1–R5: 20 meters, p ≥ 0.95, ≤ 40 meters | 6 | `configs/escalation.yaml` |
 | 149 substations, Douz | 7 | `configs/business.yaml`; BUS-02 |
 | 13.3 s per transformer-year (13.32) | 7 | BUS-04; `results/business/business.json` |
-| ≥ 120486 TND per district-year (Phase 1 policy); policy v1.2 drawn as a share of it, 4.3033 / 9.7992 items | 7 | BIZ-01, BUS-06; P11-09 |
+| ≥ 120486 TND per district-year (Phase 1 policy); policy v1.2 drawn as a share of it, 4.3033 / 9.7992 items; 52911.14 TND for v1.2 (rural2) | 7 | BIZ-01, BUS-06, BIZ-07; P11-09 |
 | tests pass; check_numbers levels 1-3 and check_tables report 0 unmatched (counts read at build time) | 8 | captured at build time (`build/cards.json`) |
