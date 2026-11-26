@@ -215,3 +215,27 @@ no p14 output had been seen.
 3. "Without the feeder split" is read as v1 against P5, since v1 contains no split (accepted).
 4. A3 needs a new evidence function; multipliers fixed to 1, with the label above (accepted).
 5. rural2 and semiurb4 records are rerun only to regenerate protocol 05's per-episode data.
+
+## Addendum B (2026-11-26): pooled descriptive safety bounds over the four grids not used for design
+Registered before any code or result for it. Post hoc: the per-grid results (ledger rows P14-03 and P14-10 to
+P14-11) were already seen. Descriptive: it chooses nothing, changes no threshold and feeds no selection.
+- **Grids and data.** Held-out urban6, rural3 (seeds 501, 502), rural2 and semiurb4 (seeds 801–803); frozen
+  version 1, method `bayes`, test weeks, from the committed rerun files `results/p14/run_<grid>_episodes.parquet`
+  (rural3 from `run_rural3_episodes.parquet`). Development semiurb5 is excluded because it was used for design.
+  rural2 and semiurb4 are spent (P2C-01) and reported only. Rural3 seed 503 is, under section 2 of this protocol,
+  "added post hoc, not independent evidence" and is shown beside the registered pooled values, not inside: it is
+  reported as a separate line (same definitions), never pooled.
+- **Definitions, exactly those of ledger P14-03 (section 3).** Missed outage = labelled OUTAGE episode with verdict
+  COMMS_FAILURE or MISSED, over labelled OUTAGE episodes. False outage = labelled COMMS_FAILURE episode with verdict
+  OUTAGE, over labelled COMMS_FAILURE episodes.
+- **Reported:** pooled missed k/n and false-outage k/n over the four grids, and per grid, each with an exact
+  Clopper–Pearson 95% interval (`p14_tables.clopper`).
+- **Independence check.** Cluster bootstrap over clusters = (grid, seed, calendar week of the episode start,
+  from `start`), resampling clusters with replacement, B = 2000, numpy generator seed 14, 95% percentile interval of
+  the pooled rate; both rates. Reported next to the exact interval. Where the bootstrap interval is degenerate
+  (zero events in every resample) it is stated as such. The exact interval is the one quoted; the bootstrap only
+  shows whether treating episodes as independent hides clustering.
+- **Outputs.** New file `results/p14/pooled_safety.json` (stamped, labelled SIMULATED); command
+  `python -m shahid.p14_tables` (assembly only, no simulation).
+- **Not claimed.** An upper bound here describes the simulated mix of events on SimBench grids; it is not a
+  field safety guarantee and does not transfer to real outage mixes.
