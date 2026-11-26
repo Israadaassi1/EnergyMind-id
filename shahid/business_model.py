@@ -67,33 +67,44 @@ def money(amount_expr, value, span=None):
     return cell
 
 
-def workload(cfg, gate):
+def _row(cfg, per_day):
+    """Review hours and cost per district-year for one rate of human items per transformer-day."""
     days, minutes, n_sub = val(cfg, "days_per_year"), val(cfg, "review_minutes_per_item"), \
         val(cfg, "pilot_district_substations")
     rate = val(cfg, "operator_hourly_cost")
     rates = {"low_legal_minimum": rate, "mid": val(cfg, "operator_hourly_cost_mid"),
              "high": val(cfg, "operator_hourly_cost_high")}
-    out = {}
-    for grid in GRIDS:
-        for scen in SCENARIOS:
-            for pol in POLICIES:
-                r = gate[grid][scen][pol]
-                items_year = r["human_items_per_transformer_day"] * days
-                row = {"human_items_per_transformer_day": r["human_items_per_transformer_day"],
-                       "human_items_per_transformer_year": items_year, "by_review_minutes": {}}
-                for m in minutes:
-                    h_tr = items_year * m / 60
-                    h_dist = h_tr * n_sub
-                    row["by_review_minutes"][str(m)] = {
-                        "hours_per_transformer_year": h_tr,
-                        "hours_per_district_year": h_dist,
-                        "hours_per_district_day": h_dist / days,
-                        "district_cost": money("hours_per_district_year x operator_hourly_cost",
-                                               None if rate is None else h_dist * rate),
-                        "district_cost_three_rates": {
-                            k: round(h_dist * v, 2) for k, v in rates.items()}}
-                out[f"{grid}/{scen}/{pol}"] = row
-    return out
+    items_year = per_day * days
+    row = {"human_items_per_transformer_day": per_day,
+           "human_items_per_transformer_year": items_year, "by_review_minutes": {}}
+    for m in minutes:
+        h_tr = items_year * m / 60
+        h_dist = h_tr * n_sub
+        row["by_review_minutes"][str(m)] = {
+            "hours_per_transformer_year": h_tr,
+            "hours_per_district_year": h_dist,
+            "hours_per_district_day": h_dist / days,
+            "district_cost": money("hours_per_district_year x operator_hourly_cost",
+                                   None if rate is None else h_dist * rate),
+            "district_cost_three_rates": {
+                k: round(h_dist * v, 2) for k, v in rates.items()}}
+    return row
+
+
+def workload(cfg, gate):
+    return {f"{grid}/{scen}/{pol}": _row(cfg, gate[grid][scen][pol]["human_items_per_transformer_day"])
+            for grid in GRIDS for scen in SCENARIOS for pol in POLICIES}
+
+
+P11 = "results/p11/policy_eval.json"
+
+
+def workload_v1_2(cfg):
+    """The same costs for the wired policy v1.2 (protocol 11, P11-09, P11-16): fault-free year at 1% loss,
+    the basis of P2C-04 (P11-11 shows the two reproduce each other exactly)."""
+    fam = json.load(open(P11, encoding="utf8"))["families"]
+    return {f"{grid}/ff_1pct/{prof}": _row(cfg, fam[f"conf_{grid}_ff/table"]["load"][prof]["human_items"]["per_day"])
+            for grid in GRIDS for prof in ("v1", "v1_2", "v1_2m")}
 
 
 def avoided(gate):
@@ -218,10 +229,12 @@ def compute_block(cfg):
 def main():
     cfg = yaml.safe_load(open(CFG_PATH, encoding="utf8"))
     gate = {k: json.load(open("results/p2/confirm.json"))[k]["gate"] for k in GRIDS}
-    out = {"stamp": stamp({"business": cfg, "source_rows": "P2C-04 (results/p2/confirm.json *.gate)"},
+    out = {"stamp": stamp({"business": cfg, "source_rows": "P2C-04 (results/p2/confirm.json *.gate); "
+                                                            "P11-09, P11-16 (results/p11/policy_eval.json)"},
                           "python -m shahid.business_model"),
            "label": "ESTIMATE on SIMULATED rates, except timing (MEASURED); unknown unit costs are formulas",
-           "workload": workload(cfg, gate), "false_outage_verdicts": avoided(gate),
+           "workload": workload(cfg, gate), "workload_v1_2": workload_v1_2(cfg),
+           "false_outage_verdicts": avoided(gate),
            "compute": compute_block(cfg), "storage": storage(cfg), "costs": costs(cfg)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     write_json(OUT, out)

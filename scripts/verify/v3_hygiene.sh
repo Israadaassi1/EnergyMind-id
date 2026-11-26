@@ -6,7 +6,7 @@
 py_ok; need_base
 if [ ! -f tests/test_no_leak.py ]; then part_rc 1; note "FAIL tests/test_no_leak.py | leak test missing"
 else
-  "$PY" -m pytest -q -p no:cacheprovider tests/test_no_leak.py > "$LOGDIR/v3_no_leak.log" 2>&1
+  "$PY" -m pytest -q -p no:cacheprovider --basetemp="$LOGDIR/pt_v3" tests/test_no_leak.py > "$LOGDIR/v3_no_leak.log" 2>&1
   rc=$?
   last="$(grep . "$LOGDIR/v3_no_leak.log" | tail -n 1)"
   case "$rc" in

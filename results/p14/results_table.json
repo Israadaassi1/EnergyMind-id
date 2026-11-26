@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "5707340",
+  "commit": "750236e",
   "config_hash": "702a90d53c3e",
   "config": {
    "protocol": "docs/process/protocols/14_tables.md",
@@ -15,7 +15,7 @@
    "bootstrap_seed": 14
   },
   "command": "python -m shahid.p14_tables",
-  "date": "2026-11-25T13:18:57",
+  "date": "2026-11-26T09:08:38",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },

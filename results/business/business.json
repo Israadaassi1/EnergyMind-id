@@ -1,7 +1,7 @@
 {
  "stamp": {
-  "commit": "e12418f",
-  "config_hash": "390e2282a859",
+  "commit": "799c5d9",
+  "config_hash": "626ea711d188",
   "config": {
    "business": {
     "facts": {
@@ -319,10 +319,10 @@
      }
     }
    },
-   "source_rows": "P2C-04 (results/p2/confirm.json *.gate)"
+   "source_rows": "P2C-04 (results/p2/confirm.json *.gate); P11-09, P11-16 (results/p11/policy_eval.json)"
   },
   "command": "python -m shahid.business_model",
-  "date": "2026-11-25T15:29:10",
+  "date": "2026-11-26T09:19:35",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
@@ -900,6 +900,296 @@
       "low_legal_minimum": 844226.7,
       "mid": 2520544.15,
       "high": 3572326.77
+     }
+    }
+   }
+  }
+ },
+ "workload_v1_2": {
+  "rural2/ff_1pct/v1": {
+   "human_items_per_transformer_day": 9.799180327868852,
+   "human_items_per_transformer_year": 3576.700819672131,
+   "by_review_minutes": {
+    "2": {
+     "hours_per_transformer_year": 119.2233606557377,
+     "hours_per_district_year": 17764.280737704918,
+     "hours_per_district_day": 48.669262295081964,
+     "district_cost": {
+      "tnd": 48194.49,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 48194.49,
+      "mid": 143890.67,
+      "high": 203933.94
+     }
+    },
+    "5": {
+     "hours_per_transformer_year": 298.0584016393442,
+     "hours_per_district_year": 44410.70184426229,
+     "hours_per_district_day": 121.67315573770489,
+     "district_cost": {
+      "tnd": 120486.23,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 120486.23,
+      "mid": 359726.68,
+      "high": 509834.86
+     }
+    },
+    "10": {
+     "hours_per_transformer_year": 596.1168032786884,
+     "hours_per_district_year": 88821.40368852457,
+     "hours_per_district_day": 243.34631147540978,
+     "district_cost": {
+      "tnd": 240972.47,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 240972.47,
+      "mid": 719453.37,
+      "high": 1019669.71
+     }
+    }
+   }
+  },
+  "rural2/ff_1pct/v1_2": {
+   "human_items_per_transformer_day": 4.30327868852459,
+   "human_items_per_transformer_year": 1570.6967213114754,
+   "by_review_minutes": {
+    "2": {
+     "hours_per_transformer_year": 52.35655737704918,
+     "hours_per_district_year": 7801.127049180328,
+     "hours_per_district_day": 21.37295081967213,
+     "district_cost": {
+      "tnd": 21164.46,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 21164.46,
+      "mid": 63189.13,
+      "high": 89556.94
+     }
+    },
+    "5": {
+     "hours_per_transformer_year": 130.89139344262293,
+     "hours_per_district_year": 19502.817622950817,
+     "hours_per_district_day": 53.432377049180324,
+     "district_cost": {
+      "tnd": 52911.14,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 52911.14,
+      "mid": 157972.82,
+      "high": 223892.35
+     }
+    },
+    "10": {
+     "hours_per_transformer_year": 261.78278688524586,
+     "hours_per_district_year": 39005.635245901634,
+     "hours_per_district_day": 106.86475409836065,
+     "district_cost": {
+      "tnd": 105822.29,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 105822.29,
+      "mid": 315945.65,
+      "high": 447784.69
+     }
+    }
+   }
+  },
+  "rural2/ff_1pct/v1_2m": {
+   "human_items_per_transformer_day": 4.30327868852459,
+   "human_items_per_transformer_year": 1570.6967213114754,
+   "by_review_minutes": {
+    "2": {
+     "hours_per_transformer_year": 52.35655737704918,
+     "hours_per_district_year": 7801.127049180328,
+     "hours_per_district_day": 21.37295081967213,
+     "district_cost": {
+      "tnd": 21164.46,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 21164.46,
+      "mid": 63189.13,
+      "high": 89556.94
+     }
+    },
+    "5": {
+     "hours_per_transformer_year": 130.89139344262293,
+     "hours_per_district_year": 19502.817622950817,
+     "hours_per_district_day": 53.432377049180324,
+     "district_cost": {
+      "tnd": 52911.14,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 52911.14,
+      "mid": 157972.82,
+      "high": 223892.35
+     }
+    },
+    "10": {
+     "hours_per_transformer_year": 261.78278688524586,
+     "hours_per_district_year": 39005.635245901634,
+     "hours_per_district_day": 106.86475409836065,
+     "district_cost": {
+      "tnd": 105822.29,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 105822.29,
+      "mid": 315945.65,
+      "high": 447784.69
+     }
+    }
+   }
+  },
+  "semiurb4/ff_1pct/v1": {
+   "human_items_per_transformer_day": 4.027322404371585,
+   "human_items_per_transformer_year": 1469.9726775956285,
+   "by_review_minutes": {
+    "2": {
+     "hours_per_transformer_year": 48.99908925318762,
+     "hours_per_district_year": 7300.864298724955,
+     "hours_per_district_day": 20.002367941712205,
+     "district_cost": {
+      "tnd": 19807.24,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 19807.24,
+      "mid": 59137.0,
+      "high": 83813.92
+     }
+    },
+    "5": {
+     "hours_per_transformer_year": 122.49772313296904,
+     "hours_per_district_year": 18252.160746812388,
+     "hours_per_district_day": 50.00591985428051,
+     "district_cost": {
+      "tnd": 49518.11,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 49518.11,
+      "mid": 147842.5,
+      "high": 209534.81
+     }
+    },
+    "10": {
+     "hours_per_transformer_year": 244.99544626593809,
+     "hours_per_district_year": 36504.321493624775,
+     "hours_per_district_day": 100.01183970856103,
+     "district_cost": {
+      "tnd": 99036.22,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 99036.22,
+      "mid": 295685.0,
+      "high": 419069.61
+     }
+    }
+   }
+  },
+  "semiurb4/ff_1pct/v1_2": {
+   "human_items_per_transformer_day": 1.7950819672131149,
+   "human_items_per_transformer_year": 655.204918032787,
+   "by_review_minutes": {
+    "2": {
+     "hours_per_transformer_year": 21.840163934426233,
+     "hours_per_district_year": 3254.1844262295085,
+     "hours_per_district_day": 8.915573770491804,
+     "district_cost": {
+      "tnd": 8828.6,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 8828.6,
+      "mid": 26358.89,
+      "high": 37358.04
+     }
+    },
+    "5": {
+     "hours_per_transformer_year": 54.60040983606557,
+     "hours_per_district_year": 8135.461065573771,
+     "hours_per_district_day": 22.28893442622951,
+     "district_cost": {
+      "tnd": 22071.51,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 22071.51,
+      "mid": 65897.23,
+      "high": 93395.09
+     }
+    },
+    "10": {
+     "hours_per_transformer_year": 109.20081967213115,
+     "hours_per_district_year": 16270.922131147541,
+     "hours_per_district_day": 44.57786885245902,
+     "district_cost": {
+      "tnd": 44143.01,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 44143.01,
+      "mid": 131794.47,
+      "high": 186790.19
+     }
+    }
+   }
+  },
+  "semiurb4/ff_1pct/v1_2m": {
+   "human_items_per_transformer_day": 1.7950819672131149,
+   "human_items_per_transformer_year": 655.204918032787,
+   "by_review_minutes": {
+    "2": {
+     "hours_per_transformer_year": 21.840163934426233,
+     "hours_per_district_year": 3254.1844262295085,
+     "hours_per_district_day": 8.915573770491804,
+     "district_cost": {
+      "tnd": 8828.6,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 8828.6,
+      "mid": 26358.89,
+      "high": 37358.04
+     }
+    },
+    "5": {
+     "hours_per_transformer_year": 54.60040983606557,
+     "hours_per_district_year": 8135.461065573771,
+     "hours_per_district_day": 22.28893442622951,
+     "district_cost": {
+      "tnd": 22071.51,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 22071.51,
+      "mid": 65897.23,
+      "high": 93395.09
+     }
+    },
+    "10": {
+     "hours_per_transformer_year": 109.20081967213115,
+     "hours_per_district_year": 16270.922131147541,
+     "hours_per_district_day": 44.57786885245902,
+     "district_cost": {
+      "tnd": 44143.01,
+      "formula": "hours_per_district_year x operator_hourly_cost"
+     },
+     "district_cost_three_rates": {
+      "low_legal_minimum": 44143.01,
+      "mid": 131794.47,
+      "high": 186790.19
      }
     }
    }

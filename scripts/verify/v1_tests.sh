@@ -14,7 +14,7 @@ if [ "${VERIFY_FAST:-0}" = 1 ]; then
   fi
 fi
 log="$LOGDIR/v1_pytest.log"
-"$PY" -m pytest -q -p no:cacheprovider "${files[@]}" > "$log" 2>&1
+"$PY" -m pytest -q -p no:cacheprovider --basetemp="$LOGDIR/pt_v1" "${files[@]}" > "$log" 2>&1
 rc=$?
 summary="$(grep -E '(passed|failed|error|errors|no tests ran|skipped|deselected).* in [0-9.]+s' "$log" | tail -n 1 | sed 's/=//g; s/^ *//; s/ *$//')"
 [ -n "$summary" ] || summary="$(grep . "$log" | tail -n 1)"
