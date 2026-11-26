@@ -3,6 +3,13 @@
 # (it is a likelihood-ratio test, not a learned "AI" model); the actions are
 # limited to annotating data and notifying. Dispatching a crew or contacting customers always
 # needs a human.
+#
+# Phase 2 (25 Nov 2026): this version 1 table is unchanged, and its rules stay as they are. Policy v1.2
+# (shahid/policy.py, protocol 11, configs/policy_v1_2.yaml) wraps it: the "evidence fits neither cause"
+# guard, the escalating small-group gate, the executable re-check of R3 counted from the silence onset
+# (a tie goes to a person), and integrity cases (H5) to a human only. The min_probability conditions of
+# R2 and R3 can never be false: a decided verdict already has a probability of at least 0.97. Meter-health
+# findings (protocol 12) are routed by configs/p12_monitor.yaml: under-reporting and replay go to a person.
 rules:
   - id: R1-large-outage
     when: {cause: OUTAGE, min_meters: 20}

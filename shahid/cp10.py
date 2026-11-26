@@ -371,6 +371,7 @@ def figures(res, typ):
     ax.legend(frameon=False, fontsize=8)
     ax.title.set_fontsize(8)
     fig.tight_layout()
+    fig.text(0.995, 0.005, "SIMULATED (SimBench grids)", ha="right", va="bottom", fontsize=7, color="0.35")
     fig.savefig(out / "cp10_ppv.png", dpi=150)
     # boundary curves (nominal + held-out), logistic fits per axis
     fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
@@ -401,6 +402,7 @@ def figures(res, typ):
     axes[0].legend(frameon=False, fontsize=7)
     fig.suptitle(f"Correct-cause probability vs three axes ({LABEL})", fontsize=9)
     fig.tight_layout()
+    fig.text(0.995, 0.005, "SIMULATED (SimBench grids)", ha="right", va="bottom", fontsize=7, color="0.35")
     fig.savefig(out / "cp10_boundary_axes.png", dpi=150)
 
 

@@ -13,6 +13,8 @@ Events (start_step / duration_steps are rows from the world start):
   outage:        line: <idx> | feeder: <k>        opens the line, re-solves the power flow
   comms_failure: concentrator: <k> | zone: <line idx> | meters: [..]   data stops, power does not
   load_change:   zone: <line idx> | meters: [..], factor: <x>   real consumption change (re-solved)
+Optional `inject:` (protocol 12, default off): meter-side drift, bias or falsified readings of one
+meter's reported energy (shahid/inject.py); truth and delivery unchanged; labels/meter_faults.
 """
 import copy
 import json
@@ -23,7 +25,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from shahid import observe as ob
+from shahid import inject, observe as ob
 from shahid.episodes import expand
 from shahid.stamp import config_hash, stamp
 from shahid.world import apply_physical, build_world, meter_net_kwh, trafo_kwh, unmetered_kwh
@@ -121,6 +123,11 @@ def simulate(cfg):
 
     rng = np.random.default_rng(cfg["seed"])
     e_obs = ob.meter_readings(e_meas, rng, cfg["meter"])
+    faults = None
+    if cfg.get("inject"):  # protocol 12, default off; no draw from rng, so delivery is unchanged
+        if f > 1:
+            raise ValueError("protocol 12 injection is defined at the 15-min cadence")
+        e_obs, faults = inject.apply(e_obs, cfg["inject"], cfg["meter"]["quant_kwh"], index_m)
     t_obs = ob.trafo_reading(t_meas, rng, cfg["tmeter"])
     v_obs = ob.quant(vm * 230 * (1 + rng.normal(0, 0.002, e_meas.shape)), 0.1) \
         if cfg["comms"]["voltage"] else None
@@ -144,7 +151,8 @@ def simulate(cfg):
             "meters": pd.DataFrame({"meter_id": ids, "concentrator_id": conc, "pv_kw": pv_kw}),
             "zones": pd.DataFrame([{"zone_id": int(li), "meter_id": ids[m]}
                                    for li, ms in meta["zones"].items() for m in sorted(ms)])},
-        "labels": {"episodes": pd.DataFrame(episodes), "cells": cells},
+        "labels": {"episodes": pd.DataFrame(episodes), "cells": cells,
+                   **({} if faults is None else {"meter_faults": faults})},
     }
 
 

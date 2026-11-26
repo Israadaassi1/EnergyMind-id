@@ -7,6 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,3 +209,57 @@ def test_server_binds_to_localhost():
     text = (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf8")
     assert re.search(r'(?m)^address *= *"(localhost|127\.0\.0\.1)"', text)
     assert "[server]" in text and "[theme]" in text
+
+
+# ---- part B: policy v1.2m in the console (guard, onset-driven re-check, watch) -------------------------------
+def _in(q, g, lane):
+    return g in q[lane] and all(g not in q[k] for k in q if k != lane and k not in ("AUDIT",))
+
+
+def test_console_runs_profile_v1_2m_and_says_so():
+    assert state.policy_cfg()["profile_name"] == "v1_2m"
+    assert "defined after stage B, development-only; first independent check: scenario-1 variants" in state.POLICY_LABEL
+
+
+def test_guard_sends_feeder_outage_group_7_to_a_person():
+    s = state.load("feeder_outage")
+    g = s["groups"][7]
+    assert g["verdict"] == "COMMS_FAILURE" and g["route"]["rule"] == "G1-fits-neither"
+    assert g["route"]["handled_by"] == "HUMAN" and g["route"]["recheck"] is None
+    c = g["decided_i"]
+    q = state.queues(s, c, [])
+    assert _in(q, g, "OUTAGE") and g not in q["PROVISIONAL"]  # a person, as a possible outage, not a provisional item
+    note = " ".join(state.policy_notes(g, state.case(s, g, c), c))
+    assert "fits neither cause" in note and "not closed as a communication failure" in note
+
+
+def test_provisional_comms_escalates_at_onset_plus_32_when_the_backlog_is_not_delivered():
+    s = state.load("showcase")
+    g = next(x for x in s["groups"] if x["route"]["rule"] == "R3-confident-comms-provisional")
+    due_i = g["onset_i"] + 32  # counted from the silence onset, not from the decision
+    assert pd.Timestamp(g["route"]["recheck"]["due_at"]) == state.time_of(s, due_i) and g["decided_i"] + 32 != due_i
+    cut = [[-1 if s["meter_id"][j] in g["meters"] else a for j, a in enumerate(row)]
+           for row in s["arrival"]]  # the same day, but the stored readings never arrive
+    s2 = {**s, "arrival": cut, "_cases": {}}
+    q = state.queues(s2, due_i - 1, [])
+    assert _in(q, g, "PROVISIONAL") and state.case(s2, g, due_i - 1)["state"] == "pending"
+    assert "Re-check due at" in " ".join(state.policy_notes(g, state.case(s2, g, due_i - 1), due_i - 1))
+    q = state.queues(s2, due_i, [])
+    cs = state.case(s2, g, due_i)
+    assert cs["state"] == "escalated" and cs["result"]["rule"] == "E1-backlog-missing" and cs["entered_i"] == due_i
+    assert _in(q, g, "OUTAGE")  # the item now sits with a person, with its reason
+    assert "Sent to an operator" in " ".join(state.policy_notes(g, cs, due_i))
+    # and with the stored readings delivered (as in the replay) the re-check closes it, out of every queue
+    end = state.INTERVALS - 1
+    assert state.case(s, g, end)["state"] == "closed" and all(g not in v for k, v in state.queues(s, end, []).items() if k != "AUDIT")
+
+
+def test_small_group_shows_the_watch_with_its_end_time():
+    s = state.load("showcase")
+    g = s["groups"][0]
+    assert g["n_meters"] == 1 and g["route"]["rule"] == "W-watch"
+    c = g["decided_i"]
+    q = state.queues(s, c, [])
+    assert _in(q, g, "PROVISIONAL")
+    note = " ".join(state.policy_notes(g, state.case(s, g, c), c))
+    assert g["route"]["recheck"]["due_at"] in note and "too few to decide" in note

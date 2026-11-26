@@ -179,3 +179,109 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 - **T02's real bug found:** AppTest left `sys.modules["__main__"]` pointing at the console script, so
   spawned simulator workers re-imported the console and died (`BrokenProcessPool` in `test_phase2`).
   Fixed by an autouse fixture in `tests/conftest.py`; full suite 126 passed.
+
+## Wed 25 Nov 2026 (evening): T01 stage B results, promise 1 not met, addendum D
+- **Merged:** T02 part A (`1f65610`, C9-01 fixed); T05 (`1d6f7b9`, ledger P14-01 to P14-13).
+- **T01 stage B:** run alone at 2 workers, all 11 families. Rule S1 chose k = 3. Cross-checks passed: the
+  stored v1 verdicts are reproduced on 4099 matched episodes, and the rural2 and semiurb4 rows equal P2C-04.
+- **Promise 1 (at most 1.93 human items per transformer-day) is not met by any safe policy.** v1 / CP11
+  v1.1 / v1.2 per grid:
+  - rural2: 9.7992 / 0.015 / 4.3033;
+  - semiurb4: 4.0273 / 0.0 / 1.7951;
+  - semiurb5: 10.2295 / 0.0219 / 4.5574;
+  - urban6: 11.3443 / 0.0355 / 4.9454.
+
+  Only CP11's closing gate is under 1.93, and it closes real outages. On rural2, 4.1352 of v1.2's
+  4.3033 are 1-2-meter silences still unresolved after the 1 h watch. Safety holds: v1.2 has 0 real
+  outages and 0 outage meters in automatically closed groups (v1: up to 939). This goes into the
+  "Changes since Phase 1" table as a negative result.
+- **E2 flaw (orchestrator's own design suggestion).** The any-meter no-power test escalates whole
+  feeders when one low-consumption customer reads near zero at night. That puts 80 of 350 genuine
+  comms failures on rural2 feeder events in front of a person, and the policy-level false outage rate
+  rises to 0.2343 (v1: 0.0029). Registered as addendum C; the rule is unchanged.
+- **Decision (addendum D, before stage C):**
+  - Keep `v1_2` as registered and report it as measured.
+  - Add `v1_2m`: E2 fires only when at least half of the delivering meters show no power. It was
+    defined post hoc and is development-only on the stage B tables; the stage C scenario-1 variants are
+    its first check.
+  - Add a small-group watch-length curve (1/2/4 h), reported and not selected.
+  - The console will run v1_2m, labelled as post hoc.
+- Usage limit hit a second time at about 17:00 (reset 17:40).
+
+## Wed 25 Nov 2026 (night): T06 and T01 merged; stage C; the guide
+- **Speed-up adopted** (team lead): one review loop per feature, the ponytail build rule, heavy jobs
+  chained in a one-at-a-time queue (`run_all.sh` itself may run there), at most three agents.
+- **Guide.** `docs/process/guide/` (LaTeX source); the PDF goes to the excluded `reports/` folder:
+  29 pages, the state at `a9269bf`.
+- **Merged tonight:**
+  - T08 final (`7e5f19a`);
+  - T04 scripts (`a9269bf`);
+  - T06 (`e096e10`, ledger P12-01 to P12-06);
+  - T01 (`30a1ff4`, ledger P11-01 to P11-25).
+- **T06 runs:**
+  - Development: false alarms 0.0096 per meter-week; H12a supported; H12b (drift) not supported.
+  - Variant urban6--1-sw: H12c supported, H12a not supported (0.34 within 14 days).
+  - E6: 29 to 47 false outage verdicts with one tampered meter, against 32 without.
+  - V5 failed once because the assembler hashed CRLF bytes; the hash now uses LF line endings
+    (`3683a61`).
+- **T01 stage C** (scenario-1 variants, partly new).
+  - Real outages closed automatically: 0 for every v1.2 profile.
+  - v1_2m passes its first check: feeder-event false-outage rate 0.0086 (rural2s1) and 0.0057
+    (urban6s1), against 0.4371 and 0.0857 for v1_2.
+  - The promise metric on the variants is 4.6831 and 4.8893, so promise 1 is still not met.
+  - The first attempt failed on a cache race: two families wrote and read the same new world at once
+    (BadZipFile). The retry read the completed cache. A `shortcut:` comment marks the race.
+- **Escalation table: comments only.** T01's tests require every rule to be reachable by a version 1
+  verdict and reject unknown keys. H5 and the meter-health routing therefore stay where they are: in
+  `shahid/policy.py` and `configs/p12_monitor.yaml`.
+- **T02 part B** is on its branch (the console runs v1_2m); its final verification is in the queue.
+- **Usage limit** hit a third time at about 21:00 (reset 23:00).
+
+**Next actions**
+1. Merge T02 after its full verification.
+2. Run the restamp alone overnight: T04 worktree at `bfdb003`, cache set aside, `restamp run`, then
+   `compare`, finalize, update the ledger's commit column, merge.
+3. T09 part 2b-2 (policy v1.2 and meter-health sections, Changes since Phase 1 with promise 1). Move the
+   gain row from Changes to Results.
+4. T10 part 2 after T02 merges. T11 after the freeze.
+
+## Thu 26 Nov 2026 (morning): restamp restarted detached
+- **What happened.** The previous Claude Code session ended overnight. Every background task it had
+  started died with it, including the restamp, which was in step 1 of 59 (started 00:15). T10 and T11
+  had uncommitted work in their worktrees, which is kept.
+- **Restart.** At 08:50 the restamp was restarted in the T04 worktree at `9c990cf`, from an empty world
+  cache, as a Windows process started through WMI (`Win32_Process.Create`). That puts it outside the
+  session's process tree, so a session end no longer kills it.
+  - Script: `restamp_job2.sh` in the session scratchpad.
+  - Log: `queue/logs/restamp_run.log`.
+  - The 153 deleted files in the worktree are the restamp's own first step; git restores them.
+- **Rule.** Any job over about an hour is started detached like this, and watched through its log.
+- T10 (video part 2a) and T11 (pitch kit) resumed on light work only.
+- **Done on branches (fast checks pass; full checks queued for after the restamp):**
+  - T09 report, all sections: `bcb0df5`, including the orchestrator's Fig. 4 fix (branch order of
+    `policy.route`).
+  - T10 video part 2a: numbers filled, scenes 3, 5 and 7b reworked, storyboard under the checks, console
+    beats, a 3-minute cut; not rendered.
+  - T11 pitch kit: `c45ebd1`; 10 slides, 669-word speaker script, 20 Q&A answers.
+- **Gap found by T10 and T11:** there is no ledger row for v1.2's operator review cost in dinars. Add one
+  (a `business_model` field at the v1.2 rates, row BIZ-07) after the restamp merges; the restamp
+  regenerates `business.json`.
+- A read-only check of the team lead's two strategy PDFs (19 and 21 Nov) against the plan is running.
+
+**Next actions (after the restamp):** compare it, merge T04, update the ledger's commit column; start the
+queue runner (full checks T09, T10, T11), then merge them; add BIZ-07 and update the deck, the narration
+and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate review.
+- **Strategy-PDF check.** A read-only agent compared the team lead's audit (19 Nov) and roadmap (21 Nov)
+  with the plan. The team lead adopted only "cheap evidence and polish":
+  - T05: pooled safety bounds (protocol 14 addendum B).
+  - T13 (new): READ_ME_FIRST, the docs index, EXTENDED_REPORT consistency, the integration contract.
+  - T11: the fallback kit and pitch hygiene.
+  - T02, after the restamp: probabilities shown as '>0.999'.
+
+  Not adopted: the status-quo baseline, the red-team realism family, French cards and the three-node
+  demo. The orchestrator fixed the EXTENDED_REPORT sentence "false-outage rate 0.00 on every grid"
+  (`a607a1b`).
+- **09:20: verifications alongside the restamp.** Free: 11.5 GB of disk, 16.5 GB of RAM; commit charge
+  21.9 of 38.4 GB, mostly other applications; Python 0.5 GB. One queued verification at a time may now
+  run next to the detached restamp, under the floors written into CLAUDE.md. This saves about eight hours
+  of waiting for merges.

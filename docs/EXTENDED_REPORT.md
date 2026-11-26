@@ -8,9 +8,11 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` �
 
 **Five verified contributions.**
 
-1. **A safe diagnosis with honest coverage.** A transformer-side energy balance with abstention kept the
-   false-outage rate at 0.00 on every evaluated grid: coverage 0.49–0.72 over three evaluations
-   (CP12-T5), and 0.6705 and 0.5265 on two grids no earlier work had used (P2C-01, RPT-01).
+1. **A safe diagnosis with honest coverage.** A transformer-side energy balance with abstention called no
+   labelled communication failure an outage on any evaluated grid (false-outage rate 0.00): coverage
+   0.49–0.72 over three evaluations (CP12-T5), and 0.6705 and 0.5265 on two grids no earlier work had used
+   (P2C-01, RPT-01). On fault-free days it still gives 9.3 to 33.3 false outage verdicts per
+   transformer-year (P14-04), which is one reason a person approves every dispatch.
 2. **A declared operating envelope.** The resolution limit is measured (correct cause 0.90 of the time at
    an SNR of 6.1, CP10-T3), and so is the reporting interval: quarter-hour readings safe, hourly readings
    outside the envelope (missed 0.245, CAD-4).
@@ -337,7 +339,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 
 **What SHAHID commits to.**
 
-- It separates power outages from communication failures in simulation, for silent groups above its measured resolution limit, with the false-outage rate at 0.0 on every evaluated grid (CP12-T5, P2C-01).
+- It separates power outages from communication failures in simulation, for silent groups above its measured resolution limit, calling no labelled communication failure an outage on any evaluated grid (false-outage rate 0.0; CP12-T5, P2C-01); fault-free days still give 9.3 to 33.3 false outage verdicts per transformer-year (P14-04).
 - It abstains when the evidence is weak, and says so; coverage is always reported next to accuracy.
 - It quantifies its own boundaries: resolution limit, reporting interval, unmetered energy, transformer-meter error, merges.
 - Every verdict carries its evidence, its probability, the alternative cause and a tamper-evident record.

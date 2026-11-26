@@ -1,0 +1,12 @@
+id: T10
+title: "VIDEO: rebuildable demo video of the working console (part 1: environment, cards fix, narration for v1.2)"
+kind: none
+results: []
+dod:
+  - test -s video/requirements.lock
+  - $PY -c "import ast,sys; ast.parse(open('video/build.py',encoding='utf8').read())"
+  - test -s docs/process/ledger_pending/T10.md
+allowed_paths:
+  - video/*
+  - .gitignore
+  - docs/process/ledger_pending/T10.md
