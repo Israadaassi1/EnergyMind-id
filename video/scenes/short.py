@@ -9,7 +9,6 @@ CASE = dict(M=4.32, R=3.93)   # results/decision_log_demo.jsonl line 2, ledger C
 P_CASE = 0.99998              # recomputed from that line with shahid/detect.py score(); shown as "> 0.999"
 FZ = json.loads((REPO / "results/studies/classifier_comparison/summary.json").read_text(encoding="utf8"))["frozen"]["urban6"]
 COV, FALSE, MISSED = FZ["coverage"]["rate"], FZ["false_outage_rate"]["rate"], FZ["missed_outage_rate"]["rate"]
-HOURLY = [("15-min readings", 0.006), ("60-min readings", 0.245)]  # ledger CAD-4
 
 
 class SIdeaShort(Timed):
@@ -88,7 +87,7 @@ class SResultsShort(Timed):
     def construct(self):
         self.add(tag())
         self.lower_third()
-        cap = self.caption("held-out urban network · method frozen · evaluated once")
+        cap = self.caption("Phase 1 policy · held-out urban network · method frozen · evaluated once")
         stats_ = VGroup(*[VGroup(T(f"{v:.3f}", 72, TEXT, SEMIBOLD), T(l, 24, MUTED)).arrange(DOWN, buff=0.2)
                           for v, l in [(COV, "coverage: share decided"), (FALSE, "false-outage rate"),
                                        (MISSED, "missed-outage rate")]]).arrange(RIGHT, buff=1.3).move_to(UP * 1.2)
@@ -103,13 +102,14 @@ class SResultsShort(Timed):
         self.play(GrowFromEdge(dec, LEFT), run_time=0.9)
         self.play(GrowFromEdge(per, LEFT), FadeIn(bl), run_time=0.7)
         self.hold()
-        # one honest limit: hourly readings
-        lim = VGroup(T("limit", 22, MUTED),
-                     *[VGroup(T(lab, 22, MUTED), T(f"missed {v:.3f}", 22, OUTAGE if v > 0.05 else TEXT)).arrange(RIGHT, buff=0.3)
-                       for lab, v in HOURLY]).arrange(RIGHT, buff=0.9).move_to(DOWN * 2.15)
+        # policy v1.2: safer, more human items than promised
+        cap2 = self.caption("policy v1.2 · stored simulations · SIMULATED")
+        card = items_card()
         foot = T("SIMULATED on German benchmark networks · no Tunisian data tested yet", 20, UNCERTAIN).move_to(DOWN * 2.95)
-        self.play(FadeIn(lim, shift=UP * 0.2), run_time=0.8)
-        self.play(Indicate(lim[2], color=OUTAGE, scale_factor=1.06), FadeIn(foot), run_time=1.0)
+        self.play(FadeOut(VGroup(stats_, bar, bl)), FadeOut(cap), FadeIn(cap2), run_time=0.7)
+        self.play(LaggedStart(*[GrowFromEdge(r[0], LEFT) for r in card[0]], lag_ratio=0.4),
+                  LaggedStart(*[FadeIn(r[1:]) for r in card[0]], lag_ratio=0.4), run_time=1.4)
+        self.play(Create(card[1]), FadeIn(card[2]), FadeIn(card[3]), FadeIn(foot), run_time=1.0)
         self.hold()
 
 

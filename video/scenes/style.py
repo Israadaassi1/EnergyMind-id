@@ -172,3 +172,24 @@ class Scale(VGroup):
                            T("data lost", 22, COMMS).next_to(sc.n2p(1), RIGHT, buff=0.3))
         self.needle = always_redraw(lambda: Triangle(color=TEXT, fill_opacity=1).scale(0.12).rotate(PI)
                                     .next_to(sc.n2p(pt.get_value()), UP, buff=0.02))
+
+
+ITEMS = [("Phase 1 policy", 9.7992, MUTED), ("policy v1.2", 4.3033, COMMS)]  # ledger P11-09: rural2, fault-free year, 1% loss
+PROMISE = 1.93                                                              # the submitted proposal's promise 1
+
+
+def items_card(width=8.0):
+    """Human items per transformer-day, Phase 1 policy against v1.2, with the promised level: v1.2 does not meet it."""
+    k = width / ITEMS[0][1]
+    rows = VGroup()
+    for lab, v, col in ITEMS:
+        r = Rectangle(width=v * k, height=0.5, stroke_width=0, fill_color=col, fill_opacity=0.75)
+        rows.add(VGroup(r, T(f"{v:.1f}", 30, TEXT, SEMIBOLD).next_to(r, RIGHT, buff=0.2),
+                        T(lab, 22, MUTED).next_to(r, UP, buff=0.1).align_to(r, LEFT)))
+    rows.arrange(DOWN, aligned_edge=LEFT, buff=0.7)
+    x = rows[0][0].get_left()[0] + PROMISE * k
+    line = DashedLine([x, rows.get_top()[1] + 0.3, 0], [x, rows.get_bottom()[1] - 0.3, 0], color=UNCERTAIN, stroke_width=3)
+    lab = T(f"promised {PROMISE}: not met", 20, UNCERTAIN).next_to(line, DOWN, buff=0.15)
+    note = T("items for a person per transformer-day · rural2, fault-free year, 1% loss · 0 real outages closed automatically",
+             20, FAINT).next_to(lab, DOWN, buff=0.5).align_to(rows, LEFT)
+    return VGroup(rows, line, lab, note).move_to(ORIGIN)

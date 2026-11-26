@@ -298,7 +298,8 @@ def console():
                 hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 2400)
                 hover(pg.get_by_text(re.compile("Probability of a communication failure", re.I)), 2200)
                 hover(pg.get_by_text(re.compile("stopped reporting at")), 3200)
-                hover(pg.get_by_text("automatic", exact=True), 500)
+                hover(pg.get_by_text(re.compile("Re-check due at")), 2200)  # UNTESTED text match (part 2b)
+                hover(pg.get_by_text(re.compile("automatic")).first, 500)
 
             def outage():
                 """The outage waits for a person, who approves it."""
@@ -333,7 +334,24 @@ def console():
                 pg.wait_for_timeout(300)
                 click(pg.get_by_role("button", name="Verify edited copy"), 1200)
 
-            steps = {"replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
+            def guard():
+                """A feeder outage the frozen detector calls COMMS at 0.999: the guard routes it to a person.
+                UNTESTED against the merged console (part 2b): the page is reopened on the feeder_outage scenario and
+                the replay runs on until the item appears in the Comms unconfirmed tab."""
+                pg.goto(f"http://localhost:{PORT}/?scenario=feeder_outage")
+                pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
+                pg.get_by_text("Present", exact=True).click()
+                pg.wait_for_timeout(1500)
+                for _ in range(20):
+                    click(pg.get_by_role("button", name="Next event"), 800)
+                    if re.search(r"Comms unconfirmed . [1-9]", pg.inner_text("body")):
+                        break
+                click(pg.get_by_role("button", name="inbox"))
+                click(pg.get_by_role("tab", name=re.compile("Comms unconfirmed")))
+                row(0)
+                hover(pg.get_by_text(re.compile("fits neither cause", re.I)), 3000)
+
+            steps = {"guard": guard, "replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
                      "tamper": tamper, "audit_and_tamper": lambda: (audit(), tamper())}
             for k, name in enumerate(CUT["console"]):  # one step per console beat
                 steps[name]()

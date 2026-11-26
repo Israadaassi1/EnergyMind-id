@@ -20,24 +20,24 @@ SHORT = {
     "S04Console": [
         "This is the operator console, replaying a simulated day. It is a preview: no operator has used it "
         "yet, and every verdict here comes from stored simulations.",
-        "A data concentrator fails. The evidence card shows what the witness still sees, the probability "
-        "against its band, and a plain-language explanation written from the same record. On its own, the "
-        "system may only open a data ticket, and rule R3 marks even that as provisional.",
-        "A feeder loses power: thirty-seven meters go dark at once. The outage verdict waits in its own queue: no crew moves until a person "
-        "reads the evidence and approves it.",
-        "At midday, seven meters go quiet and the evidence is too thin. Its probability, 0.145, sits inside "
-        "the band. The system abstains, and the case goes "
-        "to a supervisor with its evidence, instead of a guess.",
+        "A data concentrator fails. On its own, the system may only open a data ticket, marked provisional. "
+        "The item shows when its re-check is due: eight hours after the silence began.",
+        "A feeder loses power: thirty-seven meters go dark at once. The outage verdict waits in its own queue: "
+        "no crew moves until a person reads the evidence and approves it.",
+        "At midday, seven meters go quiet and the evidence is too thin. The system abstains, and the case "
+        "goes to a supervisor with its evidence, instead of a guess.",
         "Every action enters a hash-chained log. That approval came in under five seconds, so the console "
         "flags it for review: a check against over-trust.",
-        "Change one character in a copy of the log, and verification fails at that entry: the record cannot "
-        "be quietly edited.",
+        "Change one character in a copy of the log, and verification fails at that entry.",
+        "One more case: an outage the frozen detector calls a communication failure. The guard sees that "
+        "the evidence fits neither cause, and sends it to a person.",
     ],
     "SResultsShort": [
-        "On a held-out urban network, evaluated once with the method frozen, it decided 72 percent of events, "
-        "with no false outages and under one percent of outages missed. The rest went to a person.",
-        "One honest limit: with hourly readings instead of quarter-hourly ones, about a quarter of outages are "
-        "missed, so it needs quarter-hour readings. Everything here is simulated, on German benchmark networks.",
+        "On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, "
+        "with no false outages and under one percent of outages missed.",
+        "Policy 1.2 is safer: no real outage is closed automatically. The price is workload: 4.3 items for "
+        "a person per transformer and day, against 9.8, still short of the 1.93 we promised. "
+        "Everything here is simulated, on German benchmark networks.",
     ],
     "SCloseShort": [
         "In the field, SHAHID also needs an energy meter at each transformer. Every number in this video "
@@ -61,11 +61,13 @@ EXPLAINER = {
         "Each cause predicts a curve. At 3.93, an outage is almost impossible; lost data is what we would expect.",
         "So the probability of a communication failure is above 0.999. Between 0.03 and 0.97 the system "
         "abstains, and a person decides.",
+        "Policy 1.2 adds a guard: if the evidence fits neither cause, a person decides.",
     ],
     "SResultsShort": [
-        "On a held-out urban network, evaluated once, it decided 72 percent of events, with no false outages "
-        "and under one percent of outages missed.",
-        "The rest went to a person. Everything here is simulated, on German benchmark networks.",
+        "On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, "
+        "with no false outages and under one percent of outages missed.",
+        "Policy 1.2 closes no real outage automatically; it asks a person for 4.3 items per transformer and day, "
+        "against 9.8. Everything here is simulated, on German benchmark networks.",
     ],
     "SCloseShort": [
         "SHAHID needs an energy meter at each transformer. Every number traces to the claims ledger. "
@@ -78,11 +80,12 @@ CUTS = {
                 "files": {"S01Hook": "s01_hook", "S02Context": "s02_context", "S03Idea": "s03_idea",
                           "S05Results": "s05_results", "S06Governance": "s06_governance",
                           "S07Impact": "s07_impact", "S08Work": "s08_work"},
-                "console": ["replay", "comms", "outage", "uncertain", "audit_and_tamper"]},
+                "console": ["replay", "comms", "outage", "uncertain", "audit_and_tamper", "guard"]},
     "short": {"narration": SHORT, "say": SAY, "speed": 1.08, "name": "shahid_demo_short",
               "files": {"S01Hook": "s01_hook", "SIdeaShort": "short", "SResultsShort": "short",
                         "SCloseShort": "short"},
-              "console": ["replay", "comms", "outage", "uncertain", "audit", "tamper"]},    "explainer": {"narration": EXPLAINER, "say": SAY, "speed": 1.08, "name": "shahid_explainer",
+              "console": ["replay", "comms", "outage", "uncertain", "audit", "tamper", "guard"]},
+    "explainer": {"narration": EXPLAINER, "say": SAY, "speed": 1.08, "name": "shahid_explainer",
                   "files": {"S01Hook": "s01_hook", "S03Idea": "s03_idea", "SResultsShort": "short",
                             "SCloseShort": "short"},
                   "console": [], "media": True},
