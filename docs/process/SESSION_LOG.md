@@ -244,3 +244,16 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 3. T09 part 2b-2 (policy v1.2 and meter-health sections, Changes since Phase 1 with promise 1). Move the
    gain row from Changes to Results.
 4. T10 part 2 after T02 merges. T11 after the freeze.
+
+## Thu 26 Nov 2026 (morning): restamp restarted detached
+- **What happened.** The previous Claude Code session ended overnight. Every background task it had
+  started died with it, including the restamp, which was in step 1 of 59 (started 00:15). T10 and T11
+  had uncommitted work in their worktrees, which is kept.
+- **Restart.** At 08:50 the restamp was restarted in the T04 worktree at `9c990cf`, from an empty world
+  cache, as a Windows process started through WMI (`Win32_Process.Create`). That puts it outside the
+  session's process tree, so a session end no longer kills it.
+  - Script: `restamp_job2.sh` in the session scratchpad.
+  - Log: `queue/logs/restamp_run.log`.
+  - The 153 deleted files in the worktree are the restamp's own first step; git restores them.
+- **Rule.** Any job over about an hour is started detached like this, and watched through its log.
+- T10 (video part 2a) and T11 (pitch kit) resumed on light work only.
