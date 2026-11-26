@@ -81,6 +81,9 @@ Total spoken time 5:00 (slides only), plus the demo.
 | never used, rural (99 meters) | 0.6705 | 1.0 | 0.0 | 0.0093 | P2C-01, RPT-01 |
 | never used, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
 
+- **Safety line (SIMULATED, post hoc, descriptive):** pooled over the four networks not used for design, frozen
+  v1 missed 2 of 391 outages (exact 95% interval 0.0006 to 0.0184) and made 0 false outages in 577 (0 to
+  0.0064) [P14-15, P14-16]. This describes the simulated event mix, not a field guarantee.
 - **Figure:** this table only. The first row is the Phase 1 held-out grid; the last two had never been used.
 - **Say on slide:** "Decided is the share of events the test settles. The rest, a person reviews."
 
@@ -154,17 +157,17 @@ fails.
 
 - **On screen:** three prerequisites: a transformer meter, quarter-hour readings, a human on every dispatch.
   One cost line: "Operator review for a 149-substation district at 5 min per item: 121.7 h per day under the
-  Phase 1 table, 51.5 h with the escalating gate [BUS-02]. At the legal minimum wage that is 120486.23 TND
-  against 51046.66 TND per district-year [BUS-06, BIZ-01] (ESTIMATE, simulated rates)." Closing line: the one
+  Phase 1 table [BUS-02]. At the legal minimum wage that is 120486.23 TND per district-year under v1 and
+  52911.14 TND under policy v1.2, rural2 rates [BIZ-01, BIZ-07] (ESTIMATE, simulated rates)." Closing line: the one
   sentence, repeated.
 - **Figure:** none; the three prerequisites as three short lines.
 - **Ask:** "Tell us whether LV-side transformer meters exist in your substations. That one answer decides if
   this works." Nothing here has been validated by STEG.
-- **Honesty line:** the 51.5 hour figure is for the escalating gate (study code, rural2 rates), not for v1.2.
-  Say it if asked.
+- **Honesty line:** semiurb4 rates give 22071.51 TND for v1.2 [BIZ-07]. Rates are estimates on simulated load,
+  not STEG prices.
 
 ## Number trace (for the checker and the jury)
 
 Used in this file: BIZ-03, C5-05, CLF-02, CLF-03, CP11-T2f, P2C-01, RPT-01, CP10-T0, P11-01, P11-04, P11-06,
 P11-09, P11-12, P11-17, P11-18, P11-19, P11-20, P11-21, P2D-10, P13-01, P13-02, P13-04, TN-H2, CAD-4,
-C6-05, P12-03, BUS-02, BUS-06, BIZ-01.
+C6-05, P12-03, BUS-02, BIZ-01, BIZ-07, P14-15, P14-16.

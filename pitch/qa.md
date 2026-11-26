@@ -15,10 +15,10 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** Unknown. No public source says so (docs/phase2/03_TUNISIA_CONTEXT.md). Without that meter, every energy-balance method answers UNSUPPORTED for 0.997 of episodes (TN-H2), so SHAHID says "unsupported" instead of guessing. A delayed transformer series gives the same verdicts, only slower (TN-H1). This is our first question to STEG.
 
 **Q4. What is the harm of a false outage verdict?**
-**A:** A crew drives out for nothing: 34.96 to 105.1 TND per visit, an estimate (BIZ-03). On the stored fault-free years, v1 raised 14.959 false outage verdicts per transformer-year on rural2; a gate cut that to 0.4986 (P2C-04). Under v1_2m the policy-level false outage rate on feeder events was 0.0114 (P11-18).
+**A:** A crew drives out for nothing: 34.96 to 105.1 TND per visit, an estimate (BIZ-03). Pooled over four networks, v1 made 0 false outages in 577 events, exact 95% interval 0 to 0.0064 (P14-16). On fault-free years rural2 still saw 14.959 per transformer-year; a gate cut it to 0.4986 (P2C-04).
 
 **Q5. What is the harm of a missed outage?**
-**A:** Customers wait in the dark, and nobody knows. That is why we count missed outages separately and treat them as the dangerous error. v1's automatic rule closed real outages in 0.9% to 1.8% of cases, and 24.1% with heavy unmetered load (CP10-T0). Under v1.2 the count of real outages closed automatically was 0 on every family tested (P11-01, P11-19).
+**A:** Customers wait in the dark. We count missed outages separately as the dangerous error. v1's automatic rule closed real outages in 0.9% to 1.8% of cases, and 24.1% with heavy unmetered load (CP10-T0). Pooled over four networks, v1 missed 2 of 391 outages, exact 95% interval 0.0006 to 0.0184 (P14-15). Under v1.2 real outages closed automatically: 0 on every family tested (P11-01).
 
 **Q6. Why an 8-hour re-check, and what is its cost?**
 **A:** It is a design choice, not an optimum. The share of genuine communication failures sent to a person at 1, 2, 4 and 8 hours is 0.729, 0.523, 0.074 and 0.000 (CP12-T2b). A misrouted outage waits a median 8.0 hours (P11-04). Our simulated failures last 1 to 4 hours; real durations only a utility can supply.
@@ -33,10 +33,10 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** STEG is rolling out smart meters, and press describes remote fault detection as a purpose (docs/phase2/03_TUNISIA_CONTEXT.md; secondary sources). Silent meters will be common, and crews are costly. But the method needs a transformer meter and quarter-hour readings: with daily batches, coverage falls to 0.332 (TN-H3). We do not claim fit until STEG answers.
 
 **Q10. Does it scale?**
-**A:** Compute is not the limit. The frozen detector scored one simulated transformer-year in 13.32 seconds on one laptop (BUS-04), and a log entry is 1875 bytes (BUS-05). Human review is the limit: 121.7 hours per day for 149 substations under the Phase 1 table, 51.5 with the gate (BUS-02). Other network sizes are untested (docs/LIMITATIONS.md item 18).
+**A:** Compute is not the limit. The frozen detector scored one simulated transformer-year in 13.32 seconds on one laptop (BUS-04), and a log entry is 1875 bytes (BUS-05). Human review is the limit: 121.7 hours per day for 149 substations under the Phase 1 table (BUS-02). Other network sizes are untested (docs/LIMITATIONS.md item 18).
 
 **Q11. What would it cost?**
-**A:** Estimates only, none is a STEG price. Hosting is 155.04 to 966.0 TND a year (BIZ-04). Integration is 1596.0 to 8145.0 TND (BIZ-05). Operator review at the legal minimum wage is 120486.23 TND per district-year under v1 and 51046.66 with the gate, at 5 minutes per item (BUS-06). The transformer meter price is unknown.
+**A:** Estimates only, none is a STEG price. Hosting is 155.04 to 966.0 TND a year (BIZ-04). Integration is 1596.0 to 8145.0 TND (BIZ-05). Operator review at the legal minimum wage is 120486.23 TND per district-year under v1 and 52911.14 under v1.2, rural2 rates, 5 minutes per item (BIZ-01, BIZ-07). The transformer meter price is unknown.
 
 **Q12. Your repository history was lost. Why trust the numbers?**
 **A:** We say it openly: the original Phase 1 history is lost and rebuilt (docs/process/LOST_HISTORY.md), so Phase 1 protocol order cannot be proven from git. What we can show: a fresh clone reproduced 177 of 178 result files (CP11-REPRO2), and Phase 2 protocols are checked against git order. The check of commits is limited to a frozen baseline.
