@@ -1,0 +1,54 @@
+# Integration contract
+
+Status: IMPLEMENTED as files and schemas; SIMULATED. No utility system, network or hardware was involved, and
+no outage-management system has read the outbox. Nothing here is a measured result.
+
+## Prerequisites
+
+1. An independent energy meter on the low-voltage side of each MV/LV transformer (whether STEG substations
+   have one is not public; [LIMITATIONS.md](LIMITATIONS.md) item 6).
+2. Customer meter readings every 15 minutes, each with the time it reached the head-end.
+3. A communication path that eventually delivers the backlog of readings of meters that were silent: the
+   provisional communication verdict is re-checked against it ([ACTION_CATALOGUE.md](ACTION_CATALOGUE.md)).
+
+## Input contract (what SHAHID reads)
+
+| Schema | Content | Source |
+|---|---|---|
+| [schemas/reading.schema.json](../schemas/reading.schema.json) | one customer reading: `meter_id`, `interval_start`, `energy_kwh`, `arrival_ts` | `observed/meter_readings.parquet` |
+| [schemas/transformer_reading.schema.json](../schemas/transformer_reading.schema.json) | one transformer reading: `interval_start`, `energy_kwh` | `observed/transformer.parquet` |
+
+Static context (meter to concentrator, PV size, zones) is described in [data_contract.md](data_contract.md).
+Timestamps are timezone-naive. A reading that never arrived has no row.
+
+## Output contract (what SHAHID writes)
+
+| Schema | Content | Produced by |
+|---|---|---|
+| [schemas/verdict.schema.json](../schemas/verdict.schema.json) | the verdict record (cause, probability, evidence in kWh) and its route (rule, handled by, urgency, queue, re-check) | `shahid.explain.verdict_record`, `shahid.policy.route` |
+| [schemas/ticket.schema.json](../schemas/ticket.schema.json) | one ticket per routed item, with the template explanation | `shahid.outbox.write` |
+
+Ticket kinds, as the action catalogue allows them:
+
+| Kind | Written when | Who acts |
+|---|---|---|
+| `concentrator_ticket` | a confident communication verdict handled automatically; always provisional, with a re-check time | the communications team, no crew |
+| `human_review` | every other routed item: outages, uncertain cases, small groups under watch, reviews | an operator |
+| `integrity_queue` | a case flagged as an integrity violation (H5) | an investigator only |
+| `maintenance_ticket` | meter faults (H4); no detector writes it yet | a meter technician |
+
+## How an outage-management system reads the outbox
+
+`shahid.outbox.write(folder, record, route)` writes `<ticket_id>.json` atomically (a temporary file, then a
+rename), so a reader never sees a half-written ticket, and the same item always gives the same file name.
+A system polls the folder, validates each file against `ticket.schema.json`, creates its own work order
+from `kind`, `meters`, `explanation` and `action`, and archives the file. SHAHID opens no connection, so
+there is no network client to secure and no acknowledgement to wait for.
+
+## What stays human
+
+SHAHID never dispatches a crew and never disconnects a customer; neither is a ticket kind. Every outage and
+every integrity case carries `human_decision_required: true`, and a person decides on any visit. A
+communication verdict stays provisional until its re-check; if the backlog does not arrive within 8 hours it
+goes to a person ([configs/escalation.yaml](../configs/escalation.yaml)). `tests/test_schemas.py` checks that
+stored records, routes and tickets validate and that no ticket breaks these rules.
