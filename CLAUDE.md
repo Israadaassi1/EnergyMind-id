@@ -51,6 +51,13 @@ A worktree has no `.venv`: `scripts/verify/` finds the main checkout's on its ow
 Never set SHAHID_WORKERS above 4 (12 ran out of memory on 32 GB). The long reproduce check takes well over
 an hour on this machine: run it in the background with a 2 h timeout, and nothing else heavy alongside.
 
+## Documentation follows every change (team lead, 26 Nov)
+Any change to code, configs, results, rules or process also updates every document that describes it, in
+the same commit or the next: README, READ_ME_FIRST, docs/*.md, ui/README, video/README and STORYBOARD,
+the report sections, the pitch kit, briefs, results/README, the guide source (docs/process/guide/). Grep
+the repository for the changed names, numbers and behaviours; never touch proposal/ (I1); dated records
+(SESSION_LOG, phase0, checkpoints, decisions) stay as written. Then run `check_numbers`.
+
 ## Repository map (PROJ)
 `shahid/` method, studies, checks (frozen v1: `detect.py`, `results/detector_params.json`) ·
 `ui/` Streamlit console · `tests/` · `configs/` (`escalation.yaml` is the authority table) ·
