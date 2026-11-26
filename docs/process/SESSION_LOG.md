@@ -299,3 +299,11 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   structured, organized commits. Proper time = after the restamp and the pending merges and a passing G3
   review. Then present a push plan (branch, history structure, the D8 export question, CI) for their
   approval. No push before that approval (I8, D5).
+- **Merged:**
+  - T11, the pitch kit (`96b64ac`).
+  - T13 (`3b8f7b0`).
+- `check_numbers` now covers every judge-facing document on every run (8065 numbers, 0 unmatched):
+  - the Phase 2 docs, the report sections and the pitch kit;
+  - READ_ME_FIRST and INTEGRATION.md;
+  - the video docs join after the T10 merge.
+- For the D8 export, drop the `phase2/` row from `docs/README.md` (line 48) along with the folder.
