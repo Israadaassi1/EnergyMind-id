@@ -295,3 +295,7 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   cleanup could remove another's `tmp_path`. Fix `c83325b`: every pytest run in V1, V3, V6 and the hook
   gets its own `--basetemp`, and the hook shows the failing assertion. The leak test itself is
   deterministic.
+- **Team lead request (09:50):** notify them when it is the proper time to commit and push, with
+  structured, organized commits. Proper time = after the restamp and the pending merges and a passing G3
+  review. Then present a push plan (branch, history structure, the D8 export question, CI) for their
+  approval. No push before that approval (I8, D5).
