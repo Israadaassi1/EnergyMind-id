@@ -271,3 +271,13 @@ fail any task that regenerates them until fixed (assigned to T03 and T05).
 **Next actions (after the restamp):** compare it, merge T04, update the ledger's commit column; start the
 queue runner (full checks T09, T10, T11), then merge them; add BIZ-07 and update the deck, the narration
 and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate review.
+- **Strategy-PDF check.** A read-only agent compared the team lead's audit (19 Nov) and roadmap (21 Nov)
+  with the plan. The team lead adopted only "cheap evidence and polish":
+  - T05: pooled safety bounds (protocol 14 addendum B).
+  - T13 (new): READ_ME_FIRST, the docs index, EXTENDED_REPORT consistency, the integration contract.
+  - T11: the fallback kit and pitch hygiene.
+  - T02, after the restamp: probabilities shown as '>0.999'.
+
+  Not adopted: the status-quo baseline, the red-team realism family, French cards and the three-node
+  demo. The orchestrator fixed the EXTENDED_REPORT sentence "false-outage rate 0.00 on every grid"
+  (`a607a1b`).
