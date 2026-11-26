@@ -23,7 +23,7 @@ DOCS = ["README.md", "docs/METHOD.md", "docs/REPRODUCE.md", "docs/COMPLIANCE.md"
         *sorted(glob.glob("docs/process/checkpoints/CP*.md")), *sorted(Path(x).as_posix() for x in glob.glob("proposal/sections/*.tex")),
         # Phase 2 judge-facing documents (26 Nov): checked on every run, not only when a task changes them
         "docs/LIMITATIONS.md", "docs/EXTENDED_REPORT.md", "docs/ACTION_CATALOGUE.md", "docs/SHARING_PROTOCOL.md",
-        "docs/policy_v1_2.md", "docs/anomaly_generation.md",
+        "docs/policy_v1_2.md", "docs/anomaly_generation.md", "READ_ME_FIRST.md", "docs/INTEGRATION.md",
         *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex")), *sorted(glob.glob("pitch/*.md"))]
 # LaTeX: comments, cross-reference and file commands, and layout lengths are not numbers of the paper
 TEX_SKIP = [re.compile(p) for p in [r"(?<!\\)%.*", r"\\(?:label|ref|eqref|cite|input|includegraphics|url)(?:\[[^\]]*\])?\{[^}]*\}",
