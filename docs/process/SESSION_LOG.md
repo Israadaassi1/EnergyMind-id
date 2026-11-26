@@ -285,3 +285,13 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   21.9 of 38.4 GB, mostly other applications; Python 0.5 GB. One queued verification at a time may now
   run next to the detached restamp, under the floors written into CLAUDE.md. This saves about eight hours
   of waiting for merges.
+- **Merged:**
+  - T05 follow-up (`69d82d2`, ledger P14-15 and P14-16): missed outages 2 of 391 and false outages 0 of
+    577 over the four unseen grids.
+  - T09, the report (`6dd923a`).
+- **Stop-hook incident (09:40).** `test_every_operator_view_is_label_free...[Network]` failed once in the
+  stop hook while a queued verification ran pytest elsewhere; it passed in every rerun (21 of 21). Cause:
+  all pytest sessions shared `pytest-of-<user>`, which keeps the newest three run folders, so one session's
+  cleanup could remove another's `tmp_path`. Fix `c83325b`: every pytest run in V1, V3, V6 and the hook
+  gets its own `--basetemp`, and the hook shows the failing assertion. The leak test itself is
+  deterministic.
