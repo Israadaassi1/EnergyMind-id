@@ -20,11 +20,12 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")  # the Chromium that setup installs lives inside video/.venv
 VIDEO = Path(__file__).resolve().parent
 REPO = VIDEO.parent
 BUILD = VIDEO / "build"
 FONTS = BUILD / "fonts"
-PROJECT_PY = REPO / ".venv" / "Scripts" / "python.exe"
+PROJECT_PY = Path(os.environ.get("SHAHID_PY") or REPO / ".venv" / "Scripts" / "python.exe")  # project env (checks)
 VIDEO_PY = Path(sys.executable)
 sys.path.insert(0, str(VIDEO))
 
@@ -91,6 +92,13 @@ def sentences(text):
     return [s for s in re.split(r"(?<=[.?!])\s+", text.strip()) if s]
 
 
+PENDING = re.compile(r"\[\[NUM:(\w+)\]\]")  # a number that arrives at the numbers freeze (ledger_pending/T10.md)
+
+
+def pending():
+    return sorted({m for beats in CUT["narration"].values() for t in beats for m in PENDING.findall(t)})
+
+
 def voice():
     import numpy as np
     import soundfile as sf
@@ -101,6 +109,7 @@ def voice():
         print(f"[voice] {scene}")
         track, t, durs, sc = [], 0.0, [], []
         for text in beats:
+            text = PENDING.sub("a number to be set at the freeze", text)  # placeholder audio, never final
             start = t
             track.append(np.zeros(int(LEAD * SR), np.float32)); t += LEAD
             for i, s in enumerate(sentences(text)):
@@ -116,10 +125,31 @@ def voice():
     (OUT / "durations.json").write_text(json.dumps(durations, indent=1))
     (OUT / "cues.json").write_text(json.dumps(cues, indent=1))
     total = sum(map(sum, durations.values())) - XFADE * (len(durations) - 1)
+    if pending():
+        print(f"[voice] PLACEHOLDER AUDIO: numbers still pending: {', '.join(pending())}")
     print(f"[voice] total {total:.1f} s")
 
 
 # ---- 3. work-process cards from the real commands -----------------------------------------------------------
+def registrations(picks=("00_", "05_", "14_")):
+    """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file.
+    By file, not by commit subject; the old path covers the history from before the move to the repository root."""
+    out = []
+    for f in sorted((REPO / "docs/process/protocols").glob("*.md")):
+        if not f.name.startswith(picks):
+            continue
+        rel = f.relative_to(REPO).as_posix()
+        first = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--format=%as|%h", "--", rel,
+                                "shahid-tsyp14-main/" + rel], cwd=REPO, capture_output=True, text=True,
+                               check=True).stdout.splitlines()
+        if first:
+            d, h = first[0].split("|")
+            out.append(f"{d} · {f.stem} · {h}")
+    if not out:
+        sys.exit("[cards] no protocol registration found in git")
+    return out
+
+
 def cards():
     def last(cmd, keep):
         print(f"[cards] {' '.join(cmd)}")
@@ -135,15 +165,7 @@ def cards():
         lines = [re.sub(r"\s*in [\d.]+s.*$", "", l) for l in r["lines"]]  # drop timings: no host detail
         lines = [re.sub(r"\s*\(documents -> ledger\)|\s*\(ledger -> cited result files\)|\s*\(rounding rule in generated documents\)", "", l) for l in lines]
         checks.append({"cmd": show, "ok": r["ok"], "lines": [[l, r["ok"]] for l in lines]})
-    log = subprocess.run(["git", "log", "--reverse", "--format=%as|%an|%s"], cwd=REPO, capture_output=True,
-                         text=True, check=True).stdout.splitlines()
-    reg = [l.split("|", 2) for l in log if re.search(r"registered|committed alone, before", l)]
-    pick = [reg[0]] + [r for r in reg if r[2].startswith(("Protocol 05", "Protocol 07b"))][:2]
-
-    def short(s, n=46):
-        s = s.split(":")[0] if s.startswith("Protocol") else s.split("(")[0]
-        return s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…"
-    commits = [f"{d} · {who} · {short(s.strip()).strip()}" for d, who, s in pick]
+    commits = registrations()
     (BUILD / "cards.json").write_text(json.dumps({"checks": checks, "commits": commits}, indent=1), encoding="utf8")
     if not all(c["ok"] for c in checks):
         sys.exit("[cards] a check failed: the narration says every check passes; fix that line first")
@@ -276,7 +298,8 @@ def console():
                 hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 2400)
                 hover(pg.get_by_text(re.compile("Probability of a communication failure", re.I)), 2200)
                 hover(pg.get_by_text(re.compile("stopped reporting at")), 3200)
-                hover(pg.get_by_text("automatic", exact=True), 500)
+                hover(pg.get_by_text(re.compile("Re-check due at")), 2200)  # UNTESTED text match (part 2b)
+                hover(pg.get_by_text(re.compile("automatic")).first, 500)
 
             def outage():
                 """The outage waits for a person, who approves it."""
@@ -311,7 +334,24 @@ def console():
                 pg.wait_for_timeout(300)
                 click(pg.get_by_role("button", name="Verify edited copy"), 1200)
 
-            steps = {"replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
+            def guard():
+                """A feeder outage the frozen detector calls COMMS at 0.999: the guard routes it to a person.
+                UNTESTED against the merged console (part 2b): the page is reopened on the feeder_outage scenario and
+                the replay runs on until the item appears in the Comms unconfirmed tab."""
+                pg.goto(f"http://localhost:{PORT}/?scenario=feeder_outage")
+                pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
+                pg.get_by_text("Present", exact=True).click()
+                pg.wait_for_timeout(1500)
+                for _ in range(20):
+                    click(pg.get_by_role("button", name="Next event"), 800)
+                    if re.search(r"Comms unconfirmed . [1-9]", pg.inner_text("body")):
+                        break
+                click(pg.get_by_role("button", name="inbox"))
+                click(pg.get_by_role("tab", name=re.compile("Comms unconfirmed")))
+                row(0)
+                hover(pg.get_by_text(re.compile("fits neither cause", re.I)), 3000)
+
+            steps = {"guard": guard, "replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
                      "tamper": tamper, "audit_and_tamper": lambda: (audit(), tamper())}
             for k, name in enumerate(CUT["console"]):  # one step per console beat
                 steps[name]()
@@ -387,6 +427,8 @@ def overlay_console(duration, flag_at):
 
 # ---- 6. assembly, loudness, subtitles ---------------------------------------------------------------------------
 def assemble():
+    if pending():
+        sys.exit(f"[assemble] numbers still pending (set them in narration.py after the freeze): {', '.join(pending())}")
     durs = json.loads((OUT / "durations.json").read_text())
     cues = json.loads((OUT / "cues.json").read_text())
     seg = OUT / "segments"

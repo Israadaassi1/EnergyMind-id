@@ -10,7 +10,7 @@ P_CASE = 0.99998                              # recomputed from CASE; the log ro
 
 
 class S03Idea(Timed):
-    DEFAULT = [11, 13, 8, 15, 17]
+    DEFAULT = [11, 13, 8, 15, 17, 12]
     SECTION = "The idea"
 
     def construct(self):
@@ -100,4 +100,12 @@ class S03Idea(Timed):
         self.play(Create(S.sc), FadeIn(S.band), run_time=1.0)
         self.play(FadeIn(S.bl, shift=UP * 0.2), FadeIn(S.ends), FadeIn(S.needle), run_time=0.8)
         self.play(Indicate(S.needle, color=COMMS), run_time=0.8)
+        self.hold()
+
+        # ---- 3f: the guard (policy v1.2) --------------------------------------------------------------
+        self.play(*[FadeOut(m) for m in list(self.mobjects)], run_time=0.8)
+        g = VGroup(T("policy v1.2 · the guard", 26, MUTED),
+                   T("evidence fits neither cause  →  a person decides", 40, TEXT, SEMIBOLD),
+                   T("however confident the ratio looks", 24, FAINT)).arrange(DOWN, buff=0.4).move_to(ORIGIN)
+        self.play(FadeIn(g, shift=UP * 0.2), run_time=1.0)
         self.hold()

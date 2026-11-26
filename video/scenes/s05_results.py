@@ -23,14 +23,14 @@ def err(m):
 
 
 class S05Results(Timed):
-    DEFAULT = [14, 8, 17]
+    DEFAULT = [14, 8, 14, 17]
     SECTION = "Results"
 
     def construct(self):
         self.add(tag())
         self.lower_third()
         # ---- a: held-out network ----------------------------------------------------------------------
-        cap = self.caption("held-out urban network · method frozen · evaluated once")
+        cap = self.caption("Phase 1 policy · held-out urban network · method frozen · evaluated once")
         stats_ = VGroup(*[VGroup(T(f"{v:.3f}", 72, TEXT, SEMIBOLD), T(l, 24, MUTED)).arrange(DOWN, buff=0.2)
                           for v, l in [(COV, "coverage: share decided"), (FALSE, "false-outage rate"),
                                        (MISSED, "missed-outage rate")]]).arrange(RIGHT, buff=1.3).move_to(UP * 0.9)
@@ -71,11 +71,19 @@ class S05Results(Timed):
         self.play(GrowFromCenter(star), FadeIn(sl), FadeIn(better), run_time=0.8)
         self.play(Flash(star, color=COMMS, flash_radius=0.35), run_time=0.7)
         self.hold()
-        # ---- c: where it fails ------------------------------------------------------------------------
+                # ---- c: policy v1.2: workload and safety --------------------------------------------------------
         plane = VGroup(ax, xl, yl, base, clf, star, sl, legend, better)
-        self.play(plane.animate.scale(0.55).to_edge(LEFT, buff=MARGIN).shift(UP * 0.4), run_time=1.0)
+        cap3 = self.caption("policy v1.2 · stored simulations · SIMULATED")
+        card3 = items_card()
+        self.play(FadeOut(plane), FadeIn(cap3), run_time=0.8)
+        self.play(LaggedStart(*[GrowFromEdge(r[0], LEFT) for r in card3[0]], lag_ratio=0.4),
+                  LaggedStart(*[FadeIn(r[1:]) for r in card3[0]], lag_ratio=0.4), run_time=1.6)
+        self.play(Create(card3[1]), FadeIn(card3[2]), FadeIn(card3[3]), run_time=1.0)
+        self.hold()
+        # ---- d: where it fails ------------------------------------------------------------------------
+        self.play(FadeOut(card3), FadeOut(cap3), run_time=0.6)
         fa = Axes(x_range=[0, 3, 1], y_range=[0, 0.3, 0.1], x_length=5.2, y_length=3.6, tips=False,
-                  axis_config={"color": LINE, "stroke_width": 2}, x_axis_config={"include_ticks": False}).move_to([3.6, 0.3, 0])
+                  axis_config={"color": LINE, "stroke_width": 2}, x_axis_config={"include_ticks": False}).move_to([0, 0.3, 0])
         fa.add(VGroup(*[T(f"{v:g}", 18, MUTED).next_to(fa.c2p(0, v), LEFT, buff=0.12) for v in (0, 0.1, 0.2, 0.3)]))
         ttl = T("missed-outage rate", 22, MUTED).next_to(fa, UP, buff=0.35)
         lim = DashedLine(fa.c2p(0, 0.05), fa.c2p(3, 0.05), color=UNCERTAIN, stroke_width=2)

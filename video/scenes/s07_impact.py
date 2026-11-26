@@ -2,8 +2,8 @@
 results/business/business.json and configs/business.yaml:
 - 149 transformer substations, Douz-sized district: configs/business.yaml, ledger BUS-02;
 - 13.32 s per transformer-year (one laptop process; 13.36 s wall time): BUS-04;
-- operator review cost, lower bound at the minimum wage, 5 min per item, rural2 rates: v1 120,486.23 and
-  gate-escalate 51,046.66 TND per district-year: BUS-06;
+- operator review cost, lower bound at the minimum wage, 5 min per item, rural2 rates: v1 120,486.23
+  TND per district-year: BUS-06 / BIZ-01 (the bar for policy v1.2 is a share of it, items 4.3033 / 9.7992, P11-09);
 - prerequisite (transformer meter): TN-H2.
 """
 import json
@@ -17,7 +17,7 @@ BIZ = json.loads((REPO / "results/business/business.json").read_text(encoding="u
 N_SUB = yaml.safe_load((REPO / "configs/business.yaml").read_text(encoding="utf8"))["facts"]["douz_transformer_substations"]["value"]
 SECONDS = BIZ["compute"]["seconds_per_transformer_year"]
 WL = BIZ["workload"]
-COST = {k: WL[f"rural2/ff_1pct/{k}"]["by_review_minutes"]["5"]["district_cost"]["tnd"] for k in ("v1", "v1+gate-escalate")}
+COST = WL["rural2/ff_1pct/v1"]["by_review_minutes"]["5"]["district_cost"]["tnd"]  # BIZ-01 / BUS-06; v1.2 has no cost row yet
 
 
 def glyph(r=0.09, color=MUTED):
@@ -40,14 +40,16 @@ class S07Impact(Timed):
         self.play(LaggedStart(*[FadeIn(g, scale=0.5) for g in grid], lag_ratio=0.01), run_time=2.0)
         self.play(grid[0].animate.set_color(COMMS), FadeIn(sw, shift=LEFT * 0.2), run_time=0.8)
         self.hold()
-        # ---- b: the cost is people ---------------------------------------------------------------------
+        # ---- b: the cost is people (policy v1.2 wired: the gate is part of it) ---------------------------------------------------------------------
         cap2 = self.caption("operator review: the main cost", TEXT)
-        scale = 7.5 / COST["v1"]
-        bars = VGroup()
-        for key, lab in (("v1", "current rules"), ("v1+gate-escalate", "escalating gate, not yet wired in")):
-            r = Rectangle(width=COST[key] * scale, height=0.6, stroke_width=0, fill_color=MUTED, fill_opacity=0.7)
-            bars.add(VGroup(r, T(f"≥ {int(COST[key]):,} TND", 30, TEXT, SEMIBOLD).next_to(r, RIGHT, buff=0.25),
-                            T(lab, 20, MUTED).next_to(r, UP, buff=0.12).align_to(r, LEFT)))
+        scale = 7.5 / COST
+        r = Rectangle(width=COST * scale, height=0.6, stroke_width=0, fill_color=MUTED, fill_opacity=0.7)
+        r2 = Rectangle(width=COST * scale * ITEMS[1][1] / ITEMS[0][1], height=0.6, stroke_width=2, stroke_color=COMMS,
+                       fill_opacity=0)  # v1.2 needs this share of the items (P11-09); no cost row yet, so no figure
+        bars = VGroup(VGroup(r, T(f"≥ {int(COST):,} TND", 30, TEXT, SEMIBOLD).next_to(r, RIGHT, buff=0.25),
+                             T("Phase 1 policy: 9.8 items per transformer-day", 20, MUTED).next_to(r, UP, buff=0.12).align_to(r, LEFT)),
+                      VGroup(r2, T("less than half", 30, TEXT, SEMIBOLD).next_to(r2, RIGHT, buff=0.25),
+                             T("policy v1.2: 4.3 items per transformer-day", 20, MUTED).next_to(r2, UP, buff=0.12).align_to(r2, LEFT)))
         bars.arrange(DOWN, aligned_edge=LEFT, buff=0.6).move_to([-0.6, 0.4, 0])
         note = T("lower bound per district-year: minimum wage, 5 min per item", 20, FAINT).next_to(bars, DOWN, buff=0.5).align_to(bars, LEFT)
         self.play(FadeOut(VGroup(grid, sw)), ReplacementTransform(cap, cap2), run_time=0.7)
