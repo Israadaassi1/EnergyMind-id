@@ -24,6 +24,18 @@ def _num(x, nd=2):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), nd)
 
 
+def shown_p(x):
+    """A probability as a person reads it: three decimals, and the ends read '>0.999' and '<0.001', never a
+    rounded 1.0 or 0.0 (the record keeps the number; the console and the explanation share this rule)."""
+    if x is None or (isinstance(x, float) and not np.isfinite(x)):
+        return "—"
+    if x >= 0.9995:
+        return ">0.999"
+    if x <= 0.0005:
+        return "<0.001"
+    return f"{x:.3f}"
+
+
 def verdict_record(row, detector_version):
     """Build the auditable record from one detector output row (pandas Series or dict)."""
     r = dict(row)
@@ -72,7 +84,7 @@ def explain(rec):
         f"{e['sd_if_comms_kwh']} kWh).",
     ]
     if rec["probability"] is not None:
-        lines.append(f"Confidence in this cause: {rec['probability']}. "
+        lines.append(f"Confidence in this cause: {shown_p(rec['probability'])}. "
                      f"The alternative considered was {rec['runner_up']}.")
     if rec["abstain_reason"]:
         lines.append(f"Reason for not deciding: {rec['abstain_reason']}.")

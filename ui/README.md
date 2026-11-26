@@ -28,9 +28,9 @@ scenario opens at its own replay time (`default_cursor`).
 |---|---|---|
 | `showcase` | constructed day (A-UI-SHOWCASE): five events, so every queue has items | largest-feeder outage decided; concentrator failure decided as a communication failure; midday outage of an eight-meter feeder abstained; two-meter data loss decided; one-meter data loss abstained |
 | `calm` | none; ordinary random data loss | tiny silent groups, mostly abstained and sent to a person |
-| `feeder_outage` | outage of the largest feeder at 10:00 | a confident wrong verdict: a delayed large consumer joined the outage group (LIMITATIONS item 12) |
+| `feeder_outage` | outage of the largest feeder at 10:00 | a confident wrong verdict by the frozen detector: a delayed large consumer joined the outage group (LIMITATIONS item 12); policy v1.2's guard sends the group to a person because the evidence fits neither cause |
 | `feeder_outage_morning` | the same outage at 06:00 | decided correctly; added after the 10:00 replay, as its description says |
-| `concentrator_comms` | a data concentrator fails at 14:00 | decided correctly and handled automatically; the re-check is displayed only (no code runs it) |
+| `concentrator_comms` | a data concentrator fails at 14:00 | decided correctly and handled provisionally; the re-check runs from the silence onset (policy v1.2m) and closes the item once more than half of its meters' readings have arrived, otherwise sends it to a person |
 | `both_at_once` | outage and communication failure at once | the merged group called a communication failure: the documented missed outage |
 | `midday_pv` | doubled PV; outage at 13:00, communication failure at 15:00 | both abstained; a one-meter data loss called an outage (base-rate effect) |
 | `small_group` | outage of a two-meter line at 09:00 | decided correctly here |

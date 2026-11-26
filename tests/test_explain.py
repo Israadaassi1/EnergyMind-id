@@ -19,16 +19,29 @@ ROWS = [
      "n_intervals": 6, "R": 0.05, "M": 0.12, "visible_share": 0.4167, "sd_O": 0.05,
      "sd_C": 0.09, "gap0": 0.002, "verdict": "UNCERTAIN", "p_comms": None,
      "abstain_reason": "expected energy of silent group too small for the balance"},
+    {"onset": pd.Timestamp("2016-06-23 18:00"), "decided_at": pd.Timestamp("2016-06-23 18:30"),
+     "latency_intervals": 2, "method": "bayes", "n_meters": 34, "meters": ["m001", "m003"],
+     "n_intervals": 2, "R": 3.93, "M": 4.32, "visible_share": 0.91, "sd_O": 0.16,
+     "sd_C": 0.68, "gap0": 0.017, "verdict": "COMMS_FAILURE", "p_comms": 0.99997,
+     "abstain_reason": ""},
 ]
+BOUNDS = {">0.999": "0.999", "<0.001": "0.001"}  # display bounds of explain.shown_p, not record values
 
 
 @pytest.mark.parametrize("row", ROWS)
 def test_every_number_in_explanation_comes_from_record(row):
     rec = explain.verdict_record(row, "test")
     text = explain.explain(rec)
-    allowed = set(NUM.findall(json.dumps(rec)))
+    allowed = set(NUM.findall(json.dumps(rec))) | {v for k, v in BOUNDS.items() if k in text}
     for n in NUM.findall(text):
         assert n in allowed, f"{n} not in record"
+
+
+def test_a_rounded_certain_probability_is_never_shown_as_certain():
+    rec = explain.verdict_record(ROWS[2], "test")
+    assert rec["probability"] == 1.0  # the record keeps the rounded number
+    text = explain.explain(rec)
+    assert "Confidence in this cause: >0.999." in text and "cause: 1.0" not in text
 
 
 def test_escalation_and_log(tmp_path):

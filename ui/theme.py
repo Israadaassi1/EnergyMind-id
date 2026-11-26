@@ -44,14 +44,10 @@ def fmt_kwh(x, unit=True, signed=False):
 
 
 def fmt_p(x):
-    """Three decimals; the ends read '>0.999' and '<0.001', never a rounded 1.000 or 0.000."""
-    if not _ok(x):
-        return "—"
-    if x >= 0.9995:
-        return ">0.999"
-    if x <= 0.0005:
-        return "<0.001"
-    return f"{x:.3f}"
+    """Three decimals; the ends read '>0.999' and '<0.001', never a rounded 1.000 or 0.000 (one rule, shared
+    with the explanation text in shahid/explain.py)."""
+    from shahid.explain import shown_p
+    return shown_p(x) if _ok(x) else "—"
 
 
 def fmt_hm(t):
