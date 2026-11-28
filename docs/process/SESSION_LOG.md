@@ -331,3 +331,32 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   EXTENDED_REPORT and the checker's docstring. ui/README is updated on p2/T02. T10 updates scene 7, the
   storyboard and the video README for BIZ-07. The Phase 2 guide (`docs/process/guide/`) is refreshed in
   one pass after the restamp merges, because the restamp changes its provenance and status chapters.
+
+## Sat 28 Nov 2026 (morning): restamp resumed, parallel light work
+- **The restamp died on 26 Nov.** Steps 1 to 6 of 39 finished (step 6, `cp5_compare`, took 29909 s).
+  - Cause, from the Windows System log:
+    - Modern Standby paused the machine from 14:16 to 21:08 during step 6;
+    - a shutdown from the Start menu at 22:59 killed the job at step 7 (`cp6_sweep`).
+  - The code did not fail. `results/cp6/` was empty, so no half-written output could be skipped.
+- **10:48: resumed with `restamp run --from 7`, detached (WMI).**
+  - Compare base `9c990cf`.
+  - Script: `restamp_job3.sh` in the 26 Nov session's scratchpad queue.
+  - A keep-awake process (`SetThreadExecutionState`, ES_SYSTEM_REQUIRED) holds the machine awake while
+    a flag file exists; the job removes the flag when it ends.
+  - **Rule:** during a long run the laptop stays plugged in, lid open, never shut down.
+- Team lead "go" (28 Nov):
+  - keep `phase2` and the `p2/<id>` worktrees; `main` is 234 commits behind;
+  - keep the existing agents, plus a read-only Haiku `reviewer` (`.claude/agents/reviewer.md`) for each
+    open task's diff, alongside `verifier-haiku`;
+  - refresh `docs/PHASE2_STATUS.md` rather than add a second status file;
+  - install no tools.
+- Merged `phase2` into p2/T02 (`3cba882`) and p2/T10; no conflicts.
+- **Parallel, light work only** (no simulation, no full pytest, no render, next to the restamp):
+  - T10 part 2b on p2/T10 (worker-console): the cards fix, the narration check, the queue of heavy steps;
+  - the Haiku review of T02's display rule;
+  - a pre-G3 dry run (reviewer-gate) in a detached scratch worktree, so G3 findings are fixed before the
+    real gate.
+- Open:
+  - D6 (voice) and D7 (video limits);
+  - if the restamp cannot finish by Tue 1 Dec, the team lead chooses the cut: restamp only group R
+    (steps 7 to 23) and keep the 14 Oct stamps for group E.
