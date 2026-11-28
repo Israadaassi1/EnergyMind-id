@@ -11,3 +11,4 @@ allowed_paths:
   - pitch/README.md
   - pitch/deck.md
   - docs/process/ledger_pending/T11B.md
+  - docs/number_allowlist.yaml
