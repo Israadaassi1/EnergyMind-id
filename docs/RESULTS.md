@@ -122,7 +122,7 @@ Version 1 false outage verdicts on fault-free data (test weeks): held-out 40 (19
 
 ## 6. Policy components, separated (post-hoc variants, not pre-registered)
 
-**Implementation status.** The rows below were produced by study code (`shahid/cp12.py`, `shahid/p2eval.py`). Policy v1.2 (`shahid/policy.py`, protocol 11) now executes the same gate and the re-check, and the replay console calls it; its own results are in `results/p11/` (ledger P11-01 to P11-21). `configs/escalation.yaml` keeps the version 1 rules unchanged.
+**Implementation status (SIMULATED results).** The rows below were produced by study code (`shahid/cp12.py`, `shahid/p2eval.py`). Policy v1.2 (`shahid/policy.py`, protocol 11) now executes the same gate and the re-check, and the replay console calls it; its own results are in `results/p11/` (ledger P11-01 to P11-21). `configs/escalation.yaml` keeps the version 1 rules unchanged.
 
 Registered outcome of the policy selection: infeasible: recommend version 1 alone. The meter-count gate (groups of fewer than 3 meters held in WATCH for 1 h) was selected under a declared deviation (docs/eval_protocol.md), and is not re-chosen. The comms re-check timeout is shown as a curve, not chosen. One matching rule (registered set overlap, docs/eval_protocol.md) is used everywhere. Human items are split into three types and never merged: uncertain (including WATCH timeouts), outage verdict awaiting approval, communication verdict unconfirmed.
 
