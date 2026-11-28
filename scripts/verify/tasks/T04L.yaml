@@ -1,0 +1,13 @@
+id: T04L
+title: "RESTAMP follow-up: point the claims ledger's commit column at the stamps of the cited result files"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_ledger_commits.py
+  - $PY -m shahid.ledger_commits
+  - $PY -m shahid.check_numbers
+allowed_paths:
+  - shahid/ledger_commits.py
+  - tests/test_ledger_commits.py
+  - docs/REPRODUCE.md
+  - docs/process/ledger_pending/T04L.md

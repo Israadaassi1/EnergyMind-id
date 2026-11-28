@@ -1,0 +1,13 @@
+id: T11B
+title: "PITCH follow-up: the 5-minute deck as Beamer slides (PDF), built from pitch/deck.md"
+kind: none
+results: []
+dod:
+  - test -s pitch/slides/deck.tex
+  - $PY -m shahid.check_numbers
+  - test -s docs/process/ledger_pending/T11B.md
+allowed_paths:
+  - pitch/slides/*
+  - pitch/README.md
+  - pitch/deck.md
+  - docs/process/ledger_pending/T11B.md
