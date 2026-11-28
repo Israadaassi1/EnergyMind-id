@@ -49,7 +49,7 @@
 \fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\large\textbf{Called a data fault, power was really lost:} customers wait.}}
 \end{columns}
 \vspace{1em}
-\large One crew visit costs 34.96 to 105.1 TND in labour and diesel (ESTIMATE, design-choice crew).\par\vspace{0.5em}
+\large One crew visit costs 34.96 to 105.1 TND in labour and diesel (ESTIMATE on sourced prices, not a STEG figure; design-choice crew).\par\vspace{0.5em}
 The second error is the dangerous one. We count it separately as the missed-outage rate.
 \note{Both errors matter, and we measure both.}
 \end{frame}
@@ -64,7 +64,7 @@ M is what the silent customers would normally use.\par\vspace{0.6em}
 \normalsize Each hypothesis has a spread fitted on fault-free days.\par\vspace{0.4em}
 \simtag{SIMULATED} replay
 \column{0.5\textwidth}
-\centering\fig{explainer_still.png}{\linewidth}{explainer still, frame at 30 s}
+\centering\fig{explainer_still.png}{\linewidth}{explainer still}
 \end{columns}
 \note{If the unexplained energy is near zero, power was lost. If it is near what those customers normally use, only the data was lost.}
 \end{frame}
@@ -109,31 +109,34 @@ never used, semi-urban (41 meters) & 0.5265 & 1.0 & 0.0 & 0.0 & P2C-01, RPT-01\\
 
 % ---------------- 6
 \begin{frame}{We tested our own rule against itself, and fixed it}
-\simtag{SIMULATED.} Before and after, real outages closed with no person.\par\vspace{0.3em}
+\simtag{SIMULATED.} Before and after, real outages closed with no person.\par\vspace{0.2em}
+\small \textbf{The price:} the guard sends 2 to 11 genuine communication failures per family to a person that v1 closed [P11-06]. A misrouted outage still waits for the 8-hour re-check, median 8.0 h [P11-04].\par
+\vspace{0.2em}
 \begin{columns}[T]
 \column{0.5\textwidth}
 \textbf{Policy v1}\par
-\normalsize The automatic rule R3 closed real outages in 0.9\% to 1.8\% of cases and in 24.1\% under load-shaped unmetered energy of 10 kW [CP10-T0].
+\small The automatic rule R3 closed real outages in 0.9\% to 1.8\% of cases and in 24.1\% under load-shaped unmetered energy of 10 kW [CP10-T0].
 \column{0.5\textwidth}
 \textbf{Policy v1.2} (console profile v1\_2m)\par
-\normalsize Real outages closed automatically: 0 on all stored families and on six scenario-1 variant families [P11-01, P11-12, P11-19].
+\small Real outages closed automatically: 0 on all stored families and on six scenario-1 variant families [P11-01, P11-12, P11-19].
 \end{columns}
 \vspace{0em}
-\begin{center}\begin{tikzpicture}[x=0.17cm,y=0.5cm,font=\scriptsize]
-  \node[anchor=east] at (-0.3,2) {v1, 0.9\% to 1.8\%};
+\begin{center}\begin{tikzpicture}[x=0.17cm,y=0.4cm,font=\scriptsize]
+  \node[anchor=east] (l1) at (-0.3,2) {v1, 0.9\% to 1.8\%};
   \fill[red!70!black] (0,1.7) rectangle (1.8,2.3);
-  \node[anchor=west] at (2.1,2) {1.8\%};
-  \node[anchor=east] at (-0.3,1) {v1, 10 kW load-shaped};
+  \coordinate (e1) at (1.8,2);
+  \node[right=2pt of e1] {1.8\%};
+  \node[anchor=east] (l2) at (-0.3,1) {v1, 10 kW load-shaped};
   \fill[red!70!black] (0,0.7) rectangle (24.1,1.3);
-  \node[anchor=west] at (24.4,1) {24.1\%};
-  \node[anchor=east] at (-0.3,0) {v1.2 (v1\_2m)};
-  \fill[blue!60!black] (0,-0.3) rectangle (0.3,0.3);
-  \node[anchor=west] at (0.8,0) {0};
+  \coordinate (e2) at (24.1,1);
+  \node[right=2pt of e2] {24.1\%};
+  \node[anchor=east] (l3) at (-0.3,0) {v1.2 (v1\_2m)};
+  \coordinate (e3) at (0,0);
+  \node[right=2pt of e3] {0};
   \draw (0,-0.5)--(0,2.5);
-  \node[anchor=west] at (30,1) {\textbf{SIMULATED}};
+  \node[anchor=south west] at (l1.north west) {\textbf{SIMULATED}};
 \end{tikzpicture}\end{center}
-\small \textbf{The price:} the guard sends 2 to 11 genuine communication failures per family to a person that v1 closed [P11-06]. A misrouted outage still waits for the 8-hour re-check, median 8.0 h [P11-04].\par
-\footnotesize v1 vs v1.2 (v1\_2m is defined after stage B, development-only, first checked on variants [P11-18, P11-20]).
+\scriptsize v1 vs v1.2 (v1\_2m is defined after stage B, development-only, first checked on variants [P11-18, P11-20]).
 \note{Now watch it work. Start the demo.}
 \end{frame}
 
