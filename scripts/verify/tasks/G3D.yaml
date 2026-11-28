@@ -16,5 +16,6 @@ allowed_paths:
   - docs/ACTION_CATALOGUE.md
   - docs/BRIEF_COVERAGE.md
   - docs/REPRODUCE.md
+  - shahid/make_docs.py
   - report/sections/*
   - docs/process/ledger_pending/G3D.md
