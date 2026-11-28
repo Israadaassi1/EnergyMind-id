@@ -139,18 +139,15 @@ def test_unmatched_number_in_narration_fails_check(monkeypatch, tmp_path):
 
 
 def test_scene_text_reads_every_string_except_docstrings():
-    src = ('"""Module doc 777."""
-RULES = [("R1", "outage, 20 meters or more: alert", True)]
-'
-           'class S:
-    """Class doc 888."""
-    def construct(self):
-        """Doc 999."""
-'
-           '        a = T("about 120,000 meters", 48, COMMS, run_time=2)
-'
-           '        b = Text(f"n = {x:.1f} of 33", font_size=22)
-')
+    src = (
+           '"""Module doc 777."""\n'
+           'RULES = [("R1", "outage, 20 meters or more: alert", True)]\n'
+           'class S:\n'
+           '    """Class doc 888."""\n'
+           '    def construct(self):\n'
+           '        """Doc 999."""\n'
+           '        a = T("about 120,000 meters", 48, COMMS, run_time=2)\n'
+           '        b = Text(f"n = {x:.1f} of 33", font_size=22)\n')
     got = cn.scene_text(src)
     assert "120,000" in got and "20 meters" in got and "33" in got
     for bad in ("777", "888", "999"):
