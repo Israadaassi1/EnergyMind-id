@@ -120,6 +120,11 @@ def test_comma_regex_edge_cases():
     assert f("rows 120, 345") == ["120", "345"]
 
 
+def test_long_plain_integers_are_checked_but_hashes_are_skipped():
+    assert list(cn.numbers_in("Total 1234567 meters")) == ["1234567"]
+    assert list(cn.numbers_in("commit 3e3ee97 and 9c990cf")) == []
+
+
 def test_unmatched_number_in_narration_fails_check(monkeypatch, tmp_path):
     import shutil
     (tmp_path / "video").mkdir()

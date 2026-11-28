@@ -41,7 +41,7 @@ def tex_text(text):
     return text
 NUM = re.compile(r"(?<![\w.#@-])(−|-)?(\d{1,3}(?: \d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w])")
 SKIP = [re.compile(p) for p in [r"`[^`]*`", r"\b\d{4}-\d{2}-\d{2}\b", r"\b\d{1,2}:\d{2}\b",
-                                r"\[[^\]]*\]\([^)]*\)", r"\b[0-9a-f]{7,40}\b", r"^\s*\d+\.\s",
+                                r"\[[^\]]*\]\([^)]*\)", r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b", r"^\s*\d+\.\s",
                                 r"<[^>]+>", r"CP\d+(-[A-Za-z0-9]+)?", r"\b[A-Z]{1,3}\d*-\d+\b",
                                 r"§\s?\d+", r"\bd\s?=\s?[\d.]+", r"\bseeds? [\d–, ]+",
                                 # section references ("Section 5.4", "Sections 6.9 and 11") are identifiers
@@ -59,7 +59,12 @@ def narration_text(src):
             found.append(node)
     if len(found) != 1:
         raise ValueError(f"SCENES must be assigned exactly once, found {len(found)}")
-    scenes = ast.literal_eval(found[0].value)
+    try:
+        scenes = ast.literal_eval(found[0].value)
+    except (ValueError, TypeError, SyntaxError) as e:
+        raise ValueError(f"SCENES must be a literal dict: {e}") from None
+    if not isinstance(scenes, dict):
+        raise ValueError("SCENES must be a dict of lists of str")
     out = []
     for key, lines in scenes.items():
         if not isinstance(lines, (list, tuple)) or not all(isinstance(l, str) for l in lines):

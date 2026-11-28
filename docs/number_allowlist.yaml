@@ -70,6 +70,7 @@ files:
     1503.08244: "[identifier] arXiv identifier of report reference 1 (docs/literature/REFERENCES.md L1)"
     1912.04543: "[identifier] arXiv identifier of report reference 2 (L2)"
     1802.04117: "[identifier] arXiv identifier of report reference 3 (L3)"
+    1860827: "[identifier] OSTI identifier of report reference 6 (C. Huang et al.)"
     "10.4108": "[identifier] DOI prefix of report reference 4 (L4)"
     "10.1109": "[identifier] DOI prefix of report references 7 and 12"
     "1705.08500": "[identifier] arXiv identifier of report reference 9 (L9)"
