@@ -96,3 +96,38 @@ def test_comma_thousands_are_one_number_and_lists_are_not():
 def test_narration_text_reads_scenes_only():
     src = 'SCENES = {"a": ["one 4.3 x", "two 120,000"]}\nSAY = {"9999": "x"}\n'
     assert cn.narration_text(src) == "one 4.3 x\ntwo 120,000"
+
+
+def test_narration_text_rejects_bad_scenes():
+    import pytest
+    for src in ["X = 1\n", 'SCENES = {"a": "x 120,000 y"}\n', 'SCENES = {"a": ["x"]}\nSCENES = {}\n',
+                'SCENES, B = {"a": ["x"]}, 1\n', 'SCENES = {"a": [1]}\n']:
+        with pytest.raises(ValueError):
+            cn.narration_text(src)
+    assert cn.narration_text('SCENES: dict = {"a": ("p 1",)}\n') == "p 1"
+
+
+def test_say_numbers_are_not_checked():
+    assert "9999" not in cn.narration_text('SCENES = {"a": ["x"]}\nSAY = {"9999": "y"}\n')
+
+
+def test_comma_regex_edge_cases():
+    f = lambda t: list(cn.numbers_in(t))
+    assert f("1,000,000") == ["1000000"]
+    assert f("12,34") == ["12", "34"]
+    assert f("-1,234.5") == ["-1234.5"]
+    assert f("in 2026, 450") == ["2026", "450"]
+    assert f("rows 120, 345") == ["120", "345"]
+
+
+def test_unmatched_number_in_narration_fails_check(monkeypatch, tmp_path):
+    import shutil
+    (tmp_path / "video").mkdir()
+    (tmp_path / "video" / "narration.py").write_text('SCENES = {"a": ["we saw 76543 cases"]}\n', encoding="utf8")
+    (tmp_path / "docs").mkdir()
+    shutil.copy("docs/number_allowlist.yaml", tmp_path / "docs")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cn, "DOCS", ["video/narration.py"])
+    monkeypatch.setattr(cn, "ledger_rows", lambda path="": [])
+    total, bad = cn.check()
+    assert total == 1 and bad[0][2] == "76543"

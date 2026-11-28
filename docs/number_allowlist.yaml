@@ -21,12 +21,17 @@ global:
   41: "[count] customers (loads) of SimBench network 1-LV-semiurb4--0-sw, results/cp1_simbench_facts.json"
   0.697: "[derived] development test-week coverage 1 - 0.303 (abstention, C7-03), 3 decimals"
   0.527: "[derived] semiurb4 confirmatory coverage 1 - 0.4735 (abstention, P2C-01), 3 decimals"
-  80000: "[parameter] STEG pilot-zone LV meters by end of March 2026 (press reports, proposal references [1], [2]; Phase 1 submitted text)"
-  450000: "[parameter] STEG first-phase meter count (press reports, proposal references [1], [2]; Phase 1 submitted text)"
 files:
+  proposal/sections/01_introduction.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
   video/STORYBOARD.md:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
   video/narration.py:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
   proposal/sections/11_business.tex:
     15.2: "[derived] 121.7 review hours per day (BUS-02) / 8-hour shift"

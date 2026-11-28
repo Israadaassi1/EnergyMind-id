@@ -9,3 +9,5 @@ Comma numbers seen on phase2 (61e384c), for the orchestrator to recheck after T1
 - video/narration.py: 80,000, 450,000 (S02Context), 120,000 (S07Impact)
 - docs/BUSINESS_CASE.md: 24,400 (matches ledger); proposal/sections/01_introduction.tex: 80,000, 450,000; 11_business.tex: 24,400
 If T10 adds "about 53,000" or changes the 0.996 wording, rerun `python -m shahid.check_numbers`; a new unmatched 53000 needs a ledger row or allowlist entry.
+
+Known gap: video/scenes/*.py on-screen labels (for example s02_context.py "450,000") are not in DOCS and so are not checked.

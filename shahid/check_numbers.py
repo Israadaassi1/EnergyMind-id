@@ -50,11 +50,22 @@ SKIP = [re.compile(p) for p in [r"`[^`]*`", r"\b\d{4}-\d{2}-\d{2}\b", r"\b\d{1,2
 
 
 def narration_text(src):
-    """Spoken text of video/narration.py: the SCENES strings only (not code, not the SAY dict)."""
+    """Spoken text of video/narration.py: the SCENES strings only (not code, not the SAY dict).
+    ValueError if SCENES is missing, assigned twice, or not a dict of lists of str."""
+    found = []
     for node in ast.parse(src).body:
-        if isinstance(node, ast.Assign) and node.targets[0].id == "SCENES":
-            return "\n".join(l for lines in ast.literal_eval(node.value).values() for l in lines)
-    raise ValueError("SCENES not found")
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        if any(isinstance(t, ast.Name) and t.id == "SCENES" for t in targets):
+            found.append(node)
+    if len(found) != 1:
+        raise ValueError(f"SCENES must be assigned exactly once, found {len(found)}")
+    scenes = ast.literal_eval(found[0].value)
+    out = []
+    for key, lines in scenes.items():
+        if not isinstance(lines, (list, tuple)) or not all(isinstance(l, str) for l in lines):
+            raise ValueError(f"SCENES[{key!r}] must be a list or tuple of str")
+        out += lines
+    return "\n".join(out)
 
 
 def harvest(obj, out):
