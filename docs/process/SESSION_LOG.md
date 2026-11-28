@@ -360,3 +360,34 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   - D6 (voice) and D7 (video limits);
   - if the restamp cannot finish by Tue 1 Dec, the team lead chooses the cut: restamp only group R
     (steps 7 to 23) and keep the 14 Oct stamps for group E.
+
+## Sat 28 Nov 2026 (day): the restamp's launch method, three agents' fixes
+- **The restamp died twice more:**
+  - at 10:48, 22 s after launch, with 0xC000013A (a console Ctrl+C);
+  - at about 11:07, silently.
+  - The second time, every process started through WMI died together, the separate keep-awake included.
+  - Probable cause, not confirmed: processes started by `Win32_Process.Create` stay in the WMI provider
+    host's job and its limits.
+  - **Rule:** long jobs now run as a one-shot scheduled task (`SHAHID_restamp_T04`):
+    - started from `restamp_task.ps1` in the 26 Nov scratchpad queue;
+    - kept awake with ES_SYSTEM_REQUIRED and ES_DISPLAY_REQUIRED;
+    - no time limit, keeps running on battery, normal priority.
+  - The watcher checks the process every minute, not only new log lines. My first watcher missed the
+    10:48 failure.
+  - The cp6 cells written before the second death were complete and are kept (deterministic). The
+    safety check refused a wildcard delete of `results/cp6/*`.
+- **Modern Standby 11:32 to 17:35:** about six hours lost again. The keep-awake does not stop standby
+  from closing the lid or the power button; that is a machine setting, and a question for the team lead.
+- **Pace when awake:** cp6 cells take 1 to 4 minutes each (30 cells).
+- **Reviews** (records in `docs/process/reviews/`):
+  - T02: approved (`d85d484`).
+  - T10 light part: approved after 3 rounds (`7d602fe`).
+  - G3D documents sweep: approved (`7417260`). It fixed promises-table row ends that would have broken the
+    report build, and replaced a "no parameter was tuned" sentence that contradicted protocol 11
+    addendum D.
+  - G3C checker: approved (`43c3d38`). It also fixed a pre-existing hole: every plain integer of 7+ digits
+    was skipped in every checked document.
+- **Merges wait:**
+  - a full `run_all` each for T10, G3C and G3D;
+  - T02 after the restamp. Commit headroom (9.4 GB) and free disk (about 8 GB) are below the floors for a
+    verification alongside the restamp.
