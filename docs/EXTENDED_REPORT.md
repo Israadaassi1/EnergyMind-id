@@ -11,8 +11,10 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` â
 1. **A safe diagnosis with honest coverage.** A transformer-side energy balance with abstention called no
    labelled communication failure an outage on any evaluated grid (false-outage rate 0.00): coverage
    0.49â€“0.72 over three evaluations (CP12-T5), and 0.6705 and 0.5265 on two grids no earlier work had used
-   (P2C-01, RPT-01). On fault-free days it still gives 9.3 to 33.3 false outage verdicts per
-   transformer-year (P14-04), which is one reason a person approves every dispatch.
+   (P2C-01, RPT-01). Pooled over the four grids not used for design it missed 2 of 391 outages and called
+   none of 577 communication failures an outage (P14-15, P14-16; descriptive, simulated event mix). On
+   fault-free days it still gives 9.3 to 33.3 false outage verdicts per transformer-year (P14-04), which is
+   one reason a person approves every dispatch.
 2. **A declared operating envelope.** The resolution limit is measured (correct cause 0.90 of the time at
    an SNR of 6.1, CP10-T3), and so is the reporting interval: quarter-hour readings safe, hourly readings
    outside the envelope (missed 0.245, CAD-4).

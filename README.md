@@ -25,8 +25,13 @@ leaves every crew dispatch to a person.
    fitted on fault-free days.
 5. Decide or abstain: the likelihood ratio gives a probability. Inside a narrow band SHAHID abstains and
    sends the case to a person, with the evidence, an explanation and a hash-chained log entry.
+6. Escalate (policy v1.2, Phase 2): the frozen verdict is routed, never changed. Evidence that fits
+   neither cause goes to a person; one- and two-meter silences are watched before anyone is alerted; a
+   provisional communication-failure verdict is re-checked from the silence onset and sent to a person if
+   the meters' stored readings do not arrive. No route dispatches a crew.
 
-Details: [docs/METHOD.md](docs/METHOD.md). What the system may do alone: [configs/escalation.yaml](configs/escalation.yaml).
+Details: [docs/METHOD.md](docs/METHOD.md) and [docs/policy_v1_2.md](docs/policy_v1_2.md). What the system may do
+alone: [configs/escalation.yaml](configs/escalation.yaml) and [docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md).
 
 ## Results
 
@@ -41,6 +46,15 @@ Frozen method, each evaluation run once.
 
 Coverage is the share of events decided; the rest go to a person. Failures are measured the same way:
 [docs/RESULTS.md](docs/RESULTS.md).
+
+Pooled over these four networks, the frozen method missed 2 of 391 outages (exact 95% interval 0.0006 to
+0.0184) and called none of 577 communication failures an outage (0 to 0.0064): descriptive, post hoc, on a
+simulated event mix (P14-15, P14-16). On fault-free days it still gives 9.3 to 33.3 false outage verdicts
+per transformer-year (P14-04), which is why a person approves every outage.
+
+Policy v1.2 closes no real outage automatically on any evaluated table (P11-12) and cuts the operator load
+on rural2 from 9.7992 to 4.3033 items per transformer-day (P11-09). It does not reach the Phase 1 target of
+1.93; the report says so and shows the trade-off with waiting time.
 
 ## Real vs. simulated
 
@@ -102,8 +116,9 @@ Details and per-stage times: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 Each result in the documents and the paper traces to a [claims ledger](docs/CLAIMS_LEDGER.md) row (result
 file, command, commit). Other numbers carry a reason in [docs/number_allowlist.yaml](docs/number_allowlist.yaml).
-[check_numbers](shahid/check_numbers.py) and [check_tables](shahid/check_tables.py) check documents
-against the ledger and the ledger against the result files.
+[check_numbers](shahid/check_numbers.py) and [check_tables](shahid/check_tables.py) check every judge-facing
+document (this README, READ_ME_FIRST, the docs, the report sections, the pitch kit and the video storyboard)
+against the ledger, and each ledger row against the result files and decision logs it cites.
 Protocols written from now on are committed before their runs ([docs/process/protocols/](docs/process/protocols/),
 [docs/eval_protocol.md](docs/eval_protocol.md)). The original git history is lost, so the order of the earlier (Phase 1) runs
 cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md).
@@ -116,6 +131,10 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 | `configs/` | assumptions and parameters, including the escalation table and the business model |
 | `dataset/` | simulated dataset, ODbL 1.0 ([dataset/README.md](dataset/README.md)), 24.6 MB tracked |
 | `results/` | stamped result files ([results/README.md](results/README.md)) |
+| `models/` | every fitted artefact with its hash, loader and card ([models/MANIFEST.yaml](models/MANIFEST.yaml)) |
+| `report/` | the Phase 2 report, IEEE LaTeX (`cd report && latexmk -pdf main.tex`) |
+| `pitch/` | 5-minute deck, 3-minute demo script, speaker script, prepared answers, offline fallback kit |
+| `schemas/` | JSON Schemas of the integration contract ([docs/INTEGRATION.md](docs/INTEGRATION.md)) |
 | `docs/` | method, results, claims ledger, limitations, studies, process records ([index](docs/README.md)) |
 | `ui/`, `video/` | operator console ([ui/README.md](ui/README.md)); videos, rebuilt from source ([video/README.md](video/README.md)) |
 | `tests/`, `notebooks/`, `proposal/` | tests, executed notebooks, paper source |

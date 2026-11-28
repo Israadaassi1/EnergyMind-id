@@ -1,6 +1,8 @@
-"""Number integrity: every number in the proposal-facing documents must match a ledger entry or a
-value in a result file (at its printed precision), or be listed in docs/number_allowlist.yaml with a
-reason (parameter, date, design choice, assumption...).
+"""Number integrity: every number in the judge-facing documents (DOCS below: README, READ_ME_FIRST, the docs,
+the Phase 1 paper sections, the Phase 2 report sections, the pitch kit, the video storyboard) must match a
+ledger entry or a value in a result file (at its printed precision), or be listed in
+docs/number_allowlist.yaml with a reason (parameter, date, design choice, assumption...). LEVEL 2 checks each
+ledger row against the .json result files and .jsonl decision logs it cites.
 
 Run: python -m shahid.check_numbers   (prints unmatched numbers; exit 1 if any)
      python -m shahid.check_numbers --doc proposal.docx [--ledger extra.md] [--results a.json,b.json]

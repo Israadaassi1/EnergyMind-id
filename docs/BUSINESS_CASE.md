@@ -2,7 +2,7 @@
 
 **Status.** Every figure here is a FACT with a public source (`configs/business.yaml`, sources quoted with
 access dates in `docs/process/business_sources.md`), a ledger value from SIMULATED evaluations, an ESTIMATE or
-ASSUMPTION derived from them (ledger BUS-01 to BUS-05 and BIZ-01 to BIZ-06), or a formula where a price has no
+ASSUMPTION derived from them (ledger BUS-01 to BUS-05 and BIZ-01 to BIZ-07), or a formula where a price has no
 public source. No price was invented, and none is a STEG procurement price. Two prices were not found: the
 transformer meter unit and operator training. They stay formulas: ask STEG. All money is in Tunisian dinars
 (TND). Regenerate with `python -m shahid.business_model`.
@@ -14,9 +14,12 @@ district-year at the legal minimum wage, 359726.68 TND at the middle labour rate
 high rate (BIZ-01). The first figure (BUS-06) is a floor: it prices each hour at the legal minimum wage of
 2.713 TND (Decree No. 67 of 2026, 40-hour regime), without employer charges or the qualification a
 grid operator needs. The middle rate is 8.1 TND per hour and the high rate 11.48 TND per hour, both derived
-from a job-board survey of candidate salary expectations plus employer charges (an ESTIMATE, not a salary grid). Two things decide whether deployment is
-affordable: the meter-count gate, which is not yet wired into the escalation table, and STEG's
-real data-loss level.
+from a job-board survey of candidate salary expectations plus employer charges (an ESTIMATE, not a salary grid).
+Policy v1.2, now wired into the console (protocol 11), sends 4.3033 items per transformer-day to a person on
+rural2 instead of 9.7992 (P11-09), with no real outage closed automatically (P11-12). That costs 52911.14 TND
+per district-year at the legal minimum wage, 157972.82 TND at the middle rate and 223892.35 TND at the high
+rate (BIZ-07). It does not reach the Phase 1 target of 1.93 items per transformer-day. STEG's real data-loss
+level decides the rest of the budget.
 
 ## 1. Prerequisites
 
@@ -100,22 +103,25 @@ unknown, so no one-off meter total is given.
 
 | Line | Amount | Size, from the simulation |
 |---|---|---|
-| **Operator review time (main cost)** | 120486.23 TND per district-year under v1 at 5 min per item at the legal minimum wage, 359726.68 at the middle rate, 509834.86 at the high rate (BUS-06, BIZ-01); hours × operator hourly cost | 44410.7 hours at 5 min per item under v1 (BUS-02) |
+| **Operator review time (main cost)** | 120486.23 TND per district-year under v1 at 5 min per item at the legal minimum wage, 359726.68 at the middle rate, 509834.86 at the high rate (BUS-06, BIZ-01); under policy v1.2 52911.14, 157972.82 and 223892.35 (BIZ-07); hours × operator hourly cost | 44410.7 hours at 5 min per item under v1 (BUS-02) |
 | Hosting | 155.04 to 966.0 TND per year, excluding VAT (BIZ-04) | one process; 13.32 s of compute per transformer-year (BUS-04) |
 | Storage | included in the hosting plan | 107.46 MB of readings per 1000 meter-years (BUS-05) |
 | Recalibration review | (365 / 90) × review person-days × day rate (ask STEG) | — |
 | Refresher training | operators × refresher cost (ask STEG) | — |
 
 **Operator review cost per district-year at three labour rates** (5 min per item, 1% random data loss, 149
-substations; BIZ-01, BIZ-02). The legal minimum is a floor; the middle and high rates are ESTIMATES.
+substations; BIZ-01, BIZ-02, BIZ-07). The legal minimum is a floor; the middle and high rates are ESTIMATES.
+Policy v1.2 is the wired policy; the two gates are study code (P2C-04).
 
 | Policy | Legal minimum | Middle rate | High rate |
 |---|---|---|---|
 | Version 1, rural2 rates | 120486.23 | 359726.68 | 509834.86 |
-| Gate that escalates, rural2 rates | 51046.66 | 152406.16 | 216002.81 |
-| Gate that closes, rural2 rates | 134.38 | 401.2 | 568.62 |
+| **Policy v1.2 (wired), rural2 rates** | 52911.14 | 157972.82 | 223892.35 |
+| Gate that escalates (study code), rural2 rates | 51046.66 | 152406.16 | 216002.81 |
+| Gate that closes (study code), rural2 rates | 134.38 | 401.2 | 568.62 |
 | Version 1, semiurb4 rates | 49518.11 | 147842.5 | 209534.81 |
-| Gate that escalates, semiurb4 rates | 21970.72 | 65596.33 | 92968.63 |
+| **Policy v1.2 (wired), semiurb4 rates** | 22071.51 | 65897.23 | 93395.09 |
+| Gate that escalates (study code), semiurb4 rates | 21970.72 | 65596.33 | 92968.63 |
 
 **Operator review time by policy** (hours per day, district of 149 substations, 1% random data loss;
 BUS-02):
@@ -142,8 +148,9 @@ real cost.
 | Gate that escalates, semiurb4 rates | at least 8788.29 | at least 21970.72 | at least 43941.45 |
 
 The gate that closes is cheapest, but it lost 16 of 350 whole-feeder outages with no verdict on
-development data (P2D-02). The gate that escalates lost none. Neither gate is wired into the escalation
-table yet. At 10% random data loss the load rises several-fold (`results/business/business.json`),
+development data (P2D-02). The gate that escalates lost none. Neither study gate is wired; the wired policy
+v1.2 escalates small silences the same way and adds the "evidence fits neither cause" guard and the 8-hour
+re-check, at a review cost close to the escalating gate's (BIZ-07). At 10% random data loss the load rises several-fold (`results/business/business.json`),
 so STEG's real data-loss level decides the budget.
 
 ## 7. Value

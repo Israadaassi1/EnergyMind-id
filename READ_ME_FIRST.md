@@ -52,6 +52,7 @@ Method and thresholds frozen on one network, then each evaluation run once (all 
 | Three evaluations (development test weeks, held-out urban, untouched rural) | 0.49 to 0.72 | 0.00 | 0.00 to 0.01 | CP12-T5 |
 | Never-used rural network (99 meters) | 0.6705 | 0.0 | 0.0093 | P2C-01, RPT-01 |
 | Never-used semi-urban network (41 meters) | 0.5265 | 0.0 | 0.0 | P2C-01, RPT-01 |
+| Pooled over the four networks not used for design (descriptive) | | 0 of 577 | 2 of 391 | P14-15, P14-16 |
 
 The rest goes to a person. Trained classifiers missed more outages under the same safety limits: 0.089
 (logistic regression), 0.179 to 0.196 (gradient boosting), 0.232 to 0.250 (neural network), against 0.036

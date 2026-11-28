@@ -36,3 +36,8 @@
 - A shortcut with a known limit gets a code comment `shortcut: <the limit>, <when to upgrade>`.
 - Deliver the whole feature in one dispatch (protocol, code, tests, the fast check). Stop only before a run
   over 15 minutes; the orchestrator queues it. One review loop per feature follows.
+
+## Documentation follows every change (team lead, 26 Nov)
+- When you change code, a config, a result or a behaviour, update every document in your allowed paths that
+  describes it (grep for the changed names and numbers), and list in your ledger_pending file any document
+  outside your paths that also needs the change, so the orchestrator updates it.
