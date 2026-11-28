@@ -32,6 +32,10 @@ files:
   video/scenes/s02_context.py:
     80000: "[parameter] on-screen label: about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     450000: "[parameter] on-screen label: STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib); task T10 rewords it"
+  video/scenes/s06_governance.py:
+    20: "[parameter] on-screen RULES row R1: min_meters 20 (configs/escalation.yaml R1-large-outage)"
+    0.95: "[parameter] on-screen RULES rows R2 and R3: min_probability 0.95 (configs/escalation.yaml R2, R3)"
+    40: "[parameter] on-screen RULES row R3: max_meters 40 (configs/escalation.yaml R3-confident-comms-provisional)"
   video/narration.py:
     80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"

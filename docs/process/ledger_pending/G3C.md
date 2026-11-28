@@ -10,7 +10,6 @@ Comma numbers seen on phase2 (61e384c), for the orchestrator to recheck after T1
 - docs/BUSINESS_CASE.md: 24,400 (matches ledger); proposal/sections/01_introduction.tex: 80,000, 450,000; 11_business.tex: 24,400
 If T10 adds "about 53,000" or changes the 0.996 wording, rerun `python -m shahid.check_numbers`; a new unmatched 53000 needs a ledger row or allowlist entry.
 
-Known gap: video/scenes/*.py on-screen labels (for example s02_context.py "450,000") are not in DOCS and so are not checked.
 
 ## Follow-up: on-screen scene text (video/scenes/*.py)
 check_numbers reads every video/scenes/*.py through `scene_text()`: EVERY string constant of the module (f-string literal parts included) except module, class and function docstrings. Numbers in code (run_time, positions, colours as numbers) are not strings and are excluded. This covers helpers and literal tables (RULES, FAIL labels, ITEMS, pshow, tick labels). Result: LEVEL 1 checked 8677 numbers, 0 unmatched. The only per-file allowlist entries are s02_context.py 80000 and 450000 ([parameter], STEG press counts). check_numbers does not flag unused allowlist entries, so the 450000 entry stays and goes when T10 rewords the label.

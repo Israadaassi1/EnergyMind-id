@@ -83,7 +83,8 @@ def scene_text(src):
         raise ValueError(f"scene file does not parse: {e}") from None
     doc = set()
     for n in ast.walk(tree):
-        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body                 and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body \
+                and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant):
             doc.add(id(n.body[0].value))
     return "\n".join(c.value for c in ast.walk(tree)
                      if isinstance(c, ast.Constant) and isinstance(c.value, str) and id(c) not in doc)

@@ -160,6 +160,11 @@ def test_scene_text_real_s02_shows_stated_counts():
     assert "80,000" in got and ("450,000" in got or "reported first phase" in got)
 
 
+def test_scene_text_keeps_a_later_string_in_a_body():
+    got = cn.scene_text('def f():\n    "doc 11"\n    x = 1\n    "shown 22"\n')
+    assert "22" in got.split() and "11" not in got.split()
+
+
 def test_scene_text_rejects_syntax_error():
     import pytest
     with pytest.raises(ValueError):
