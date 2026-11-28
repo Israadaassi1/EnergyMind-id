@@ -62,11 +62,11 @@ illustration, labelled as such.
 
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
-| 2a | A 5×9 grid of squares, each 10,000 meters (the 450,000 of the first phase); 8 squares fill blue (80,000). | `STEG is rolling out smart meters` · `80,000 LV meters by end of March 2026` · `450,000 first phase` · source line | Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot zones by the end of March 2026, in a first phase of 450,000. |
+| 2a | A 5×9 grid of squares, each 10,000 meters (the 450,000 of the reported first phase); 8 squares fill blue (80,000). | `STEG is rolling out smart meters` · `80,000 LV meters by end of March 2026` · `450,000 reported first phase` · source line | Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot zones by the end of March 2026, in a first phase of 450,000. |
 | 2b | Four districts of houses; each goes dark in turn while the previous one comes back. | `summer 2026: rotating power cuts` · source line | That summer, during a heatwave, its network went through rotating power cuts. |
 | 2c | Split screen: red "Outage / send a crew", a truck drives in; blue "Data lost / no crew", a faded truck is crossed out. | `Outage · send a crew` / `Data lost · no crew` | So when a group of meters goes quiet, someone must choose quickly between two causes with opposite answers. An outage needs a crew. A communication failure needs no crew at all. |
 
-Sources (paper references, shown small): 80,000 LV meters by end of March 2026 and a first phase of
+Sources (paper references, shown small): 80,000 LV meters by end of March 2026 and a reported first phase of
 450,000: paper refs [1] africanmanager2026compteurs and [2] webdo2026compteurs. Rotating cuts during the
 summer 2026 heatwave: refs [4] newarab2026heatwave, [5] africanmanager2026heat, [6] webdo2026delestages.
 
@@ -79,7 +79,7 @@ summer 2026 heatwave: refs [4] newarab2026heatwave, [5] africanmanager2026heat, 
 | 3c two worlds | The network fades. The R bar drains to near zero beside a red line, then rises to M beside a blue line. | `If power was cut: R ≈ 0` / `If only data was lost: R ≈ M` | If the power had been cut, R would be close to zero. If only the data stopped, R would be close to M. |
 | 3d curves | The bars become a kWh axis. A red Student-t curve at 0 (spread 0.16) and a blue one at M (spread 0.68) draw themselves; a dashed marker drops at R of the case; a red dot sits flat on the axis, a blue dot high on its curve. | `spread if outage 0.16 · if data lost 0.68` | Each cause predicts a curve, with a spread learned from the transformer's fault-free days. At 3.93, an outage is almost impossible; a communication failure is just what we would expect. |
 | 3e probability | The two dots fly into `p = blue / (blue + red)`; the value counts up to `> 0.999`. A probability scale appears with the band 0.03–0.97 shaded amber; the needle sits at the blue end. | `p > 0.999` · `between 0.03 and 0.97: a person decides` | Comparing the two heights gives a probability: communication failure, above 0.999. And the system decides only when the probability falls outside a narrow band at either end. Anything in between goes to a person. |
-| 3f guard (policy v1.2) | The scene clears to one card. | `policy v1.2 · the guard` · `evidence fits neither cause → a person decides` | Policy version 1.2 adds a guard. If the evidence fits neither cause, the system does not decide, however confident the ratio looks. A person does. A gate also holds back small silences: fewer than three meters are watched, never closed or sent to a crew automatically. |
+| 3f guard (policy v1.2) | The scene clears to one card. | `policy v1.2 · the guard` · `evidence fits neither cause → a person decides` | Policy version 1.2 adds a guard. If the evidence fits neither cause, the system does not decide, however confident the ratio looks. A person does. A gate also holds back small silences: fewer than three meters are watched; such a case closes only if every meter shows power, and is never sent to a crew automatically. |
 
 Sources: M and R of the demo case (values on screen and in narration.py), spreads 0.16 and 0.68, 2 readings, 34 meters: `results/decision_log_demo.jsonl`
 line 2, C9-01 ("34-meter comms failure correct (probability 1.0)"). **p > 0.999**: recomputed from those
@@ -131,7 +131,7 @@ Baselines (coverage, error): naive (0.871, 0.092), step (1.0, 0.615), count (1.0
 
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
-| 6a twist | The curves return with the 8-meter case: M 2.31, R 1.27, spreads 0.13 and 0.74; `p = 0.996` in blue; a red stamp `TRUE CAUSE: OUTAGE`; an amber arrow at R. | `another simulated case · 8 meters` · `a delayed, heavy reading inflated R` | But confidence is not truth. Another case scored 0.996 for data lost; it was an outage, and one delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure: it reaches a person when its eight-hour re-check finds the readings still missing. |
+| 6a twist | The curves return with the 8-meter case: M 2.31, R 1.27, spreads 0.13 and 0.74; `p = 0.996` in blue; a red stamp `TRUE CAUSE: OUTAGE`; an amber arrow at R. | `another simulated case · 8 meters` · `a delayed, heavy reading inflated R` | But confidence is not truth. Another case scored 0.996 for data lost; it was an outage, and one delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure: it reaches a person at the latest at its eight-hour re-check, if half or fewer of the meters have sent their readings. |
 | 6b rules | Five rule cards R1–R5; R3 alone carries an "automatic, provisional" chip, the others a person icon; a lock beside "crew or customers: always a person". | `escalation table · first matching rule wins` | That is why the rules are written down, as an escalation table. The system may act alone in one way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always needs a person. |
 | 6c trust | The table fades; two lists: against over-trust (alternative cause on every verdict, audit sample of automatic closures, very fast approvals flagged), against under-trust (track record per verdict class). | `effect not yet measured with operators` | Against over-trust, every verdict shows its alternative cause, automatic closures are sampled for audit, and very fast approvals are flagged. Against under-trust, each verdict class shows its track record. |
 
@@ -204,11 +204,13 @@ that follows the load, about a quarter of outages are missed. All of this is sim
 networks. No Tunisian data has been tested yet.
 
 **6.** But confidence is not truth. Another case scored 0.996 for data lost; it was an outage, and one
-delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure: it reaches a person when its eight-hour re-check finds the readings still missing. That is why the rules are written down, as an escalation table. The system
-may act alone in one way only: flag missing data and open a ticket. Dispatching a crew or contacting
-customers always needs a person. Against over-trust, every verdict shows its alternative cause, automatic
-closures are sampled for audit, and very fast approvals are flagged. Against under-trust, each verdict class
-shows its track record.
+delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure:
+it reaches a person at the latest at its eight-hour re-check, if half or fewer of the meters have sent
+their readings. That is why the rules are written down, as an escalation table. The system may act alone
+in one way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always
+needs a person. Against over-trust, every verdict shows its alternative cause, automatic closures are
+sampled for audit, and very fast approvals are flagged. Against under-trust, each verdict class shows its
+track record.
 
 **7.** For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of
 one transformer is scored in about thirteen seconds. The real cost is people. At minimum wage, reviewing the
@@ -388,7 +390,7 @@ integrated in two passes (ffmpeg `loudnorm`). Subtitles at most two lines.
 |---|---|---|
 | 34 meters, 18:00 | 1 | `results/decision_log_demo.jsonl` line 2; C9-01 |
 | 15-minute readings | 1 | `docs/data_contract.md`; CAD-4 |
-| 80,000 LV meters (end of March 2026); 450,000 first phase | 2 | paper refs [1], [2] |
+| 80,000 LV meters (end of March 2026); 450,000 reported first phase | 2 | paper refs [1], [2] |
 | rotating cuts, summer 2026 | 2 | paper refs [4]–[6] |
 | M and R of the demo case, kWh, spreads 0.16 / 0.68, 2 readings | 3 | `results/decision_log_demo.jsonl` line 2; C9-01 |
 | p > 0.999 (recomputed above 0.999; logged 1.0) | 3 | same line, `shahid/detect.py` `score()` |
