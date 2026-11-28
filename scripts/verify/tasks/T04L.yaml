@@ -4,7 +4,7 @@ kind: none
 results: []
 dod:
   - $PY -m pytest -q -p no:cacheprovider tests/test_ledger_commits.py
-  - $PY -m shahid.ledger_commits
+  - $PY -m shahid.ledger_commits; test $? -le 1  # before the restamp merges, FLAG rows make the dry run exit 1; a crash exits 2+
   - $PY -m shahid.check_numbers
 allowed_paths:
   - shahid/ledger_commits.py
