@@ -69,6 +69,8 @@ Read these before any number in this repository.
     `docs/studies/classifier_comparison/README.md`; it does not change the method.
 **Implementation status of the gate and the re-check.** Policy v1.2 (`shahid/policy.py`, protocol 11, `docs/policy_v1_2.md`) executes the meter-count gate and the R3 re-check, counted from the silence onset, and the replay console calls it (`ui/state.py`). `configs/escalation.yaml` keeps the version 1 rules unchanged; the v1.2 rules live in `configs/policy_v1_2.yaml`. The older study-code versions (`shahid/cp12.py`, `shahid/p2eval.py`) remain the source of the P2C-04 rows. No operator has used the console, and the re-check is only ever shown on replayed scenarios (SIMULATED).
 
+**Stage C first attempt.** The first attempt at the policy v1.2 stage C run failed with a corrupt-cache error (BadZipFile): two families wrote and read the same new simulated world at once. Nothing was committed from it; the retry read the completed cache and the code carries a `shortcut:` comment on the race. Disclosed here and in the report; not in the registered protocol file.
+
 22. **The meter-count gate closes some real outages with no verdict and no human**: on
     whole-feeder events, outages of feeders with only 1–3 meters whose power returns within the
     1 h WATCH timeout. Simulated feeders can be that small; whether real ones are is unknown.
