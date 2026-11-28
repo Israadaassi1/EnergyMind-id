@@ -1,0 +1,20 @@
+id: G3D
+title: "G3 dry-run documents sweep: v1.2 wired, protocol 12 coverage, protocol-order wording, Phase 1 promises table"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - test -s docs/process/ledger_pending/G3D.md
+allowed_paths:
+  - README.md
+  - READ_ME_FIRST.md
+  - docs/README.md
+  - docs/LIMITATIONS.md
+  - docs/RESULTS.md
+  - docs/EXTENDED_REPORT.md
+  - docs/ACTION_CATALOGUE.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/REPRODUCE.md
+  - report/sections/*
+  - docs/process/ledger_pending/G3D.md
