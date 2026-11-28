@@ -391,3 +391,32 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   - a full `run_all` each for T10, G3C and G3D;
   - T02 after the restamp. Commit headroom (9.4 GB) and free disk (about 8 GB) are below the floors for a
     verification alongside the restamp.
+
+## Sat 28 Nov 2026 (evening): five branches approved, verification queue armed
+- **Approved by the Haiku reviewer and the orchestrator's spot-checks** (records in `docs/process/reviews/`):
+
+  | Task | Head commit | What it covers |
+  |---|---|---|
+  | T10 | `6195619` | plus the R3 on-screen row fix |
+  | G3C | `a4d845c` | the checker now also reads every on-screen string in `video/scenes/*.py` |
+  | G3D | `7417260` | the documents sweep |
+  | T04L | `2885eb1` | the ledger commit-column tool: header-located cells, writes Commit cells only, restores the bytes on any failure, FLAG classes |
+  | T11B | `9582515` | the Beamer deck, 11 pages; the orchestrator looked at every page |
+
+- **The restamp's speed while awake:** about one cp6 cell per minute (20 of 30 at 18:40).
+- **Scheduled task `SHAHID_verify_queue`** (`verify_queue.sh` in the 26 Nov scratchpad queue):
+  - waits for "RESTAMP JOB DONE";
+  - then runs the full `run_all.sh` for T10, G3C, G3D, T04L and T11B, one at a time, with `SHAHID_WORKERS=2`;
+  - stops if free disk falls below 3 GB;
+  - writes JSON logs (`full_<id>.json`) only. Merges stay with the orchestrator.
+- **Merge order after the restamp:**
+  1. T04;
+  2. `business_model` rerun;
+  3. T04L, then `ledger_commits --write --allow-flags`;
+  4. G3C;
+  5. T10, then rerun check_numbers;
+  6. G3D;
+  7. T11B, with deck.tex added to DOCS;
+  8. T02, with demo logs regenerated;
+  9. G3.
+- **Team lead request (28 Nov, saved in memory):** after each merge whose full checks pass, notify them with a push plan; push only on their OK.
