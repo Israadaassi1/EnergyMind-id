@@ -77,9 +77,9 @@ decision. If half or fewer of the silent meters have delivered their onset readi
 person at once. It was meant to catch outages. It also fires on genuine communication failures when a low-consumption
 customer's backlog is near zero at night: 80 of 350 on rural2 feeder events (P11-13). That is a correction we report.
 \item \textbf{Profile v1\_2m.} After stage B showed this cost, the profile v1\_2m was defined, requiring at least half of the tested
-meters to show no power. It was defined after stage B, so it is development-only there. The stage B counts that motivated it
-include the spent rural2 and semiurb4 tables and urban6 (P11-13); no parameter was tuned on them. Its first independent check is
-the scenario-1 variants (below).
+meters to show no power. It was defined after stage B showed E2 escalating genuine communication failures on feeder events (P11-13), and the stage B tables
+include the held-out urban6 and the spent rural2 and semiurb4. It is therefore development-only on those tables. The stage C scenario-1
+variants (partly new) are its first check (below).
 \item \textbf{Authority.} An OUTAGE verdict is never closed without evidence of power. An integrity violation (H5) goes to a person only.
 Nothing dispatches a crew or contacts a customer.
 \end{itemize}
@@ -90,7 +90,7 @@ per family. This holds by construction in the simulator, which emits no power-fa
 v1.2 equals version 1's escalation on every compared decision, with 0 mismatches on 9040 matched episodes (P11-02). The
 regenerated tables reproduce the stored version 1 verdicts and the rows of P2C-04 exactly (P11-11). \textbf{Disclosure.} The first attempt
 at the stage C run failed with a corrupt-cache error (BadZipFile) because two families wrote and read the same new simulated world at
-once. Nothing was committed from it. The run was repeated and read the completed cache; the code carries a comment on the race.
+once. Nothing was committed from it. The run was repeated and read the completed cache; the code carries a comment on the race (session log, 25 Nov; \texttt{shahid/p11\_policy.py:475}).
 
 \textbf{Price.} Outages that version 1 called communication failure reach a person after a median of 8.0 hours, the
 re-check horizon (P11-04). The guard sends 2 to 11 real communication failures per family to a person that version 1 closed

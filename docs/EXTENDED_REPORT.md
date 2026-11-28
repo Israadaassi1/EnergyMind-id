@@ -62,7 +62,7 @@ Ledger P2C-01 and RPT-01. On the three earlier evaluations the same frozen detec
 |---|---|
 | G1 monitor and detect | IMPLEMENTED + MEASURED for outage against communication failure; single-meter faults TESTED-NOT-DETECTED |
 | G2 explain and record | IMPLEMENTED + MEASURED (probability, faithful explanation, hash-chained log); usefulness to people PROPOSED |
-| G3 autonomy and oversight | IMPLEMENTED + MEASURED (escalation table, console preview); gate and re-check executed by policy v1.2 and shown in the replay console; not validated with operators |
+| G3 autonomy and oversight | IMPLEMENTED + MEASURED (escalation table, console preview); gate and re-check executed by policy v1.2 and shown in the replay console (profile v1_2m, development-only); not validated with operators |
 | G4 knowledge sharing | PROPOSED, with a measured proof of concept |
 
 **About this document.** The submission paper is `SHAHID_Phase1_Proposal.pdf` (built from `proposal/`).
@@ -222,7 +222,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 ## Escalation logic
 
-**Implementation status of the gate and the re-check.** Policy v1.2 (`shahid/policy.py`, protocol 11, `docs/policy_v1_2.md`) executes the meter-count gate and the R3 re-check, counted from the silence onset, and the replay console calls it (`ui/state.py`). `configs/escalation.yaml` keeps the version 1 rules unchanged; the v1.2 rules live in `configs/policy_v1_2.yaml`. The older study-code versions (`shahid/cp12.py`, `shahid/p2eval.py`) remain the source of the P2C-04 rows. No operator has used the console, and the re-check is only ever shown on replayed scenarios (SIMULATED).
+**Implementation status of the gate and the re-check.** Policy v1.2 (`shahid/policy.py`, protocol 11, `docs/policy_v1_2.md`) executes the meter-count gate and the R3 re-check, counted from the silence onset, and the replay console calls it (`ui/state.py`, profile v1_2m, development-only). `configs/escalation.yaml` keeps the version 1 rules unchanged; the v1.2 rules live in `configs/policy_v1_2.yaml`. The older study-code versions (`shahid/cp12.py`, `shahid/p2eval.py`) remain the source of the P2C-04 rows. No operator has used the console, and the re-check is only ever shown on replayed scenarios (SIMULATED).
 
 **Rules** (`configs/escalation.yaml`, first match wins). Only R3 is handled without a person, and its only action is to annotate the data and open a ticket; dispatching a crew always needs a human.
 
@@ -308,7 +308,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B8 | Meter and comms parameters are assumptions | no standard or utility values | `docs/ASSUMPTIONS.md` | rates depend on them | DEFERRED (field data) |
 | B9 | Escalation table not validated with operators | no operators available | — | policy is a configurable design | people study REGISTERED 2026-10-14 |
 | B10 | Groups formed by common onset | silence is the only shared signal | simultaneous outage and comms: missed 0.373 (C6-06) | merged events are a known blind spot | split by feeder (protocol 03) — DONE as an option |
-| B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (evaluated in study code, P11-03, P11-08) |
+| B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (executed by policy v1.2, P11-03, P11-08) |
 | B12 | Confident wrong comms verdicts possible | merged or delayed powered meter | smoke demo 0.996 (C9-01); held-out missed 0.009 (C7-01) | R3 made provisional | DONE (provisional R3; split option) |
 | B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DEFERRED (Phase 2 plan priority 4) |
 | B14 | Single-meter faults | the balance localises to a group, not a meter | at most 20% detected (C8-01) | goal G1 partly covered | dedicated test, see B33 |

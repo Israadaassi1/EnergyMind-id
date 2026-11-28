@@ -1,5 +1,5 @@
 \section{Changes since Phase 1}\label{sec:changes}
-Phase 1 is frozen. A number that differs from the Phase 1 paper appears here with its reason.
+Phase 1 is frozen. A number that differs from the Phase 1 paper appears here with its reason (Table~\ref{tab:changes}). What became of each Phase 1 promise is in Table~\ref{tab:promises}.
 
 \begin{table*}[t]
 \caption{Changes since Phase 1 (SIMULATED system; each row names the reason).}\label{tab:changes}
@@ -27,17 +27,17 @@ Decision-log entry size from the Phase 1 format & 1875 bytes (BUS-05) & Log form
 \tabfont
 \begin{tabularx}{\textwidth}{@{}Y Y Y Y@{}}
 \toprule
-\textbf{Phase 1 promise} & \textbf{Outcome} & \textbf{Reason} & \textbf{Ledger} \
+\textbf{Phase 1 promise} & \textbf{Outcome} & \textbf{Reason} & \textbf{Ledger} \\
 \midrule
-1. At most 1.93 human items per transformer-day; operator trials of the console & Not met: 4.3033 on rural2 under v1.2. Operator trials were not run & Safety was kept and no real outage is closed automatically; the load of small silences remains. No operator access: only replayed scenarios exist & P11-09, P11-01 \
-2. People study on the explanations & Registered (protocol 07b), 0 participants, not run & At least 8 outside participants were needed and none were recruited; only faithfulness to the verdict record is tested & none (no result) \
-3. Fix evidence for late stored readings and sub-interval onsets & Version 2 not adopted: its confirmatory test did not support it & Missed outages rose in the confirmatory test & P2C-05 \
-3. Load-dependent gap model & Cut & No unused confirmatory grid was left, and each day has few points to fit it & none (cut) \
-4. Per-meter drift detection & Negative: drift of 2\% per week is not detected & Registered hypothesis H12b not supported, on development data and on the variant & P12-03, P12-05 \
-4. Neighbour voltage comparison & Negative: at most 0.0533 detected on rural2 & The benchmark holds upstream voltage fixed & P2C-06 \
-4. Field voltage data & Cut & No field data exist & none (cut) \
-5. Shared learning through a bulletin of frozen thresholds & Delivered as a poisoning test of the sharing rule: the median held with 1 or 2 poisoned of 6 participants, and every rule breaks at 3 & H13 was not supported by its registered criterion & P13-01, P13-02, P13-04 \
-6. Retrospective test on one substation with STEG & Not done & There is no utility data and no STEG contact & none (not done) \
+1. At most 1.93 human items per transformer-day; operator trials of the console & Not met: 4.3033 on rural2 under v1.2. Operator trials were not run & Safety was kept and no real outage is closed automatically; the load of small silences remains. No operator access: only replayed scenarios exist & P11-09, P11-01 \\
+2. People study on the explanations & Registered (protocol 07b), 0 participants, not run & At least 8 outside participants were needed and none were recruited; only faithfulness to the verdict record is tested & none (no result) \\
+3. Fix evidence for late stored readings and sub-interval onsets & Version 2 not adopted: its confirmatory test did not support it & Missed outages rose in the confirmatory test & P2C-05 \\
+3. Load-dependent gap model & Cut & No unused confirmatory grid was left, and each day has few points to fit it & none (cut) \\
+4. Per-meter drift detection & Negative: drift of 2\% per week is not detected & Registered hypothesis H12b not supported, on development data and on the variant & P12-03, P12-05 \\
+4. Neighbour voltage comparison & Negative: at most 0.0533 detected on rural2 & The benchmark holds upstream voltage fixed & P2C-06 \\
+4. Field voltage data & Cut & No field data exist & none (cut) \\
+5. Shared learning through a bulletin of frozen thresholds & Delivered as a poisoning test of the sharing rule: the median held with 1 or 2 poisoned of 6 participants, and every rule breaks at 3 under the NARROW attack & H13 was not supported by its registered criterion & P13-01, P13-02, P13-04 \\
+6. Retrospective test on one substation with STEG & Not done & There is no utility data and no STEG contact & none (not done) \\
 \bottomrule
 \end{tabularx}
 \end{table*}
