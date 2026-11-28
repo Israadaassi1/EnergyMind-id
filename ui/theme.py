@@ -45,7 +45,7 @@ def fmt_kwh(x, unit=True, signed=False):
 
 def fmt_p(x):
     """Three decimals; the ends read '>0.999' and '<0.001', never a rounded 1.000 or 0.000 (one rule, shared
-    with the explanation text in shahid/explain.py)."""
+    with the explanation text in shahid/explain.py); a missing or out-of-range value reads '—'."""
     from shahid.explain import shown_p
     return shown_p(x) if _ok(x) else "—"
 
