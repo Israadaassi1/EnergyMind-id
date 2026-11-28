@@ -3,12 +3,12 @@ title: "G3 dry-run checker fix: check_numbers parses comma thousands and checks 
 kind: none
 results: []
 dod:
-  - $PY -m pytest -q -p no:cacheprovider tests/test_check_numbers.py
+  - $PY -m pytest -q -p no:cacheprovider tests/test_numbers.py
   - $PY -m shahid.check_numbers
   - $PY -m shahid.check_tables
   - test -s docs/process/ledger_pending/G3C.md
 allowed_paths:
   - shahid/check_numbers.py
-  - tests/test_check_numbers.py
+  - tests/test_numbers.py
   - docs/number_allowlist.yaml
   - docs/process/ledger_pending/G3C.md
