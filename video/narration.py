@@ -25,9 +25,8 @@ SCENES = {
         "Comparing the two heights gives a probability: communication failure, above 0.999. "
         "And the system decides only when the probability falls outside a narrow band at either end. "
         "Anything in between goes to a person.",
-        "Policy version 1.2 adds a guard. If the evidence fits neither cause, say a reading far below "
-        "what either curve allows, the system does not decide, however confident the ratio looks. "
-        "A person does.",
+        "Policy version 1.2 adds a guard. If the evidence fits neither cause, the system does not decide, "
+        "however confident the ratio looks. A person does.",
     ],
     "S04Console": [
         "This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet.",

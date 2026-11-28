@@ -131,7 +131,7 @@ def voice():
 
 
 # ---- 3. work-process cards from the real commands -----------------------------------------------------------
-def registrations(picks=("00_", "05_", "14_")):
+def registrations(picks=("00_", "05_", "11_", "14_")):
     """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file.
     By file, not by commit subject; the old path covers the history from before the move to the repository root."""
     out = []
