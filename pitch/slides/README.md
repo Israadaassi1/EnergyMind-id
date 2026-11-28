@@ -23,7 +23,7 @@ A missing figure does not stop the build: `\fig{...}` prints a framed placeholde
 | Slide | File (searched in results/figs, docs/figures, docs/media) | Made by |
 |---|---|---|
 | 1 | `shahid_explainer_poster.png` | exists (`docs/media/`) |
-| 3 | `shahid_explainer_still.png`: one frame of `docs/media/shahid_explainer.mp4` (R against M) | extract a still by hand; not yet made |
-| 6 | `p11_before_after.png`: bars of real outages closed with no person, v1 against v1.2 | not yet made; name is a placeholder, to be produced by the restamp or a small plot script and renamed here |
+| 3 | `explainer_still.png` (in `pitch/slides/`, committed, 167 KB): frame at 30 s of `docs/media/shahid_explainer.mp4`, the transformer meter as witness with bars M and R | `ffmpeg -ss 30 -i docs/media/shahid_explainer.mp4 -frames:v 1 -vf scale=1280:-1 pitch/slides/explainer_still.png` |
+| 6 | drawn in TikZ in `deck.tex` (bars of real outages closed with no person: v1 0.9% to 1.8%, 24.1% under 10 kW load-shaped energy, v1.2 0; numbers from slide 6 of `deck.md`) | no file |
 | 4, 8 | drawn in TikZ inside `deck.tex` | no file |
 | 2, 5, 7, 9, 10 | tables or text only | no file |
