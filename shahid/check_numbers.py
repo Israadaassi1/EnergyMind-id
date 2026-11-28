@@ -11,6 +11,7 @@ Run: python -m shahid.check_numbers   (prints unmatched numbers; exit 1 if any)
          or a value in a result file the document cites (results/....json in its text) or that is
          listed with --results, at its printed precision.
 """
+import ast
 import glob
 import json
 import math
@@ -26,7 +27,7 @@ DOCS = ["README.md", "docs/METHOD.md", "docs/REPRODUCE.md", "docs/COMPLIANCE.md"
         # Phase 2 judge-facing documents (26 Nov): checked on every run, not only when a task changes them
         "docs/LIMITATIONS.md", "docs/EXTENDED_REPORT.md", "docs/ACTION_CATALOGUE.md", "docs/SHARING_PROTOCOL.md",
         "docs/policy_v1_2.md", "docs/anomaly_generation.md", "READ_ME_FIRST.md", "docs/INTEGRATION.md",
-        "video/README.md", "video/STORYBOARD.md",
+        "video/README.md", "video/STORYBOARD.md", "video/narration.py",
         *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex")), *sorted(glob.glob("pitch/*.md"))]
 # LaTeX: comments, cross-reference and file commands, and layout lengths are not numbers of the paper
 TEX_SKIP = [re.compile(p) for p in [r"(?<!\\)%.*", r"\\(?:label|ref|eqref|cite|input|includegraphics|url)(?:\[[^\]]*\])?\{[^}]*\}",
@@ -38,7 +39,7 @@ def tex_text(text):
     for s in TEX_SKIP:
         text = s.sub(" ", text)
     return text
-NUM = re.compile(r"(?<![\w.#@-])(−|-)?(\d{1,3}(?: \d{3})+|\d+)(?:\.(\d+))?(?![\w])")
+NUM = re.compile(r"(?<![\w.#@-])(−|-)?(\d{1,3}(?: \d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w])")
 SKIP = [re.compile(p) for p in [r"`[^`]*`", r"\b\d{4}-\d{2}-\d{2}\b", r"\b\d{1,2}:\d{2}\b",
                                 r"\[[^\]]*\]\([^)]*\)", r"\b[0-9a-f]{7,40}\b", r"^\s*\d+\.\s",
                                 r"<[^>]+>", r"CP\d+(-[A-Za-z0-9]+)?", r"\b[A-Z]{1,3}\d*-\d+\b",
@@ -46,6 +47,14 @@ SKIP = [re.compile(p) for p in [r"`[^`]*`", r"\b\d{4}-\d{2}-\d{2}\b", r"\b\d{1,2
                                 # section references ("Section 5.4", "Sections 6.9 and 11") are identifiers
                                 r"\bSections? \d+(?:\.\d+)*(?:,? (?:and|or|to) \d+(?:\.\d+)*)*",
                                 r"^#+ \d+(?:\.\d+)*"]]  # numbered Markdown headings
+
+
+def narration_text(src):
+    """Spoken text of video/narration.py: the SCENES strings only (not code, not the SAY dict)."""
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == "SCENES":
+            return "\n".join(l for lines in ast.literal_eval(node.value).values() for l in lines)
+    raise ValueError("SCENES not found")
 
 
 def harvest(obj, out):
@@ -68,7 +77,7 @@ def numbers_in(text):
         text = s.sub(" ", text)
     for m in NUM.finditer(text):
         sign = "-" if m.group(1) else ""
-        whole = m.group(2).replace(" ", "")
+        whole = m.group(2).replace(" ", "").replace(",", "")
         frac = m.group(3)
         yield sign + whole + ("." + frac if frac else "")
 
@@ -153,7 +162,7 @@ def check():
         if not Path(f).exists():
             continue
         raw = Path(f).read_text(encoding="utf8")
-        text = tex_text(raw) if f.endswith(".tex") else raw
+        text = tex_text(raw) if f.endswith(".tex") else narration_text(raw) if f.endswith("narration.py") else raw
         cited = set()  # values of the result files this document cites (LaTeX: also in % source comments)
         for pth in set(re.findall(r"results/[\w./*-]+\.json", raw)):
             for g in glob.glob(pth):

@@ -82,3 +82,17 @@ def test_level4_fails_on_a_new_missing_commit(monkeypatch, capsys):
     code, out = _run_main_with_missing(monkeypatch, capsys, [*known[:3], "deadbee"])
     assert code == 1
     assert "NEW 1" in out and "deadbee" in out
+
+
+def test_comma_thousands_are_one_number_and_lists_are_not():
+    f = lambda t: list(cn.numbers_in(t))
+    assert f("costs 120,000 dinars") == ["120000"]
+    assert f("a 1,234.5 value") == ["1234.5"]
+    assert f("rows 3,4") == ["3", "4"]
+    assert f("ids 1,2345") == ["1", "2345"]
+    assert f("meters 1 234 here") == ["1234"]
+
+
+def test_narration_text_reads_scenes_only():
+    src = 'SCENES = {"a": ["one 4.3 x", "two 120,000"]}\nSAY = {"9999": "x"}\n'
+    assert cn.narration_text(src) == "one 4.3 x\ntwo 120,000"
