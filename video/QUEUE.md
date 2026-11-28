@@ -26,7 +26,7 @@ under `video/build/` is tracked. Order matters: `console` reads the beat lengths
 Notes on the steps:
 - Step 5 `cards` runs the whole `pytest -q`, `check_numbers` and `check_tables` (about 4.5 min clean, 2.5 warm):
   schedule it as its own heavy job, and after the restamp, so the closing card quotes the final counts.
-- `console` starts Streamlit on port 8599 and writes `ui/operator_log.jsonl` (it resets the session first). The file is
+- `console` starts Streamlit on a local port and writes `ui/operator_log.jsonl` (it resets the session first). The file is
   git-ignored; keep a copy if the take must be audited. It stops if the approval is not flagged as fast.
 - The `.srt` comes out of `assemble` (`srt()`); there is no separate subtitle render. The English subtitles are the
   narration text itself, wrapped at 56 characters.
