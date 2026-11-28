@@ -126,3 +126,31 @@ def test_files_of_matches_check_numbers_level2():
         check_numbers.glob = glob
     mine = {f for r in lc.plan()[0] for f in r["files"] if f.endswith((".json", ".jsonl"))}
     assert mine and mine <= seen
+
+
+def test_write_restores_original_when_replan_raises(repo, monkeypatch):
+    before = Path(lc.LEDGER).read_bytes()
+    monkeypatch.setattr(lc, "plan", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    rows = [{"n": 2, "ci": 4, "action": "update", "stamp": repo}]
+    with pytest.raises(RuntimeError):
+        lc.write(rows)
+    assert Path(lc.LEDGER).read_bytes() == before
+
+
+def test_unbalanced_brace_is_unresolved_not_a_crash(repo):
+    put([row("R-BRACE", "results/cp6/{a.json", "aaaaaaa")])
+    assert acts() == {"R-BRACE": "FLAG-unresolved"}
+
+
+def test_double_pipe_row_is_shape_flag_and_swap_hits_the_commit_cell(repo):
+    line = "|| R-DBL | claim | results/c.json | `cmd` | aaaaaaa | abc123abc123 |"
+    put([line + "\r\n"])
+    assert acts() == {"": "FLAG-shape"}
+    out = lc._swap(line, 5, repo)  # the Commit cell as cells_of counts it (empty first cell)
+    assert out == line.replace("| aaaaaaa |", f"| {repo} |")
+
+
+def test_dirty_stamp_flagged_in_not_regenerable_file(repo):
+    Path("results/tunisia/t.json").write_text(json.dumps({"stamp": {"commit": repo + "-dirty"}}))
+    put([row("R-NRD", "results/tunisia/t.json", "aaaaaaa")])
+    assert acts() == {"R-NRD": "FLAG-dirty"}

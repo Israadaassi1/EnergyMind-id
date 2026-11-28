@@ -23,11 +23,9 @@ SEP = re.compile(r"^\|[-| :]+\|\s*$")
 
 
 def _expand(p):
-    if "{" in p:  # results/cp6/{a,b}.json
-        head, tail = p.split("{", 1)
-        inner, rest = tail.split("}", 1)
-        return [f for part in inner.split(",") for f in glob.glob(head + part + rest)]
-    return glob.glob(p)
+    # shortcut: duplicates check_numbers level2 path expansion; share one helper after G3C merges
+    m = re.fullmatch(r"([^{}]*)\{([^{}]*)\}(.*)", p)  # results/cp6/{a,b}.json; unbalanced braces match nothing
+    return [f for part in m.group(2).split(",") for f in glob.glob(m.group(1) + part + m.group(3))] if m else glob.glob(p)
 
 
 def paths_of(src):
@@ -39,7 +37,6 @@ def paths_of(src):
 
 
 def files_of(src):
-    # shortcut: duplicates check_numbers level2 path expansion; share one helper after G3C merges
     out = []
     for p in paths_of(src):
         out += _expand(p)
@@ -85,11 +82,11 @@ def classify_row(cur, src, files, exclude):
         kind, c = stamp_of(f)
         if kind == "bad-json":
             return "FLAG-bad-json", f
+        if kind == "dirty":  # a dirty stamp is a flag wherever it appears, also in not-regenerable files
+            return "FLAG-dirty", c
         if f.startswith("results/") and restamp.classify(Path(f))[0] == "not_regenerable":
             continue
         regen = True
-        if kind == "dirty":
-            return "FLAG-dirty", c
         if kind == "clean":
             stamps[f] = c
     if not stamps:
@@ -108,7 +105,8 @@ def classify_row(cur, src, files, exclude):
 
 
 def cells_of(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    core = line.strip()
+    return [c.strip() for c in (core[1:-1] if core.startswith("|") and core.endswith("|") else core).split("|")]
 
 
 def plan(exclude=()):
@@ -145,10 +143,16 @@ def plan(exclude=()):
 
 
 def _swap(body, ci, new):
-    parts = body.split("|")
-    old = parts[ci + 1]
-    parts[ci + 1] = old.replace(old.strip(), new, 1) if old.strip() else f" {new} "
-    return "|".join(parts)
+    """body with cell ci (as cells_of counts it) replaced; the rest of the line is untouched."""
+    lead = len(body) - len(body.lstrip())
+    core = body.strip()
+    parts = core[1:-1].split("|")
+    old = parts[ci]
+    parts[ci] = old.replace(old.strip(), new, 1) if old.strip() else f" {new} "
+    out = body[:lead] + "|" + "|".join(parts) + "|" + body[lead + len(core):]
+    assert cells_of(out)[ci] == new and [c for k, c in enumerate(cells_of(out)) if k != ci] == [
+        c for k, c in enumerate(cells_of(body)) if k != ci], "commit cell swap touched another cell"
+    return out
 
 
 def write(rows):
@@ -161,17 +165,21 @@ def write(rows):
         body = raw[n].rstrip("\r\n")
         raw[n] = _swap(body, r["ci"], r["stamp"]) + raw[n][len(body):]
     new = "".join(raw).encode("utf8")
-    path.write_bytes(new)
-    ol, nl = orig.decode("utf8").splitlines(keepends=True), new.decode("utf8").splitlines(keepends=True)
-    ok = len(ol) == len(nl)
-    for n, (a, b) in enumerate(zip(ol, nl)):
-        if a != b:
-            pa, pb = a.split("|"), b.split("|")
-            ok &= n in upd and len(pa) == len(pb) and all(
-                x == y for k, (x, y) in enumerate(zip(pa, pb)) if k != upd[n]["ci"] + 1)
-    rows2, _ = plan()
-    flags = lambda rs: Counter(r["action"] for r in rs if r["action"].startswith("FLAG"))
-    ok &= all(r["action"] != "update" for r in rows2 if r["n"] in upd) and flags(rows2) == flags(rows)
+    try:
+        path.write_bytes(new)
+        ol, nl = orig.decode("utf8").splitlines(keepends=True), new.decode("utf8").splitlines(keepends=True)
+        ok = len(ol) == len(nl)
+        for n, (a, b) in enumerate(zip(ol, nl)):
+            if a != b:
+                pa, pb = cells_of(a), cells_of(b)
+                ok &= n in upd and len(pa) == len(pb) and all(
+                    x == y for k, (x, y) in enumerate(zip(pa, pb)) if k != upd[n]["ci"])
+        rows2, _ = plan()
+        flags = lambda rs: Counter(r["action"] for r in rs if r["action"].startswith("FLAG"))
+        ok &= all(r["action"] != "update" for r in rows2 if r["n"] in upd) and flags(rows2) == flags(rows)
+    except BaseException:
+        path.write_bytes(orig)
+        raise
     if not ok:
         path.write_bytes(orig)
     return ok
