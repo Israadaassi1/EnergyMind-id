@@ -138,14 +138,29 @@ def test_unmatched_number_in_narration_fails_check(monkeypatch, tmp_path):
     assert total == 1 and bad[0][2] == "76543"
 
 
-def test_scene_text_reads_labels_only():
-    src = ('"""Docstring with 777."""\nclass S:\n    def construct(self):\n'
-           '        a = T("about 120,000 meters", 48, COMMS, run_time=2)\n'
-           '        self.play(FadeIn(a), run_time=2)\n        b = Text(f"n = {x:.1f} of 33", font_size=22)\n'
-           '        c = self.caption("Phase " + "1")\n')
+def test_scene_text_reads_every_string_except_docstrings():
+    src = ('"""Module doc 777."""
+RULES = [("R1", "outage, 20 meters or more: alert", True)]
+'
+           'class S:
+    """Class doc 888."""
+    def construct(self):
+        """Doc 999."""
+'
+           '        a = T("about 120,000 meters", 48, COMMS, run_time=2)
+'
+           '        b = Text(f"n = {x:.1f} of 33", font_size=22)
+')
     got = cn.scene_text(src)
-    assert "120,000" in got and "33" in got and "Phase" in got
-    assert "777" not in got and "48" not in got.replace("\n", " ").split() and "2" not in got.split()
+    assert "120,000" in got and "20 meters" in got and "33" in got
+    for bad in ("777", "888", "999"):
+        assert bad not in got
+    assert "48" not in got.split() and "2" not in got.split()
+
+
+def test_scene_text_real_s02_shows_stated_counts():
+    got = cn.scene_text(open("video/scenes/s02_context.py", encoding="utf8").read())
+    assert "80,000" in got and ("450,000" in got or "reported first phase" in got)
 
 
 def test_scene_text_rejects_syntax_error():

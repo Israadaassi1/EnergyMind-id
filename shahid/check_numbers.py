@@ -73,30 +73,20 @@ def narration_text(src):
     return "\n".join(out)
 
 
-# on-screen text constructors of the Manim scenes: Manim's own, and the project helpers of video/scenes/style.py
-SCENE_TEXT_CALLS = {"Text", "MarkupText", "Tex", "MathTex", "Paragraph", "T", "chip", "tag", "caption", "source"}
-
-
 def scene_text(src):
-    """On-screen text of a Manim scene file: the string literals (f-string literal parts and concatenations
-    included) in the first argument of a text constructor. Not docstrings, colours, positions or run_time.
-    A label held in a variable (T(l, ...)) is not seen. ValueError on a SyntaxError."""
+    """On-screen text of a Manim scene file, fail-closed: EVERY string constant of the module (f-string literal
+    parts included) except docstrings. Numbers in code are not strings, so run_time=2 and positions are excluded.
+    ValueError on a SyntaxError."""
     try:
         tree = ast.parse(src)
     except SyntaxError as e:
         raise ValueError(f"scene file does not parse: {e}") from None
-    out = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        f = node.func
-        name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
-        if name not in SCENE_TEXT_CALLS:
-            continue
-        arg = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg in ("s", "text")), None)
-        if arg is not None:
-            out += [c.value for c in ast.walk(arg) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
-    return "\n".join(out)
+    doc = set()
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body                 and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant):
+            doc.add(id(n.body[0].value))
+    return "\n".join(c.value for c in ast.walk(tree)
+                     if isinstance(c, ast.Constant) and isinstance(c.value, str) and id(c) not in doc)
 
 
 def harvest(obj, out):
