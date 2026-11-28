@@ -27,7 +27,7 @@ def _num(x, nd=2):
 def shown_p(x):
     """A probability as a person reads it: three decimals, and the ends read '>0.999' and '<0.001', never a
     rounded 1.0 or 0.0 (the record keeps the number; the console and the explanation share this rule)."""
-    if x is None or (isinstance(x, float) and not np.isfinite(x)):
+    if x is None or not np.isfinite(x) or not 0 <= x <= 1:  # a bad value shows as missing, not as certain
         return "—"
     if x >= 0.9995:
         return ">0.999"

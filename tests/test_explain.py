@@ -2,6 +2,7 @@
 import json
 import re
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -42,6 +43,15 @@ def test_a_rounded_certain_probability_is_never_shown_as_certain():
     assert rec["probability"] == 1.0  # the record keeps the rounded number
     text = explain.explain(rec)
     assert "Confidence in this cause: >0.999." in text and "cause: 1.0" not in text
+
+
+@pytest.mark.parametrize("x, shown", [
+    (1.0, ">0.999"), (0.9995, ">0.999"), (0.9994, "0.999"), (0.5, "0.500"), (0.0006, "0.001"),
+    (0.0005, "<0.001"), (0.0, "<0.001"), (None, "—"), (float("nan"), "—"), (np.float32("nan"), "—"),
+    (1.2, "—"), (-0.3, "—"),
+])
+def test_shown_p_ends_and_bad_values(x, shown):
+    assert explain.shown_p(x) == shown
 
 
 def test_escalation_and_log(tmp_path):
