@@ -88,7 +88,7 @@ Nothing dispatches a crew or contacts a customer.
 (P11-01), on all 11 tables of stage B (P11-12) and on the six variant families (P11-19). Version 1 closes 2 to 75
 per family. This holds by construction in the simulator, which emits no power-fail status. \textbf{Equivalence.} Where neither guard nor gate fires,
 v1.2 equals version 1's escalation on every compared decision, with 0 mismatches on 9040 matched episodes (P11-02). The
-regenerated tables reproduce the stored version 1 verdicts and the rows of P2C-04 exactly (P11-11). 	extbf{Disclosure.} The first attempt
+regenerated tables reproduce the stored version 1 verdicts and the rows of P2C-04 exactly (P11-11). \textbf{Disclosure.} The first attempt
 at the stage C run failed with a corrupt-cache error (BadZipFile) because two families wrote and read the same new simulated world at
 once. Nothing was committed from it. The run was repeated and read the completed cache; the code carries a comment on the race.
 
