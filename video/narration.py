@@ -9,7 +9,7 @@ SCENES = {
     ],
     "S02Context": [
         "Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot "
-        "zones by the end of March 2026, in a first phase of 450,000.",
+        "zones by the end of March 2026, in a reported first phase of 450,000.",
         "That summer, during a heatwave, its network went through rotating power cuts.",
         "So when a group of meters goes quiet, someone must choose quickly between two causes with "
         "opposite answers. An outage needs a crew. A communication failure needs no crew at all.",
@@ -26,7 +26,8 @@ SCENES = {
         "And the system decides only when the probability falls outside a narrow band at either end. "
         "Anything in between goes to a person.",
         "Policy version 1.2 adds a guard. If the evidence fits neither cause, the system does not decide, "
-        "however confident the ratio looks. A person does.",
+        "however confident the ratio looks. A person does. A gate also holds back small silences: "
+        "fewer than three meters are watched, never closed or sent to a crew automatically.",
     ],
     "S04Console": [
         "This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet.",
@@ -62,8 +63,9 @@ SCENES = {
     ],
     "S06Governance": [
         "But confidence is not truth. Another case scored 0.996 for data lost; "
-        "it was an outage, and one delayed reading had inflated R. Version 1.2 now routes such a case "
-        "to a person.",
+        "it was an outage, and one delayed reading had inflated R. Version 1.2 now treats such a case "
+        "as a provisional communication failure: it reaches a person when its eight-hour re-check "
+        "finds the readings still missing.",
         "That is why the rules are written down, as an escalation table. The system may act alone in one "
         "way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always "
         "needs a person.",
@@ -80,7 +82,7 @@ SCENES = {
         "And it all needs an energy meter at each transformer.",
     ],
     "S08Work": [
-        "Every protocol was committed before its run. Every number traces to a claims ledger, "
+        "Every Phase 2 protocol was committed before its run, checked from git. Every number traces to a claims ledger, "
         "and every check passes.",
         "SHAHID: the witness layer.",
     ],

@@ -15,9 +15,9 @@ def _load():
     return mod
 
 
-def _git(repo, *args, env=None):
+def _git(repo, *args):
     subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=repo,
-                   check=True, capture_output=True, env=env)
+                   check=True, capture_output=True)
 
 
 def test_picks_first_commit_by_file_and_shows_no_author(tmp_path):
@@ -39,11 +39,29 @@ def test_picks_first_commit_by_file_and_shows_no_author(tmp_path):
     assert "t@example" not in out[0]
 
 
-def test_empty_pick_fails_with_a_clear_message(tmp_path):
-    (tmp_path / "docs/process/protocols").mkdir(parents=True)
+def _repo_with(tmp_path, names):
+    prot = tmp_path / "docs/process/protocols"
+    prot.mkdir(parents=True)
+    for n in names:
+        (prot / n).write_text("x")
     _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-q", "-m", "c")
+
+
+def test_empty_pick_fails_with_a_clear_message(tmp_path):
+    _repo_with(tmp_path, ["99_unrelated.md"])  # commits exist, no matching protocol file
     mod = _load()
     mod.REPO = tmp_path
     with pytest.raises(SystemExit) as e:
         mod.registrations(picks=("00_",))
-    assert "no protocol registration" in str(e.value)
+    assert "no protocol registration" in str(e.value) and "00_" in str(e.value)
+
+
+def test_partial_pick_names_the_missing_prefix(tmp_path):
+    _repo_with(tmp_path, ["00_a.md", "05_b.md"])
+    mod = _load()
+    mod.REPO = tmp_path
+    with pytest.raises(SystemExit) as e:
+        mod.registrations(picks=("00_", "05_", "11_"))
+    assert "11_" in str(e.value) and "00_" not in str(e.value) and "05_" not in str(e.value)

@@ -1,5 +1,7 @@
 # Video: heavy steps for the compute queue
 
+Internal build runbook, not a judge-facing document. All times below are estimates.
+
 For the orchestrator's one-at-a-time compute queue. Nothing here was run for this note: all times are
 **estimates, not measurements** (the first run replaces them). Run from the repository root, with
 `SHAHID_WORKERS=2`, one step at a time, and not beside the restamp. Set once:
@@ -20,7 +22,7 @@ under `video/build/` is tracked. Order matters: `console` reads the beat lengths
 | 2 | `$V video/build.py --cut short scenes` | 30-60 min (Manim, Full HD, 5 scenes) | `build/short/media/videos/...` |
 | 3 | `$V video/build.py --cut short console` (after T02 merges) | 5 min (about 3 min of live replay, real time) | `build/short/console.mp4`, raw take in `build/short/console_raw/` |
 | 4 | `$V video/build.py --cut short assemble` | 10-20 min (two ffmpeg encodes and the loudness pass) | `build/shahid_demo_short.mp4`, `_subtitled.mp4`, `.srt` |
-| 5 | same four steps for the summary cut: `$V video/build.py voice cards scenes console assemble` | 20 min voice, 60-120 min scenes, 8 min console, 30 min assemble | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
+| 5 | the summary cut, in one command: `$V video/build.py voice cards scenes console assemble` | 20 min voice, 60-120 min scenes, 8 min console, 30 min assemble | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
 | 6 | `$V video/build.py --cut short subtitles` (only to re-burn after a text fix) | 5-10 min | `build/shahid_demo_short_subtitled.mp4` |
 
 Notes on the steps:

@@ -132,21 +132,23 @@ def voice():
 
 # ---- 3. work-process cards from the real commands -----------------------------------------------------------
 def registrations(picks=("00_", "05_", "11_", "14_")):
-    """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file.
-    By file, not by commit subject; the old path covers the history from before the move to the repository root."""
-    out = []
+    """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file
+    (the commit date, not the author date). By file, not by commit subject; the old path covers the history from before the move to the repository root."""
+    out, found = [], set()
     for f in sorted((REPO / "docs/process/protocols").glob("*.md")):
         if not f.name.startswith(picks):
             continue
         rel = f.relative_to(REPO).as_posix()
-        first = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--format=%as|%h", "--", rel,
+        first = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--format=%cs|%h", "--", rel,
                                 "shahid-tsyp14-main/" + rel], cwd=REPO, capture_output=True, text=True,
                                check=True).stdout.splitlines()
         if first:
             d, h = first[0].split("|")
             out.append(f"{d} · {f.stem} · {h}")
-    if not out:
-        sys.exit("[cards] no protocol registration found in git")
+            found.add(next(p for p in picks if f.name.startswith(p)))
+    missing = [p for p in picks if p not in found]
+    if missing:
+        sys.exit(f"[cards] no protocol registration found in git for: {', '.join(missing)}")
     return out
 
 
