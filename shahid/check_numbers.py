@@ -27,7 +27,7 @@ DOCS = ["README.md", "docs/METHOD.md", "docs/REPRODUCE.md", "docs/COMPLIANCE.md"
         # Phase 2 judge-facing documents (26 Nov): checked on every run, not only when a task changes them
         "docs/LIMITATIONS.md", "docs/EXTENDED_REPORT.md", "docs/ACTION_CATALOGUE.md", "docs/SHARING_PROTOCOL.md",
         "docs/policy_v1_2.md", "docs/anomaly_generation.md", "READ_ME_FIRST.md", "docs/INTEGRATION.md",
-        "video/README.md", "video/STORYBOARD.md", "video/narration.py",
+        "video/README.md", "video/STORYBOARD.md", "video/narration.py", *sorted(Path(x).as_posix() for x in glob.glob("video/scenes/*.py")),
         *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex")), *sorted(glob.glob("pitch/*.md"))]
 # LaTeX: comments, cross-reference and file commands, and layout lengths are not numbers of the paper
 TEX_SKIP = [re.compile(p) for p in [r"(?<!\\)%.*", r"\\(?:label|ref|eqref|cite|input|includegraphics|url)(?:\[[^\]]*\])?\{[^}]*\}",
@@ -70,6 +70,32 @@ def narration_text(src):
         if not isinstance(lines, (list, tuple)) or not all(isinstance(l, str) for l in lines):
             raise ValueError(f"SCENES[{key!r}] must be a list or tuple of str")
         out += lines
+    return "\n".join(out)
+
+
+# on-screen text constructors of the Manim scenes: Manim's own, and the project helpers of video/scenes/style.py
+SCENE_TEXT_CALLS = {"Text", "MarkupText", "Tex", "MathTex", "Paragraph", "T", "chip", "tag", "caption", "source"}
+
+
+def scene_text(src):
+    """On-screen text of a Manim scene file: the string literals (f-string literal parts and concatenations
+    included) in the first argument of a text constructor. Not docstrings, colours, positions or run_time.
+    A label held in a variable (T(l, ...)) is not seen. ValueError on a SyntaxError."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError as e:
+        raise ValueError(f"scene file does not parse: {e}") from None
+    out = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        f = node.func
+        name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+        if name not in SCENE_TEXT_CALLS:
+            continue
+        arg = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg in ("s", "text")), None)
+        if arg is not None:
+            out += [c.value for c in ast.walk(arg) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
     return "\n".join(out)
 
 
@@ -178,7 +204,7 @@ def check():
         if not Path(f).exists():
             continue
         raw = Path(f).read_text(encoding="utf8")
-        text = tex_text(raw) if f.endswith(".tex") else narration_text(raw) if f.endswith("narration.py") else raw
+        text = tex_text(raw) if f.endswith(".tex") else narration_text(raw) if f.endswith("narration.py") else scene_text(raw) if f.startswith("video/scenes/") else raw
         cited = set()  # values of the result files this document cites (LaTeX: also in % source comments)
         for pth in set(re.findall(r"results/[\w./*-]+\.json", raw)):
             for g in glob.glob(pth):

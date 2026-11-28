@@ -136,3 +136,19 @@ def test_unmatched_number_in_narration_fails_check(monkeypatch, tmp_path):
     monkeypatch.setattr(cn, "ledger_rows", lambda path="": [])
     total, bad = cn.check()
     assert total == 1 and bad[0][2] == "76543"
+
+
+def test_scene_text_reads_labels_only():
+    src = ('"""Docstring with 777."""\nclass S:\n    def construct(self):\n'
+           '        a = T("about 120,000 meters", 48, COMMS, run_time=2)\n'
+           '        self.play(FadeIn(a), run_time=2)\n        b = Text(f"n = {x:.1f} of 33", font_size=22)\n'
+           '        c = self.caption("Phase " + "1")\n')
+    got = cn.scene_text(src)
+    assert "120,000" in got and "33" in got and "Phase" in got
+    assert "777" not in got and "48" not in got.replace("\n", " ").split() and "2" not in got.split()
+
+
+def test_scene_text_rejects_syntax_error():
+    import pytest
+    with pytest.raises(ValueError):
+        cn.scene_text("T('x'\n")
