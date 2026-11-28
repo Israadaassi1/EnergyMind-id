@@ -1,5 +1,34 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Sat 28 Nov 2026, 18:15 (dated update; the G0 report below stays as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+
+| Task | State | Where |
+|---|---|---|
+| T01 policy v1.2, T03 judge repo, T05 tables, T06 meter health, T07 sharing/poisoning, T08 business, T09 report source, T11 pitch kit (Markdown), T13 judge path | merged | `phase2` |
+| T04 restamp | running, step 7 of 39 (scheduled task `SHAHID_restamp_T04`); about 12 h lost on 26 and 28 Nov to standby, a shutdown and WMI process kills | `p2/T04`, log in the 26 Nov scratchpad queue |
+| T02 console ">0.999" | approved (`d85d484`); waits for the restamp, then regenerated demo logs and its full check | `p2/T02` |
+| T10 video | light part approved (`7d602fe`); voice, scenes, capture, assembly queued (`video/QUEUE.md`); decisions D6, D7 open | `p2/T10` |
+| G3D documents sweep, G3C checker fix (pre-G3 dry run) | approved (`7417260`, `43c3d38`); each needs its full check | `p2/G3D`, `p2/G3C` |
+| T04L ledger commit tool, T11B Beamer deck | in progress (28 Nov) | `p2/T04L`, `p2/T11B` |
+| T12 people study (promise 2) | not started: needs human recruiting, answers by Wed 2 Dec per the plan, else cut | team lead |
+| G3 numbers freeze | dry run done 28 Nov: no blocker; real gate after the restamp and the merges | Thu 3 Dec 20:00 |
+
+After the restamp:
+1. Run `compare --base 9c990cf`.
+2. Merge T04.
+3. Rerun `business_model` on `phase2` code (business.json gained BIZ-07 after 9c990cf).
+4. Run the T04L tool on the ledger, then `check_numbers`.
+5. Run the full checks of T10, G3C and G3D, one at a time, and merge each.
+6. Finish T02.
+7. Refresh the guide.
+8. Run G3.
+
+Review records: `docs/process/reviews/`.
+
+---
+
 Written for: the team lead, who approves gate G0, and for any later session that resumes the work.
 Date: Tue 24 Nov 2026 (Africa/Tunis). Branch read: `israa/phase2-implementation` at `3e3ee97`.
 Phase 0 was read-and-run only. No project file changed, except this report.
