@@ -1,0 +1,219 @@
+% SHAHID 5-minute pitch deck. Mirrors pitch/deck.md (source of truth). Everything SIMULATED.
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\graphicspath{{../../results/figs/}{../../docs/figures/}{../../docs/media/}}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{itemize item}{\raisebox{0.1ex}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{footline}{\hfill\footnotesize\textbf{SIMULATED}, SimBench networks. No utility data.\hspace{1em}\insertframenumber\hspace{1em}\vspace{4pt}}
+\newcommand{\simtag}[1]{\textcolor{red!60!black}{\textbf{#1}}}
+% figure wrapper: file, width, label (builds even when the PNG is missing)
+\newcommand{\fig}[3]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\small figure: #3, built by the restamp}}}}
+\renewcommand{\arraystretch}{1.1}
+
+\begin{document}
+
+% ---------------- 1
+\begin{frame}{When the meters go quiet, the transformer still talks.}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\Large Crew or data fix?\par\vspace{0.8em}
+\normalsize The network map from the console, with one grey silent group of meters.\par\vspace{0.6em}
+\simtag{SIMULATED}
+\column{0.5\textwidth}
+\centering\fig{shahid_explainer_poster.png}{\linewidth}{shahid\_explainer\_poster.png}
+\end{columns}
+\note{Thirty-eight meters go silent at the same moment. Did those customers lose power, or only their data? A crew can fix the first. A technician fixes the second. Everything is simulated on public SimBench networks.}
+\end{frame}
+
+% ---------------- 2
+\begin{frame}{A wrong call costs a truck roll or leaves customers in the dark}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\large\textbf{Called an outage, only data was lost:} a crew drives out for nothing.}}
+\column{0.48\textwidth}
+\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\large\textbf{Called a data fault, power was really lost:} customers wait.}}
+\end{columns}
+\vspace{1em}
+\large One crew visit costs 34.96 to 105.1 TND in labour and diesel (ESTIMATE, design-choice crew).\par\vspace{0.5em}
+The second error is the dangerous one. We count it separately as the missed-outage rate.
+\note{Both errors matter, and we measure both.}
+\end{frame}
+
+% ---------------- 3
+\begin{frame}{The transformer is the witness}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\large R is the energy the transformer meter sees that no reporting meter explains.\par\vspace{0.4em}
+M is what the silent customers would normally use.\par\vspace{0.6em}
+\textbf{Power lost: R near zero. Only data lost: R near M.}\par\vspace{0.6em}
+\normalsize Each hypothesis has a spread fitted on fault-free days.\par\vspace{0.4em}
+\simtag{SIMULATED} replay
+\column{0.5\textwidth}
+\centering\fig{shahid_explainer_still.png}{\linewidth}{explainer still of R against M (frame of shahid\_explainer.mp4)}
+\end{columns}
+\note{If the unexplained energy is near zero, power was lost. If it is near what those customers normally use, only the data was lost.}
+\end{frame}
+
+% ---------------- 4
+\begin{frame}{It decides only when the evidence is decisive. Otherwise a person does.}
+\begin{center}
+\begin{tikzpicture}[x=0.8\textwidth,y=1cm]
+  \draw[line width=3pt,gray!60] (0,0)--(1,0);
+  \draw[line width=6pt,red!70!black] (0,0)--(0.03,0);
+  \draw[line width=6pt,red!70!black] (0.97,0)--(1,0);
+  \node[below] at (0,-0.1) {0};
+  \node[below] at (1,-0.1) {1};
+  \node[above] at (0.015,0.15) {\small 0.03};
+  \node[above] at (0.985,0.15) {\small 0.03};
+  \node[above] at (0.5,0.3) {\small a person decides in the middle; abstain band 0.03 at each end};
+\end{tikzpicture}
+\end{center}
+\large The AI here is a fitted likelihood-ratio test with a rule to abstain. No black box.\par\vspace{0.6em}
+Trained classifiers missed 0.089 to 0.250 of validation outages under the same limits; the frozen test missed 0.036.\par\vspace{0.4em}
+\normalsize \simtag{SIMULATED} Policy v1 detector, validation weeks.
+\note{The only AI here is that fitted statistical test. We trained classifiers after the method was frozen.}
+\end{frame}
+
+% ---------------- 5
+\begin{frame}{Frozen v1 on four networks: no false outage verdicts, the rest goes to a person}
+\small\simtag{SIMULATED.} Policy v1 (frozen Phase 1 method), test weeks, each run once.\par\vspace{0.4em}
+\footnotesize
+\setlength{\tabcolsep}{3pt}\begin{tabularx}{\textwidth}{@{}p{4.7cm}p{1.2cm}p{1.8cm}p{1.2cm}p{1.2cm}p{2.6cm}@{}}
+\toprule
+Network (SIMULATED) & Decided & Accuracy when deciding & False outage & Missed outage & Ledger\\
+\midrule
+held-out urban (111 meters) & 0.723 & 0.995 & 0.000 & 0.009 & CLF-03\\
+untouched rural (118 meters) & 0.494 & 1.000 & 0.000 & 0.000 & CP11-T2f\\
+never used, rural (99 meters) & 0.6705 & 1.0 & 0.0 & 0.0093 & P2C-01, RPT-01\\
+never used, semi-urban (41 meters) & 0.5265 & 1.0 & 0.0 & 0.0 & P2C-01, RPT-01\\
+\bottomrule
+\end{tabularx}
+\par\vspace{0.1em}\footnotesize
+\textbf{Safety line (SIMULATED, post hoc, descriptive):} pooled over the four networks not used for design, frozen v1 missed 2 of 391 outages (exact 95\% interval 0.0006 to 0.0184) and made 0 false outages in 577 (0 to 0.0064) [P14-15, P14-16]. This describes the simulated event mix, not a field guarantee.\par\vspace{0.2em}
+\footnotesize ``Decided is the share of events the test settles. The rest, a person reviews.''
+\note{The first row is the Phase 1 held-out grid; the last two had never been used.}
+\end{frame}
+
+% ---------------- 6
+\begin{frame}{We tested our own rule against itself, and fixed it}
+\simtag{SIMULATED.} Before and after, real outages closed with no person.\par\vspace{0.3em}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Policy v1}\par
+\normalsize The automatic rule R3 closed real outages in 0.9\% to 1.8\% of cases and in 24.1\% under load-shaped unmetered energy of 10 kW [CP10-T0].
+\column{0.5\textwidth}
+\textbf{Policy v1.2} (console profile v1\_2m)\par
+\normalsize Real outages closed automatically: 0 on all stored families and on six scenario-1 variant families [P11-01, P11-12, P11-19].
+\end{columns}
+\vspace{0em}
+\begin{center}\fig{p11_before_after.png}{0.4\textwidth}{before and after bar chart of real outages closed with no person}\end{center}
+\small \textbf{The price:} the guard sends 2 to 11 genuine communication failures per family to a person that v1 closed [P11-06]. A misrouted outage still waits for the 8-hour re-check, median 8.0 h [P11-04].\par
+\footnotesize v1 vs v1.2 (v1\_2m is defined after stage B, development-only, first checked on variants [P11-18, P11-20]).
+\note{Now watch it work. Start the demo.}
+\end{frame}
+
+% ---------------- demo
+\begin{frame}{Live console demo (3:00)}
+\centering\Huge DEMO\par\vspace{0.6em}
+\large Between slide 6 and slide 7. See pitch/demo\_script.md.\par
+Fallback: the recorded video at the marked point if the console fails.\par\vspace{0.6em}
+\simtag{SIMULATED}
+\end{frame}
+
+% ---------------- 7
+\begin{frame}{Promise 1 was not met, and that is the safe choice}
+\small\simtag{SIMULATED.} Human items per transformer-day, fault-free year, 1\% data loss.\par\vspace{0.4em}
+\footnotesize
+\setlength{\tabcolsep}{3pt}\begin{tabularx}{\textwidth}{@{}Xp{1.9cm}p{1.9cm}p{4.6cm}@{}}
+\toprule
+Policy (SIMULATED) & rural2 & semiurb4 & Real outages closed with no person\\
+\midrule
+v1 (Phase 1 table) & 9.7992 & 4.0273 & yes, see slide 6\\
+CP11 v1.1 (study code) & 0.015 & 0.0 & yes, 10 to 43 per family [P11-01]\\
+v1.2 & 4.3033 & 1.7951 & 0\\
+Phase 1 promise & at most 1.93 & at most 1.93 &\\
+\bottomrule
+\end{tabularx}
+\par\vspace{0.6em}\small
+Ledger: P11-09 (all four cells), P11-01. On the variant networks v1\_2m gives 4.8893 and 4.6831 [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.515 on rural2, never 1.93 [P11-17].\par\vspace{0.5em}
+\normalsize ``Only the policy that lets real outages close with no person gets below 1.93. We did not ship it.''
+\note{We kept safety and missed our promise. We report that plainly.}
+\end{frame}
+
+% ---------------- 8
+\begin{frame}{Collective defense: share what transfers, not what is personal}
+\begin{columns}[T]
+\column{0.34\textwidth}
+\begin{tikzpicture}[every node/.style={draw,rounded corners,align=center,font=\small,inner sep=4pt}]
+  \node[fill=gray!15] (loc) {Stays local:\\readings, meter ids,\\topology};
+  \node[below=0.8cm of loc,fill=blue!8] (par) {Travels:\\shape parameters,\\anonymous failure\\signatures\\(PROPOSED, not built)};
+  \draw[->,thick] (loc)--(par);
+\end{tikzpicture}
+\column{0.66\textwidth}
+\simtag{SIMULATED}\par\vspace{0.2em}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}Xp{3.2cm}l@{}}
+\toprule
+Test (SIMULATED) & Result & Ledger\\
+\midrule
+Share noise parameters to a new site, one day of data & coverage 0.96 shared, 0.978 local: no gain & P2D-10\\
+Frozen thresholds on never-used grids & false outage 0.0 & P2C-01\\
+Poisoned peers, 6 sites, NARROW attack & mean and trim break at 2 bad sites, median at 3 & P13-02\\
+H13 (trim survives two attackers) & not supported & P13-01\\
+\bottomrule
+\end{tabularx}
+\end{columns}
+\vspace{0.6em}
+\large ``We claim no robustness at half the peers [P13-04].''
+\note{Node diagram follows docs/SHARING_PROTOCOL.md.}
+\end{frame}
+
+% ---------------- 9
+\begin{frame}{We measured where it fails, and say so first}
+\small\simtag{SIMULATED,} policy v1 unless stated.\par\vspace{0.4em}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}Xl@{}}
+\toprule
+Limit & Measure & Ledger\\
+\midrule
+No transformer meter & every energy-balance method answers UNSUPPORTED for 0.997 of episodes & TN-H2\\
+Slower readings & missed outage 0.006, 0.036, 0.245 at 15, 30, 60 min & CAD-4\\
+Unmetered load that follows the load shape & missed outage 0.122 at 5 kW & C6-05\\
+Meter-drift monitor & H12b not supported (2\% per week drift never detected in 8 weeks) & P12-03\\
+\bottomrule
+\end{tabularx}
+\par\vspace{0.8em}\small
+No STEG data. No operator has used the console. The Tunisia facts are sourced secondary press reports (docs/phase2/03\_TUNISIA\_CONTEXT.md).
+\note{Our drift monitor failed its test. And no operator has used the console.}
+\end{frame}
+
+% ---------------- 10
+\begin{frame}{What STEG would need, what it would cost, and our ask}
+\normalsize
+\begin{itemize}
+\item a transformer meter
+\item quarter-hour readings
+\item a human on every dispatch
+\end{itemize}
+\small
+Operator review for a 149-substation district at 5 min per item: 121.7 h per day under the Phase 1 table [BUS-02]. At the legal minimum wage that is 120486.23 TND per district-year under v1 and 52911.14 TND under policy v1.2, rural2 rates [BIZ-01, BIZ-07] (ESTIMATE, simulated rates).\par\vspace{0.4em}
+\normalsize\textbf{Ask:} ``Tell us whether LV-side transformer meters exist in your substations. That one answer decides if this works.'' Nothing here has been validated by STEG.\par\vspace{0.4em}
+\small Semiurb4 rates give 22071.51 TND for v1.2 [BIZ-07]. Rates are estimates on simulated load, not STEG prices.\par\vspace{0.5em}
+\large\textbf{When the meters go quiet, the transformer still talks.}
+\end{frame}
+
+\end{document}
