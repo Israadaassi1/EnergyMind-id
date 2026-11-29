@@ -36,6 +36,12 @@ scenario opens at its own replay time (`default_cursor`).
 | `midday_pv` | doubled PV; outage at 13:00, communication failure at 15:00 | both abstained; a one-meter data loss called an outage (base-rate effect) |
 | `small_group` | outage of a two-meter line at 09:00 | decided correctly here |
 
+The console label reads "policy v1.2m on arrival-only replay: the energy content rule E2 is inactive": the stored
+replay keeps when each reading arrived, not its energy, so a re-check closes on arrival alone and an outage verdict
+on a watched group (which needs energy to close) always ends with a person. The explanation in the detail view is
+built from the verdict record and its policy v1.2 route (`shahid.explain.explain_policy`, templates only), and the
+demo logs carry that same route; a net-export group is described in words, never as a negative energy.
+
 The showcase day exercises every part of the screen. It is not a typical day, and its verdicts are not
 results.
 

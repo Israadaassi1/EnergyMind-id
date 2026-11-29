@@ -7,7 +7,8 @@ Only the observed and context tables reach the detector (cp5_compare.inputs_of).
   results/demo/<scenario>.json        stamped: per-interval trace (balance, gap, reporting counts as
                                       known at that replay time), arrival and voltage per meter,
                                       every silent group with its evidence and posterior at each
-                                      lead, expected energy per interval, verdict, explanation, rule
+                                      lead, expected energy per interval, verdict, explanation, policy v1.2
+                                      route (explain.DEMO_PROFILE)
   results/demo/<scenario>_log.jsonl   hash-chained decision log, same format as shahid.explain.demo
 Simulation outcomes for the evaluation view are written separately by shahid.demo_eval.
 SIMULATED. Not real-time: the day is computed offline and replayed.
@@ -80,7 +81,6 @@ def replay(inputs, params, day0, version="bayes"):
     table = [g for g in detect.evidence_table(inputs, p) if g["t0"] >= day0]
     verdicts = detect.decide_table(table, "bayes", p)
     prior = np.log(p["prior_comms"] / (1 - p["prior_comms"]))
-    esc = explain.load_escalation()
     groups, log = [], []
     for g, (_, row) in zip(table, verdicts.iterrows()):
         leads = []
@@ -89,9 +89,9 @@ def replay(inputs, params, day0, version="bayes"):
             llr = float(np.log(post / (1 - post)) - prior) if post is not None and 0 < post < 1 else None
             leads.append({"lead": L, "R": ev["R"], "M": ev["M"], "sd_O": ev["sd_O"], "sd_C": ev["sd_C"],
                           "posterior_comms": post, "llr": llr, "verdict": verdict})
-        rec = explain.verdict_record(row, version)
-        text = explain.explain(rec)
-        rule = explain.escalate(rec, esc)
+        rec = explain.routed_record(row, version)
+        rule = explain.policy_route(rec)  # policy v1.2 under the console profile, not the version 1 table
+        text = explain.explain_policy(rec, rule)
         log.append((rec, text, rule))
         idx = [meters.index(m) for m in g["meters"]]
         groups.append({"onset": str(g["onset"]), "t0": int(g["t0"]), "n_meters": g["n_meters"],

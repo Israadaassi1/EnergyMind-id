@@ -35,8 +35,9 @@ Read these before any number in this repository.
     probability 0.996. A delayed reading from another meter with unusually high consumption
     inflated the residual; that meter fell silent at the same moment, so the log scores it with the
     outage as one silent group. The outage hypothesis's spread (0.13 kWh) is too narrow for such
-    heavy-tailed surprises. Under the current escalation table (rule R3) the system would handle
-    this alone. On the held-out grid, missed outages were 0.9% (CI 0–2.8%). They are rare, but
+    heavy-tailed surprises. Under the current escalation table (rule R3) this call is provisional: the
+    system opens a communications ticket and re-checks the stored readings within 8 hours of the
+    silence onset, and a person gets the case if too few arrive; it is not handled alone for good. On the held-out grid, missed outages were 0.9% (CI 0–2.8%). They are rare, but
     the confidence attached to them is not trustworthy. Upgrade paths, not done: wait for delayed
     readings before deciding, or widen the single-meter uncertainty. Recommended policy change
     (DESIGN CHOICE, not applied to any reported result): require human confirmation for comms

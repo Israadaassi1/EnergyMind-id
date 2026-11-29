@@ -1,7 +1,7 @@
 # SHAHID live demo script: 3 minutes, offline replay console (SIMULATED)
 
 Everything on screen is a SIMULATED replay of stored simulated days on a SimBench network, run through the
-frozen detector and the v1_2m routing policy. It is not live data and no operator has used the console. Say
+frozen detector and the v1_2m routing policy on an arrival-only replay (the energy content rule E2 is inactive). It is not live data and no operator has used the console. Say
 this in the first sentence and leave the amber `LINK: SIMULATED REPLAY` chip visible.
 
 Two people: **Driver** (hands on the console) and **Voice** (speaks). If one person does both, speak only
@@ -33,7 +33,7 @@ while the screen settles.
 
 ## What the jury should take away
 
-- A confident wrong verdict is caught by the guard and goes to a person (policy v1_2m, SIMULATED;
+- A confident wrong verdict is caught by the guard and goes to a person (policy v1_2m on arrival-only replay, E2 inactive, SIMULATED;
   ledger P11-03, P11-18, EXP-01).
 - A provisional item is not human work and has a visible clock (P11-04).
 - Small groups wait for a watch, then a person (P11-17).

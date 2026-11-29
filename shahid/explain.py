@@ -8,9 +8,11 @@ this). The decision log is append-only JSON lines; each entry carries the SHA-25
 entry, so any edit or deletion breaks the chain (`verify_log`).
 """
 import contextlib
+import functools
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -18,6 +20,7 @@ import numpy as np
 import yaml
 
 GENESIS = "0" * 64
+DEMO_PROFILE = "v1_2m"  # policy profile of the console, the demo logs and the demo (configs/policy_v1_2.yaml)
 
 
 def _num(x, nd=2):
@@ -101,9 +104,10 @@ def explain_route(rec, route):
     rid = route.get("rule")
     lines = []
     if rid == "G1-fits-neither":
+        comms = ("a net export" if (e.get("expected_kwh") or 0) < 0 else f"about {e.get('expected_kwh')} kWh")
         lines.append(f"The transformer balance fits neither cause: {e.get('visible_kwh')} kWh is unexplained, "
                      f"while an outage predicts about zero (spread {e.get('sd_if_outage_kwh')} kWh) and a "
-                     f"communication failure about {e.get('expected_kwh')} kWh (spread "
+                     f"communication failure {comms} (spread "
                      f"{e.get('sd_if_comms_kwh')} kWh). Sent to an operator at once as a possible outage; it is "
                      f"not closed as a communication failure.")
     elif route.get("fits_neither"):
@@ -121,6 +125,85 @@ def explain_route(rec, route):
     if route.get("recheck") and route["recheck"]["kind"] == "backlog":
         lines.append(f"Provisional: re-checked against the stored readings by {route['recheck']['due_at']}.")
     return " ".join(lines)
+
+
+_STAMP = re.compile(r"\d{4}-\d\d-\d\d (\d\d:\d\d):\d\d")
+
+
+def _hm(ts):
+    """hh:mm of a 'YYYY-MM-DD hh:mm:ss' stamp (the console shows times of day)."""
+    return str(ts)[11:16] if len(str(ts)) >= 16 else str(ts)
+
+
+def explain_policy(rec, route):
+    """The explanation stored with a routed verdict (policy v1.2): templates only (I6), every number from `rec`
+    or `route`. Times as hh:mm; a net-export or negative residual is put in words, never as a negative energy
+    or share; the head follows the route, so a group sent to a person never reads as settled."""
+    e, auto = rec["evidence"], route.get("handled_by") == "AUTOMATED"
+    exp, vis, share = e.get("expected_kwh"), e.get("visible_kwh"), e.get("visible_share")
+    head = {
+        "OUTAGE": "These customers most likely lost power.",
+        "COMMS_FAILURE": ("Provisionally, these customers most likely still have power and only their data stopped."
+                          if auto else
+                          "The detector leans towards a communication failure, but this is not closed "
+                          "automatically: a person decides."),
+        "UNCERTAIN": "The system cannot tell whether these customers lost power.",
+    }[rec["cause"]]
+    net_export = exp is not None and exp < 0
+    lines = [f"{e['n_meters']} meters stopped reporting at {_hm(rec['onset'])}. {head}"]
+    if net_export:
+        lines.append(f"Over the {e['window_intervals']} intervals checked, these meters together would be net "
+                     f"exporters (solar generation), not users, so the balance is not a clean test.")
+    else:
+        lines.append(f"Over the {e['window_intervals']} intervals checked, these meters would normally use "
+                     f"{exp} kWh.")
+    if vis is not None and vis >= 0:
+        lines.append(f"The transformer still shows {vis} kWh that no reporting meter accounts for"
+                     + (f" (visible share {share})." if share is not None and 0 <= share <= 1 else "."))
+    else:
+        lines.append("The transformer shows less than the reporting meters add up to.")
+    lines.append(f"If power were lost, that figure should be close to zero (typical spread "
+                 f"{e['sd_if_outage_kwh']} kWh). If only data were lost, it should be "
+                 + ("the net export of these meters" if net_export else f"near {exp} kWh")
+                 + f" (typical spread {e['sd_if_comms_kwh']} kWh).")
+    if rec["probability"] is not None:
+        lines.append(f"Confidence in the detector's call: {shown_p(rec['probability'])}. "
+                     f"The alternative considered was {rec['runner_up']}.")
+    if rec["abstain_reason"]:
+        lines.append(f"Reason for not deciding: {rec['abstain_reason']}.")
+    if route_text := explain_route(rec, route):
+        lines.append(_STAMP.sub(lambda m: m.group(1), route_text))  # shortcut: hh:mm only; a re-check due after midnight shows no date
+    lines.append(f"Decided at {_hm(rec['decided_at'])}, {rec['latency_intervals']} intervals after the meters "
+                 f"went silent, by the probability-based detector. Routed by policy {route['policy_version']}.")
+    return " ".join(lines)
+
+
+def routed_record(row, detector_version):
+    """Verdict record plus the unrounded evidence the policy guard reads (what policy.record builds); a
+    non-finite value is left out, since the log refuses NaN and the guard then falls back to the rounded evidence."""
+    from shahid import policy
+    if all(np.isfinite(row[k]) for k in ("R", "M", "sd_O", "sd_C")):
+        return policy.record(row, detector_version)
+    return verdict_record(row, detector_version)
+
+
+def policy_route(rec, profile=DEMO_PROFILE):
+    """policy.route of one verdict record under the demo profile (shahid.policy imports this module, so the
+    import is local)."""
+    from shahid import policy
+    return policy.route(rec, _table(), _policy_cfg(profile))
+
+
+@functools.lru_cache(None)
+def _table():
+    from shahid import policy
+    return policy.load_table()
+
+
+@functools.lru_cache(None)
+def _policy_cfg(profile):
+    from shahid import policy
+    return policy.load_config(profile=profile)
 
 
 def explain_recheck(rec, result):
@@ -352,15 +435,15 @@ def demo(config="configs/smoke.yaml", out="results/decision_log_demo.jsonl"):
     p = {**params["fitted"], **params["thresholds"][method]}
     d = scenario.main(config)
     verdicts = detect.detect(detect.load_inputs(d), p, method)
-    table = load_escalation()
     version = f"{method}@{git_commit()}"  # before touching the tracked demo log
     Path(out).unlink(missing_ok=True)  # a demo log starts empty; production logs only append
     big = verdicts[verdicts.n_meters >= 3]
     for _, row in big.iterrows():
-        rec = verdict_record(row, version)
-        text = explain(rec)
-        append_log(out, rec, text, escalate(rec, table))
-        print(text, "\n ->", escalate(rec, table), "\n")
+        rec = routed_record(row, version)
+        route = policy_route(rec)
+        text = explain_policy(rec, route)
+        append_log(out, rec, text, route)
+        print(text, "\n ->", {k: route[k] for k in ("rule", "action", "handled_by")}, "\n")
     print("log valid:", verify_log(out), "entries:", len(big))
 
 

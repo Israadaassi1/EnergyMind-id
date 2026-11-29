@@ -19,8 +19,9 @@ K, L_MAX, INTERVALS = 2, 4, 96
 AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic comms closures sent to audit
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
 LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR")  # beside the three queues, never merged into them
-POLICY_PROFILE = "v1_2m"
-POLICY_LABEL = "policy v1.2m: defined after stage B, development-only; first independent check: scenario-1 variants"
+POLICY_PROFILE = "v1_2m"  # must equal shahid.explain.DEMO_PROFILE (the profile of the stored logs; tests check)
+POLICY_LABEL = ("policy v1.2m on arrival-only replay: the energy content rule E2 is inactive; defined after stage B, "
+                "development-only; first independent check: scenario-1 variants")
 QKEY = {"outage": "OUTAGE", "uncertain": "UNCERTAIN", "comms": "COMMS_FAILURE", "integrity": "UNCERTAIN",
         "provisional": "PROVISIONAL"}  # policy queue name -> console lane
 REQUIRED = ("configs/policy_v1_2.yaml","configs/demo_scenarios.yaml", "configs/escalation.yaml", "results/detector_params.json", "results/cp10.json")
@@ -94,6 +95,13 @@ def resolution_snr():
     """Measured resolution limit (SNR at P(correct) = 0.9, nominal development cell, ledger CP10-T3)."""
     b = json.loads((ROOT / "results" / "cp10.json").read_text(encoding="utf8"))["boundary"]
     return b["cp6_nominal"]["snr"]["x90_logistic"]
+
+
+def explanation(g):
+    """The verdict explanation, built from the verdict record and its route (templates only, I6); it names the
+    policy version and carries the guard and re-check sentences, so it never contradicts the route."""
+    from shahid import explain
+    return explain.explain_policy(g["policy_rec"], g["route"])
 
 
 def time_of(scn, i):
@@ -176,11 +184,11 @@ def case(scn, g, c):
     return memo[(g["index"], c)]
 
 
-def policy_notes(g, cs, c):
+def policy_notes(g, cs, c, with_route=True):
     """Template sentences (shahid.explain, invariant I6) for the item detail: the guard, the watch, the
     provisional re-check with its due time, and the re-check outcome. Numbers come from the record and route."""
     from shahid import explain
-    route, notes = g["route"], [t for t in (explain.explain_route(g["policy_rec"], g["route"]),) if t]
+    route, notes = g["route"], [t for t in (explain.explain_route(g["policy_rec"], g["route"]),) if t and with_route]
     rc = route["recheck"]
     if rc and cs["state"] == "pending":
         due_i = g["onset_i"] + round((pd.Timestamp(rc["due_at"]) - pd.Timestamp(g["onset"])) / pd.Timedelta(minutes=15))
