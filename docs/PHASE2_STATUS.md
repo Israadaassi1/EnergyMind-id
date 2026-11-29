@@ -11,7 +11,7 @@ Every result named in this file is SIMULATED on SimBench.
 | Numbers | final for G3: check_numbers LEVEL 1-3 0 unmatched (9031 document numbers, 2005 ledger values), LEVEL 4 0 new; CHK-01 regenerated | `phase2` at `e9f4f92` |
 | People study (T12) | cut 29 Nov (team lead) | `docs/LIMITATIONS.md` item 32 |
 | Fresh-clone record, G3 dry run | running / next | — |
-| G3 numbers freeze | Thu 3 Dec 20:00 | — |
+| G3 numbers freeze | **approved 29 Nov** (review `docs/process/reviews/G3.md`); numbers frozen at `a7da254` | — |
 
 ## Status at Sun 29 Nov 2026, 13:15 (dated update; the sections below stay as written)
 

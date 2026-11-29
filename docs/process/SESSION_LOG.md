@@ -503,3 +503,20 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    for the team lead (no tag from a session).
 3. Stage 2 (report) from Fri 4 Dec, or earlier if G3 passes: build the PDF, inspect every page.
 4. Fix the checker's per-file allowlist path on Windows in a small task (one line, `Path(f).as_posix()`), with a test.
+
+## Sun 29 Nov 2026 (late evening): G3 approved early
+- **G3 review** (reviewer-gate, fresh context, clean clone at `4ba7840`): PASS WITH FIXES; record
+  `docs/process/reviews/G3.md`. H1 (addendum E provenance and rule in the report) and L3 fixed in G3F (`e3b9126`);
+  ledger tags `b973033`; L4 fixed (`ddf06bd`). Also merged: T20, per-file allowlist keys on Windows (`4d725bd`).
+- **Team-lead decisions:** G3 approved on 29 Nov instead of Thu 3 Dec; **numbers frozen at `a7da254`** (the team
+  lead creates the tag `phase2-numbers` there; no tag from a session). The two planning PDFs at the root stay tracked
+  (the clean export leaves them out).
+- **Stage 1 exit** (the team lead's list): number-changing work merged, brief matrix green or limited, G3 passed,
+  Playwright walk 5x identical, fresh clone green. Open Must lines are Stage 2 and 3 artefacts (report PDF, video,
+  deck, rehearsals, membership proof, export, upload).
+
+**Next actions (Stage 2, the report):**
+1. Build `report/main.tex` (latexmk), rasterise and inspect every page; fix layout and any build error.
+2. Wire `check_tables` to the report sections and the deck (G3 review L2).
+3. Then Stage 3 from Sat 5 Dec: the video from the Playwright walk (1080p, captions), the deck (pptx with a PDF
+   fallback), the demo script and at least 25 hostile Q&A answers; rehearsal 1 on Sat 5 Dec.
