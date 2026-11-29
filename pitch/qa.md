@@ -6,7 +6,7 @@ with operators or STEG. Policy names: v1 is the frozen Phase 1 method and table;
 v1.2 and v1_2m are the Phase 2 routing policy.
 
 **Q1. Did you tune on the test set?**
-**A:** Not the frozen detector: its parameters were fixed before the test weeks, and each was run once. The v1_2m profile was defined after stage B, so it is development-only. [P2C-01, P11-18]
+**A:** The frozen detector was fixed before its test weeks by its protocol; the lost Phase 1 history means git cannot prove that order. The v1_2m profile came after stage B, so it is development-only. [P2C-01, P11-18, docs/process/LOST_HISTORY.md]
 
 **Q2. Your demo shows a confident wrong verdict. Why?**
 **A:** Hiding it would be worse. A powered meter joined a 38-meter outage and v1 said communication failure at 0.9992. The guard now sends such evidence to a person. [EXP-01, P11-03]
