@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "fdeb289",
+  "commit": "9c990cf",
   "config_hash": "ceb582f82e74",
   "config": {
    "world": {
@@ -41,9 +41,9 @@
    "events": []
   },
   "command": "python -m shahid.demo_eval calm",
-  "date": "2026-10-13T22:32:03",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T12:58:40",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "note": "SIMULATION EVALUATION: labels are not available to the detector",
  "group_truth": [

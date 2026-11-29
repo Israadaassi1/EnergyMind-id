@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "e12418f",
+  "commit": "9c990cf",
   "config_hash": "390e2282a859",
   "config": {
    "business": {
@@ -322,7 +322,7 @@
    "source_rows": "P2C-04 (results/p2/confirm.json *.gate)"
   },
   "command": "python -m shahid.business_model",
-  "date": "2026-11-25T15:29:10",
+  "date": "2026-11-29T13:02:52",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },

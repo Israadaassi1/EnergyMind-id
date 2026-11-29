@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "9cc2d7d",
+  "commit": "9c990cf",
   "config_hash": "42d75fa178a6",
   "config": {
    "protocol": "docs/process/protocols/02_p2_evidence_v2.md",
@@ -10,9 +10,9 @@
    ]
   },
   "command": "python -m shahid.p2_v2 diagnose",
-  "date": "2026-10-14T09:07:03",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T04:41:02",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "development diagnostics, not used for selection",
  "band_v2": {

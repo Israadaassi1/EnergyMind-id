@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "598109b",
+  "commit": "9c990cf",
   "config_hash": "450c9f932c1b",
   "config": {
    "protocol": "docs/process/protocols/08_shared_learning.md",
@@ -20,9 +20,9 @@
    ]
   },
   "command": "python -m shahid.p8_shared",
-  "date": "2026-10-14T09:08:29",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T06:20:42",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "proof of concept on previously examined grids (not confirmatory)",
  "urban6": {

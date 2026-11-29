@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "744a566-dirty",
+  "commit": "9c990cf",
   "config_hash": "9b7370febfc7",
   "config": {
    "cell": "unmetered_profile_1.0kw",
@@ -19,9 +19,9 @@
    "base": "configs/cp6_base.yaml"
   },
   "command": "python -m shahid.cp6_sweep unmetered_profile_1.0kw",
-  "date": "2026-10-07T10:32:13",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T18:36:21",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "methods": {
   "bayes": {

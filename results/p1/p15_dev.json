@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "5dd66a1",
+  "commit": "9c990cf",
   "config_hash": "20b9606d6cb6",
   "config": {
    "protocol": "docs/process/protocols/01_p1_size_prior.md",
@@ -23,9 +23,9 @@
    ]
   },
   "command": "python -m shahid.p1_prior --split",
-  "date": "2026-10-14T08:59:15",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T04:17:02",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "development, selection data",
  "mode": "split",

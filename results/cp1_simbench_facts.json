@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "43b6eda",
+  "commit": "9c990cf",
   "config_hash": "d4caee1b0b84",
   "config": {
    "grids": [
@@ -34,9 +34,9 @@
    }
   },
   "command": "python -m shahid.cp1_facts",
-  "date": "2026-10-05T16:12:02",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-26T08:50:39",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "grids": {
   "1-LV-rural1--0-sw": {
@@ -175,7 +175,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 15.786486544779368,
+    "ms_per_step": 107.21985552282561,
     "vm_min_pu": 1.0144982641883789,
     "vm_max_pu": 1.0296713930127572,
     "trafo_loading_max_pct": 40.70180065779658,
@@ -331,7 +331,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 15.245794185570308,
+    "ms_per_step": 111.89079036315282,
     "vm_min_pu": 1.0303050953312476,
     "vm_max_pu": 1.0834563239934598,
     "trafo_loading_max_pct": 226.71060121218724,
@@ -499,7 +499,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 14.964410059508824,
+    "ms_per_step": 126.4563523942516,
     "vm_min_pu": 1.031238740334412,
     "vm_max_pu": 1.0866977422847195,
     "trafo_loading_max_pct": 255.67576417527195,
@@ -700,7 +700,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 15.183464579638981,
+    "ms_per_step": 127.9528761903445,
     "vm_min_pu": 1.0072924268824532,
     "vm_max_pu": 1.0307100383188625,
     "trafo_loading_max_pct": 28.299509199957512,
@@ -905,7 +905,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 15.063083242802392,
+    "ms_per_step": 127.47091498403321,
     "vm_min_pu": 1.0072546495202073,
     "vm_max_pu": 1.0341728406536659,
     "trafo_loading_max_pct": 34.83233796544566,
@@ -1122,7 +1122,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 15.50964532153947,
+    "ms_per_step": 95.43727125440326,
     "vm_min_pu": 1.0138113653266208,
     "vm_max_pu": 1.0429036666162566,
     "trafo_loading_max_pct": 68.84470694298986,
@@ -1311,7 +1311,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 15.158638712905702,
+    "ms_per_step": 111.19580623649415,
     "vm_min_pu": 1.0012488241491595,
     "vm_max_pu": 1.0317366533887657,
     "trafo_loading_max_pct": 32.74189552195582,
@@ -1513,7 +1513,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 19.54634789200056,
+    "ms_per_step": 116.44879622118813,
     "vm_min_pu": 1.003645466403592,
     "vm_max_pu": 1.0502811216258996,
     "trafo_loading_max_pct": 39.19248296983861,
@@ -1717,7 +1717,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 19.054639197531202,
+    "ms_per_step": 126.5220892216478,
     "vm_min_pu": 0.9993505181431817,
     "vm_max_pu": 1.0508078051839067,
     "trafo_loading_max_pct": 44.195709708685115,
@@ -1888,7 +1888,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 16.78810783085369,
+    "ms_per_step": 105.40339811926796,
     "vm_min_pu": 1.0049155960647402,
     "vm_max_pu": 1.0241462390561222,
     "trafo_loading_max_pct": 26.090580560050615,
@@ -2063,7 +2063,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 20.15389608485358,
+    "ms_per_step": 116.23329491842361,
     "vm_min_pu": 1.004830514282548,
     "vm_max_pu": 1.0253612652649664,
     "trafo_loading_max_pct": 23.500946280511624,
@@ -2247,7 +2247,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 17.93893018648738,
+    "ms_per_step": 84.2815451323986,
     "vm_min_pu": 1.0197003588652769,
     "vm_max_pu": 1.065193262585214,
     "trafo_loading_max_pct": 62.67435283266093,
@@ -2442,7 +2442,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 16.672651859975996,
+    "ms_per_step": 94.4131708570889,
     "vm_min_pu": 1.0063205829376431,
     "vm_max_pu": 1.0287986170687442,
     "trafo_loading_max_pct": 23.13236129568195,
@@ -2649,7 +2649,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 16.35893913252013,
+    "ms_per_step": 97.63919420185543,
     "vm_min_pu": 1.011480131756772,
     "vm_max_pu": 1.0389668232090576,
     "trafo_loading_max_pct": 23.385127448662708,
@@ -2860,7 +2860,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 16.749774238892964,
+    "ms_per_step": 91.60738775417919,
     "vm_min_pu": 1.0185076837216438,
     "vm_max_pu": 1.0608941784893766,
     "trafo_loading_max_pct": 45.94149814850568,
@@ -3049,7 +3049,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 17.77863059015501,
+    "ms_per_step": 81.36569016746112,
     "vm_min_pu": 1.0080205476368826,
     "vm_max_pu": 1.0247089826816025,
     "trafo_loading_max_pct": 26.898985783644513,
@@ -3240,7 +3240,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 16.144387423992157,
+    "ms_per_step": 80.87293927868207,
     "vm_min_pu": 1.0078429061025,
     "vm_max_pu": 1.0282719357511432,
     "trafo_loading_max_pct": 27.345720476501707,
@@ -3443,7 +3443,7 @@
    "timeseries": {
     "steps": 1344,
     "converged": 1344,
-    "ms_per_step": 16.485571506477537,
+    "ms_per_step": 84.7451559134892,
     "vm_min_pu": 1.0063195484471301,
     "vm_max_pu": 1.0307364813128794,
     "trafo_loading_max_pct": 24.600879078621492,
