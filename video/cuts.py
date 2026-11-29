@@ -35,7 +35,7 @@ SHORT = {
     "SResultsShort": [
         "On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, "
         "with no false outages and under one percent of outages missed.",
-        "Policy 1.2 is safer: no real outage is closed automatically. The price is workload: 4.3 items for "
+        "Policy 1.2 is safer: no real outage is closed automatically. The price is workload: 4.6 items for "
         "a person per transformer and day, against 9.8, still short of the 1.93 we promised. "
         "Everything here is simulated, on German benchmark networks.",
     ],
@@ -66,7 +66,7 @@ EXPLAINER = {
     "SResultsShort": [
         "On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, "
         "with no false outages and under one percent of outages missed.",
-        "Policy 1.2 closes no real outage automatically; it asks a person for 4.3 items per transformer and day, "
+        "Policy 1.2 closes no real outage automatically; it asks a person for 4.6 items per transformer and day, "
         "against 9.8. Everything here is simulated, on German benchmark networks.",
     ],
     "SCloseShort": [

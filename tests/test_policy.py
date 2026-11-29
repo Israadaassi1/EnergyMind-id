@@ -463,3 +463,14 @@ def test_v1_2m_bounds_until_refill(tmp_path, monkeypatch, cfg, table):
     g.assign(t_e2m=[np.inf, 2.0]).to_parquet(tmp_path / "groups__x.parquet")
     _, load, _, _, b = Q.table_metrics("x", cfg, table)
     assert b == {"t_e2m": "exact"} and load["v1_2m"]["human_items"]["k"] == 1
+
+
+def test_refill_skips_complete_tables_and_refreshes_manifest_stamp(tmp_path, monkeypatch):
+    g = pd.DataFrame({"t_e2": [np.inf], "n_meters": [1], "t_e2m": [np.inf], "t_clear": [0.0]})
+    g.to_parquet(tmp_path / "groups__x.parquet")
+    (tmp_path / "groups_manifest.json").write_text(json.dumps({"families": {"x": {}}, "stamp": {"date": "old"}}))
+    monkeypatch.setattr(Q, "OUT", tmp_path)
+    Q.refill(False)
+    man = json.load(open(tmp_path / "groups_manifest.json"))
+    assert man["stamp"]["date"] != "old" and man["stamp"]["command"].endswith("refill")
+    pd.testing.assert_frame_equal(pd.read_parquet(tmp_path / "groups__x.parquet"), g)

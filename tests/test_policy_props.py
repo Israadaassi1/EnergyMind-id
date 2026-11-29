@@ -132,9 +132,6 @@ def test_zero_backlog_never_closes_a_comms_item_as_confirmed(cfg, table, profile
     assert out["state"] == "escalated" and out["rule"] == "E2-backlog-shows-no-power", (n, k, e, out)
 
 
-@pytest.mark.xfail(strict=True, reason="shahid/policy.py:253,260: one zero-energy late reading per meter is below "
-                   "content.min_readings=2, so t_e2 stays inf and R3 closes as E-closed (n=4 meters, 1 reading each, "
-                   "energy 0.0, arrival 6; profiles v1_2 and v1_2m)")
 @pytest.mark.parametrize("profile", ["v1_2", "v1_2m"])
 def test_one_zero_reading_per_meter_never_closes_as_confirmed(cfg, table, profile):
     _, _, rec = scored(3.0, 3.1, 0.2, 0.9, n=4)
@@ -148,9 +145,6 @@ def _stream(rec, energy):
                           "arrival_ts": ONSET + STEP * (i + 2)} for m in rec["evidence"]["meters"] for i in range(4)])
 
 
-@pytest.mark.xfail(strict=True, reason="shahid/policy.py:241,314-324: t_major comes from the onset reading alone, so "
-                   "zero-energy readings arriving one per step (interval i at i+2, 4 meters) close as E-closed at "
-                   "relative time 2, before the second late reading lets E2 fire at 3")
 def test_one_reading_at_a_time_does_not_close_before_e2_can_fire(cfg, table):
     _, _, rec = scored(3.0, 3.1, 0.2, 0.9, n=4)
     ms, r, rd = rec["evidence"]["meters"], P.route(rec, table, cfg), _stream(rec, 0.0)
@@ -186,3 +180,9 @@ def test_console_route_equals_p11_route_for_stored_demo_records(table):
             assert g["route"]["rule"] == rule, (name, g["index"], g["route"]["rule"], rule)
             n += 1
     assert n >= 20
+
+
+def test_addendum_e_one_late_reading_with_power_per_meter_still_closes(cfg, table):
+    _, _, rec = scored(3.0, 3.1, 0.2, 0.9, n=4)
+    _, out = final(rec, table, cfg, {m: 6 for m in rec["evidence"]["meters"]}, 0.3, 1)
+    assert out["rule"] == "E-closed"

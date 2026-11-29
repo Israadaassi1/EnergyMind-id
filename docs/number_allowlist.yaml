@@ -92,6 +92,8 @@ files:
     "1705.08500": "[identifier] arXiv identifier of report reference 9 (L9)"
     "10.3390": "[identifier] DOI prefix of the SimBench paper"
 ledger:
+  P11-11:
+    4099: "[derived] sum of families.<f>/table.cross_check.stored_v1_verdicts.n over the five families with stored verdicts: 697 + 1015 + 696 + 1014 + 677"
   C9-03:
     0.999: "[parameter] display ceiling '>0.999' of explain.shown_p (a stored 1.0 is shown so), not a result"
   FC-01:
