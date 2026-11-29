@@ -22,6 +22,24 @@ global:
   0.697: "[derived] development test-week coverage 1 - 0.303 (abstention, C7-03), 3 decimals"
   0.527: "[derived] semiurb4 confirmatory coverage 1 - 0.4735 (abstention, P2C-01), 3 decimals"
 files:
+  proposal/sections/01_introduction.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+  video/STORYBOARD.md:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
+  video/scenes/s02_context.py:
+    80000: "[parameter] on-screen label: about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] on-screen label: STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib); task T10 rewords it"
+  video/scenes/s06_governance.py:
+    20: "[parameter] on-screen RULES row R1: min_meters 20 (configs/escalation.yaml R1-large-outage)"
+    0.95: "[parameter] on-screen RULES rows R2 and R3: min_probability 0.95 (configs/escalation.yaml R2, R3)"
+    40: "[parameter] on-screen RULES row R3: max_meters 40 (configs/escalation.yaml R3-confident-comms-provisional)"
+  video/narration.py:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
   proposal/sections/11_business.tex:
     15.2: "[derived] 121.7 review hours per day (BUS-02) / 8-hour shift"
     6.4: "[derived] 51.5 review hours per day (BUS-02) / 8-hour shift"
@@ -59,6 +77,7 @@ files:
     1503.08244: "[identifier] arXiv identifier of report reference 1 (docs/literature/REFERENCES.md L1)"
     1912.04543: "[identifier] arXiv identifier of report reference 2 (L2)"
     1802.04117: "[identifier] arXiv identifier of report reference 3 (L3)"
+    1860827: "[identifier] OSTI identifier of report reference 6 (C. Huang et al.)"
     "10.4108": "[identifier] DOI prefix of report reference 4 (L4)"
     "10.1109": "[identifier] DOI prefix of report references 7 and 12"
     "1705.08500": "[identifier] arXiv identifier of report reference 9 (L9)"

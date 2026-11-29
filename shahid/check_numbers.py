@@ -11,6 +11,7 @@ Run: python -m shahid.check_numbers   (prints unmatched numbers; exit 1 if any)
          or a value in a result file the document cites (results/....json in its text) or that is
          listed with --results, at its printed precision.
 """
+import ast
 import glob
 import json
 import math
@@ -26,7 +27,7 @@ DOCS = ["README.md", "docs/METHOD.md", "docs/REPRODUCE.md", "docs/COMPLIANCE.md"
         # Phase 2 judge-facing documents (26 Nov): checked on every run, not only when a task changes them
         "docs/LIMITATIONS.md", "docs/EXTENDED_REPORT.md", "docs/ACTION_CATALOGUE.md", "docs/SHARING_PROTOCOL.md",
         "docs/policy_v1_2.md", "docs/anomaly_generation.md", "READ_ME_FIRST.md", "docs/INTEGRATION.md",
-        "video/README.md", "video/STORYBOARD.md",
+        "video/README.md", "video/STORYBOARD.md", "video/narration.py", *sorted(Path(x).as_posix() for x in glob.glob("video/scenes/*.py")),
         *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex")), *sorted(glob.glob("pitch/*.md"))]
 # LaTeX: comments, cross-reference and file commands, and layout lengths are not numbers of the paper
 TEX_SKIP = [re.compile(p) for p in [r"(?<!\\)%.*", r"\\(?:label|ref|eqref|cite|input|includegraphics|url)(?:\[[^\]]*\])?\{[^}]*\}",
@@ -38,14 +39,55 @@ def tex_text(text):
     for s in TEX_SKIP:
         text = s.sub(" ", text)
     return text
-NUM = re.compile(r"(?<![\w.#@-])(−|-)?(\d{1,3}(?: \d{3})+|\d+)(?:\.(\d+))?(?![\w])")
+NUM = re.compile(r"(?<![\w.#@-])(−|-)?(\d{1,3}(?: \d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w])")
 SKIP = [re.compile(p) for p in [r"`[^`]*`", r"\b\d{4}-\d{2}-\d{2}\b", r"\b\d{1,2}:\d{2}\b",
-                                r"\[[^\]]*\]\([^)]*\)", r"\b[0-9a-f]{7,40}\b", r"^\s*\d+\.\s",
+                                r"\[[^\]]*\]\([^)]*\)", r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b", r"^\s*\d+\.\s",
                                 r"<[^>]+>", r"CP\d+(-[A-Za-z0-9]+)?", r"\b[A-Z]{1,3}\d*-\d+\b",
                                 r"§\s?\d+", r"\bd\s?=\s?[\d.]+", r"\bseeds? [\d–, ]+",
                                 # section references ("Section 5.4", "Sections 6.9 and 11") are identifiers
                                 r"\bSections? \d+(?:\.\d+)*(?:,? (?:and|or|to) \d+(?:\.\d+)*)*",
                                 r"^#+ \d+(?:\.\d+)*"]]  # numbered Markdown headings
+
+
+def narration_text(src):
+    """Spoken text of video/narration.py: the SCENES strings only (not code, not the SAY dict).
+    ValueError if SCENES is missing, assigned twice, or not a dict of lists of str."""
+    found = []
+    for node in ast.parse(src).body:
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        if any(isinstance(t, ast.Name) and t.id == "SCENES" for t in targets):
+            found.append(node)
+    if len(found) != 1:
+        raise ValueError(f"SCENES must be assigned exactly once, found {len(found)}")
+    try:
+        scenes = ast.literal_eval(found[0].value)
+    except (ValueError, TypeError, SyntaxError) as e:
+        raise ValueError(f"SCENES must be a literal dict: {e}") from None
+    if not isinstance(scenes, dict):
+        raise ValueError("SCENES must be a dict of lists of str")
+    out = []
+    for key, lines in scenes.items():
+        if not isinstance(lines, (list, tuple)) or not all(isinstance(l, str) for l in lines):
+            raise ValueError(f"SCENES[{key!r}] must be a list or tuple of str")
+        out += lines
+    return "\n".join(out)
+
+
+def scene_text(src):
+    """On-screen text of a Manim scene file, fail-closed: EVERY string constant of the module (f-string literal
+    parts included) except docstrings. Numbers in code are not strings, so run_time=2 and positions are excluded.
+    ValueError on a SyntaxError."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError as e:
+        raise ValueError(f"scene file does not parse: {e}") from None
+    doc = set()
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body \
+                and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant):
+            doc.add(id(n.body[0].value))
+    return "\n".join(c.value for c in ast.walk(tree)
+                     if isinstance(c, ast.Constant) and isinstance(c.value, str) and id(c) not in doc)
 
 
 def harvest(obj, out):
@@ -68,7 +110,7 @@ def numbers_in(text):
         text = s.sub(" ", text)
     for m in NUM.finditer(text):
         sign = "-" if m.group(1) else ""
-        whole = m.group(2).replace(" ", "")
+        whole = m.group(2).replace(" ", "").replace(",", "")
         frac = m.group(3)
         yield sign + whole + ("." + frac if frac else "")
 
@@ -153,7 +195,7 @@ def check():
         if not Path(f).exists():
             continue
         raw = Path(f).read_text(encoding="utf8")
-        text = tex_text(raw) if f.endswith(".tex") else raw
+        text = tex_text(raw) if f.endswith(".tex") else narration_text(raw) if f.endswith("narration.py") else scene_text(raw) if f.startswith("video/scenes/") else raw
         cited = set()  # values of the result files this document cites (LaTeX: also in % source comments)
         for pth in set(re.findall(r"results/[\w./*-]+\.json", raw)):
             for g in glob.glob(pth):
