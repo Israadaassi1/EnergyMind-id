@@ -170,7 +170,7 @@ def truck_roll(cfg):
             "tnd_by_rate": {k: round(lab(r) + fuel, 2) for k, r in cases.items()}}
 
 
-def costs(cfg):
+def costs(cfg, w12=None):
     g = lambda k: val(cfg, k)
     n = g("pilot_district_substations")
     f = lambda keys, fn: combine(cfg, keys, fn)
@@ -212,7 +212,75 @@ def costs(cfg):
     return {"currency": "TND", "usd_rate_tnd_per_usd": g("bct_tnd_per_usd"),
             "usd_lines": "none: no cost has a USD source", "one_off": one_off, "recurring_per_year": recurring,
             "brief_cost_table": brief, "truck_roll": truck_roll(cfg),
-            "meter_reference_low_tnd": g("meter_reference_low_tnd")}
+            "meter_reference_low_tnd": g("meter_reference_low_tnd"),
+            "bonus_table": bonus_table(cfg, w12)}
+
+
+
+def _line(formula, low, high, note):
+    return {"status": "ESTIMATE", "tnd_low": round(low, 2), "tnd_high": round(high, 2),
+            "formula": formula, "note": note}
+
+
+def bonus_table(cfg, w12=None):
+    """T19: a low and a high ESTIMATE with its formula on each of the brief's six cost lines (TND).
+    Labour at the legal minimum (low) and the high rate (high); every ASSUMPTION is in configs/business.yaml.
+    The meter price is unknown: the deployment line uses the hardware floor (BIZ-06), so it is a lower bound.
+    Added beside `brief_cost_table`, which stays as it was. w12 = workload_v1_2(cfg); without it the budget
+    leaves out operator review time."""
+    n, cyc = val(cfg, "pilot_district_substations"), val(cfg, "days_per_year") / val(cfg, "recalibration_interval_days")
+    r_lo, r_hi = val(cfg, "operator_hourly_cost"), val(cfg, "operator_hourly_cost_high")
+    day_lo, day_hi = rng(cfg, "engineer_day_rate")
+    ops_lo, ops_hi = rng(cfg, "pilot_operators")
+    (rv_lo, rv_hi), (rf_lo, rf_hi) = rng(cfg, "recalibration_review_person_days"),         rng(cfg, "operator_refresher_hours_per_year")
+    (it_lo, it_hi), (rp_lo, rp_hi) = rng(cfg, "operator_initial_training_hours"), rng(cfg, "replay_person_days")
+    (pd_lo, pd_hi) = rng(cfg, "integration_person_days")
+    (h_lo, h_hi), (ins_lo, ins_hi) = rng(cfg, "hosting_monthly"), rng(cfg, "transformer_lv_meter_install")
+    floor = val(cfg, "meter_reference_low_tnd")
+    t = {}
+    t["integration"] = _line("integration_person_days x engineer_day_rate", pd_lo * day_lo, pd_hi * day_hi,
+                             "three adapters; ASSUMPTION person-days")
+    t["solution_implementation"] = _line(
+        "integration + replay_person_days x engineer_day_rate",
+        pd_lo * day_lo + rp_lo * day_lo, pd_hi * day_hi + rp_hi * day_hi, "adds the Phase A replay; one-off")
+    rc = (cyc * rv_lo * day_lo, cyc * rv_hi * day_hi)
+    rf = (ops_lo * rf_lo * r_lo, ops_hi * rf_hi * r_hi)
+    t["continuous_training"] = _line(
+        "(days_per_year / recalibration_interval_days) x recalibration_review_person_days x engineer_day_rate"
+        " + pilot_operators x operator_refresher_hours_per_year x operator_hourly_cost",
+        rc[0] + rf[0], rc[1] + rf[1],
+        f"per year; recalibration {round(rc[0], 2)} to {round(rc[1], 2)}, refresher {round(rf[0], 2)} to "
+        f"{round(rf[1], 2)} (operator time only, no course fee)")
+    meters = (n * (floor + ins_lo), n * (floor + ins_hi))
+    tr = (ops_lo * it_lo * r_lo, ops_hi * it_hi * r_hi)
+    t["deployment_cost"] = _line(
+        "substations x (meter_reference_low_tnd + transformer_lv_meter_install)"
+        " + pilot_operators x operator_initial_training_hours x operator_hourly_cost",
+        meters[0] + tr[0], meters[1] + tr[1],
+        "LOWER BOUND, once: assumes every substation lacks a meter (share 1; with share 0 the meter part is 0) "
+        f"and the meter at its hardware floor, not a price; meters {round(meters[0], 2)} to "
+        f"{round(meters[1], 2)}, training time {round(tr[0], 2)} to {round(tr[1], 2)} (no course fee)")
+    host = (12 * h_lo, 12 * h_hi)
+    review = None if w12 is None else (
+        min(w["by_review_minutes"]["5"]["district_cost_three_rates"]["low_legal_minimum"] for k, w in w12.items()
+            if k.endswith("/v1_2")),
+        max(w["by_review_minutes"]["5"]["district_cost_three_rates"]["high"] for k, w in w12.items()
+            if k.endswith("/v1_2")))
+    t["production"] = _line(
+        "12 x hosting_monthly + storage (included in hosting) + operator review time of policy v1.2",
+        host[0] + (review or (0, 0))[0], host[1] + (review or (0, 0))[1],
+        f"per year; hosting {round(host[0], 2)} to {round(host[1], 2)}; "
+        + ("operator review time, 5 min per item, semiurb4 at the legal minimum to rural2 at the high rate: "
+           f"{round(review[0], 2)} to {round(review[1], 2)}" if review else "operator review time not included"))
+    first = ["solution_implementation", "deployment_cost", "production", "continuous_training"]
+    note = ("first year; the sum of the lines above. Meters are at the hardware floor and course fees are "
+            "unknown, so the high figure is NOT an upper bound")
+    t["budget"] = _line("solution_implementation + deployment_cost + production + continuous_training",
+                        sum(t[k]["tnd_low"] for k in first), sum(t[k]["tnd_high"] for k in first), note)
+    t["budget"]["without_operator_review_time"] = {
+        "tnd_low": round(t["budget"]["tnd_low"] - (review or (0, 0))[0], 2),
+        "tnd_high": round(t["budget"]["tnd_high"] - (review or (0, 0))[1], 2)}
+    return t
 
 
 def cfg_null(cfg, key):
@@ -229,13 +297,14 @@ def compute_block(cfg):
 def main():
     cfg = yaml.safe_load(open(CFG_PATH, encoding="utf8"))
     gate = {k: json.load(open("results/p2/confirm.json"))[k]["gate"] for k in GRIDS}
+    w12 = workload_v1_2(cfg)
     out = {"stamp": stamp({"business": cfg, "source_rows": "P2C-04 (results/p2/confirm.json *.gate); "
                                                             "P11-09, P11-16 (results/p11/policy_eval.json)"},
                           "python -m shahid.business_model"),
            "label": "ESTIMATE on SIMULATED rates, except timing (MEASURED); unknown unit costs are formulas",
-           "workload": workload(cfg, gate), "workload_v1_2": workload_v1_2(cfg),
+           "workload": workload(cfg, gate), "workload_v1_2": w12,
            "false_outage_verdicts": avoided(gate),
-           "compute": compute_block(cfg), "storage": storage(cfg), "costs": costs(cfg)}
+           "compute": compute_block(cfg), "storage": storage(cfg), "costs": costs(cfg, w12)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     write_json(OUT, out)
     print(json.dumps({k: out[k] for k in ["compute", "storage"]}, indent=1))
