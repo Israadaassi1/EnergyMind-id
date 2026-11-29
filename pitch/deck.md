@@ -19,19 +19,20 @@ it. The word "AI" appears once, on slide 4. The 3-minute live demo runs between 
 
 | # | Time | Slide |
 |---|---|---|
-| 1 | 0:15 | Hook |
-| 2 | 0:20 | Why a wrong call hurts |
-| 3 | 0:30 | The transformer is the witness |
-| 4 | 0:25 | Where the AI is |
-| 5 | 0:35 | Results of frozen v1 on four networks |
-| 6 | 0:40 | We tested our own rule and fixed it |
+| 1 | 0:21 | Hook |
+| 2 | 0:26 | Why a wrong call hurts |
+| 3 | 0:26 | The transformer is the witness |
+| 4 | 0:22 | Where the AI is |
+| 5 | 0:33 | Results of frozen v1 on four networks |
+| 6 | 0:34 | We tested our own rule and fixed it |
 | demo | 3:00 | Live console demo |
-| 7 | 0:35 | Promise 1 not met |
-| 8 | 0:35 | Collective defense and poisoning |
-| 9 | 0:35 | Limits and Tunisia |
-| 10 | 0:30 | Cost and what we ask |
+| 7 | 0:24 | Promise 1 not met |
+| 8 | 0:27 | Collective defense and poisoning |
+| 9 | 0:24 | Limits and Tunisia |
+| 10 | 0:35 | Cost and what we ask |
 
-Total spoken time 5:00 (slides only), plus the demo.
+Total spoken time 4:32 (slides only, from the speaker script at about 130 words a minute), leaving 28 seconds of
+buffer inside the 5 minutes; plus the demo.
 
 Structure of the talk: Project (the hook, the cost of a wrong call, the transformer as witness, where the AI is), Results
 (the tests, the demo, the missed promise, collective defense, the limits), Impact (what STEG would need, the cost and
