@@ -420,3 +420,21 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   8. T02, with demo logs regenerated;
   9. G3.
 - **Team lead request (28 Nov, saved in memory):** after each merge whose full checks pass, notify them with a push plan; push only on their OK.
+
+## Sun 29 Nov 2026 (night): restamp at step 15, merge dry run
+- **Restamp:** steps 7 to 14 done (cp6_sweep 30 406 s, cp7_heldout 3 708 s, the rest under 6 min each); step 15
+  (`records`) running since 20:48, on its last families (rural3). The team lead asked for a notification per step.
+- **Merge dry run** (`git merge-tree` in memory, then `check_numbers` on a temporary detached worktree, since
+  removed): T04L, G3C, T10, G3D, T11B and T02 merge into `phase2` without conflicts, in the planned order.
+  - `check_numbers` passes after T04L and after G3C.
+  - After T10 it has one unmatched number: `video/narration.py` "about 53,000 dinars" (BIZ-07, 52911.14 rounded to
+    the thousand). Fix right after the T10 merge, orchestrator follow-up: per-file allowlist entries for
+    `video/narration.py` and `video/STORYBOARD.md`, `53000: "[derived] BIZ-07 rural2 52911.14 TND rounded to the thousand"`.
+  - The STORYBOARD copy passes today only by coincidence: a cited result file holds 530, and the checker accepts
+    every value times 100 as a percentage. A G3 note, not a blocker.
+- **T04 merge preview:** since `9c990cf`, `phase2` changed one restamp module (`business_model`) and one restamp
+  output (`business/business.json`); `p14/*`, `outbox.py` and `check_numbers.py` are outside the restamp.
+- **Push facts for the plan:** origin is private; `phase2` is not on origin and is 243 commits ahead of
+  `origin/israa/phase2-implementation` (`3e3ee97`); the unpushed history adds `docs/phase2/` with two organiser
+  e-mail addresses (private repo, so D8 concerns only the public export); CI (`tests.yml`) runs on every push,
+  Ubuntu and Windows.
