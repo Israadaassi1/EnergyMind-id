@@ -44,9 +44,9 @@ One line each; none is needed to follow the path above.
 | [studies/reporting_interval/](studies/reporting_interval/README.md) | the effect of 15, 30 and 60 min readings, post-hoc |
 | [tunisia/TUNISIA_EVIDENCE_REVIEW.md](tunisia/TUNISIA_EVIDENCE_REVIEW.md) | sources behind the Tunisia facts |
 | [PHASE2_PLAN.md](PHASE2_PLAN.md) | the Phase 2 plan: tasks, waves, cuts |
-| [PHASE2_STATUS.md](PHASE2_STATUS.md) | the Phase 0 status report that opened Phase 2 |
+| [PHASE2_STATUS.md](PHASE2_STATUS.md) | the current Phase 2 status (dated top section) and the Phase 0 report that opened Phase 2 |
 | [phase2/](phase2/00_EXECUTIVE_SUMMARY.md) | Phase 2 audit and strategy drafts, deck outline, price and protocol drafts |
-| [process/protocols/](process/protocols/) | study protocols, each committed before its run |
+| [process/protocols/](process/protocols/) | study protocols; every Phase 2 protocol was committed before its run, checked from git (00-08 and 10 cannot be proven, see LOST_HISTORY.md) |
 | [process/findings/](process/findings/) | one finding per checkpoint or protocol |
 | [process/checkpoints/](process/checkpoints/) | checkpoint reports |
 | [process/decisions/](process/decisions/) | design decisions |

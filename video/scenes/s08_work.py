@@ -23,7 +23,7 @@ class S08Work(Timed):
         data = json.loads((BUILD / "cards.json").read_text(encoding="utf8"))
         self.lower_third()
         cards = VGroup(*[card(c["cmd"], c["lines"]) for c in data["checks"]],
-                       card("git log  (protocols, committed before their runs)", [(l, False) for l in data["commits"]]))
+                       card("git log  (Phase 2 protocols, committed before their runs)", [(l, False) for l in data["commits"]]))
         cards.arrange_in_grid(2, 2, buff=0.35).scale_to_fit_width(config.frame_width - 2 * MARGIN)
         if cards.height > config.frame_height - 2.2:
             cards.scale_to_fit_height(config.frame_height - 2.2)

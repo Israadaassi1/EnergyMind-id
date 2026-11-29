@@ -67,8 +67,8 @@ data-quality ticket for a confident communication verdict, re-checked later. The
 closed real outages without a person in 0.9 to 1.8% of cases, and in 24.1% under heavy load-shaped
 unmetered energy (CP10-T0), so it was made provisional. Policy v1.2 never closes a real outage without a
 person on the stored families, by construction in this simulator (P11-01) and sends the ones version 1 called communication failures to a person
-after a median of 8.0 h on 7 of 8 development families (P11-04). It is evaluated in study code; whether it
-runs in the console and the decision path is stated in [docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md).
+after a median of 8.0 h on 7 of 8 development families (P11-04). It is executed by `shahid/policy.py` and the replay console
+(see [docs/policy_v1_2.md](docs/policy_v1_2.md) and [docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md)); no operator has used it.
 
 ## Limits
 

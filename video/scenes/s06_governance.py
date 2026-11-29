@@ -9,7 +9,7 @@ P_TWIST = 0.996  # as logged
 
 RULES = [("R1", "outage, 20 meters or more: alert at once", False),
          ("R2", "outage, p ≥ 0.95: alert with the evidence", False),
-         ("R3", "data lost, p ≥ 0.95, ≤ 40 meters: ticket", True),
+         ("R3", "data lost, p ≥ 0.95, ≤ 40 meters: provisional ticket, re-checked", True),
          ("R4", "other data-loss verdicts: ticket, reviewed", False),
          ("R5", "uncertain: review with the evidence", False)]
 

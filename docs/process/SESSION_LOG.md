@@ -331,3 +331,119 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   EXTENDED_REPORT and the checker's docstring. ui/README is updated on p2/T02. T10 updates scene 7, the
   storyboard and the video README for BIZ-07. The Phase 2 guide (`docs/process/guide/`) is refreshed in
   one pass after the restamp merges, because the restamp changes its provenance and status chapters.
+
+## Sat 28 Nov 2026 (morning): restamp resumed, parallel light work
+- **The restamp died on 26 Nov.** Steps 1 to 6 of 39 finished (step 6, `cp5_compare`, took 29909 s).
+  - Cause, from the Windows System log:
+    - Modern Standby paused the machine from 14:16 to 21:08 during step 6;
+    - a shutdown from the Start menu at 22:59 killed the job at step 7 (`cp6_sweep`).
+  - The code did not fail. `results/cp6/` was empty, so no half-written output could be skipped.
+- **10:48: resumed with `restamp run --from 7`, detached (WMI).**
+  - Compare base `9c990cf`.
+  - Script: `restamp_job3.sh` in the 26 Nov session's scratchpad queue.
+  - A keep-awake process (`SetThreadExecutionState`, ES_SYSTEM_REQUIRED) holds the machine awake while
+    a flag file exists; the job removes the flag when it ends.
+  - **Rule:** during a long run the laptop stays plugged in, lid open, never shut down.
+- Team lead "go" (28 Nov):
+  - keep `phase2` and the `p2/<id>` worktrees; `main` is 234 commits behind;
+  - keep the existing agents, plus a read-only Haiku `reviewer` (`.claude/agents/reviewer.md`) for each
+    open task's diff, alongside `verifier-haiku`;
+  - refresh `docs/PHASE2_STATUS.md` rather than add a second status file;
+  - install no tools.
+- Merged `phase2` into p2/T02 (`3cba882`) and p2/T10; no conflicts.
+- **Parallel, light work only** (no simulation, no full pytest, no render, next to the restamp):
+  - T10 part 2b on p2/T10 (worker-console): the cards fix, the narration check, the queue of heavy steps;
+  - the Haiku review of T02's display rule;
+  - a pre-G3 dry run (reviewer-gate) in a detached scratch worktree, so G3 findings are fixed before the
+    real gate.
+- Open:
+  - D6 (voice) and D7 (video limits);
+  - if the restamp cannot finish by Tue 1 Dec, the team lead chooses the cut: restamp only group R
+    (steps 7 to 23) and keep the 14 Oct stamps for group E.
+
+## Sat 28 Nov 2026 (day): the restamp's launch method, three agents' fixes
+- **The restamp died twice more:**
+  - at 10:48, 22 s after launch, with 0xC000013A (a console Ctrl+C);
+  - at about 11:07, silently.
+  - The second time, every process started through WMI died together, the separate keep-awake included.
+  - Probable cause, not confirmed: processes started by `Win32_Process.Create` stay in the WMI provider
+    host's job and its limits.
+  - **Rule:** long jobs now run as a one-shot scheduled task (`SHAHID_restamp_T04`):
+    - started from `restamp_task.ps1` in the 26 Nov scratchpad queue;
+    - kept awake with ES_SYSTEM_REQUIRED and ES_DISPLAY_REQUIRED;
+    - no time limit, keeps running on battery, normal priority.
+  - The watcher checks the process every minute, not only new log lines. My first watcher missed the
+    10:48 failure.
+  - The cp6 cells written before the second death were complete and are kept (deterministic). The
+    safety check refused a wildcard delete of `results/cp6/*`.
+- **Modern Standby 11:32 to 17:35:** about six hours lost again. The keep-awake does not stop standby
+  from closing the lid or the power button; that is a machine setting, and a question for the team lead.
+- **Pace when awake:** cp6 cells take 1 to 4 minutes each (30 cells).
+- **Reviews** (records in `docs/process/reviews/`):
+  - T02: approved (`d85d484`).
+  - T10 light part: approved after 3 rounds (`7d602fe`).
+  - G3D documents sweep: approved (`7417260`). It fixed promises-table row ends that would have broken the
+    report build, and replaced a "no parameter was tuned" sentence that contradicted protocol 11
+    addendum D.
+  - G3C checker: approved (`43c3d38`). It also fixed a pre-existing hole: every plain integer of 7+ digits
+    was skipped in every checked document.
+- **Merges wait:**
+  - a full `run_all` each for T10, G3C and G3D;
+  - T02 after the restamp. Commit headroom (9.4 GB) and free disk (about 8 GB) are below the floors for a
+    verification alongside the restamp.
+
+## Sat 28 Nov 2026 (evening): five branches approved, verification queue armed
+- **Approved by the Haiku reviewer and the orchestrator's spot-checks** (records in `docs/process/reviews/`):
+
+  | Task | Head commit | What it covers |
+  |---|---|---|
+  | T10 | `6195619` | plus the R3 on-screen row fix |
+  | G3C | `a4d845c` | the checker now also reads every on-screen string in `video/scenes/*.py` |
+  | G3D | `7417260` | the documents sweep |
+  | T04L | `2885eb1` | the ledger commit-column tool: header-located cells, writes Commit cells only, restores the bytes on any failure, FLAG classes |
+  | T11B | `9582515` | the Beamer deck, 11 pages; the orchestrator looked at every page |
+
+- **The restamp's speed while awake:** about one cp6 cell per minute (20 of 30 at 18:40).
+- **Scheduled task `SHAHID_verify_queue`** (`verify_queue.sh` in the 26 Nov scratchpad queue):
+  - waits for "RESTAMP JOB DONE";
+  - then runs the full `run_all.sh` for T10, G3C, G3D, T04L and T11B, one at a time, with `SHAHID_WORKERS=2`;
+  - stops if free disk falls below 3 GB;
+  - writes JSON logs (`full_<id>.json`) only. Merges stay with the orchestrator.
+- **Merge order after the restamp:**
+  1. T04;
+  2. `business_model` rerun;
+  3. T04L, then `ledger_commits --write --allow-flags`;
+  4. G3C;
+  5. T10, then rerun check_numbers;
+  6. G3D;
+  7. T11B, with deck.tex added to DOCS;
+  8. T02, with demo logs regenerated;
+  9. G3.
+- **Team lead request (28 Nov, saved in memory):** after each merge whose full checks pass, notify them with a push plan; push only on their OK.
+
+## Sun 29 Nov 2026 (night): restamp at step 15, merge dry run
+- **Restamp:** steps 7 to 14 done (cp6_sweep 30 406 s, cp7_heldout 3 708 s, the rest under 6 min each); step 15
+  (`records`) running since 20:48, on its last families (rural3). The team lead asked for a notification per step.
+- **Merge dry run** (`git merge-tree` in memory, then `check_numbers` on a temporary detached worktree, since
+  removed): T04L, G3C, T10, G3D, T11B and T02 merge into `phase2` without conflicts, in the planned order.
+  - `check_numbers` passes after T04L and after G3C.
+  - After T10 it has one unmatched number: `video/narration.py` "about 53,000 dinars" (BIZ-07, 52911.14 rounded to
+    the thousand). Fix right after the T10 merge, orchestrator follow-up: per-file allowlist entries for
+    `video/narration.py` and `video/STORYBOARD.md`, `53000: "[derived] BIZ-07 rural2 52911.14 TND rounded to the thousand"`.
+  - The STORYBOARD copy passes today only by coincidence: a cited result file holds 530, and the checker accepts
+    every value times 100 as a percentage. A G3 note, not a blocker.
+- **T04 merge preview:** since `9c990cf`, `phase2` changed one restamp module (`business_model`) and one restamp
+  output (`business/business.json`); `p14/*`, `outbox.py` and `check_numbers.py` are outside the restamp.
+- **Push facts for the plan:** origin is private; `phase2` is not on origin and is 243 commits ahead of
+  `origin/israa/phase2-implementation` (`3e3ee97`); the unpushed history adds `docs/phase2/` with two organiser
+  e-mail addresses (private repo, so D8 concerns only the public export); CI (`tests.yml`) runs on every push,
+  Ubuntu and Windows.
+- **02:49, restamp stopped at step 27 (`p1_prior`):** `FileNotFoundError results/p2/cache/cp5__101.pkl`. The restamp
+  plan runs `p1_prior` (27) and `p1_prior --split` (28) before `p2cache` (29), and a worktree has no cache (it is
+  gitignored). Steps 15 to 26 passed (records 18 074 s, cp11_sims 2 674 s).
+  - Resume, with no code edit so that the stamps stay clean at `9c990cf` (`restamp_job4.sh`, the same scheduled task):
+    it waits for the verification queue, runs `python -m shahid.p2cache` (which skips existing files, so step 29
+    costs nothing), then `restamp run --from 27` and `compare`.
+  - After the run, on `p2/T04`: move `p2cache` before `p1_prior` in `shahid/restamp.py`, and add a test that every
+    step reading the cache comes after it.
+- **The verification queue started at 02:49** (it waits only for the job-end line); T10 first.

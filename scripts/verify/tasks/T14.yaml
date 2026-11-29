@@ -1,0 +1,30 @@
+id: T14
+title: "DEMO-TRUTH: demo files, console text and chained logs carry the policy v1.2 route (stacked on p2/T02)"
+kind: none
+results: []
+# As T02.yaml: no results or determinism block. V4 refuses results without a protocol
+# (v4_protocol_order.py:27-29), and V5 cannot pass because demo_day.py writes bayes@<commit> into every record
+# while verify_repro.IGNORE keeps detector_version. The regeneration is the orchestrator's queued job; this dod
+# is the acceptance after it (at the worker's STOP the file-level checks fail by design, see the brief).
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_demo_route.py tests/test_explain.py tests/test_ui_scenarios.py tests/test_ui_panels.py tests/test_ui_oplog.py tests/test_no_leak.py tests/test_policy.py
+  - "! grep -l 'cause: 1.0' results/demo/*.json results/decision_log_demo.jsonl"
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/policy_v1_2.yaml
+  - test -s docs/process/ledger_pending/T14.md
+allowed_paths:
+  - shahid/demo_day.py
+  - shahid/demo.py
+  - shahid/explain.py
+  - ui/*
+  - tests/test_demo_route.py
+  - tests/test_explain.py
+  - tests/test_ui_*
+  - tests/test_no_leak.py
+  - tests/conftest.py
+  - results/demo/*
+  - results/decision_log_demo.jsonl
+  - results/decision_log_demo.jsonl.anchor
+  - results/demo_summary.json
+  - pitch/demo_script.md
+  - docs/LIMITATIONS.md
+  - docs/process/ledger_pending/T14.md

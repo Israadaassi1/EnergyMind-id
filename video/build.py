@@ -131,22 +131,24 @@ def voice():
 
 
 # ---- 3. work-process cards from the real commands -----------------------------------------------------------
-def registrations(picks=("00_", "05_", "14_")):
-    """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file.
-    By file, not by commit subject; the old path covers the history from before the move to the repository root."""
-    out = []
+def registrations(picks=("00_", "05_", "11_", "14_")):
+    """`date · protocol file · commit` for the first commit that added each picked docs/process/protocols file
+    (the commit date, not the author date). By file, not by commit subject; the old path covers the history from before the move to the repository root."""
+    out, found = [], set()
     for f in sorted((REPO / "docs/process/protocols").glob("*.md")):
         if not f.name.startswith(picks):
             continue
         rel = f.relative_to(REPO).as_posix()
-        first = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--format=%as|%h", "--", rel,
+        first = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--format=%cs|%h", "--", rel,
                                 "shahid-tsyp14-main/" + rel], cwd=REPO, capture_output=True, text=True,
                                check=True).stdout.splitlines()
         if first:
             d, h = first[0].split("|")
             out.append(f"{d} · {f.stem} · {h}")
-    if not out:
-        sys.exit("[cards] no protocol registration found in git")
+            found.add(next(p for p in picks if f.name.startswith(p)))
+    missing = [p for p in picks if p not in found]
+    if missing:
+        sys.exit(f"[cards] no protocol registration found in git for: {', '.join(missing)}")
     return out
 
 
@@ -276,33 +278,36 @@ def console():
                 glide(bb["x"] + min(bb["width"] / 2, 160), bb["y"] + bb["height"] / 2, 22)
                 pg.wait_for_timeout(wait)
 
-            def row(k):  # select row k of the queue grid (a canvas: rows are 35 px apart)
-                y = 270 + 35 * k
+            def row(k, off=0):  # select row k of the queue grid (a canvas: rows are 35 px apart; the Provisional
+                y = 315 + off + 35 * k  # tab has a two-line caption above its grid: off=72)
                 glide(467, y); pg.wait_for_timeout(200); pg.mouse.click(467, y); pg.wait_for_timeout(1500)
 
             flag = {}
 
             def replay():
-                """The replay runs on to 14:15 (13:00, 13:30, 14:15): every queue holds an item, and the midday
-                group is decided at 14:00."""
-                for _ in range(3):
-                    click(pg.get_by_role("button", name="Next event"), 1000)
-                pg.evaluate("document.activeElement && document.activeElement.blur()")  # no lingering tooltip
+                """The replay opens at 10:30, where two items wait in the Provisional lane (the 09:45 concentrator
+                failure and a watched single meter); the later events are stepped to in outage()."""
+                pg.evaluate("document.activeElement && document.activeElement.blur()")
                 glide(960, 560)
 
             def comms():
-                """The concentrator failure and its evidence card (queue view: nothing scrolls under the chips)."""
+                """The concentrator failure in the Provisional lane (not human work), its evidence card and re-check
+                due time. At 10:30 the lane holds two rows by onset: 08:30 (one meter, watch) and 09:45 (20 meters)."""
                 click(pg.get_by_role("button", name="inbox"))
-                click(pg.get_by_role("tab", name=re.compile("Comms unconfirmed")))
-                row(0)
+                click(pg.get_by_role("tab", name=re.compile("Provisional")))
+                row(1, 72)
                 hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 2400)
                 hover(pg.get_by_text(re.compile("Probability of a communication failure", re.I)), 2200)
                 hover(pg.get_by_text(re.compile("stopped reporting at")), 3200)
-                hover(pg.get_by_text(re.compile("Re-check due at")), 2200)  # UNTESTED text match (part 2b)
-                hover(pg.get_by_text(re.compile("automatic")).first, 500)
+                hover(pg.get_by_text(re.compile("Re-check due at")), 2200)
 
             def outage():
-                """The outage waits for a person, who approves it."""
+                """The replay runs on to 14:15 (13:00, 13:30, 14:15): every queue holds an item and the midday group
+                is decided at 14:00. The outage waits for a person, who approves it."""
+                for _ in range(3):
+                    click(pg.get_by_role("button", name="Next event"), 1000)
+                pg.evaluate("document.activeElement && document.activeElement.blur()")
+                glide(960, 560)
                 click(pg.get_by_role("tab", name=re.compile("Outages awaiting approval")))
                 row(0)
                 hover(pg.get_by_role("button", name="Approve"), 700)
@@ -312,7 +317,9 @@ def console():
                 """Too close to call: the midday group goes to a supervisor with its evidence."""
                 click(pg.get_by_role("tab", name=re.compile("Uncertain")))
                 now = re.search(r"2016-06-09 (\d\d:\d\d)", pg.inner_text("body")).group(1)
-                row(uncertain_row(now, "12:30"))
+                # the 12:30 group has the latest onset: the last row, whatever the earlier rows are
+                n = int(re.search(r"Uncertain . (\d+)", pg.inner_text("body")).group(1))
+                row(n - 1)
                 hover(pg.get_by_text(re.compile("Probability of a communication failure", re.I)), 1200)
                 click(pg.get_by_role("button", name="Escalate to supervisor"))
 
@@ -335,26 +342,24 @@ def console():
                 click(pg.get_by_role("button", name="Verify edited copy"), 1200)
 
             def guard():
-                """A feeder outage the frozen detector calls COMMS at 0.999: the guard routes it to a person.
-                UNTESTED against the merged console (part 2b): the page is reopened on the feeder_outage scenario and
-                the replay runs on until the item appears in the Comms unconfirmed tab."""
+                """A feeder outage the frozen detector calls COMMS at 0.999: the guard (rule G1) sends it to a person.
+                The page is reopened on the feeder_outage scenario; at its opening cursor (10:30) the group sits in the
+                Outages queue, and its detail shows the guard's sentence."""
                 pg.goto(f"http://localhost:{PORT}/?scenario=feeder_outage")
                 pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
                 pg.get_by_text("Present", exact=True).click()
                 pg.wait_for_timeout(1500)
-                for _ in range(20):
-                    click(pg.get_by_role("button", name="Next event"), 800)
-                    if re.search(r"Comms unconfirmed . [1-9]", pg.inner_text("body")):
-                        break
                 click(pg.get_by_role("button", name="inbox"))
-                click(pg.get_by_role("tab", name=re.compile("Comms unconfirmed")))
+                click(pg.get_by_role("tab", name=re.compile("Outages awaiting approval")))
                 row(0)
                 hover(pg.get_by_text(re.compile("fits neither cause", re.I)), 3000)
 
             steps = {"guard": guard, "replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
                      "tamper": tamper, "audit_and_tamper": lambda: (audit(), tamper())}
             for k, name in enumerate(CUT["console"]):  # one step per console beat
+                t_step = time.monotonic()
                 steps[name]()
+                print(f"[console] step {name}: {time.monotonic() - t_step:.1f} s of action", flush=True)  # the beat must be at least this long
                 until(k)
             video = pg.video.path()
             ctx.close()

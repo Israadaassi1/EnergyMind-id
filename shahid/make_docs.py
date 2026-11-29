@@ -445,10 +445,11 @@ def results_doc():
              f"development {est(b['per_transformer_year'], b['per_transformer_year_ci95'])}.\n")
     L.append(load_table(e11) + "\n")
     L.append("## 6. Policy components, separated (CP12; post-hoc variants, not pre-registered)\n")
-    L.append("**Implementation status.** The meter-count gate and the comms re-check below are evaluated "
-             "in study code (`shahid/cp12.py`, `shahid/p2eval.py`). Neither is executed by "
-             "`explain.escalate`; `configs/escalation.yaml` states the R3 re-check only as action text, "
-             "and the gate is not in it.\n")
+    L.append("**Implementation status (SIMULATED results).** The rows below were produced by study code "
+             "(`shahid/cp12.py`, `shahid/p2eval.py`). Policy v1.2 (`shahid/policy.py`, protocol 11) now executes "
+             "the same gate and the re-check, and the replay console calls it; its own results are in "
+             "`results/p11/` (ledger P11-01 to P11-21). `configs/escalation.yaml` keeps the version 1 rules "
+             "unchanged.\n")
     ch = sel["chosen"]
     L.append(f"Registered outcome of the CP11 selection: {sel['addendum_B']['outcome']}. The meter-count "
              f"gate (groups of fewer than {ch['theta']} meters held in WATCH for {ch['T_h']} h) was selected "

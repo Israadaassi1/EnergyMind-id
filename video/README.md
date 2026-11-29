@@ -20,7 +20,8 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
 1. fonts: downloads Inter and JetBrains Mono (SIL OFL 1.1) into `build/fonts/`.
 2. voice: reads the narration and writes one WAV per scene, the beat lengths and the subtitle timings.
 3. cards (summary only): runs `pytest`, `shahid.check_numbers` and `shahid.check_tables` and reads the
-   protocol commits for the closing scene. A failing check stops the build.
+   registration commit of protocols 00, 05, 11 and 14 (the first commit that added each file; no author shown)
+   for the closing scene. It stops with a message if none is found. A failing check stops the build.
 4. scenes: renders [scenes/](scenes/), each beat as long as its narration. An animation that outruns its
    narration stops the build.
 5. console (short and summary): records the `showcase` replay at Full HD, page only, with SIMULATED
@@ -61,4 +62,6 @@ The build needs no TeX: every symbol is Unicode text.
 | [tts.py](tts.py) | the text-to-speech wrapper and pronunciation fixes |
 | [scenes/](scenes/) | one scene per storyboard scene; `short.py` holds the condensed scenes, `style.py` the palette, timing and shared drawings |
 | [build.py](build.py) | the build |
+| [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
+| [QUEUE.md](QUEUE.md) | the heavy steps in order for the compute queue, with estimates; what D6 and D7 change |
 | [CREDITS.md](CREDITS.md) | tools, fonts, voice and data with their licences |
