@@ -192,6 +192,7 @@ def check():
     per_file = {f: {str(k) for k in v} for f, v in (allow.get("files") or {}).items()}
     total, bad = 0, []
     for f in DOCS:
+        f = f.replace(chr(92), "/")  # glob yields backslashes on Windows; allowlist keys use forward slashes
         if not Path(f).exists():
             continue
         raw = Path(f).read_text(encoding="utf8")

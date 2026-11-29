@@ -169,3 +169,15 @@ def test_scene_text_rejects_syntax_error():
     import pytest
     with pytest.raises(ValueError):
         cn.scene_text("T('x'\n")
+
+
+def test_per_file_allowlist_matches_a_backslash_path(monkeypatch, tmp_path):
+    """glob can yield backslash paths on Windows; the per-file key 'docs/x.md' must still apply."""
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "x.md").write_text("we saw 76543 cases\n", encoding="utf8")
+    (tmp_path / "docs" / "number_allowlist.yaml").write_text('files:\n  docs/x.md:\n    76543: "[identifier] test"\n', encoding="utf8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cn, "DOCS", ["docs" + chr(92) + "x.md"])
+    monkeypatch.setattr(cn, "ledger_rows", lambda path="": [])
+    total, bad = cn.check()
+    assert total == 1 and not bad
