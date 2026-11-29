@@ -1,4 +1,4 @@
-"""Tooling: every number in every table of the LaTeX proposal must appear verbatim, exactly as
+"""Tooling: every number in every table of the LaTeX proposal, report section and deck must appear verbatim, exactly as
 printed, in docs/RESULTS.md (generated from result files), the claims ledger, a study README, or a
 tagged allowlist entry.
 
@@ -16,6 +16,8 @@ import yaml
 from shahid.check_numbers import ledger_rows, numbers_in
 
 SOURCES = ["docs/RESULTS.md", *sorted(glob.glob("docs/studies/*/README.md"))]
+# proposal (Phase 1, frozen), report sections and deck (G3 review L2)
+SCANNED = ["proposal/sections/*.tex", "report/sections/*.tex", "pitch/slides/deck.tex"]
 TABLE = re.compile(r"\\caption\{(.*?)\}.*?\\begin\{tabularx?\}(.*?)\\end\{tabularx?\}", re.S)
 
 
@@ -30,7 +32,7 @@ def main():
                               .get("global") or {})}
     n_tables = n_cells = 0
     bad = []
-    for f in sorted(glob.glob("proposal/sections/*.tex")):
+    for f in sorted(g for pat in SCANNED for g in glob.glob(pat)):
         for cap, body in TABLE.findall(Path(f).read_text(encoding="utf8")):
             n_tables += 1
             body = re.sub(r"\\(cite|ref)\{[^}]*\}", " ", body)  # citation and section numbers

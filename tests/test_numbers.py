@@ -58,6 +58,18 @@ def test_proposal_tables_match_results_verbatim():
     assert e.value.code == 0
 
 
+def test_check_tables_catches_wrong_report_cell(tmp_path, monkeypatch, capsys):
+    """A table cell in a report-style file that appears nowhere in the reference documents is flagged."""
+    import pytest
+    from shahid import check_tables
+    f = tmp_path / "sec.tex"
+    f.write_text("\\caption{t}\n\\begin{tabular}{l}\nx 987654.321 \\\\\n\\end{tabular}\n", encoding="utf8")
+    monkeypatch.setattr(check_tables, "SCANNED", [str(f).replace("\\", "/")])
+    with pytest.raises(SystemExit) as e:
+        check_tables.main()
+    assert e.value.code == 1 and "987654.321" in capsys.readouterr().out
+
+
 def _run_main_with_missing(monkeypatch, capsys, missing):
     """check_numbers.main() with the commit lookup replaced: `missing` hashes are cited and not in git."""
     import pytest
