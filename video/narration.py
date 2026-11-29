@@ -77,7 +77,7 @@ SCENES = {
         "For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: "
         "a year of one transformer is scored in about thirteen seconds.",
         "The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least "
-        "120,000 dinars a year. Policy 1.2 needs fewer than half the items: about 53,000 dinars, "
+        "120,000 dinars a year. Policy 1.2 needs fewer than half the items: about 56,000 dinars, "
         "less than half, but still a cost.",
         "And it all needs an energy meter at each transformer.",
     ],

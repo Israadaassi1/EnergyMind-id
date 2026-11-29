@@ -18,3 +18,16 @@ allowed_paths:
   - docs/process/business_sources.md
   - results/business/*
   - docs/process/ledger_pending/T19.md
+  # Orchestrator exception (29 Nov): the rerun after T18 moves BIZ-07 and BUS-05 and adds BIZ-08..; the writer sweeps
+  # every document quoting them; the orchestrator applies the ledger rows.
+  - docs/CLAIMS_LEDGER.md
+  - docs/number_allowlist.yaml
+  - README.md
+  - READ_ME_FIRST.md
+  - pitch/*
+  - pitch/slides/*
+  - report/sections/*
+  - video/STORYBOARD.md
+  - video/narration.py
+  - video/cuts.py
+  - video/scenes/*

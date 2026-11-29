@@ -2,9 +2,9 @@
 
 **Status.** Every figure here is a FACT with a public source (`configs/business.yaml`, sources quoted with
 access dates in `docs/process/business_sources.md`), a ledger value from SIMULATED evaluations, an ESTIMATE or
-ASSUMPTION derived from them (ledger BUS-01 to BUS-05 and BIZ-01 to BIZ-07), or a formula where a price has no
+ASSUMPTION derived from them (ledger BUS-01 to BUS-05 and BIZ-01 to BIZ-12), or a formula where a price has no
 public source. No price was invented, and none is a STEG procurement price. Two prices were not found: the
-transformer meter unit and operator training. They stay formulas: ask STEG. All money is in Tunisian dinars
+transformer meter unit and the operator course fee. They stay unknown: ask STEG (the deployment line and the budget use the hardware floor and operator time, as lower bounds). All money is in Tunisian dinars
 (TND). Regenerate with `python -m shahid.business_model`.
 
 **The main result.** In this simulation, compute and storage cost very little. The cost is operator
@@ -16,8 +16,8 @@ high rate (BIZ-01). The first figure (BUS-06) is a floor: it prices each hour at
 grid operator needs. The middle rate is 8.1 TND per hour and the high rate 11.48 TND per hour, both derived
 from a job-board survey of candidate salary expectations plus employer charges (an ESTIMATE, not a salary grid).
 Policy v1.2, now wired into the console (protocol 11), sends 4.5505 items per transformer-day to a person on
-rural2 instead of 9.7992 (P11-09), with no real outage closed automatically (P11-12). That costs 52911.14 TND
-per district-year at the legal minimum wage, 157972.82 TND at the middle rate and 223892.35 TND at the high
+rural2 instead of 9.7992 (P11-09), with no real outage closed automatically (P11-12). That costs 55951.44 TND
+per district-year at the legal minimum wage, 167049.99 TND at the middle rate and 236757.27 TND at the high
 rate (BIZ-07). It does not reach the Phase 1 target of 1.93 items per transformer-day. STEG's real data-loss
 level decides the rest of the budget.
 
@@ -52,7 +52,7 @@ level decides the rest of the budget.
 - **Monitoring.** Daily: share of transformers with a current fit, human items per transformer-day,
   fault-free false outages per meter-day (the drift KPI, §4).
 - **Audit-log retention.** Decision and operator logs are append-only and hash-chained; one entry is
-  about 1875 bytes (BUS-05; decision-log format 2). The retention period is a legal decision for STEG.
+  about 2688 bytes (BUS-05; decision-log format 2). The retention period is a legal decision for STEG.
 - **Role separation.** The detector annotates data and opens tickets only. Crew dispatch and customer
   contact always need a person (`configs/escalation.yaml`). Whoever maintains thresholds is not the
   person approving verdicts.
@@ -86,14 +86,23 @@ level decides the rest of the budget.
 **The six cost labels of the brief, one table (TND, ESTIMATE; no number here is a STEG price).** A range is a low
 and a high case, never one invented number. "Ask STEG" marks a price that no public source gives.
 
-| Label | What it covers | Amount |
+| Label | What it covers | Amount, low to high, with its formula |
 |---|---|---|
-| Budget | deployment + solution implementation + production, first year | not a single number: two prices are unknown (ask STEG) |
-| Solution implementation | integration work plus the historical replay (Phase A) | integration range below; the replay stays a formula: engineer person-days × day rate (ask STEG) |
-| Production | hosting + storage + operator review time | hosting 155.04 to 966.0 TND per year (BIZ-04); storage included in hosting; operator review time in the three-rate table below |
-| Continuous training | recalibration review and operator refresher training | formulas: (365 / 90) × review person-days × day rate; operators × refresher cost (ask STEG) |
-| Integration | head-end, ticketing and GIS adapters | 1596.0 to 8145.0 TND (BIZ-05): an ASSUMPTION of person-days × a day rate of 53.2 to 90.5 TND |
-| Deployment cost | transformer LV meters with installation, and operator training | formula: 149 × share without an LV meter × (meter unit cost + installation), ask STEG; operators × training cost per person, ask STEG |
+| Budget | first year: solution implementation + deployment + production + continuous training | 113214.56 to 353822.55 TND (BIZ-12); without operator review time 91075.87 to 117065.28. The high figure is **not an upper bound**: meters are at their hardware floor and course fees are unknown |
+| Solution implementation | integration work plus the historical replay (Phase A), once | 1862.0 to 9502.5 TND (BIZ-08): integration + replay person-days × engineer day rate |
+| Production | hosting + storage + operator review time of policy v1.2, per year | 22293.73 to 237723.27 TND (BIZ-11): 12 × hosting monthly (155.04 to 966.0, BIZ-04) + storage (included) + review time 22138.69 to 236757.27 (BIZ-07: semiurb4 at the legal minimum to rural2 at the high rate, 5 min per item) |
+| Continuous training | recalibration review and operator refresher, per year | 124.16 to 2203.5 TND (BIZ-09): (365 / 90) × review person-days × engineer day rate + operators × refresher hours × operator hourly cost (operator time only, no course fee) |
+| Integration | head-end, ticketing and GIS adapters, once | 1596.0 to 8145.0 TND (BIZ-05): an ASSUMPTION of person-days × a day rate of 53.2 to 90.5 TND |
+| Deployment cost | transformer LV meters with installation, and operator training time, once | **lower bound** 88934.67 to 104393.28 TND (BIZ-10): 149 × (meter hardware floor 490.04 + installation labour 106.4 to 181.0) + operators × initial training hours × operator hourly cost (operator time only, no course fee). It assumes every substation lacks a meter (share 1); with share 0 the meter part is 0 |
+
+**How the ranges are built.** Labour costs use the legal minimum wage (2.713 TND per hour) for the low case and
+the high rate (11.48) for the high case; the engineer day rate is 53.2 to 90.5 TND (BIZ-01, BIZ-05). New
+ASSUMPTIONS, each in `configs/business.yaml` with its reason and no source: 0.5 to 2 person-days per
+recalibration cycle; 2 to 8 refresher hours per operator-year; 8 to 24 initial training hours per operator;
+5 to 15 replay person-days; 3 to 16 operators (BUS-02). Only the meter hardware floor (BIZ-06) is a priced
+quantity; the real meter price, the course fees and the share of substations without a meter are unknown (ask
+STEG), so the deployment line and the budget are **lower bounds** on those parts. Every figure is an ESTIMATE
+on SIMULATED rates; none is a STEG price.
 
 The meter unit price has no public source. The only reference found is a retail CT-connected meter at
 490.04 TND (BIZ-06): a floor for the hardware, not a cost line. The share of substations without a meter is
@@ -103,11 +112,11 @@ unknown, so no one-off meter total is given.
 
 | Line | Amount | Size, from the simulation |
 |---|---|---|
-| **Operator review time (main cost)** | 120486.23 TND per district-year under v1 at 5 min per item at the legal minimum wage, 359726.68 at the middle rate, 509834.86 at the high rate (BUS-06, BIZ-01); under policy v1.2 52911.14, 157972.82 and 223892.35 (BIZ-07); hours × operator hourly cost | 44410.7 hours at 5 min per item under v1 (BUS-02) |
+| **Operator review time (main cost)** | 120486.23 TND per district-year under v1 at 5 min per item at the legal minimum wage, 359726.68 at the middle rate, 509834.86 at the high rate (BUS-06, BIZ-01); under policy v1.2 55951.44, 167049.99 and 236757.27 (BIZ-07); hours × operator hourly cost | 44410.7 hours at 5 min per item under v1 (BUS-02) |
 | Hosting | 155.04 to 966.0 TND per year, excluding VAT (BIZ-04) | one process; 13.32 s of compute per transformer-year (BUS-04) |
 | Storage | included in the hosting plan | 107.46 MB of readings per 1000 meter-years (BUS-05) |
-| Recalibration review | (365 / 90) × review person-days × day rate (ask STEG) | — |
-| Refresher training | operators × refresher cost (ask STEG) | — |
+| Recalibration review | part of the 124.16 to 2203.5 TND per year of BIZ-09: (365 / 90) × review person-days × day rate | — |
+| Refresher training | part of the 124.16 to 2203.5 TND per year of BIZ-09: operators × refresher hours × operator hourly cost, operator time only (BIZ-09) | — |
 
 **Operator review cost per district-year at three labour rates** (5 min per item, 1% random data loss, 149
 substations; BIZ-01, BIZ-02, BIZ-07). The legal minimum is a floor; the middle and high rates are ESTIMATES.
@@ -116,11 +125,11 @@ Policy v1.2 is the wired policy; the two gates are study code (P2C-04).
 | Policy | Legal minimum | Middle rate | High rate |
 |---|---|---|---|
 | Version 1, rural2 rates | 120486.23 | 359726.68 | 509834.86 |
-| **Policy v1.2 (wired), rural2 rates** | 52911.14 | 157972.82 | 223892.35 |
+| **Policy v1.2 (wired), rural2 rates** | 55951.44 | 167049.99 | 236757.27 |
 | Gate that escalates (study code), rural2 rates | 51046.66 | 152406.16 | 216002.81 |
 | Gate that closes (study code), rural2 rates | 134.38 | 401.2 | 568.62 |
 | Version 1, semiurb4 rates | 49518.11 | 147842.5 | 209534.81 |
-| **Policy v1.2 (wired), semiurb4 rates** | 22071.51 | 65897.23 | 93395.09 |
+| **Policy v1.2 (wired), semiurb4 rates** | 22138.69 | 66097.84 | 93679.4 |
 | Gate that escalates (study code), semiurb4 rates | 21970.72 | 65596.33 | 92968.63 |
 
 **Operator review time by policy** (hours per day, district of 149 substations, 1% random data loss;

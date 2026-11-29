@@ -162,6 +162,38 @@ design:
     tag: DESIGN CHOICE
     source: null
     note: "upper bound on the compute benchmark"
+  recalibration_review_person_days:
+    value: null
+    range: [0.5, 2]
+    unit: person-days per recalibration cycle
+    currency: null
+    tag: ASSUMPTION
+    source: null
+    note: "NOT SOURCED. The refit of the whole district is scripted (about 13 s per transformer-year, BUS-04, so well under an hour for 149); the person reads the drift KPI and the exceptions: half a day to two days. To be replaced by STEG's own estimate."
+  operator_refresher_hours_per_year:
+    value: null
+    range: [2, 8]
+    unit: hours per operator-year
+    currency: null
+    tag: ASSUMPTION
+    source: null
+    note: "NOT SOURCED. A short refresher after each policy or threshold change plus one annual session. Priced as operator time only; a provider's course fee is unknown (ask STEG)."
+  operator_initial_training_hours:
+    value: null
+    range: [8, 24]
+    unit: hours per operator, once
+    currency: null
+    tag: ASSUMPTION
+    source: null
+    note: "NOT SOURCED. One to three working days to learn the console, the evidence cards and the authority limits. Priced as operator time only; a provider's course fee is unknown (ask STEG)."
+  replay_person_days:
+    value: null
+    range: [5, 15]
+    unit: person-days, once
+    currency: null
+    tag: ASSUMPTION
+    source: null
+    note: "NOT SOURCED. Phase A: run the frozen detector on 90 days of history and compare verdicts with the district's outage and ticket records. To be replaced by STEG's own estimate."
 
 unit_costs:
   # Pricing rules. A null value with a range is a derived or sourced low-high case; a null value without a

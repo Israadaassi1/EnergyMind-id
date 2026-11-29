@@ -30,7 +30,7 @@ files:
     80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
-    53000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the legal minimum, 52911.14 TND rounded to the thousand (the phrase about 53,000 dinars)"
+    56000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the legal minimum, 55951.44 TND rounded to the thousand (the phrase about 56,000 dinars)"
   video/scenes/s02_context.py:
     80000: "[parameter] on-screen label: about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     450000: "[parameter] on-screen label: STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib); task T10 rewords it"
@@ -42,7 +42,7 @@ files:
     80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
-    53000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the legal minimum, 52911.14 TND rounded to the thousand (the phrase about 53,000 dinars)"
+    56000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the legal minimum, 55951.44 TND rounded to the thousand (the phrase about 56,000 dinars)"
   proposal/sections/11_business.tex:
     15.2: "[derived] 121.7 review hours per day (BUS-02) / 8-hour shift"
     6.4: "[derived] 51.5 review hours per day (BUS-02) / 8-hour shift"

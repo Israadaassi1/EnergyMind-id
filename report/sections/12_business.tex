@@ -9,8 +9,7 @@ outside the measured envelope (CAD-4).
 \textbf{Main finding so far.} In simulation, compute and storage cost very little. The cost is operator time:
 one transformer-year is scored in 13.32 seconds on one laptop process (BUS-04).
 
-\textbf{The six cost labels.} Table~\ref{tab:cost} follows the brief. A range is a low and a high case. ``Ask STEG'' marks
-a price that no public source gives, and it stays a formula (\texttt{docs/BUSINESS\_CASE.md}). The district is the size
+\textbf{The six cost labels.} Table~\ref{tab:cost} follows the brief. A range is a low and a high case. The meter price and the course fees have no public source: the meter is priced at its hardware floor and training at operator time, so the deployment line is a lower bound (\texttt{docs/BUSINESS\_CASE.md}). The district is the size
 of the STEG agency of Douz, 149 substations.
 
 \begin{table*}[t]
@@ -20,12 +19,12 @@ of the STEG agency of Douz, 149 substations.
 \toprule
 \textbf{Label} & \textbf{What it covers} & \textbf{Amount} \\
 \midrule
-Budget & Deployment, implementation and production, first year & Not one number: two prices are unknown (ask STEG) \\
-Solution implementation & Integration work and the historical replay & Integration range below; replay is engineer person-days $\times$ day rate (ask STEG) \\
-Production & Hosting, storage, operator review time & Hosting 155.04 to 966.0 per year (BIZ-04); review time in the next table \\
-Continuous training & Recalibration review, operator refresher & Formulas, ask STEG \\
-Integration & Head-end, ticketing and GIS adapters & 1596.0 to 8145.0 (BIZ-05), an assumed 30 to 90 person-days at 53.2 to 90.5 per day \\
-Deployment cost & LV meters with installation, operator training & Formulas, ask STEG. Reference only: a retail CT-connected meter, 490.04 per substation (BIZ-06) \\
+Budget & Solution implementation, deployment, production and continuous training, first year & 113214.56 to 353822.55 (BIZ-12); without operator review time 91075.87 to 117065.28. Not an upper bound: meters at their floor, course fees unknown \\
+Solution implementation & Integration work and the historical replay, once & 1862.0 to 9502.5 (BIZ-08): integration plus replay person-days $\times$ day rate \\
+Production & Hosting, storage, operator review time of policy v1.2, per year & 22293.73 to 237723.27 (BIZ-11): 12 $\times$ hosting per month (155.04 to 966.0, BIZ-04) plus review time, 22138.69 to 236757.27 (BIZ-07) \\
+Continuous training & Recalibration review, operator refresher, per year & 124.16 to 2203.5 (BIZ-09): $(365/90)\times$ review person-days $\times$ day rate plus operators $\times$ refresher hours $\times$ hourly cost \\
+Integration & Head-end, ticketing and GIS adapters, once & 1596.0 to 8145.0 (BIZ-05), an assumed 30 to 90 person-days at 53.2 to 90.5 per day \\
+Deployment cost & LV meters with installation, operator training time, once & Lower bound 88934.67 to 104393.28 (BIZ-10): 149 $\times$ (hardware floor 490.04 plus installation labour 106.4 to 181.0) plus training time; assumes every substation lacks a meter \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -38,11 +37,11 @@ Deployment cost & LV meters with installation, operator training & Formulas, ask
 \textbf{Policy, rural2 rates} & \textbf{2.713 per h} & \textbf{8.1 per h} & \textbf{11.48 per h} \\
 \midrule
 Version 1 & 120486.23 & 359726.68 & 509834.86 \\
-\textbf{Policy v1.2, as built} & 52911.14 & 157972.82 & 223892.35 \\
+\textbf{Policy v1.2, as built} & 55951.44 & 167049.99 & 236757.27 \\
 Gate that escalates (study code) & 51046.66 & 152406.16 & 216002.81 \\
 Gate that closes (study code) & 134.38 & 401.2 & 568.62 \\
 \midrule
-\textbf{Policy v1.2, semiurb4 rates} & 22071.51 & 65897.23 & 93395.09 \\
+\textbf{Policy v1.2, semiurb4 rates} & 22138.69 & 66097.84 & 93679.4 \\
 Version 1, semiurb4 rates & 49518.11 & 147842.5 & 209534.81 \\
 \bottomrule
 \end{tabularx}
@@ -50,5 +49,5 @@ Version 1, semiurb4 rates & 49518.11 & 147842.5 & 209534.81 \\
 \end{table}
 
 \textbf{Context.} One crew visit costs 34.96, 78.06 or 105.1 at the three rates, for two technicians for four hours plus fuel
-(BIZ-03). A decision-log entry is 1875 bytes (BUS-05). The conclusion stands: the cost is operator time, and it depends on
+(BIZ-03). A decision-log entry is 2688 bytes (BUS-05). The conclusion stands: the cost is operator time, and it depends on
 the escalation policy and on STEG's real data-loss level, both to be settled with STEG.
