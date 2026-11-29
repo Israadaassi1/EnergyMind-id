@@ -4,7 +4,6 @@
 # must never be listed here (tests/test_numbers.py enforces the tags).
 # Checked by tests/test_numbers.py (shahid/check_numbers.py).
 global:
-  7680614: "[identifier] an all-digit git commit hash quoted in docs/process/checkpoints/CP4.md (per-file keys for glob-found documents do not match on Windows; see the board)"
   1301: "[identifier] event-stream seed (seed + 1000)"
   1303: "[identifier] event-stream seed (seed + 1000)"
   2010: "[date] year in a cited report title (Ofgem 2010-11)"
@@ -71,6 +70,7 @@ files:
   docs/process/checkpoints/CP3.md:
     -0.26: "[derived] (transformer-meter gain 0.9974 - 1) x 100, from C3-04"
   docs/process/checkpoints/CP4.md:
+    7680614: "[identifier] an all-digit git commit hash quoted in this document"
     0.25: "[parameter] diversity grid value d = 0.25"
   docs/process/checkpoints/CP9.md:
     25: "[environment] approximate size in MB of dataset/ (du), not a result"
