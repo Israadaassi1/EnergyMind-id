@@ -276,3 +276,31 @@ check (partly new).
 Erratum to addendum D item 3 (same day, before any run): the groups of 3 or more meters with an
 any-meter E2 time number 306, not 386 (2-meter groups had been counted); the fault-free tables have none,
 so v1_2m's operator load there is exact.
+
+## Addendum E, 2026-11-29: a zero or trickled backlog never confirms a communication failure (before any code or result change)
+Registered before any change to `shahid/policy.py` and before any rerun. Detector v1 (`shahid/detect.py`,
+`results/detector_params.json`) does not change. Everything is SIMULATED.
+1. **Motivation.** The property tests of T16 (`tests/test_policy_props.py`, synthetic records, two strict
+   xfails) found two ways a case closes as `E-closed` (a communication failure confirmed) when the only
+   evidence is "no power". (a) One late zero reading per meter: a meter with fewer than `content.min_readings`
+   (2) late readings is skipped, so E2 cannot fire and the case closes at `t_major`. (b) A backlog delivered
+   one reading at a time: `t_major` comes from the onset reading alone and the case closes before the second
+   late reading, which would let E2 fire, has arrived. Both were found on synthetic records, not on a table.
+2. **Rule.** A COMMS case (R3 re-check, or a watched 1-2-meter silence under a profile with the content rule)
+   may not close while any meter whose delivered late readings so far are all near zero (|energy| <=
+   `content.max_abs_kwh`) has at least one but fewer than `content.min_readings` of them. Such a meter is
+   "pending" from the arrival of its first late reading until its `min_readings`-th late reading arrives (E2
+   can then judge it) or a late reading with power arrives. The case closes at `max(t_major, t_clear)`, where
+   `t_clear` is the first time at or after `t_major` at which no meter is pending (infinite if never); E2 and
+   the tie rule are unchanged, and the same close time serves the majority rule of v1_2m. If `t_clear` is after
+   the re-check horizon the case escalates to a person. A reading with unknown energy (NaN, the console's
+   arrival-only replay) is not near zero, so the console behaves as before. Profiles without the content rule
+   (cp11_v1_1) and the outage watch are unchanged.
+3. **Data roles.** Every stored table was already used: development tables, the spent rural2 and semiurb4
+   grids, held-out urban6, and the stage C scenario-1 variants. Every rerun number is therefore
+   **development-only**; nothing is confirmatory and no threshold is selected from it.
+4. **Reported.** Per family and profile, the value before and after of every P11 ledger quantity the change
+   moves, unchanged ones included. The stored tables lack the new per-group time `t_clear`; it is added from the
+   same seeds and configs (as `refill` did for `t_e2m`), checking that the stored times are reproduced.
+5. **Decision rule.** The fix is adopted whatever the numbers, because it only sends more cases to a person
+   (I5, safe direction). The price is reported as the change in human items per transformer-day.
