@@ -264,7 +264,34 @@ def backlog_times(arrival, energy, cfg, power_fail=None):
     t_resume = float(np.median(first)) if n else INF
     return {"n": int(n), "delivered": int(np.isfinite(a0).sum()), "t_major": t_major,
             "t_all_power": t_all_power, "t_e2": t_e2, "t_e2m": _e2_majority(arrival, energy, late, c, power_fail),
-            "t_resume": t_resume}
+            "t_resume": t_resume, "t_clear": _t_clear(arrival, energy, late, c, t_major)}
+
+
+def _t_clear(arrival, energy, late, c, t_major):
+    """Addendum E: first time >= t_major at which no meter is pending (inf if never). A meter is pending from
+    its first late reading, if near zero, until its min_readings-th late reading arrives or a late reading with
+    power arrives. NaN energy is not near zero (console arrival-only replay: never pending, as before)."""
+    spans = []
+    for j in range(arrival.shape[1]):
+        ok = np.isfinite(arrival[:, j]) & late[:, j]
+        if not ok.any():
+            continue
+        order = np.argsort(arrival[:, j][ok], kind="stable")
+        ts = arrival[:, j][ok][order]
+        zero = np.abs(energy[:, j][ok][order]) <= c["max_abs_kwh"]
+        if not zero[0]:
+            continue
+        end = ts[c["min_readings"] - 1] if len(ts) >= c["min_readings"] else INF
+        if not zero.all():
+            end = min(end, ts[np.argmin(zero)])
+        spans.append((ts[0], float(end)))
+    t = t_major
+    while t < INF:
+        ends = [e for a, e in spans if a <= t < e]
+        if not ends:
+            return float(t)
+        t = max(ends)
+    return INF
 
 
 def _e2_majority(arrival, energy, late, c, power_fail=None):
@@ -311,7 +338,8 @@ def resolve(rc, t):
         if t["t_all_power"] <= due:
             return "watch_outage_closed", due, False
         return "watch_outage_escalated", due, True
-    close = t["t_major"] if t["t_major"] <= due else INF
+    close = max(t["t_major"], t.get("t_clear", 0.0)) if rc.get("content") else t["t_major"]  # addendum E
+    close = close if close <= due else INF
     if kind == "watch" and mode == "close":  # CP11 study gate (no content rule)
         if close < INF:
             return "watch_resolved_comms", close, False
