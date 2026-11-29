@@ -161,7 +161,7 @@ into G3. A one-day slip in T01 consumes the slack of the whole path.
 | Membership proof (PES, IES, PES+IES) for the report | team | Mon 7 Dec |
 | Voice-over: keep the text-to-speech voice or record a human voice | team lead | Thu 3 Dec |
 | Repository access for the judges and the push of the final tag (I8) | team lead | Thu 10 Dec |
-| Rehearse the 5 + 3 minutes at least five times | team | 9 to 13 Dec |
+| Rehearse the 5 + 3 minutes at least five times, the first on Sat 5 Dec | team | 5 to 12 Dec |
 | Upload the submission | team lead | Fri 11 Dec (deadline Sat 12 Dec) |
 
 ## 7. Decisions needed at G1
@@ -188,3 +188,5 @@ into G3. A one-day slip in T01 consumes the slack of the whole path.
 | 25 Nov | Protocol 00 gained a dated disclosure about rural1-type networks | required by its section 5 before any rural1 run |
 | 25 Nov | **Speed-up (team lead's request):** one review loop per feature; whole feature per dispatch; the ponytail build rule; heavy jobs chained in a one-at-a-time queue; at most three agents. Internal target: numbers frozen by Sat 28 Nov (gate G3 stays Thu 3 Dec as the deadline), which moves the report, video and pitch work forward by about five days; T10's environment and T09's number fill start before the freeze on results already merged | deadline pressure; the waiting, not the checks, was the cost |
 | 26 Nov | **Added from the team lead's strategy PDFs (19 Nov audit, 21 Nov roadmap), "cheap evidence and polish" only:** pooled safety bounds over the four grids not used for design (T05, protocol 14 addendum B); READ_ME_FIRST judge path, docs index, EXTENDED_REPORT consistency, integration contract with JSON Schemas and a file outbox (new task T13); offline demo fallback kit and pitch hygiene (T11); probabilities shown as '>0.999' instead of '1.0' (T02, after the restamp). Not adopted: status-quo baseline, red-team realism family, French cards, three-node collective demo | a read-only check found no task covering them |
+| 29 Nov | T14 (demo truth), T15 (disclosures), T16 (policy property tests) added before G3; T18 (re-check fix, protocol 11 addendum E) and T19 (an estimate on every business line) added after T16's findings and the brief check | the console and demo showed and logged version 1 text and routes; T16 found two re-check defects; two bonus-table lines had no estimate |
+| 29 Nov | People study (T12) cut; rehearsals move to 5-12 Dec | team-lead decisions: no outside participants before the numbers freeze; congress 14-16 Dec leaves no window after the upload |

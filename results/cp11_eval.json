@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "49079cf",
+  "commit": "9c990cf",
   "config_hash": "c2fc1c0bdcdb",
   "config": {
    "chosen": {
@@ -16,9 +16,9 @@
    }
   },
   "command": "python -m shahid.cp11 evaluate",
-  "date": "2026-10-08T10:43:38",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T02:47:44",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "post-hoc variant, not pre-registered; selected under addendum C (deviation); addendum B rule found no feasible setting",
  "chosen": {

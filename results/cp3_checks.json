@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "b3e555c",
+  "commit": "9c990cf",
   "config_hash": "709d44bc8bc3",
   "config": {
    "n_random_zones": 24,
@@ -23,9 +23,9 @@
    }
   },
   "command": "python -m shahid.cp3_checks",
-  "date": "2026-10-05T16:32:33",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-26T10:02:32",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "world_converged": 35136,
  "world_steps": 35136,

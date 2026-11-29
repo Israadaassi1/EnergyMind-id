@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "71d626b",
+  "commit": "9c990cf",
   "config_hash": "09b888ace4d3",
   "config": {
    "features": [
@@ -30,9 +30,9 @@
    }
   },
   "command": "python -m shahid.classifier_study run",
-  "date": "2026-10-12T20:13:34",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T12:46:00",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "post-hoc, SIMULATED; frozen method unchanged",
  "data": {

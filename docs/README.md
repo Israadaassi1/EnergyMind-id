@@ -53,7 +53,7 @@ One line each; none is needed to follow the path above.
 | [process/phase0/](process/phase0/) | Phase 0 evidence for the status report |
 | [process/briefs/](process/briefs/) | task briefs for the Phase 2 workers |
 | [process/guide/](process/guide/) | LaTeX source of the Phase 2 working guide |
-| [process/people_study/](process/people_study/README.md) | the registered people study of the explanations, results pending |
+| [process/people_study/](process/people_study/README.md) | the registered people study of the explanations (not run; cut 29 Nov 2026) |
 | [process/AUDIT.md](process/AUDIT.md) | the scientific audit before the Phase 1 freeze |
 | [process/LOST_HISTORY.md](process/LOST_HISTORY.md) | why the Phase 1 git history cannot be shown |
 | [process/SESSION_LOG.md](process/SESSION_LOG.md) | dated decisions and next actions |

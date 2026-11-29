@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "9de959a",
+  "commit": "9c990cf",
   "config_hash": "364979c68467",
   "config": {
    "cell": "hn_packet_loss_10pct",
@@ -16,9 +16,9 @@
    "base": "configs/cp6_base.yaml"
   },
   "command": "python -m shahid.cp6_sweep hn_packet_loss_10pct",
-  "date": "2026-10-07T09:38:55",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T19:34:30",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "methods": {
   "bayes": {

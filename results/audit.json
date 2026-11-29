@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "8bd4188",
+  "commit": "9c990cf",
   "config_hash": "53f2a7f2870b",
   "config": {
    "bins": [
@@ -24,9 +24,9 @@
    ]
   },
   "command": "python -m shahid.audit",
-  "date": "2026-10-07T10:36:16",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T20:48:18",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "primary": "bayes",
  "same_episode_tables": {

@@ -48,7 +48,7 @@ decision is only "power lost or data lost" for groups of silent meters.
 
 - The 8-hour re-check that reopens a provisional communication verdict, counted from the silence onset.
 - The "neither cause fits" guard: a group where both hypotheses fail goes to a human.
-- The feeder gate for small groups: a one- or two-meter silence is watched for an hour and then goes to a person if its onset reading does not arrive; no real outage is closed without a person (P11-01).
+- The small-group gate (meter count, not feeder): a one- or two-meter silence is watched for an hour and then goes to a person if its onset reading does not arrive; no real outage is closed without a person (P11-01).
 
 Code: `shahid/policy.py`; details in `docs/policy_v1_2.md`. The console runs profile v1_2m, which is development-only (`ui/state.py`, `POLICY_PROFILE`). All SIMULATED; none validated with operators.
 

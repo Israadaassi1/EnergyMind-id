@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "73d0f71",
+  "commit": "9c990cf",
   "config_hash": "f40e6ee101d6",
   "config": {
    "rows": [
@@ -27,9 +27,9 @@
    ]
   },
   "command": "python -m shahid.cp12",
-  "date": "2026-10-10T19:30:34",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T02:47:57",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "post-hoc variant, not pre-registered",
  "protocol": "docs/eval_protocol.md addendum D",

@@ -63,9 +63,9 @@ for _c, _p in _R:
 step("E extra", "records --verify", "records/verify.json")
 step("E extra", "smoke configs/smoke.yaml", "cp2_smoke.json", "smoke.json")
 step("E extra", "checker_limits", "checker_limits.json")
+step("E extra", "p2cache")  # before p1_prior, p5_split and p2_confirm: they read results/p2/cache
 step("E extra", "p1_prior", "p1/p1_*.json")
 step("E extra", "p1_prior --split", "p1/p15_*.json")
-step("E extra", "p2cache")
 step("E extra", "p2_v2 select", "p2/v2_select.json", "p2/v2_params.json")
 step("E extra", "p2_v2 diagnose", "p2/v2_dev.json")
 step("E extra", "p5_split", "p5/p5_dev.json")

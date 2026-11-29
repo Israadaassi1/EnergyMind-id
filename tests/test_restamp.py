@@ -78,3 +78,14 @@ def _head(root):
     (root / "ref" / "p.json").write_bytes(subprocess.run(["git", "show", "HEAD:p.json"], cwd=root,
                                                         capture_output=True).stdout)
     return out
+
+
+def test_steps_reading_the_p2_cache_come_after_p2cache():
+    names = [s["cmd"].split()[0] for s in restamp.STEPS]
+    first = names.index("p2cache")
+    for i, n in enumerate(names):
+        if n == "p2cache":
+            continue
+        src = (restamp.Path("shahid") / (n + ".py")).read_text(encoding="utf8")
+        if "shahid.p2cache" in src or "results/p2/cache" in src:
+            assert i > first, f"step {i + 1} ({n}) reads results/p2/cache before p2cache builds it"

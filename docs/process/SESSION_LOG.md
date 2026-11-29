@@ -447,3 +447,32 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   - After the run, on `p2/T04`: move `p2cache` before `p1_prior` in `shahid/restamp.py`, and add a test that every
     step reading the cache comes after it.
 - **The verification queue started at 02:49** (it waits only for the job-end line); T10 first.
+
+## Sun 29 Nov 2026 (midday): restamp resumed, pre-G3 tasks T14-T19, team-lead decisions
+- **Restamp.** It stopped at 10:54 during step 38 (`classifier_study features`): rc=1, no step record, no FAILED
+  line, task result 0x41306 (terminated), so the process was killed from outside; observed in the queue log and
+  the Windows logs, not in the repo. The laptop was on battery. Resumed `restamp run --from 38` as the one-shot
+  task `SHAHID_restamp_T04b` (no code edit, `PYTHONFAULTHANDLER=1`). The first relaunch at 12:05 died in seconds
+  with 0xC000013A because its console window was visible; relaunched hidden at 12:23 (CLAUDE.md updated).
+- **Team-lead decisions (29 Nov):** laptop on AC with the lid open until G3; people study (protocol 07b) cut,
+  recorded in `fe349e6`; D6 text-to-speech voice; D8 a clean one-commit export built locally (the team lead
+  pushes; its `check_numbers` LEVEL 4 needs an export-side baseline); the two re-check defects found by T16 are
+  fixed before G3 (T18). Rehearsals start Sat 5 Dec (replaces "9-13 Dec").
+- **Merged:** T15 disclosures (`279532f`); T16 property tests (`5a94898`, full run_all PASS, 339 passed, 5 xfailed);
+  stale CLAUDE.md and ACTION_CATALOGUE lines (`142a1ee`).
+- **On branches:** T14 demo truth (`p2/T14`, code done, waits for the T04 merge, then one regeneration of
+  `results/demo` and the demo log); T18 re-check fix (protocol 11 addendum E first, development-only); T19 bonus
+  table (an estimate with its formula on every line).
+- **Tooling** (local scope, logged outside the repo): Playwright MCP 0.0.86 on Edge, Context7, document-skills,
+  webapp-testing, theme-factory, pr-review-toolkit, pyright-lsp 1.1.414; marketplace auto-update off.
+
+**Next actions:**
+1. When the restamp ends: `restamp compare --base 9c990cf` on `p2/T04` (expected differences: the 8
+   `results/demo/*.json` files on `detector_version` only), commit, the step-order fix and its test, full
+   run_all, merge; then `ledger_commits --write --allow-flags`, `check_numbers`.
+2. Merge `phase2` into `p2/T14`, regenerate the demo files and logs (`shahid.explain`, `demo_day` and `demo_eval`
+   per scenario, `shahid.demo`), full run_all, merge with T02; ledger rows C9-01, C9-03, EXP-03.
+3. Merge `phase2` into `p2/T19`, run `business_model` (this is also the post-T04 business rerun), full run_all,
+   merge; BIZ-08 onwards; report table rows.
+4. T18: addendum E, fix, `p11_policy` replay, changed P11 rows and documents; merge by Wed 2 Dec 20:00.
+5. Then: Playwright walk of the demo path (5 runs, identical screenshots), fresh-clone record, G3 dry run.

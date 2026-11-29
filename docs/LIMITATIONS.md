@@ -100,3 +100,27 @@ Read these before any number in this repository.
     (`pivot_table` on a categorical meter id) warns that the default of `observed` will change. The
     committed replays are not affected (the table is reindexed to every meter); a future pandas may
     change the behaviour. It was left alone so that the committed results keep their code.
+29. **Detector version 1 has three frozen quirks** (detector v1 is frozen, I1, decision D4; policy v1.2 does
+    not repair them but watches 1-2-meter silences, `docs/policy_v1_2.md`). (a) The minimum-energy gate is
+    inactive for the shipped method: `min_expected_kwh` is 0.0 for the bayes method in
+    `results/detector_params.json`, so `shahid/detect.py:126` never abstains on small expected energy. (b) A
+    silent meter's own late readings that arrive before the decision are counted in the known energy
+    (`shahid/detect.py:79,112`) while the expected energy still counts the whole group, so the residual moves
+    towards the outage side. (c) A meter with no same-slot history adds zero to the expected energy M
+    (`shahid/detect.py:85,99`). We have not measured how often (b) and (c) change a verdict. All numbers in
+    this repository come from the frozen code, quirks included.
+30. **The two-meter attack defeats any balance check.** Someone who falsifies a customer meter and the
+    transformer meter consistently leaves the balance intact, so no energy-balance method, ours included, can
+    see it. The physical security of the transformer meter is an assumption, not something we tested. Only
+    one-meter under-reporting (ledger P12-06) and the sharing attack (ledger P13-04) are tested; the
+    two-meter attack is not. Integrity cases go to a human only (I5).
+31. **Stage A of protocol 11 does not use delivered energy.** Stage A routes stored records, and it closed the
+    small-group watch when the backlog arrived (`shahid/p11_policy.py:103`). The shipped code
+    (`shahid/policy.py:242-243`) also needs the delivered energy to be non-zero, so the code sends at least as
+    many cases to a person as stage A did. The zero real outages closed automatically (P11-01) carries over.
+    The stage A load figures (P11-05, P11-06) may understate the code's human load. P11-09 is stage B, which
+    uses energy.
+32. **Explanation usefulness was not measured with people.** The registered people study (protocol 07b,
+    `docs/process/people_study/`) was cut on 29 Nov 2026: no outside participants could be recruited before the
+    numbers freeze, so Phase 1 promise 2 is not delivered. Only faithfulness to the verdict record is tested
+    (`tests/test_explain.py`).
