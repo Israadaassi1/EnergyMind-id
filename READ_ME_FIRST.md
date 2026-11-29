@@ -77,7 +77,7 @@ after a median of 8.0 h on 7 of 8 development families (P11-04). It is executed 
 | No transformer energy meter | every energy-balance method answers "unsupported" for 0.997 of events; whether STEG substations have one is not public | TN-H2 |
 | Hourly readings | missed outages 0.006, 0.036 and 0.245 at 15, 30 and 60 minutes | CAD-4 |
 | Small silent groups | below an SNR of 6.1 it abstains; on fault-free days version 1 still gives 9.3 to 33.3 false outage verdicts per transformer-year | CP10-T3, P14-04 |
-| Operator load | 4.3033 human items per transformer-day on rural2 under v1.2, against the Phase 1 promise of 1.93: not met | P11-09 |
+| Operator load | 4.5505 human items per transformer-day on rural2 under v1.2, against the Phase 1 promise of 1.93: not met | P11-09 |
 | Load-shaped unmetered energy | breaks the balance; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) item 13 | CP10-T0 |
 | No operator has used the console | the registered people study was not run (cut 29 Nov 2026: no outside participants before the numbers freeze) | none |
 

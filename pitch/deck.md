@@ -114,11 +114,11 @@ fails.
 |---|---|---|---|
 | v1 (Phase 1 table) | 9.7992 | 4.0273 | yes, see slide 6 |
 | CP11 v1.1 (study code) | 0.015 | 0.0 | yes, 10 to 43 per family [P11-01] |
-| v1.2 | 4.3033 | 1.7951 | 0 |
+| v1.2 | 4.5505 | 1.8005 | 0 |
 | Phase 1 promise | at most 1.93 | at most 1.93 | |
 
-- **Ledger:** P11-09 (all four cells), P11-01. On the variant networks v1_2m gives 4.8893 and 4.6831
-  [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.515 on rural2, never 1.93 [P11-17].
+- **Ledger:** P11-09 (all four cells), P11-01. On the variant networks v1_2m gives 4.9413 and 5.0806
+  [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.7131 on rural2, never 1.93 [P11-17].
 - **Say on slide:** "Only the policy that lets real outages close with no person gets below 1.93. We did not
   ship it."
 

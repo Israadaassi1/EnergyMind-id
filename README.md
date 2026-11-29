@@ -53,7 +53,7 @@ simulated event mix (P14-15, P14-16). On fault-free days it still gives 9.3 to 3
 per transformer-year (P14-04), which is why a person approves every outage.
 
 Policy v1.2 closes no real outage automatically on any evaluated table (P11-12) and cuts the operator load
-on rural2 from 9.7992 to 4.3033 items per transformer-day (P11-09). It does not reach the Phase 1 target of
+on rural2 from 9.7992 to 4.5505 items per transformer-day (P11-09). It does not reach the Phase 1 target of
 1.93; the report says so and shows the trade-off with waiting time.
 
 ## Real vs. simulated

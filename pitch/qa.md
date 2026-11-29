@@ -27,7 +27,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** Groups of one or two meters carry too little energy to decide. v1_2m watches them for an hour, then a person sees them. Small outages reach a person after a median 2.5 hours on the scenario-1 variants, and within 2 hours in only 0.14, 0.2667 and 0.1087 of cases (P11-23). Single-meter coverage was 0.224 (CP10-T4).
 
 **Q8. Promise 1 said 1.93 items per transformer-day. Why not met?**
-**A:** Because meeting it means letting real outages close with no person. v1.2 gives 4.3033 on rural2 and 1.7951 on semiurb4; v1 gave 9.7992 and 4.0273 (P11-09). On variants only CP11 v1.1 is below 1.93, and it closes real outages (P11-21). We chose the safe side. Longer watches never reached 1.93 (P11-17).
+**A:** Because meeting it means letting real outages close with no person. v1.2 gives 4.5505 on rural2 and 1.8005 on semiurb4; v1 gave 9.7992 and 4.0273 (P11-09). On variants only CP11 v1.1 is below 1.93, and it closes real outages (P11-21). We chose the safe side. Longer watches never reached 1.93 (P11-17).
 
 **Q9. Why does this matter for Tunisia?**
 **A:** STEG is rolling out smart meters, and press describes remote fault detection as a purpose (docs/phase2/03_TUNISIA_CONTEXT.md; secondary sources). Silent meters will be common, and crews are costly. But the method needs a transformer meter and quarter-hour readings: with daily batches, coverage falls to 0.332 (TN-H3). We do not claim fit until STEG answers.
@@ -63,7 +63,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** It may be; we flag it as limitation 2 (docs/LIMITATIONS.md). Held-out and never-used networks reduce the risk. Frozen v1 run once on two never-used grids gave false outage 0.0 and missed 0.0093 and 0.0 (P2C-01). Real data could still break it. We make no claim beyond simulation.
 
 **Q20. Your own demo shows a confident wrong verdict. Why show it?**
-**A:** Because hiding it would be worse. In the feeder_outage replay a 38-meter outage was called a communication failure at 0.9992 (EXP-01). We built the guard for that case: it sends such evidence to a person. On the variants, v1_2m cut the feeder-event false outage rate to 0.0057 and 0.0086 (P11-03, P11-20).
+**A:** Because hiding it would be worse. In the feeder_outage replay a 38-meter outage was called a communication failure at 0.9992 (EXP-01). We built the guard for that case: it sends such evidence to a person. On the variants, v1_2m cut the feeder-event false outage rate to 0.0057 and 0.0143 (P11-03, P11-20).
 
 ## Reserve answers
 

@@ -174,7 +174,7 @@ class Scale(VGroup):
                                     .next_to(sc.n2p(pt.get_value()), UP, buff=0.02))
 
 
-ITEMS = [("Phase 1 policy", 9.7992, MUTED), ("policy v1.2", 4.3033, COMMS)]  # ledger P11-09: rural2, fault-free year, 1% loss
+ITEMS = [("Phase 1 policy", 9.7992, MUTED), ("policy v1.2", 4.5505, COMMS)]  # ledger P11-09: rural2, fault-free year, 1% loss
 PROMISE = 1.93                                                              # the submitted proposal's promise 1
 
 
