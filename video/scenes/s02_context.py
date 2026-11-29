@@ -1,5 +1,5 @@
 """Scene 2, context. Paper references (Section I): [1] africanmanager2026compteurs and [2]
-webdo2026compteurs for about 80,000 LV meters by end of March 2026 in a first phase of 450,000;
+webdo2026compteurs for about 80,000 LV meters by end of March 2026 in a reported first phase of 450,000;
 [4]-[6] newarab2026heatwave, africanmanager2026heat, webdo2026delestages for the summer 2026 rotating cuts."""
 from style import *
 
@@ -27,7 +27,7 @@ class S02Context(Timed):
         grid.move_to([-2.2, 0.2, 0])
         key = T("each square: 10,000 meters", 18, FAINT).next_to(grid, DOWN, buff=0.3).align_to(grid, LEFT)
         n80 = VGroup(T("80,000", 48, COMMS, SEMIBOLD), T("LV meters by end of March 2026", 22, MUTED)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
-        n450 = VGroup(T("450,000", 48, TEXT, SEMIBOLD), T("first phase", 22, MUTED)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+        n450 = VGroup(T("450,000", 48, TEXT, SEMIBOLD), T("reported first phase", 22, MUTED)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
         nums = VGroup(n80, n450).arrange(DOWN, aligned_edge=LEFT, buff=0.6).next_to(grid, RIGHT, buff=0.9)
         title = self.caption("STEG is rolling out smart meters", TEXT)
         src = source("Press reports, paper refs [1], [2] (African Manager; Webdo, 2026)")
