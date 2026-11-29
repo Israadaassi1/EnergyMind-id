@@ -31,7 +31,7 @@ Read these before any number in this repository.
     customers is small compared with the uncertainty, the balance cannot separate the causes and
     the detector abstains (`docs/RESULTS.md` §1).
 12. **Confidently wrong comms verdicts can happen.** In the smoke demo
-    (`results/decision_log_demo.jsonl`) a 7-meter outage is called a comms failure with
+    (`results/decision_log_demo.jsonl`) a silent group of 8 meters (7 of them lost power) is called a comms failure with
     probability 0.996. A delayed reading from another meter with unusually high consumption
     inflated the residual; that meter fell silent at the same moment, so the log scores it with the
     outage as one silent group. The outage hypothesis's spread (0.13 kWh) is too narrow for such
