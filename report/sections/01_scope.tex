@@ -1,13 +1,7 @@
-\section{Scope and Goal Coverage}\label{sec:scope}
-\textbf{The problem.} A group of smart meters stops reporting at the same time. Two causes look alike in the
-data. Power may be lost, or the communication link may have failed. The cost of a wrong call is not
-symmetric. Calling a real outage a data problem delays a repair. Calling a data problem an outage sends a
-crew for nothing.
-
-\textbf{The witness.} The transformer meter on the low-voltage side measures what the whole neighbourhood
-draws. We use it as a physical witness. If the silent customers still draw power, the energy the transformer
-delivers exceeds what the reporting meters account for by about the silent customers' expected energy. If
-they lost power, it does not.
+\section{The Four Challenge Goals: Scope and Coverage}\label{sec:scope}
+This section follows the four challenge goals in the brief's words. The three design items above
+(Sections~\ref{sec:workflow}, \ref{sec:escalation} and \ref{sec:collective}) are not repeated here. Each
+subsection points to them.
 
 \textbf{What is in scope.} Silent groups of meters at quarter-hour readings, diagnosed as outage,
 communication failure, or abstention. Escalation of each verdict to a person or to a provisional automatic
@@ -21,7 +15,7 @@ Everything here is SIMULATED on German SimBench grids \cite{meinecke2020simbench
 \begin{table}[t]
 \caption{Goal coverage for the four challenge goals (SIMULATED evidence).}\label{tab:goals}
 \tabfont
-\begin{tabularx}{\columnwidth}{@{}l Y Y l@{}}
+\begin{tabularx}{\columnwidth}{@{}L{1.6cm} Y Y Y@{}}
 \toprule
 \textbf{Goal} & \textbf{Component} & \textbf{Evidence} & \textbf{Status} \\
 \midrule

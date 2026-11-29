@@ -43,4 +43,6 @@ docs/build/
 results/local/
 # Report build
 report/build/
+report/main.pdf
+report/*.fdb_latexmk
 video/build/
