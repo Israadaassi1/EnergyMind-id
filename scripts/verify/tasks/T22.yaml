@@ -1,0 +1,13 @@
+id: T22
+title: "TABLES-REPORT: check_tables scans the report sections and the deck (G3 review L2)"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_tables
+  - $PY -m pytest -q -p no:cacheprovider tests/test_numbers.py
+  - test -s docs/process/ledger_pending/T22.md
+allowed_paths:
+  - shahid/check_tables.py
+  - tests/test_numbers.py
+  - tests/test_tables.py
+  - docs/process/ledger_pending/T22.md

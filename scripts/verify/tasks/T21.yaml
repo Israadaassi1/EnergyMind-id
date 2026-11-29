@@ -1,0 +1,15 @@
+id: T21
+title: "REPORT: the brief's order (workflow, escalation, collective defence, then the four goals), built clean, every page inspected"
+kind: none
+results: []
+# Orchestrator-granted exception: report/ is shared (orchestrator-only) and is this task's subject.
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - grep -q "Anomaly" report/main.tex report/sections/*.tex
+  - test -s docs/process/ledger_pending/T21.md
+allowed_paths:
+  - report/*
+  - report/sections/*
+  - .gitignore
+  - docs/process/ledger_pending/T21.md
