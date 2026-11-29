@@ -4,7 +4,8 @@
 `../demo_script.md`), then slides 7 to 10. Text and numbers mirror `../deck.md`, which is the source of
 truth; change `deck.md` first, then this file. 16:9, white background, black text. Every frame carries the
 footer "SIMULATED, SimBench networks. No utility data." Speaker notes are in `\note{}` (from
-`../speaker_script.md`) and are not printed.
+`../speaker_script.md`) and are not printed. `python -m shahid.check_numbers` checks every number in
+`deck.tex` on every run (it is in the checker's document list).
 
 ## Build
 
