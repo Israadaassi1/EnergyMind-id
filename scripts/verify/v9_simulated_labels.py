@@ -17,9 +17,10 @@ LABEL = re.compile(r"\bSIMULATED\b")
 
 
 def producers(name):
-    """shahid/ scripts that name the image file (its file name, else its stem as a quoted string)."""
+    """shahid/ or video/ scripts that name the image file (its file name, else its stem as a quoted string)."""
     stem = re.compile(r"[\"']" + re.escape(Path(name).stem) + r"[\"'.]")
-    srcs = [(p, p.read_text(encoding="utf8", errors="ignore")) for p in sorted(Path("shahid").rglob("*.py"))]
+    files = sorted(Path("shahid").rglob("*.py")) + sorted(Path("video").glob("*.py"))  # video/: console figure (29 Nov)
+    srcs = [(p, p.read_text(encoding="utf8", errors="ignore")) for p in files]
     hits = [(p, s) for p, s in srcs if name in s]
     return hits or [(p, s) for p, s in srcs if stem.search(s)]
 
@@ -42,7 +43,7 @@ def main():
             n_img += 1
             prod = producers(Path(p).name)
             if not prod:
-                fails.append((p, "no script in shahid/ names this image"))
+                fails.append((p, "no script in shahid/ or video/ names this image"))
             elif not any(LABEL.search(s) for _, s in prod):
                 fails.append((p, f"producing script {prod[0][0].as_posix()} has no SIMULATED label"))
     finish(fails, ok=[f"ok {n_docs} changed docs with tables/figures say SIMULATED; {n_img} changed images labelled"])
