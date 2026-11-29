@@ -1,55 +1,56 @@
-# SHAHID live demo script: 3 minutes, offline replay console (SIMULATED)
+# SHAHID live demo script: 3:00, offline replay console (SIMULATED)
 
-Everything on screen is a SIMULATED replay of stored simulated days on a SimBench network, run through the
-frozen detector and the v1_2m routing policy on an arrival-only replay (the energy content rule E2 is inactive). It is not live data and no operator has used the console. Say
-this in the first sentence and leave the amber `LINK: SIMULATED REPLAY` chip visible.
+Everything on screen is a SIMULATED replay of stored simulated days on a SimBench network. It runs through the
+frozen detector and the v1_2m routing policy on an arrival-only replay (the energy content rule E2 is inactive).
+It is not live data, and no operator has used the console. Say this in the opening sentence and leave the amber
+`LINK: SIMULATED REPLAY` chip visible. Only behaviour the console really has is shown: detect, explain, route to a
+person, wait and re-check, override with a reason, verify the log.
 
-Two people: **Driver** (hands on the console) and **Voice** (speaks). If one person does both, speak only
-while the screen settles.
+Two people: **Driver** (hands on the console) and **Voice** (speaks). If one person does both, speak only while the
+screen settles.
 
 ## Before going on stage (offline, no network)
 
-1. `python -m streamlit run ui/app.py --server.headless true --server.address localhost` in the repository root
-   (started at least 5 minutes ahead, browser at 125% zoom, presentation toggle on).
+1. `python -m streamlit run ui/app.py --server.headless true --server.address localhost` in the repository root,
+   started at least 5 minutes ahead, browser at 125% zoom, presentation toggle on.
 2. Reset the operator log to a copy kept for the demo, so the chain starts clean and verifies.
-3. Open the first scenario `feeder_outage` at its default cursor (10:30). Open `concentrator_comms` and
-   `small_group` in two spare browser tabs, each at its default cursor.
-4. Start the recorded fallback video (`video/build/`, made by T10) in a fourth tab, paused at 0:00.
-5. Do not use the `showcase` day (its abstention tile and resolution-limit warning mislead).
-6. Rehearse once per tab: the screen texts named below must match what the console shows. If a name differs,
-   say what the console shows, not what this script says.
+3. Tab 1: scenario `feeder_outage`, replay time 10:45. Tab 2: scenario `concentrator_comms`, replay time 15:00.
+4. Tab 3: the recorded console fallback, `video/build/shahid_console_fallback.mp4`, paused at 0:00 (see the fallback
+   cue below).
+5. Do not use the `showcase` day: its abstention tile and resolution-limit warning mislead.
+6. Rehearse once per tab. If a screen text differs from the one named here, say what the console shows.
 
-## Timeline
+## Timeline (3:00)
 
-| Time | Scenario and tab | Driver does | Voice says (SIMULATED) |
+| Time | Tab and view | Driver does | Voice says (SIMULATED) |
 |---|---|---|---|
-| 0:00 | `feeder_outage`, cursor 10:30, Situation view | Select silent group 7 (38 meters) in the event feed; show the evidence card | "This is a replay of a simulated day. At 10:00 the largest feeder lost power. A powered meter on another feeder went silent at the same moment and joined the group. Version 1 called this a communication failure at 0.999 and would have handled it alone." |
-| 0:25 | same | Point at the route line and the reason text, then the Queues tab: the item sits in the Outage queue | "The Phase 2 policy has a guard. Here the evidence fits neither cause, so it goes to a person, not to a provisional lane. Nobody is dispatched. The person decides." |
-| 0:50 | `concentrator_comms`, cursor 58 (14:30) | Show the Provisional lane and the re-check countdown | "A concentrator failed. The test is confident it is a data failure, so this item waits in its own lane. It is not human work. Its re-check is due 8 hours after the silence began, and if the stored readings do not come, it goes to a person." |
-| 1:25 | `small_group`, cursor 38 (09:30) | Show the small-group WATCH item and its due time | "Two meters, a small group. The test cannot be sure, so the policy watches it for one hour. If the first reading arrives with power in it, it closes. If not, a person sees it. This is the blind spot: small groups wait." |
-| 1:55 | any open outage item | Click Escalate, type a reason, confirm; open Queues, Escalated to supervisor tab | "I am not sure, so I escalate. It moves to the supervisor lane with my reason. The console can approve, override, defer or escalate. It cannot dispatch a crew." |
-| 2:25 | Audit tab | Press verify (green); open the tamper test, change one character in the copy, verify again (fails at that entry) | "Every decision and every action goes into a hash chain. I change one character in a copy. Verification fails at that entry." |
-| 2:50 | Situation view | Stop moving | "The verdicts came from the frozen method. The data is simulated. When the meters go quiet, the transformer still talks." |
+| 0:00 | 1, `feeder_outage` 10:45, Situation | Select the silent group "38 m silent" in the event feed; show the evidence card | "This is a replay of a simulated day. At 10:00 the largest feeder lost power. A powered meter on another feeder went silent at the same moment and joined the group. The frozen test called it a communication failure at 0.9992." [EXP-01] |
+| 0:30 | 1, route line, then Queues | Point at the route line and the reason text; show the item in the queue for a person | "The Phase 2 policy has a guard. This evidence fits neither cause well enough, so the case goes to a person. Nobody is dispatched. The console cannot dispatch." [P11-03, P11-18] |
+| 1:00 | 2, `concentrator_comms` 15:00, Provisional lane | Show the Provisional lane and the re-check clock | "A concentrator failed at 14:00. The test is confident it is a data failure, so the item waits in its own lane. It is not human work. Its re-check is due 8 hours after the silence began." [P11-04] |
+| 1:25 | 2, move replay time to 23:45 | Show the outcome of the re-check | "The re-check has run. If the stored readings had not come, a person would have the case. A provisional item is never closed for good without it. Here is what the console shows." |
+| 1:55 | 1, the 38-meter group, Override | Click Override, type a reason, choose the replacement cause, confirm | "I am the operator. I override with a reason and a replacement cause: outage. Override, approve, defer or escalate are all the console can do. Every one needs a person." |
+| 2:25 | 1, Audit view | Press Verify chain (green); open the tamper test, change one character in the copy, verify again (fails at that entry) | "Every decision and every action goes into a hash chain. I change one character in a copy. Verification fails at that entry." [C9-01] |
+| 2:50 | 1, Situation | Stop moving | "The verdicts came from the frozen method. The data is simulated. When the meters go quiet, the transformer still talks." |
 
 ## What the jury should take away
 
-- A confident wrong verdict is caught by the guard and goes to a person (policy v1_2m on arrival-only replay, E2 inactive, SIMULATED;
-  ledger P11-03, P11-18, EXP-01).
-- A provisional item is not human work and has a visible clock (P11-04).
-- Small groups wait for a watch, then a person (P11-17).
+- A confident wrong verdict (0.9992) is caught by the guard and goes to a person (policy v1_2m on arrival-only
+  replay, E2 inactive, SIMULATED; ledger EXP-01, P11-03, P11-18).
+- A provisional item is not human work and has a visible 8 h clock (P11-04).
+- The person acts with a reason, and the action is in a tamper-evident log (C9-01).
 - The AI never dispatches; the person always decides (invariant I5, `configs/escalation.yaml`).
 
-## Switch-over point to the recorded fallback
+## Fallback cue (the console stalls for 10 seconds)
 
-- **Trigger:** the console does not show the expected screen within 10 seconds of a beat's timestamp, the
-  browser shows an error, the chain banner shows red before the tamper test, or the clock reaches 0:30 with
-  group 7 not selected.
-- **Action:** Voice says "Switching to the recording of the same demo" and Driver switches to the fallback
-  tab and presses play at the matching beat; the video carries its own timestamps and the SIMULATED tag. Do
-  not retry live. Then continue speaking over the video.
-- **Return:** never. Finish the demo on the video, then go to slide 7.
-- The tamper test is the last live beat. If the console fails after 2:25, say the sentence of 2:25 over the
-  video's audit scene.
+- **Trigger:** the expected screen does not appear within 10 seconds of a beat's time, the browser shows an error,
+  the chain chip shows red before the tamper test, or the clock reaches 0:30 with the 38-meter group not selected.
+- **The sentence Voice says, word for word:** "Switching to the recording of the same demo."
+- **The file Driver opens:** `video/build/shahid_console_fallback.mp4`, tab 3. It is the silent recording of the
+  console walk (copy of `console.mp4`, built by `video/build.py --cut short console`; see `video/QUEUE.md`), with its
+  own SIMULATED chips. If that file is missing, play `video/build/shahid_demo_short.mp4`.
+- **Action:** press play at the beat that matches the clock. Voice keeps reading the beats of the table over the
+  silent video. Do not retry live. Never return to the console: finish the demo on the video, then go to slide 7.
+- If the console fails after 2:25, say the 2:25 sentence over the video's audit scene.
 
 ## If a question comes during the demo
 
