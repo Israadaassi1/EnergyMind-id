@@ -520,3 +520,20 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 2. Wire `check_tables` to the report sections and the deck (G3 review L2).
 3. Then Stage 3 from Sat 5 Dec: the video from the Playwright walk (1080p, captions), the deck (pptx with a PDF
    fallback), the demo script and at least 25 hostile Q&A answers; rehearsal 1 on Sat 5 Dec.
+
+## Sun 29 Nov 2026 (night): Stage 2 report merged
+- Merged T21 (`2614995`): the report in the brief's order (Complete Workflow, Escalation Logic, Collective-Defense
+  Design, then the four Challenge Goals in the brief's words, data, results, changes, limitations, business,
+  reproducibility); latexmk 0 errors, 0 undefined, 0 overfull, 13 pages, every page inspected.
+- Merged T22 (`8790350`): `check_tables` covers the proposal, the report sections and the deck (22 tables, 0 unmatched).
+- Sonnet usage limit hit at about 19:20; both workers resumed after the 21:10 reset.
+
+**Next actions:**
+1. Commit the Playwright walk as a script in the repo (tool environment outside the lock files) and regenerate the
+   report's Fig. 2 (console) from it; it predates T14.
+2. Final report build from `phase2`, rasterise and inspect every page (pdf skill); optionally pull the last page's
+   single reference back to page 12.
+3. Stage 3 from Sat 5 Dec: video from the walk (1080p, captions, TTS per D6), deck (pptx with PDF fallback, ledger IDs
+   in notes, about 10 slides for 4:40), demo script with a fallback cue, at least 25 hostile Q&A answers of at most
+   40 words; rehearsal 1 on Sat 5 Dec.
+4. Team lead: create the tag `phase2-numbers` at `a7da254`; membership proof by Mon 7 Dec.
