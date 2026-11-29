@@ -120,8 +120,9 @@ never selected.
 **Stage C outcome for `v1_2m` (partly new: scenario-1 variants of urban6 and rural2; SIMULATED;
 `results/p11/policy_eval.json`, ledger rows P11-19 to P11-25).** On its first independent check `v1_2m`
 closed no real outage automatically and left no outage meter inside a closed group on any of the six
-variant families. Its feeder-event false outage rate was `0.0057` (urban6 variant) and `0.0086` (rural2
-variant), against `0.0857` and `0.4371` for `v1_2`. Its operator load on the variant fault-free years was
-`4.8893` and `4.6831` human items per transformer-day, equal to `v1_2` and above the Phase 1 promise of
+variant families. Its feeder-event false outage rate was `0.0057` (urban6 variant) and `0.0143` (rural2
+variant), against `0.0886` and `0.44` for `v1_2` (values after protocol 11 addendum E, development-only).
+Its operator load on the variant fault-free years was
+`4.9413` and `5.0806` human items per transformer-day, equal to `v1_2` and above the Phase 1 promise of
 `1.93`. A misrouted outage still waits for the full re-check (`8` hours), and 1-2-meter outages reach a
 person after a median of `2.5` hours.
