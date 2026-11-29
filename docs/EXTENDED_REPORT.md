@@ -406,7 +406,7 @@ python -m pytest -q                       # all tests pass, including the leak t
 python -m shahid.demo                     # demo on the committed dataset
 python -m shahid.check_numbers            # documents against the ledger: 0 unmatched
 python -m shahid.check_numbers --doc docs/EXTENDED_REPORT.md
-python -m shahid.check_tables             # paper tables: 0 unmatched
+python -m shahid.check_tables             # tables of the paper, the report and the deck: 0 unmatched
 python -m shahid.verify_repro             # quick fresh-clone reproduction check
 python -m shahid.build_report             # optional PDF of this report in docs/build/ (not tracked)
 streamlit run ui/app.py                   # console preview (pip install streamlit==1.65.0)
