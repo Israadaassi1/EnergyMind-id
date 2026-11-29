@@ -1,0 +1,12 @@
+id: G3F
+title: "G3 review fixes H1 and L3: addendum E provenance and rule in the report (documents only)"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - grep -qi "addendum E" report/sections/05_escalation.tex
+  - test -s docs/process/ledger_pending/G3F.md
+allowed_paths:
+  - report/sections/*
+  - docs/process/ledger_pending/G3F.md

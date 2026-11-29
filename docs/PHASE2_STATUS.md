@@ -3,6 +3,7 @@
 ## Status at Sun 29 Nov 2026, 19:00 (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+Every result named in this file is SIMULATED on SimBench.
 
 | Task | State | Where |
 |---|---|---|
