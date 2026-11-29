@@ -523,14 +523,16 @@ def refill_family(args):
     return name, int(need.sum())
 
 
-def refill(plan):
+def refill(plan, force=False):
+    """Tables that already carry t_e2m and t_clear are skipped unless `force`; the manifest stamp is always
+    refreshed (the manifest is this command's output)."""
     man_path = OUT / "groups_manifest.json"
     man = json.load(open(man_path))
     todo = {}
     for f in man["families"]:
         g = pd.read_parquet(OUT / f"groups__{f}.parquet")
-        if "t_e2m" not in g or "t_clear" not in g:
-            todo[f] = len(g) if "t_clear" not in g else int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum())
+        if force or "t_e2m" not in g or "t_clear" not in g:
+            todo[f] = len(g) if force or "t_clear" not in g else int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum())
     jobs = {f: j for f, j in {**jobs_stage_b(), **jobs_stage_c()}.items() if f in todo}
     if plan:
         for f, (sims, _, _) in jobs.items():
@@ -541,7 +543,8 @@ def refill(plan):
         for name, k in ex.map(refill_family, jobs.items()):
             man["families"][name]["t_e2m"] = f"refilled ({k} groups recomputed)"
             print("refilled", name, k, flush=True)
-    man["refill_stamp"] = stamp({"families": sorted(jobs)}, "python -m shahid.p11_policy refill")
+    man["refill_stamp"] = man["stamp"] = stamp({"families": sorted(man["families"])},
+                                               "python -m shahid.p11_policy refill" + (" --force" if force else ""))
     write_json(man_path, man)
 
 
@@ -572,7 +575,7 @@ def main(argv):
     if args[0] == "variants":
         return build(jobs_stage_c(), plan)
     if args[0] == "refill":
-        return refill(plan)
+        return refill(plan, "--force" in argv)
     if args[0] == "select":
         return select_k()
     raise SystemExit(__doc__)
