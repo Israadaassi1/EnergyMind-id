@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "9c990cf",
+  "commit": "76915fb",
   "config_hash": "a1c3cea7ca1f",
   "config": {
    "forms": [
@@ -39,11 +39,11 @@
    "seed": 0
   },
   "command": "python -m shahid.checker_limits",
-  "date": "2026-11-29T02:49:36",
+  "date": "2026-11-29T17:19:00",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
- "ledger_values": 936,
+ "ledger_values": 970,
  "results": {
   "two decimals in [0, 1]": {
    "n": 2000,
@@ -51,19 +51,19 @@
   },
   "three decimals in [0, 1]": {
    "n": 2000,
-   "share_matching_ledger": 0.6445
+   "share_matching_ledger": 0.642
   },
   "one decimal in [0, 100]": {
    "n": 2000,
-   "share_matching_ledger": 0.699
+   "share_matching_ledger": 0.7
   },
   "two decimals in [0, 100]": {
    "n": 2000,
-   "share_matching_ledger": 0.1035
+   "share_matching_ledger": 0.1065
   },
   "integers in [0, 1000]": {
    "n": 2000,
-   "share_matching_ledger": 0.267
+   "share_matching_ledger": 0.265
   }
  }
 }
