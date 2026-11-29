@@ -65,3 +65,20 @@ The build needs no TeX: every symbol is Unicode text.
 | [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
 | [QUEUE.md](QUEUE.md) | the heavy steps in order for the compute queue, with estimates; what D6 and D7 change |
 | [CREDITS.md](CREDITS.md) | tools, fonts, voice and data with their licences |
+
+## Console walk and figure
+
+[console_walk.py](console_walk.py) drives the console (Playwright, the video environment's Chromium) on a copy
+of `HEAD` in a temporary folder, so the checkout's `ui/operator_log.jsonl` is never touched. SIMULATED replay.
+
+```
+video/.venv/Scripts/python video/console_walk.py --runs 5    # one warm-up run (discarded), then 5 runs
+video/.venv/Scripts/python video/console_walk.py --figure    # rewrites docs/figures/console_situation.png
+```
+
+The walk is detect, explain, escalate (`feeder_outage` 10:45), wait and re-check (`concentrator_comms` 15:00 and
+23:45), operator override with a reason, Audit view with "Verify chain". It prints one JSON line per run and,
+per step, "identical" or "DIFFER" across the runs; exit 0 only if every run has no browser error or exception,
+the chain verifies, the override is logged, and every step is identical. Run-dependent values (chain chip, hash
+heads, wall-clock times, the log table) are masked and their meaning asserted. `--figure` captures the
+`showcase` Situation view twice and stops unless the two captures are byte-identical.
