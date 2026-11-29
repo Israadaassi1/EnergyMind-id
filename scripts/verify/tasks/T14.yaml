@@ -18,6 +18,7 @@ allowed_paths:
   - ui/*
   - tests/test_demo_route.py
   - tests/test_explain.py
+  - tests/test_policy.py      # group 7 rounded-evidence check (orchestrator fix, 29 Nov)
   - tests/test_ui_*
   - tests/test_no_leak.py
   - tests/conftest.py
@@ -27,4 +28,9 @@ allowed_paths:
   - results/demo_summary.json
   - pitch/demo_script.md
   - docs/LIMITATIONS.md
+  # Orchestrator exception (29 Nov): the regeneration moves ledger rows C9-01, C9-03, EXP-03; the orchestrator
+  # updates them and their allowlist entries on this branch so the merge lands consistent.
+  - docs/CLAIMS_LEDGER.md
+  - docs/number_allowlist.yaml
+  - video/STORYBOARD.md
   - docs/process/ledger_pending/T14.md
