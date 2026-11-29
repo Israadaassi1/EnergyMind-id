@@ -158,12 +158,12 @@ fails.
 - **On screen:** three prerequisites: a transformer meter, quarter-hour readings, a human on every dispatch.
   One cost line: "Operator review for a 149-substation district at 5 min per item: 121.7 h per day under the
   Phase 1 table [BUS-02]. At the legal minimum wage that is 120486.23 TND per district-year under v1 and
-  52911.14 TND under policy v1.2, rural2 rates [BIZ-01, BIZ-07] (ESTIMATE, simulated rates)." Closing line: the one
+  55951.44 TND under policy v1.2, rural2 rates [BIZ-01, BIZ-07] (ESTIMATE, simulated rates)." Closing line: the one
   sentence, repeated.
 - **Figure:** none; the three prerequisites as three short lines.
 - **Ask:** "Tell us whether LV-side transformer meters exist in your substations. That one answer decides if
   this works." Nothing here has been validated by STEG.
-- **Honesty line:** semiurb4 rates give 22071.51 TND for v1.2 [BIZ-07]. Rates are estimates on simulated load,
+- **Honesty line:** semiurb4 rates give 22138.69 TND for v1.2 [BIZ-07]. Rates are estimates on simulated load,
   not STEG prices.
 
 ## Number trace (for the checker and the jury)

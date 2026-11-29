@@ -36,4 +36,4 @@ We measured where it fails. Without a transformer meter, every method of this ki
 
 ---
 
-For a district of 149 substations, reviewing every item costs 120486.23 dinars a year at minimum wage under the Phase 1 table, and 52911.14 under policy v1.2. These are estimates on simulated rates, not STEG prices. We ask STEG one question. Do your substations have a meter on the low-voltage side of the transformer? That answer decides whether this works. Every number here traces to our claims ledger. When the meters go quiet, the transformer still talks. Thank you.
+For a district of 149 substations, reviewing every item costs 120486.23 dinars a year at minimum wage under the Phase 1 table, and 55951.44 under policy v1.2. These are estimates on simulated rates, not STEG prices. We ask STEG one question. Do your substations have a meter on the low-voltage side of the transformer? That answer decides whether this works. Every number here traces to our claims ledger. When the meters go quiet, the transformer still talks. Thank you.

@@ -216,7 +216,7 @@ track record.
 **7.** For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of
 one transformer is scored in about thirteen seconds. The real cost is people. At minimum wage, reviewing the
 cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items:
-about 53,000 dinars, less than half, but still a cost. And it
+about 56,000 dinars, less than half, but still a cost. And it
 all needs an energy meter at each transformer.
 
 **8.** Every Phase 2 protocol was committed before its run, checked from git. Every number traces to a claims ledger, and every check
@@ -406,5 +406,5 @@ integrated in two passes (ffmpeg `loudnorm`). Subtitles at most two lines.
 | R1–R5: 20 meters, p ≥ 0.95, ≤ 40 meters | 6 | `configs/escalation.yaml` |
 | 149 substations, Douz | 7 | `configs/business.yaml`; BUS-02 |
 | 13.3 s per transformer-year (13.32) | 7 | BUS-04; `results/business/business.json` |
-| ≥ 120486 TND per district-year (Phase 1 policy); policy v1.2 drawn as a share of it, 4.5505 / 9.7992 items; 52911.14 TND for v1.2 (rural2) | 7 | BIZ-01, BUS-06, BIZ-07; P11-09 |
+| ≥ 120486 TND per district-year (Phase 1 policy); policy v1.2 drawn as a share of it, 4.5505 / 9.7992 items; 55951.44 TND for v1.2 (rural2) | 7 | BIZ-01, BUS-06, BIZ-07; P11-09 |
 | tests pass; check_numbers levels 1-3 and check_tables report 0 unmatched (counts read at build time) | 8 | captured at build time (`build/cards.json`) |

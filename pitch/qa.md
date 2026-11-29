@@ -33,10 +33,10 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** STEG is rolling out smart meters, and press describes remote fault detection as a purpose (docs/phase2/03_TUNISIA_CONTEXT.md; secondary sources). Silent meters will be common, and crews are costly. But the method needs a transformer meter and quarter-hour readings: with daily batches, coverage falls to 0.332 (TN-H3). We do not claim fit until STEG answers.
 
 **Q10. Does it scale?**
-**A:** Compute is not the limit. The frozen detector scored one simulated transformer-year in 13.32 seconds on one laptop (BUS-04), and a log entry is 1875 bytes (BUS-05). Human review is the limit: 121.7 hours per day for 149 substations under the Phase 1 table (BUS-02). Other network sizes are untested (docs/LIMITATIONS.md item 18).
+**A:** Compute is not the limit. The frozen detector scored one simulated transformer-year in 13.32 seconds on one laptop (BUS-04), and a log entry is 2688 bytes (BUS-05). Human review is the limit: 121.7 hours per day for 149 substations under the Phase 1 table (BUS-02). Other network sizes are untested (docs/LIMITATIONS.md item 18).
 
 **Q11. What would it cost?**
-**A:** Estimates only, none is a STEG price. Hosting is 155.04 to 966.0 TND a year (BIZ-04). Integration is 1596.0 to 8145.0 TND (BIZ-05). Operator review at the legal minimum wage is 120486.23 TND per district-year under v1 and 52911.14 under v1.2, rural2 rates, 5 minutes per item (BIZ-01, BIZ-07). The transformer meter price is unknown.
+**A:** Estimates only, none is a STEG price. Hosting is 155.04 to 966.0 TND a year (BIZ-04). Integration is 1596.0 to 8145.0 TND (BIZ-05). Operator review at the legal minimum wage is 120486.23 TND per district-year under v1 and 55951.44 under v1.2, rural2 rates, 5 minutes per item (BIZ-01, BIZ-07). The transformer meter price is unknown.
 
 **Q12. Your repository history was lost. Why trust the numbers?**
 **A:** We say it openly: the original Phase 1 history is lost and rebuilt (docs/process/LOST_HISTORY.md), so Phase 1 protocol order cannot be proven from git. What we can show: a fresh clone reproduced 177 of 178 result files (CP11-REPRO2), and Phase 2 protocols are checked against git order. The check of commits is limited to a frozen baseline.

@@ -45,10 +45,10 @@ class S07Impact(Timed):
         scale = 7.5 / COST
         r = Rectangle(width=COST * scale, height=0.6, stroke_width=0, fill_color=MUTED, fill_opacity=0.7)
         r2 = Rectangle(width=COST * scale * ITEMS[1][1] / ITEMS[0][1], height=0.6, stroke_width=2, stroke_color=COMMS,
-                       fill_opacity=0)  # v1.2 needs this share of the items (P11-09); cost 52911.14 TND, rural2 (BIZ-07)
+                       fill_opacity=0)  # v1.2 needs this share of the items (P11-09); cost 55951.44 TND, rural2 (BIZ-07)
         bars = VGroup(VGroup(r, T(f"≥ {int(COST):,} TND", 30, TEXT, SEMIBOLD).next_to(r, RIGHT, buff=0.25),
                              T("Phase 1 policy: 9.8 items per transformer-day", 20, MUTED).next_to(r, UP, buff=0.12).align_to(r, LEFT)),
-                      VGroup(r2, T("≈ 52,911 TND, less than half", 30, TEXT, SEMIBOLD).next_to(r2, RIGHT, buff=0.25),
+                      VGroup(r2, T("≈ 55,951 TND, less than half", 30, TEXT, SEMIBOLD).next_to(r2, RIGHT, buff=0.25),
                              T("policy v1.2: 4.6 items per transformer-day", 20, MUTED).next_to(r2, UP, buff=0.12).align_to(r2, LEFT)))
         bars.arrange(DOWN, aligned_edge=LEFT, buff=0.6).move_to([-0.6, 0.4, 0])
         note = T("lower bound per district-year: minimum wage, 5 min per item", 20, FAINT).next_to(bars, DOWN, buff=0.5).align_to(bars, LEFT)
