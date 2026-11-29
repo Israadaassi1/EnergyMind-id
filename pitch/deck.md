@@ -37,9 +37,9 @@ Total spoken time 5:00 (slides only), plus the demo.
 
 ## Slide 1. When the meters go quiet, the transformer still talks.
 
-- **On screen:** the title; the network map from the console with one grey silent group of meters; the
-  question "Crew or data fix?". Footer tag SIMULATED.
-- **Figure:** `docs/media/shahid_explainer_poster.png` or a console capture of the Situation view.
+- **On screen:** the title and the question "Crew or data fix?" over the console Situation view (the
+  grey silent group of meters is a stage direction, not slide text). Footer tag SIMULATED.
+- **Figure:** `docs/figures/console_situation.png` (console Situation view).
 - **Numbers:** none.
 
 ## Slide 2. A wrong call costs a truck roll or leaves customers in the dark
@@ -63,7 +63,7 @@ Total spoken time 5:00 (slides only), plus the demo.
 
 ## Slide 4. It decides only when the evidence is decisive. Otherwise a person does.
 
-- **On screen:** a probability scale with the abstain band 0.03 at each end [C5-05]. Text: "The AI here is a
+- **On screen:** a probability scale labelled "decides only within 0.03 of either end; a person decides in between" [C5-05]. Text: "The AI here is a
   fitted likelihood-ratio test with a rule to abstain. No black box." Comparison line: "Trained classifiers
   missed 0.089 to 0.250 of validation outages under the same limits; the frozen test missed 0.036 [CLF-02]."
 - **Figure:** the probability scale with the band (one figure).
