@@ -18,6 +18,7 @@ allowed_paths:
   - ui/*
   - tests/test_demo_route.py
   - tests/test_explain.py
+  - tests/test_policy.py      # group 7 rounded-evidence check (orchestrator fix, 29 Nov)
   - tests/test_ui_*
   - tests/test_no_leak.py
   - tests/conftest.py
