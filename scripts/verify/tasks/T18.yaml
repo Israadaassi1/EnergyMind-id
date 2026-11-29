@@ -24,3 +24,17 @@ allowed_paths:
   - docs/LIMITATIONS.md
   - docs/process/ledger_pending/T16.md
   - docs/process/ledger_pending/T18.md
+  # Orchestrator exception (29 Nov): the rerun moves 10 P11 rows; the orchestrator updates the ledger and the
+  # allowlist, and a writer sweeps every document that quotes a moved value, so the merge lands consistent.
+  - docs/CLAIMS_LEDGER.md
+  - docs/number_allowlist.yaml
+  - README.md
+  - READ_ME_FIRST.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/BUSINESS_CASE.md
+  - pitch/*
+  - pitch/slides/*
+  - report/sections/*
+  - video/STORYBOARD.md
+  - video/cuts.py
+  - video/scenes/*
