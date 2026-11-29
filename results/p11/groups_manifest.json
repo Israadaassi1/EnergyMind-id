@@ -174,37 +174,7 @@
   }
  },
  "stamp": {
-  "commit": "ba03566",
-  "config_hash": "05e89dfde2ef",
-  "config": {
-   "families": [
-    "conf_rural2_feeder",
-    "conf_rural2_ff",
-    "conf_semiurb4_feeder",
-    "conf_semiurb4_ff",
-    "cp5",
-    "cp6_unmetered_profile_10.0kw",
-    "cp7_heldout_urban6",
-    "feeder_semiurb5",
-    "feeder_urban6",
-    "ff_semiurb5",
-    "ff_urban6",
-    "var_rural2s1_events",
-    "var_rural2s1_feeder",
-    "var_rural2s1_ff",
-    "var_urban6s1_events",
-    "var_urban6s1_feeder",
-    "var_urban6s1_ff"
-   ]
-  },
-  "command": "python -m shahid.p11_policy variants",
-  "date": "2026-11-25T23:18:59",
-  "python": "3.11.14",
-  "platform": "Windows-10-10.0.26300-SP0"
- },
- "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
- "refill_stamp": {
-  "commit": "0d69652",
+  "commit": "55fb083",
   "config_hash": "05e89dfde2ef",
   "config": {
    "families": [
@@ -228,7 +198,37 @@
    ]
   },
   "command": "python -m shahid.p11_policy refill",
-  "date": "2026-11-29T14:52:27",
+  "date": "2026-11-29T16:36:14",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+ "refill_stamp": {
+  "commit": "55fb083",
+  "config_hash": "05e89dfde2ef",
+  "config": {
+   "families": [
+    "conf_rural2_feeder",
+    "conf_rural2_ff",
+    "conf_semiurb4_feeder",
+    "conf_semiurb4_ff",
+    "cp5",
+    "cp6_unmetered_profile_10.0kw",
+    "cp7_heldout_urban6",
+    "feeder_semiurb5",
+    "feeder_urban6",
+    "ff_semiurb5",
+    "ff_urban6",
+    "var_rural2s1_events",
+    "var_rural2s1_feeder",
+    "var_rural2s1_ff",
+    "var_urban6s1_events",
+    "var_urban6s1_feeder",
+    "var_urban6s1_ff"
+   ]
+  },
+  "command": "python -m shahid.p11_policy refill",
+  "date": "2026-11-29T16:36:14",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  }
