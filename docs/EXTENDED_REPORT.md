@@ -188,7 +188,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 | FP1 fault-free false outages | fault-free years | 0.0004 and 0.0006 per meter-day (P2C-01) | VALIDATED |
 | FP2 confidence | reliability | extremes reliable (C7-05); mid range not calibrated over all groups (P2D-09) | VALIDATED WITH LIMITS |
 | FP2 explanation faithfulness | unit test | every number from the record | VALIDATED |
-| FP2 explanation usefulness | people study, protocol 07b | registered; results pending | PROPOSED |
+| FP2 explanation usefulness | people study, protocol 07b | registered; not run: cut on 29 Nov 2026, no outside participants could be recruited before the numbers freeze | PROPOSED |
 | FP2 auditable record | hash-chain test and tamper test | verifies; edit detected (C9-01) | VALIDATED |
 | FP3 escalation | policy evaluation | gate-escalate rows (P2C-04) | VALIDATED WITH LIMITS (not with operators) |
 | FP3 operator interface | console preview, headless render tests | built; not used by operators | VALIDATED WITH LIMITS |
@@ -242,7 +242,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 **Over-trust and under-trust devices (implemented in the console preview).** Against over-trust: the alternative cause shown with every verdict, a random audit sample of automatic closures, and approvals given within seconds flagged. Against under-trust: a track record per verdict class and overrides recorded with their outcome. The console labels the mid-range probability as "current evidence strength, not validated accuracy", because mid-range probabilities are not calibrated over all silent groups (P2D-09).
 
-**What was validated with people, and what was not.** No operator has used the console and no person outside the team has read the explanations. The people study (protocol 07b) is REGISTERED with its pack in `docs/process/people_study/`; RESULTS PENDING.
+**What was validated with people, and what was not.** No operator has used the console and no person outside the team has read the explanations. The people study (protocol 07b) is REGISTERED with its pack in `docs/process/people_study/`; it was not run (cut on 29 Nov 2026: no outside participants could be recruited before the numbers freeze), so explanation usefulness is not measured.
 
 [NEWPAGE]
 
@@ -286,7 +286,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 | 04 prior after the split | as protocol 01 | not feasible (missed at least 0.1071) | P2D-03 |
 | 06 single-meter faults | detection at least 0.5 at 1% false alarms (H3) | not supported (gain × 0.5: 0.3467) | P2D-08, P2C-06 |
 | 07a reliability | mid-range calibration (H7) | not supported over all groups (calibration error 0.494) | P2D-09 |
-| 07b people study | explanations understood alone | REGISTERED, RESULTS PENDING | `docs/process/people_study/` |
+| 07b people study | explanations understood alone | REGISTERED, NOT RUN (cut 29 Nov 2026) | `docs/process/people_study/` |
 | 08 shared learning | sharing speeds up calibration (H8) | supported by its criterion, negligible in practice | P2D-10 |
 | 10 literature | verified references only | ten references fetched and quoted | `docs/literature/` |
 
@@ -333,7 +333,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B33 | Single-meter faults under the stiff benchmark upstream | own-load voltage signal far below noise | gain × 0.5 detected 0.3467 (P2C-06) | not detected below large errors | DEFERRED (field voltage data) |
 | B34 | Mid-range probabilities | 50/50 prior against a high base rate of data loss | calibration error 0.494 (P2D-09) | labelled as evidence strength in the console | DONE (labelling) |
 | B35 | Shared learning negligible | local calibration is fast | P2D-10 | design rests on transferred thresholds | DONE (design changed) |
-| B36 | Explanations not tested with people | no participants yet | — | usefulness unknown | REGISTERED 2026-10-14 (protocol 07b) |
+| B36 | Explanations not tested with people | no participants (study cut 29 Nov 2026) | — | usefulness unknown | REGISTERED 2026-10-14 (protocol 07b) |
 
 [NEWPAGE]
 

@@ -119,3 +119,7 @@ Read these before any number in this repository.
     many cases to a person as stage A did. The zero real outages closed automatically (P11-01) carries over.
     The stage A load figures (P11-05, P11-06) may understate the code's human load. P11-09 is stage B, which
     uses energy.
+32. **Explanation usefulness was not measured with people.** The registered people study (protocol 07b,
+    `docs/process/people_study/`) was cut on 29 Nov 2026: no outside participants could be recruited before the
+    numbers freeze, so Phase 1 promise 2 is not delivered. Only faithfulness to the verdict record is tested
+    (`tests/test_explain.py`).

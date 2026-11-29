@@ -38,5 +38,20 @@ often on the variant than on development (P12-05).
 \item \textbf{Two studies cannot be regenerated.} The code of the reporting-interval and Tunisia studies is absent, so their
 result files can be read but not rerun (\texttt{docs/process/LOST\_HISTORY.md}).
 \item \textbf{The Phase 1 run order cannot be proven.} Protocol order before runs is checked from git for Phase 2 only.
+\item \textbf{Detector version 1 has three frozen quirks.} The minimum-energy gate is inactive for the shipped method
+(\texttt{min\_expected\_kwh} is 0.0 in \texttt{results/detector\_params.json}). A silent meter's own late readings
+are counted in the known energy while the expected energy still counts the whole group. A meter with no same-slot
+history adds zero to the expected energy. Version 1 stays frozen; policy v1.2 watches one- and two-meter silences
+instead (\texttt{docs/policy\_v1\_2.md}).
+\item \textbf{The two-meter attack defeats any balance check.} Anyone who falsifies a customer meter and the
+transformer meter consistently leaves the balance intact. The physical security of the transformer meter is an
+assumption. Only one-meter under-reporting (P12-06) and the sharing attack (P13-04) were tested.
+\item \textbf{Stage A of protocol 11 does not use delivered energy.} It closed the small-group watch when the
+backlog arrived, and the code also needs energy, so the code sends at least as many cases to a person. The zero
+real outages closed automatically (P11-01) carries over. The stage A load figures (P11-05, P11-06) may understate the
+code's human load; P11-09 is stage B, which uses energy.
+\item \textbf{Explanation usefulness was not measured with people.} The registered people study (protocol 07b) was cut
+on 29 Nov 2026: no outside participants could be recruited before the numbers freeze. Only faithfulness to the verdict
+record is tested.
 \end{itemize}
 Full list: \texttt{docs/LIMITATIONS.md}.

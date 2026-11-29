@@ -35,7 +35,7 @@ low-voltage grids; there is no utility data, no Tunisian data and no hardware. L
 | Brief item | Status | Evidence | Brief metric in our metrics | Phase 2 plan for the gap |
 |---|---|---|---|---|
 | Confidence score | IMPLEMENTED+MEASURED | posterior P(comms), `shahid/detect.py` (`score`); reliable at the extremes (C7-05); mid range not calibrated over all silent groups, calibration error 0.494 (P2D-09) | reliability per probability bin | the console labels mid-range values as evidence strength, not accuracy; recalibration on utility data |
-| Plain-language explanation | IMPLEMENTED+MEASURED (faithfulness); usefulness not measured | `shahid/explain.py`; `tests/test_explain.py` checks that every number comes from the verdict record | explanation quality: faithfulness by test; usefulness by people study | people study, protocol 07b, registered; results pending |
+| Plain-language explanation | IMPLEMENTED+MEASURED (faithfulness); usefulness not measured | `shahid/explain.py`; `tests/test_explain.py` checks that every number comes from the verdict record | explanation quality: faithfulness by test; usefulness by people study | people study, protocol 07b, registered; not run: cut on 29 Nov 2026, no outside participants could be recruited before the numbers freeze |
 | Auditable decision log | IMPLEMENTED+MEASURED | SHA-256 hash chain, `shahid/explain.py` (`append_log`, `verify_log`); tamper test in `tests/test_explain.py`; operator log `ui/oplog.py` (C9-01) | chain verifies; one edit breaks it | log retention policy with the utility |
 | Record of what was detected, concluded and why | IMPLEMENTED+MEASURED | `verdict_record`: evidence, probability, alternative cause, abstention reason (C9-01) | — | — |
 | Interpretable approach | IMPLEMENTED+MEASURED | likelihood-ratio test on one energy balance; trained classifiers missed more outages under the same limits (CLF-02) | — | — |
@@ -62,7 +62,7 @@ low-voltage grids; there is no utility data, no Tunisian data and no hardware. L
 |---|---|---|---|
 | Precision and recall | IMPLEMENTED+MEASURED | held-out urban6: outage recall 0.670, comms recall 0.755 at coverage 0.723 (C7-01) | recall per cause, with coverage; precision on labelled episodes is not field precision |
 | False-positive rate | IMPLEMENTED+MEASURED | false-outage rate 0.0 on both never-used grids (P2C-01); fault-free 0.0004 and 0.0006 per meter-day (P2C-01) | false-outage rate; fault-free false outages per meter-day |
-| Explanation quality | IMPLEMENTED+MEASURED (faithfulness); usefulness pending | `tests/test_explain.py`; protocol 07b registered | faithfulness test; people study |
+| Explanation quality | IMPLEMENTED+MEASURED (faithfulness); usefulness not measured (people study not run) | `tests/test_explain.py`; protocol 07b registered | faithfulness test; people study |
 | Latency | IMPLEMENTED+MEASURED | median decision latency 2 intervals after silence (C7-01); 30, 60 and 105 min at 15, 30 and 60 min readings (CAD-2) | intervals from silence to verdict |
 
 ## Phase 1 deliverables
