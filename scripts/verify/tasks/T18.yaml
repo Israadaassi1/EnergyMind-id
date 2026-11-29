@@ -37,4 +37,5 @@ allowed_paths:
   - report/sections/*
   - video/STORYBOARD.md
   - video/cuts.py
+  - video/narration.py
   - video/scenes/*
