@@ -1,0 +1,11 @@
+id: T16
+title: "POLICY-PROPS: property tests for policy v1.2 (tests only)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_policy_props.py tests/test_policy.py
+  - git diff --quiet "$BASE" HEAD -- shahid configs results
+  - test -s docs/process/ledger_pending/T16.md
+allowed_paths:
+  - tests/test_policy_props.py
+  - docs/process/ledger_pending/T16.md

@@ -1,0 +1,16 @@
+id: T15
+title: "DISCLOSURES: detector v1 frozen quirks, two-meter attack, stage A semantics, reserve Q&A (documents only)"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - grep -qi "late reading" docs/LIMITATIONS.md && grep -qi "transformer meter" docs/LIMITATIONS.md && grep -qi "stage A" docs/LIMITATIONS.md
+  - grep -qi "reserve answers" pitch/qa.md
+  - test -s docs/process/ledger_pending/T15.md
+allowed_paths:
+  - docs/LIMITATIONS.md
+  - docs/data_contract.md
+  - pitch/qa.md
+  - docs/literature/REFERENCES.md
+  - docs/number_allowlist.yaml
+  - docs/process/ledger_pending/T15.md
