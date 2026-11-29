@@ -107,7 +107,8 @@ Sources: the console reads `results/demo/showcase.json` and `ui/operator_log.jso
 `configs/demo_scenarios.yaml`; rule R3: `configs/escalation.yaml`; "no operator has used it": paper
 Section VII and `ui/README.md`. The narration speaks no number in this scene. The console shows
 probabilities through `fmt_p`, which reads ">0.999" and "<0.001" at the ends, so no rounded "1.000"
-appears. The explanation text is the stored record and says "Confidence in this cause: 1.0".
+appears. The explanation text is built from the verdict record and its policy v1.2 route, so it also reads
+">0.999", never "1.0".
 
 ## Scene 5: Results (MANIM)
 
@@ -115,7 +116,7 @@ appears. The explanation text is the stored record and says "Confidence in this 
 |---|---|---|---|
 | 5a | Three numerals: 0.723, 0.000, 0.009; a bar: decided 72.3%, to a person 27.7% (amber). | `held-out urban network · method frozen · evaluated once` | On a held-out urban network, evaluated once with the method frozen, the Phase 1 policy decided 72 percent of events. Among them: no false outages, and under one percent of outages missed. The rest went to a person. |
 | 5b | Coverage (x) against false + missed outages (y): grey squares for the four simple rules, rings for the trained classifiers (one per seed), a blue star for SHAHID at (0.723, 0.009). | `better: right and low` | Simple rules decide everything, but get many wrong. Trained classifiers, under the same safety limits, decided less or erred more. |
-| 5c | The plane clears; two bars of items for a person per transformer-day, Phase 1 policy 9.8 and policy v1.2 4.3, a dashed line at the promised 1.93 labelled `not met`. | `policy v1.2 · stored simulations · SIMULATED` | Policy version 1.2, the one in this console, is safer and costs more human time. On stored simulations, no real outage is closed automatically. Items for a person: 4.3 per transformer and day, against 9.8 before. The price is delay: outages that version 1 called communication failures reach a person after a median of eight hours. The 1.93 items we promised in Phase 1 are not met. |
+| 5c | The plane clears; two bars of items for a person per transformer-day, Phase 1 policy 9.8 and policy v1.2 4.6, a dashed line at the promised 1.93 labelled `not met`. | `policy v1.2 · stored simulations · SIMULATED` | Policy version 1.2, the one in this console, is safer and costs more human time. On stored simulations, no real outage is closed automatically. Items for a person: 4.3 per transformer and day, against 9.8 before. The price is delay: outages that version 1 called communication failures reach a person after a median of eight hours. The 1.93 items we promised in Phase 1 are not met. |
 | 5d | Bars of missed-outage rate: 15-min readings 0.006, 60-min readings 0.245, 10 kW load-shaped unmetered energy 0.241, against a dashed 0.05 limit. | `SIMULATED on German benchmark networks · no Tunisian data tested yet` | It fails where the physics says it should: with hourly readings, or with unmetered energy that follows the load, about a quarter of outages are missed. All of this is simulated, on German benchmark networks. No Tunisian data has been tested yet. |
 
 Sources: 0.723, 0.000, 0.009 and the plane: read at render time from
@@ -123,7 +124,7 @@ Sources: 0.723, 0.000, 0.009 and the plane: read at render time from
 `models.*.seeds.*.urban6`), equal to the registered values of C7-01 (`results/cp7_heldout.json`) as
 CLF-03 states; classifiers CLF-04, CLF-05. 72.3% / 27.7% = coverage 0.723 / abstention 0.277 (C7-01).
 Baselines (coverage, error): naive (0.871, 0.092), step (1.0, 0.615), count (1.0, 0.826), structure
-(0.765, 0.568). 0.006 and 0.245: CAD-4. 0.241: C6-05, AU-04. Policy v1.2 (beat 5c): items 9.7992 and 4.3033, rural2 fault-free year at 1% loss, P11-09; no real outage closed automatically, P11-01; median 8.0 h to a person for outages that version 1 called COMMS, P11-04; the 1.93 promise is the submitted proposal's promise 1 (P11-09 states it is not met). Limit 0.05: the go/no-go safety limits
+(0.765, 0.568). 0.006 and 0.245: CAD-4. 0.241: C6-05, AU-04. Policy v1.2 (beat 5c): items 9.7992 and 4.5505, rural2 fault-free year at 1% loss, P11-09; no real outage closed automatically, P11-01; median 8.0 h to a person for outages that version 1 called COMMS, P11-04; the 1.93 promise is the submitted proposal's promise 1 (P11-09 states it is not met). Limit 0.05: the go/no-go safety limits
 (`docs/BUSINESS_CASE.md` §2). "72 percent" = 0.723; "under one percent" = 0.009; "about a quarter" =
 0.241 and 0.245.
 
@@ -145,14 +146,14 @@ devices and "effect not measured": `ui/panels/trust.py`, `docs/BRIEF_COVERAGE.md
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
 | 7a | A grid of 149 transformer glyphs; one lights blue; `13.3 s` to score one transformer-year. | `a Douz-sized district: 149 substations` · `one laptop process` | For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of one transformer is scored in about thirteen seconds. |
-| 7b | Two bars: `≥ 120486 TND` (Phase 1 policy, 9.8 items per transformer-day) and an outlined bar of the share 4.3 / 9.8 for policy v1.2, labelled `≈ 52,911 TND, less than half` (BIZ-07, rural2, same assumptions). | `operator review: the main cost` · `lower bound per district-year: minimum wage, 5 min per item` | The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items, so less than half of that, but it still has a cost. |
+| 7b | Two bars: `≥ 120486 TND` (Phase 1 policy, 9.8 items per transformer-day) and an outlined bar of the share 4.6 / 9.8 for policy v1.2, labelled `≈ 52,911 TND, less than half` (BIZ-07, rural2, same assumptions). | `operator review: the main cost` · `lower bound per district-year: minimum wage, 5 min per item` | The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items, so less than half of that, but it still has a cost. |
 | 7c | A transformer with its kWh meter, ringed amber. | `prerequisite: an energy meter at each transformer` | And it all needs an energy meter at each transformer. |
 
 Sources, read at render time: 149 substations: `configs/business.yaml`
 (`facts.douz_transformer_substations`), BUS-02. 13.3 s = 13.32 s per transformer-year
 (`results/business/business.json` `compute.seconds_per_transformer_year`), BUS-04. 120486.23 (BIZ-01)
 TND per district-year, rural2 rates, 1% loss, 5 min per item, minimum wage: BUS-06
-(`results/business/business.json`); shown rounded down so "≥" stays true. Policy v1.2 share: P11-09 (4.3033 / 9.7992). Prerequisite: TN-H2.
+(`results/business/business.json`); shown rounded down so "≥" stays true. Policy v1.2 share: P11-09 (4.5505 / 9.7992). Prerequisite: TN-H2.
 
 ## Scene 8: How we work (CARD)
 
@@ -268,7 +269,7 @@ of the log, and verification fails at that entry: the record cannot be quietly e
 
 **4.** On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, with no
 false outages and under one percent of outages missed. Policy 1.2 is safer: no real outage is closed
-automatically. The price is workload: 4.3 items for a person per transformer and day, against 9.8, still short
+automatically. The price is workload: 4.6 items for a person per transformer and day, against 9.8, still short
 of the 1.93 we promised. Everything here is simulated, on German benchmark networks.
 
 **5.** In the field, SHAHID also needs an energy meter at each transformer. Every number in this video traces
@@ -405,5 +406,5 @@ integrated in two passes (ffmpeg `loudnorm`). Subtitles at most two lines.
 | R1–R5: 20 meters, p ≥ 0.95, ≤ 40 meters | 6 | `configs/escalation.yaml` |
 | 149 substations, Douz | 7 | `configs/business.yaml`; BUS-02 |
 | 13.3 s per transformer-year (13.32) | 7 | BUS-04; `results/business/business.json` |
-| ≥ 120486 TND per district-year (Phase 1 policy); policy v1.2 drawn as a share of it, 4.3033 / 9.7992 items; 52911.14 TND for v1.2 (rural2) | 7 | BIZ-01, BUS-06, BIZ-07; P11-09 |
+| ≥ 120486 TND per district-year (Phase 1 policy); policy v1.2 drawn as a share of it, 4.5505 / 9.7992 items; 52911.14 TND for v1.2 (rural2) | 7 | BIZ-01, BUS-06, BIZ-07; P11-09 |
 | tests pass; check_numbers levels 1-3 and check_tables report 0 unmatched (counts read at build time) | 8 | captured at build time (`build/cards.json`) |

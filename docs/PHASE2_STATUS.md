@@ -1,5 +1,19 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Sun 29 Nov 2026, 13:15 (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+
+| Task | State | Where |
+|---|---|---|
+| T04 restamp | stopped at 10:54 in step 38 (killed from outside); resumed hidden at 12:23 as `SHAHID_restamp_T04b`, step 38 of 59 running | `p2/T04`; `docs/process/SESSION_LOG.md` 29 Nov midday |
+| T15 disclosures, T16 policy property tests | merged (`279532f`, `5a94898`) | `phase2` |
+| People study (T12) | cut 29 Nov (team lead), recorded (`fe349e6`) | `docs/LIMITATIONS.md` item 32 |
+| T14 demo truth (with T02's display rule) | code done; waits for the T04 merge, then one demo regeneration and a full run_all | `p2/T14` |
+| T18 re-check fix (protocol 11 addendum E) | in progress; merge by Wed 2 Dec 20:00 | `p2/T18` |
+| T19 bonus table, an estimate on every line | in progress; `business_model` rerun after the T04 merge | `p2/T19` |
+| G3 numbers freeze | Thu 3 Dec 20:00; after T04, T14, T18 and T19 | — |
+
 ## Status at Sun 29 Nov 2026, 10:30 (dated update; the G0 report below stays as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.

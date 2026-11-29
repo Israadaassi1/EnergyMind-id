@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "5dd66a1",
+  "commit": "9c990cf",
   "config_hash": "a60f1613849d",
   "config": {
    "protocol": "docs/process/protocols/02_p2_evidence_v2.md",
@@ -15,9 +15,9 @@
    ]
   },
   "command": "python -m shahid.p2_v2 select",
-  "date": "2026-10-14T08:59:16",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T04:23:54",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "development, selection data",
  "sweep": [

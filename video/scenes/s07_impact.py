@@ -3,7 +3,7 @@ results/business/business.json and configs/business.yaml:
 - 149 transformer substations, Douz-sized district: configs/business.yaml, ledger BUS-02;
 - 13.32 s per transformer-year (one laptop process; 13.36 s wall time): BUS-04;
 - operator review cost, lower bound at the minimum wage, 5 min per item, rural2 rates: v1 120,486.23
-  TND per district-year: BUS-06 / BIZ-01 (the bar for policy v1.2 is a share of it, items 4.3033 / 9.7992, P11-09);
+  TND per district-year: BUS-06 / BIZ-01 (the bar for policy v1.2 is a share of it, items 4.5505 / 9.7992, P11-09);
 - prerequisite (transformer meter): TN-H2.
 """
 import json
@@ -49,7 +49,7 @@ class S07Impact(Timed):
         bars = VGroup(VGroup(r, T(f"≥ {int(COST):,} TND", 30, TEXT, SEMIBOLD).next_to(r, RIGHT, buff=0.25),
                              T("Phase 1 policy: 9.8 items per transformer-day", 20, MUTED).next_to(r, UP, buff=0.12).align_to(r, LEFT)),
                       VGroup(r2, T("≈ 52,911 TND, less than half", 30, TEXT, SEMIBOLD).next_to(r2, RIGHT, buff=0.25),
-                             T("policy v1.2: 4.3 items per transformer-day", 20, MUTED).next_to(r2, UP, buff=0.12).align_to(r2, LEFT)))
+                             T("policy v1.2: 4.6 items per transformer-day", 20, MUTED).next_to(r2, UP, buff=0.12).align_to(r2, LEFT)))
         bars.arrange(DOWN, aligned_edge=LEFT, buff=0.6).move_to([-0.6, 0.4, 0])
         note = T("lower bound per district-year: minimum wage, 5 min per item", 20, FAINT).next_to(bars, DOWN, buff=0.5).align_to(bars, LEFT)
         self.play(FadeOut(VGroup(grid, sw)), ReplacementTransform(cap, cap2), run_time=0.7)

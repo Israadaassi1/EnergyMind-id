@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "329946f",
+  "commit": "9c990cf",
   "config_hash": "02b13dbef9dc",
   "config": {
    "episodes_config": "configs/cp5_episodes.yaml",
@@ -92,9 +92,9 @@
    "seed": 5
   },
   "command": "python -m shahid.cp5_compare",
-  "date": "2026-10-06T11:10:21",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-26T12:54:48",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "fitted_params": {
   "K": 2,

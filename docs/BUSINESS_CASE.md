@@ -15,7 +15,7 @@ high rate (BIZ-01). The first figure (BUS-06) is a floor: it prices each hour at
 2.713 TND (Decree No. 67 of 2026, 40-hour regime), without employer charges or the qualification a
 grid operator needs. The middle rate is 8.1 TND per hour and the high rate 11.48 TND per hour, both derived
 from a job-board survey of candidate salary expectations plus employer charges (an ESTIMATE, not a salary grid).
-Policy v1.2, now wired into the console (protocol 11), sends 4.3033 items per transformer-day to a person on
+Policy v1.2, now wired into the console (protocol 11), sends 4.5505 items per transformer-day to a person on
 rural2 instead of 9.7992 (P11-09), with no real outage closed automatically (P11-12). That costs 52911.14 TND
 per district-year at the legal minimum wage, 157972.82 TND at the middle rate and 223892.35 TND at the high
 rate (BIZ-07). It does not reach the Phase 1 target of 1.93 items per transformer-day. STEG's real data-loss

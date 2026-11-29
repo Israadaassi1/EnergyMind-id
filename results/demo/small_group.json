@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "628d9a1",
+  "commit": "b4842e4",
   "config_hash": "3069c2649fb8",
   "config": {
    "world": {
@@ -48,7 +48,7 @@
    ]
   },
   "command": "python -m shahid.demo_day small_group",
-  "date": "2026-11-25T08:05:06",
+  "date": "2026-11-29T16:30:28",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
@@ -3029,7 +3029,7 @@
     "decided_at": "2016-06-09 03:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3046,13 +3046,40 @@
      "sd_if_outage_kwh": 0.23,
      "sd_if_comms_kwh": 0.23,
      "gap_baseline_kwh": 0.02
+    },
+    "evidence_raw": {
+     "R": -0.02181042464423559,
+     "M": 0.019430121256233758,
+     "sd_O": 0.22561344959662763,
+     "sd_C": 0.22693947978706377
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 01:45:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.02 kWh. The transformer still shows -0.02 kWh that no reporting meter accounts for (visible share -1.12). If power were lost, that figure should be close to zero (typical spread 0.23 kWh). If only data were lost, it should be near 0.02 (typical spread 0.23 kWh). Reason for not deciding: posterior 0.49 inside abstention band. Decided at 2016-06-09 03:15:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 01:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.02 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.23 kWh). If only data were lost, it should be near 0.02 kWh (typical spread 0.23 kWh). Reason for not deciding: posterior 0.49 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 04:15 for their late readings. Decided at 03:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 01:45:00",
+     "due_at": "2016-06-09 04:15:00",
+     "meters": [
+      "m026"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3140,7 +3167,7 @@
     "decided_at": "2016-06-09 03:45:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3157,13 +3184,40 @@
      "sd_if_outage_kwh": 0.2,
      "sd_if_comms_kwh": 0.21,
      "gap_baseline_kwh": 0.019
+    },
+    "evidence_raw": {
+     "R": -0.014628706452230883,
+     "M": 0.14203000244388053,
+     "sd_O": 0.20360324225395435,
+     "sd_C": 0.20595987256784193
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 02:15:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer still shows -0.01 kWh that no reporting meter accounts for (visible share -0.1). If power were lost, that figure should be close to zero (typical spread 0.2 kWh). If only data were lost, it should be near 0.14 (typical spread 0.21 kWh). Reason for not deciding: posterior 0.41 inside abstention band. Decided at 2016-06-09 03:45:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 02:15. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.2 kWh). If only data were lost, it should be near 0.14 kWh (typical spread 0.21 kWh). Reason for not deciding: posterior 0.41 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 04:45 for their late readings. Decided at 03:45, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 02:15:00",
+     "due_at": "2016-06-09 04:45:00",
+     "meters": [
+      "m082"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3251,7 +3305,7 @@
     "decided_at": "2016-06-09 04:00:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3268,13 +3322,40 @@
      "sd_if_outage_kwh": 0.18,
      "sd_if_comms_kwh": 0.18,
      "gap_baseline_kwh": 0.019
+    },
+    "evidence_raw": {
+     "R": 0.03486202371140895,
+     "M": 0.057091148526513084,
+     "sd_O": 0.18070995999979678,
+     "sd_C": 0.18141410483097414
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 02:30:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.06 kWh. The transformer still shows 0.03 kWh that no reporting meter accounts for (visible share 0.61). If power were lost, that figure should be close to zero (typical spread 0.18 kWh). If only data were lost, it should be near 0.06 (typical spread 0.18 kWh). Reason for not deciding: posterior 0.50 inside abstention band. Decided at 2016-06-09 04:00:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 02:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.06 kWh. The transformer still shows 0.03 kWh that no reporting meter accounts for (visible share 0.61). If power were lost, that figure should be close to zero (typical spread 0.18 kWh). If only data were lost, it should be near 0.06 kWh (typical spread 0.18 kWh). Reason for not deciding: posterior 0.50 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 05:00 for their late readings. Decided at 04:00, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 02:30:00",
+     "due_at": "2016-06-09 05:00:00",
+     "meters": [
+      "m000"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3362,7 +3443,7 @@
     "decided_at": "2016-06-09 05:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3379,13 +3460,40 @@
      "sd_if_outage_kwh": 0.27,
      "sd_if_comms_kwh": 0.27,
      "gap_baseline_kwh": 0.02
+    },
+    "evidence_raw": {
+     "R": -0.1180064278945719,
+     "M": 0.1344811908835039,
+     "sd_O": 0.2679622389614968,
+     "sd_C": 0.2719908473062929
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 03:45:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows -0.12 kWh that no reporting meter accounts for (visible share -0.88). If power were lost, that figure should be close to zero (typical spread 0.27 kWh). If only data were lost, it should be near 0.13 (typical spread 0.27 kWh). Reason for not deciding: posterior 0.41 inside abstention band. Decided at 2016-06-09 05:15:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 03:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.27 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 0.27 kWh). Reason for not deciding: posterior 0.41 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 06:15 for their late readings. Decided at 05:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 03:45:00",
+     "due_at": "2016-06-09 06:15:00",
+     "meters": [
+      "m008"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3473,7 +3581,7 @@
     "decided_at": "2016-06-09 09:00:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3490,13 +3598,40 @@
      "sd_if_outage_kwh": 1.29,
      "sd_if_comms_kwh": 1.36,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": -0.4555968071373531,
+     "M": 0.21064806949660797,
+     "sd_O": 1.2940940429679466,
+     "sd_C": 1.3601674317632462
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 07:30:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.21 kWh. The transformer still shows -0.46 kWh that no reporting meter accounts for (visible share -2.16). If power were lost, that figure should be close to zero (typical spread 1.29 kWh). If only data were lost, it should be near 0.21 (typical spread 1.36 kWh). Reason for not deciding: posterior 0.47 inside abstention band. Decided at 2016-06-09 09:00:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 07:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.21 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.29 kWh). If only data were lost, it should be near 0.21 kWh (typical spread 1.36 kWh). Reason for not deciding: posterior 0.47 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 10:00 for their late readings. Decided at 09:00, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 07:30:00",
+     "due_at": "2016-06-09 10:00:00",
+     "meters": [
+      "m042"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3585,7 +3720,7 @@
     "decided_at": "2016-06-09 09:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3603,13 +3738,41 @@
      "sd_if_outage_kwh": 1.3,
      "sd_if_comms_kwh": 1.33,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": -0.9221897943962017,
+     "M": 0.39378213846447974,
+     "sd_O": 1.3010933514460552,
+     "sd_C": 1.327705763420584
     }
    },
-   "explanation": "2 meters stopped reporting at 2016-06-09 07:45:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.39 kWh. The transformer still shows -0.92 kWh that no reporting meter accounts for (visible share -2.34). If power were lost, that figure should be close to zero (typical spread 1.3 kWh). If only data were lost, it should be near 0.39 (typical spread 1.33 kWh). Reason for not deciding: posterior 0.43 inside abstention band. Decided at 2016-06-09 09:15:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "2 meters stopped reporting at 07:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.39 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.3 kWh). If only data were lost, it should be near 0.39 kWh (typical spread 1.33 kWh). Reason for not deciding: posterior 0.43 inside abstention band. Only 2 meters went silent, too few to decide from the balance. The system waits until 10:15 for their late readings. Decided at 09:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 07:45:00",
+     "due_at": "2016-06-09 10:15:00",
+     "meters": [
+      "m017",
+      "m073"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3697,7 +3860,7 @@
     "decided_at": "2016-06-09 10:00:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3714,13 +3877,40 @@
      "sd_if_outage_kwh": 1.53,
      "sd_if_comms_kwh": 1.55,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": -1.7350541175832785,
+     "M": 0.1253181064286501,
+     "sd_O": 1.5343844712005839,
+     "sd_C": 1.5517236038035622
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 08:30:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows -1.74 kWh that no reporting meter accounts for (visible share -13.85). If power were lost, that figure should be close to zero (typical spread 1.53 kWh). If only data were lost, it should be near 0.13 (typical spread 1.55 kWh). Reason for not deciding: posterior 0.48 inside abstention band. Decided at 2016-06-09 10:00:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 08:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.53 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 1.55 kWh). Reason for not deciding: posterior 0.48 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 11:00 for their late readings. Decided at 10:00, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 08:30:00",
+     "due_at": "2016-06-09 11:00:00",
+     "meters": [
+      "m097"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -3809,7 +3999,7 @@
     "decided_at": "2016-06-09 09:30:00",
     "latency_intervals": 2,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "OUTAGE",
     "probability": 0.996,
     "runner_up": "COMMS_FAILURE",
@@ -3827,13 +4017,41 @@
      "sd_if_outage_kwh": 0.07,
      "sd_if_comms_kwh": 0.27,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": 0.013784934086424148,
+     "M": 1.128960279713743,
+     "sd_O": 0.06636587068395548,
+     "sd_C": 0.26870741340461396
     }
    },
-   "explanation": "2 meters stopped reporting at 2016-06-09 09:00:00. These customers most likely lost power. Over the 2 intervals checked, these meters would normally use 1.13 kWh. The transformer still shows 0.01 kWh that no reporting meter accounts for (visible share 0.01). If power were lost, that figure should be close to zero (typical spread 0.07 kWh). If only data were lost, it should be near 1.13 (typical spread 0.27 kWh). Confidence in this cause: 0.996. The alternative considered was COMMS_FAILURE. Decided at 2016-06-09 09:30:00, 2 intervals after the meters went silent, by method bayes.",
+   "explanation": "2 meters stopped reporting at 09:00. These customers most likely lost power. Over the 2 intervals checked, these meters would normally use 1.13 kWh. The transformer still shows 0.01 kWh that no reporting meter accounts for (visible share 0.01). If power were lost, that figure should be close to zero (typical spread 0.07 kWh). If only data were lost, it should be near 1.13 kWh (typical spread 0.27 kWh). Confidence in the detector's call: 0.996. The alternative considered was COMMS_FAILURE. Only 2 meters went silent, too few to decide from the balance. The system waits until 10:30 for their late readings. The case is closed only if every meter delivers a reading that shows energy; otherwise an operator is alerted as a possible outage. Decided at 09:30, 2 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R2-confident-outage",
-    "action": "Raise an outage alert with the evidence; operator confirms before any dispatch.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch_outage",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 6,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 09:00:00",
+     "due_at": "2016-06-09 10:30:00",
+     "meters": [
+      "m033",
+      "m080"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R2-confident-outage",
+    "rule": "W-outage-watch",
+    "action": "Small outage verdict: wait one hour; close only if every meter delivers a reading that shows energy, otherwise alert the operator as a possible outage.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "outage"
    }
   },
   {
@@ -3921,7 +4139,7 @@
     "decided_at": "2016-06-09 10:30:00",
     "latency_intervals": 2,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "COMMS_FAILURE",
     "probability": 0.996,
     "runner_up": "OUTAGE",
@@ -3938,13 +4156,40 @@
      "sd_if_outage_kwh": 0.3,
      "sd_if_comms_kwh": 0.86,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": 2.352961510297723,
+     "M": 3.2190810459408823,
+     "sd_O": 0.29565885121206564,
+     "sd_C": 0.8584264566902354
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 10:00:00. These customers most likely still have power; only their data stopped. Over the 2 intervals checked, these meters would normally use 3.22 kWh. The transformer still shows 2.35 kWh that no reporting meter accounts for (visible share 0.73). If power were lost, that figure should be close to zero (typical spread 0.3 kWh). If only data were lost, it should be near 3.22 (typical spread 0.86 kWh). Confidence in this cause: 0.996. The alternative considered was OUTAGE. Decided at 2016-06-09 10:30:00, 2 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 10:00. The detector leans towards a communication failure, but this is not closed automatically: a person decides. Over the 2 intervals checked, these meters would normally use 3.22 kWh. The transformer still shows 2.35 kWh that no reporting meter accounts for (visible share 0.73). If power were lost, that figure should be close to zero (typical spread 0.3 kWh). If only data were lost, it should be near 3.22 kWh (typical spread 0.86 kWh). Confidence in the detector's call: 0.996. The alternative considered was OUTAGE. Only 1 meters went silent, too few to decide from the balance. The system waits until 11:30 for their late readings. Decided at 10:30, 2 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R3-confident-comms-provisional",
-    "action": "Provisional: flag the missing readings as a data-quality event and open a communications ticket; do not raise an outage. Re-check automatically: if fewer than half of the silent meters have delivered their backlog of readings within 8 hours (32 intervals) of the silence onset, send the case to a human as a possible outage.",
-    "handled_by": "AUTOMATED"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 6,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 10:00:00",
+     "due_at": "2016-06-09 11:30:00",
+     "meters": [
+      "m093"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R3-confident-comms-provisional",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -4032,7 +4277,7 @@
     "decided_at": "2016-06-09 14:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4049,13 +4294,40 @@
      "sd_if_outage_kwh": 1.14,
      "sd_if_comms_kwh": 1.16,
      "gap_baseline_kwh": 0.019
+    },
+    "evidence_raw": {
+     "R": 0.7000492366553188,
+     "M": 0.1953518111748124,
+     "sd_O": 1.1412215960888195,
+     "sd_C": 1.1619385215298457
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 13:00:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.2 kWh. The transformer still shows 0.7 kWh that no reporting meter accounts for (visible share 3.58). If power were lost, that figure should be close to zero (typical spread 1.14 kWh). If only data were lost, it should be near 0.2 (typical spread 1.16 kWh). Reason for not deciding: posterior 0.52 inside abstention band. Decided at 2016-06-09 14:30:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 13:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.2 kWh. The transformer still shows 0.7 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.14 kWh). If only data were lost, it should be near 0.2 kWh (typical spread 1.16 kWh). Reason for not deciding: posterior 0.52 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 15:30 for their late readings. Decided at 14:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 13:00:00",
+     "due_at": "2016-06-09 15:30:00",
+     "meters": [
+      "m036"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -4143,7 +4415,7 @@
     "decided_at": "2016-06-09 15:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4160,13 +4432,40 @@
      "sd_if_outage_kwh": 1.06,
      "sd_if_comms_kwh": 1.09,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": 1.0654267718732087,
+     "M": 0.2596425177602235,
+     "sd_O": 1.0614513510725343,
+     "sd_C": 1.0926678228265627
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 13:45:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.26 kWh. The transformer still shows 1.07 kWh that no reporting meter accounts for (visible share 4.1). If power were lost, that figure should be close to zero (typical spread 1.06 kWh). If only data were lost, it should be near 0.26 (typical spread 1.09 kWh). Reason for not deciding: posterior 0.55 inside abstention band. Decided at 2016-06-09 15:15:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 13:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.26 kWh. The transformer still shows 1.07 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.06 kWh). If only data were lost, it should be near 0.26 kWh (typical spread 1.09 kWh). Reason for not deciding: posterior 0.55 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 16:15 for their late readings. Decided at 15:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 13:45:00",
+     "due_at": "2016-06-09 16:15:00",
+     "meters": [
+      "m037"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -4254,7 +4553,7 @@
     "decided_at": "2016-06-09 15:15:00",
     "latency_intervals": 2,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "COMMS_FAILURE",
     "probability": 0.997,
     "runner_up": "OUTAGE",
@@ -4271,13 +4570,40 @@
      "sd_if_outage_kwh": 0.36,
      "sd_if_comms_kwh": 0.45,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": 2.3376630769563427,
+     "M": 2.258970092580765,
+     "sd_O": 0.3647447629841918,
+     "sd_C": 0.4546794463776031
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 14:45:00. These customers most likely still have power; only their data stopped. Over the 2 intervals checked, these meters would normally use 2.26 kWh. The transformer still shows 2.34 kWh that no reporting meter accounts for (visible share 1.03). If power were lost, that figure should be close to zero (typical spread 0.36 kWh). If only data were lost, it should be near 2.26 (typical spread 0.45 kWh). Confidence in this cause: 0.997. The alternative considered was OUTAGE. Decided at 2016-06-09 15:15:00, 2 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 14:45. The detector leans towards a communication failure, but this is not closed automatically: a person decides. Over the 2 intervals checked, these meters would normally use 2.26 kWh. The transformer still shows 2.34 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.36 kWh). If only data were lost, it should be near 2.26 kWh (typical spread 0.45 kWh). Confidence in the detector's call: 0.997. The alternative considered was OUTAGE. Only 1 meters went silent, too few to decide from the balance. The system waits until 16:15 for their late readings. Decided at 15:15, 2 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R3-confident-comms-provisional",
-    "action": "Provisional: flag the missing readings as a data-quality event and open a communications ticket; do not raise an outage. Re-check automatically: if fewer than half of the silent meters have delivered their backlog of readings within 8 hours (32 intervals) of the silence onset, send the case to a human as a possible outage.",
-    "handled_by": "AUTOMATED"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 6,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 14:45:00",
+     "due_at": "2016-06-09 16:15:00",
+     "meters": [
+      "m006"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R3-confident-comms-provisional",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -4365,7 +4691,7 @@
     "decided_at": "2016-06-09 17:45:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4382,13 +4708,40 @@
      "sd_if_outage_kwh": 0.96,
      "sd_if_comms_kwh": 0.97,
      "gap_baseline_kwh": 0.021
+    },
+    "evidence_raw": {
+     "R": 0.7503571519333826,
+     "M": 0.14315340289597667,
+     "sd_O": 0.9568044771705719,
+     "sd_C": 0.974210063992172
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 16:15:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer still shows 0.75 kWh that no reporting meter accounts for (visible share 5.24). If power were lost, that figure should be close to zero (typical spread 0.96 kWh). If only data were lost, it should be near 0.14 (typical spread 0.97 kWh). Reason for not deciding: posterior 0.53 inside abstention band. Decided at 2016-06-09 17:45:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 16:15. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer still shows 0.75 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.96 kWh). If only data were lost, it should be near 0.14 kWh (typical spread 0.97 kWh). Reason for not deciding: posterior 0.53 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 18:45 for their late readings. Decided at 17:45, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 16:15:00",
+     "due_at": "2016-06-09 18:45:00",
+     "meters": [
+      "m058"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -4476,7 +4829,7 @@
     "decided_at": "2016-06-09 19:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4493,13 +4846,40 @@
      "sd_if_outage_kwh": 0.42,
      "sd_if_comms_kwh": 0.51,
      "gap_baseline_kwh": 0.022
+    },
+    "evidence_raw": {
+     "R": 0.6085082131931037,
+     "M": 0.17051631210812854,
+     "sd_O": 0.419777536718801,
+     "sd_C": 0.5113037027488374
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 18:00:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.17 kWh. The transformer still shows 0.61 kWh that no reporting meter accounts for (visible share 3.57). If power were lost, that figure should be close to zero (typical spread 0.42 kWh). If only data were lost, it should be near 0.17 (typical spread 0.51 kWh). Reason for not deciding: posterior 0.61 inside abstention band. Decided at 2016-06-09 19:30:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 18:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.17 kWh. The transformer still shows 0.61 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.42 kWh). If only data were lost, it should be near 0.17 kWh (typical spread 0.51 kWh). Reason for not deciding: posterior 0.61 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 20:30 for their late readings. Decided at 19:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 18:00:00",
+     "due_at": "2016-06-09 20:30:00",
+     "meters": [
+      "m063"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   },
   {
@@ -4587,7 +4967,7 @@
     "decided_at": "2016-06-09 21:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@628d9a1",
+    "detector_version": "bayes@b4842e4",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4604,13 +4984,40 @@
      "sd_if_outage_kwh": 0.52,
      "sd_if_comms_kwh": 0.54,
      "gap_baseline_kwh": 0.022
+    },
+    "evidence_raw": {
+     "R": 0.3213355601855315,
+     "M": 0.12709883184874382,
+     "sd_O": 0.5232539568894985,
+     "sd_C": 0.5358026985454041
     }
    },
-   "explanation": "1 meters stopped reporting at 2016-06-09 20:00:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows 0.32 kWh that no reporting meter accounts for (visible share 2.53). If power were lost, that figure should be close to zero (typical spread 0.52 kWh). If only data were lost, it should be near 0.13 (typical spread 0.54 kWh). Reason for not deciding: posterior 0.53 inside abstention band. Decided at 2016-06-09 21:30:00, 6 intervals after the meters went silent, by method bayes.",
+   "explanation": "1 meters stopped reporting at 20:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows 0.32 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.52 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 0.54 kWh). Reason for not deciding: posterior 0.53 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 22:30 for their late readings. Decided at 21:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
    "escalation": {
-    "rule": "R5-uncertain",
-    "action": "Send to operator review with the evidence; re-check when late readings arrive.",
-    "handled_by": "HUMAN"
+    "policy_version": "v1.2",
+    "profile": "v1_2m",
+    "fits_neither": false,
+    "reason": "small silent group: watched",
+    "recheck": {
+     "kind": "watch",
+     "mode": "escalate",
+     "anchor": "decision",
+     "due_rel": 10,
+     "content": true,
+     "content_rule": "majority",
+     "onset": "2016-06-09 20:00:00",
+     "due_at": "2016-06-09 22:30:00",
+     "meters": [
+      "m001"
+     ]
+    },
+    "evidence_precision": "raw",
+    "v1_rule": "R5-uncertain",
+    "rule": "W-watch",
+    "action": "Small silent group: wait one hour for the meters' late readings before deciding who looks at it.",
+    "handled_by": "WATCH",
+    "urgency": "provisional",
+    "queue": "provisional"
    }
   }
  ],

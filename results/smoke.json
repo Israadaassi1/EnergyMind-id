@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "0f6e766-dirty",
+  "commit": "9c990cf",
   "config_hash": "c4e97238145a",
   "config": {
    "world": {
@@ -54,11 +54,11 @@
    ]
   },
   "command": "python -m shahid.smoke configs/smoke.yaml",
-  "date": "2026-10-07T11:02:49",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T02:49:35",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
- "runtime_s": 5.0444016456604,
+ "runtime_s": 20.670964241027832,
  "detected_episodes": 13,
  "episodes": [
   {

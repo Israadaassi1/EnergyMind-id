@@ -23,13 +23,16 @@ RULE = (f"Cases are fixed by this rule: the first labelled episode (by start tim
 
 
 def known_failure():
-    """C9-01: first record of the committed demo log; true cause from the smoke scenario's events."""
+    """C9-01: first record of the committed demo log; true cause from the smoke scenario's events. The text and
+    the route are rebuilt from the record under policy v1.2 (shahid.explain), not read from the stored text."""
     entry = json.loads(open("results/decision_log_demo.jsonl", encoding="utf8").readline())
     cfg = yaml.safe_load(open("configs/smoke.yaml"))
     t0 = pd.Timestamp("2016-01-01") + pd.Timedelta(days=cfg["world"]["start_day"])
     truth = {str(t0 + pd.Timedelta(minutes=15) * e["start_step"]): e["type"] for e in cfg["events"]}
     cause = {"outage": "OUTAGE", "comms_failure": "COMMS_FAILURE"}[truth[entry["record"]["onset"]]]
-    return entry["explanation"], cause
+    rec = entry["record"]
+    route = explain.policy_route(rec)
+    return explain.explain_policy(rec, route), cause, route
 
 
 def main():
@@ -43,16 +46,20 @@ def main():
              ("typical: communication failure decided correctly",
               big[(big.cause == "COMMS_FAILURE") & (big.verdict == "COMMS_FAILURE")]),
              ("typical: abstained, sent to a human", big[big.verdict == "UNCERTAIN"])]
-    print("SIMULATED data (SimBench grid), frozen version 1 detector (lr_band).")
+    print("SIMULATED data (SimBench grid), frozen version 1 detector (lr_band); the C9-01 case is routed by policy v1.2.")
     print(RULE, "\n")
     for title, rows in picks:
         c = rows.sort_values("start").iloc[0]
         rec = explain.verdict_record(v.loc[int(c.verdict_row)], "version 1 (frozen)")
         print(f"[{title}] true cause: {c.cause}")
         print(explain.explain(rec), "\n")
-    text, cause = known_failure()
+    text, cause, r = known_failure()
     print(f"[known failure, ledger C9-01] true cause: {cause}")
-    print(text, "\n")
+    print(text)
+    rc = r["recheck"]
+    print(f"Policy v1.2 route: {r['rule']}, handled by {r['handled_by']}"
+          + (f"; provisional, re-checked against the stored readings by {rc['due_at'][11:16]}, then closed or sent to a person."
+             if rc else "; a person decides."), "\n")
     counts = {"decided_correctly": int(((tab.verdict == tab.cause)).sum()),
               "abstained": int((tab.verdict == "UNCERTAIN").sum()),
               "decided_wrongly": int((tab.verdict.isin(["OUTAGE", "COMMS_FAILURE"]) & (tab.verdict != tab.cause)).sum()),

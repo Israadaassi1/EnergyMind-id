@@ -31,12 +31,13 @@ Read these before any number in this repository.
     customers is small compared with the uncertainty, the balance cannot separate the causes and
     the detector abstains (`docs/RESULTS.md` §1).
 12. **Confidently wrong comms verdicts can happen.** In the smoke demo
-    (`results/decision_log_demo.jsonl`) a 7-meter outage is called a comms failure with
+    (`results/decision_log_demo.jsonl`) a silent group of 8 meters (7 of them lost power) is called a comms failure with
     probability 0.996. A delayed reading from another meter with unusually high consumption
     inflated the residual; that meter fell silent at the same moment, so the log scores it with the
     outage as one silent group. The outage hypothesis's spread (0.13 kWh) is too narrow for such
-    heavy-tailed surprises. Under the current escalation table (rule R3) the system would handle
-    this alone. On the held-out grid, missed outages were 0.9% (CI 0–2.8%). They are rare, but
+    heavy-tailed surprises. Under the current escalation table (rule R3) this call is provisional: the
+    system opens a communications ticket and re-checks the stored readings within 8 hours of the
+    silence onset, and a person gets the case if too few arrive; it is not handled alone for good. On the held-out grid, missed outages were 0.9% (CI 0–2.8%). They are rare, but
     the confidence attached to them is not trustworthy. Upgrade paths, not done: wait for delayed
     readings before deciding, or widen the single-meter uncertainty. Recommended policy change
     (DESIGN CHOICE, not applied to any reported result): require human confirmation for comms
@@ -67,7 +68,7 @@ Read these before any number in this repository.
     at nominal diversity (ledger C4-06). "AI" in the competition's wording refers to this automated
     statistical decision only. A supervised comparison run after the method was frozen is in
     `docs/studies/classifier_comparison/README.md`; it does not change the method.
-**Implementation status of the gate and the re-check.** Policy v1.2 (`shahid/policy.py`, protocol 11, `docs/policy_v1_2.md`) executes the meter-count gate and the R3 re-check, counted from the silence onset, and the replay console calls it (profile v1_2m, development-only; `ui/state.py`, `POLICY_PROFILE`). `configs/escalation.yaml` keeps the version 1 rules unchanged; the v1.2 rules live in `configs/policy_v1_2.yaml`. The older study-code versions (`shahid/cp12.py`, `shahid/p2eval.py`) remain the source of the P2C-04 rows. No operator has used the console, and the re-check is only ever shown on replayed scenarios (SIMULATED).
+**Implementation status of the gate and the re-check.** Policy v1.2 (`shahid/policy.py`, protocol 11, `docs/policy_v1_2.md`) executes the meter-count gate and the R3 re-check, counted from the silence onset, and the replay console calls it (profile v1_2m, development-only; `ui/state.py`, `POLICY_PROFILE`). `configs/escalation.yaml` keeps the version 1 rules unchanged; the v1.2 rules live in `configs/policy_v1_2.yaml`. The older study-code versions (`shahid/cp12.py`, `shahid/p2eval.py`) remain the source of the P2C-04 rows. No operator has used the console, and the re-check is only ever shown on replayed scenarios (SIMULATED). Since protocol 11 addendum E (29 Nov, development-only), a communication case does not close while a meter whose late readings are all near zero has fewer than two of them: one late zero reading per meter, or a backlog trickling in one reading at a time, can no longer confirm a communication failure; the case goes to a person at the horizon instead (property tests, `tests/test_policy_props.py`).
 
 **Stage C first attempt.** The first attempt at the policy v1.2 stage C run failed with a corrupt-cache error (BadZipFile): two families wrote and read the same new simulated world at once. Nothing was committed from it; the retry read the completed cache and the code carries a `shortcut:` comment on the race (session log, 25 Nov; `shahid/p11_policy.py:475`). Disclosed here and in the report; not in the registered protocol file.
 

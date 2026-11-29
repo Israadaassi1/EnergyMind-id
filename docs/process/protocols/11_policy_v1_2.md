@@ -276,3 +276,64 @@ check (partly new).
 Erratum to addendum D item 3 (same day, before any run): the groups of 3 or more meters with an
 any-meter E2 time number 306, not 386 (2-meter groups had been counted); the fault-free tables have none,
 so v1_2m's operator load there is exact.
+
+## Addendum E, 2026-11-29: a zero or trickled backlog never confirms a communication failure (before any code or result change)
+Registered before any change to `shahid/policy.py` and before any rerun. Detector v1 (`shahid/detect.py`,
+`results/detector_params.json`) does not change. Everything is SIMULATED.
+1. **Motivation.** The property tests of T16 (`tests/test_policy_props.py`, synthetic records, two strict
+   xfails) found two ways a case closes as `E-closed` (a communication failure confirmed) when the only
+   evidence is "no power". (a) One late zero reading per meter: a meter with fewer than `content.min_readings`
+   (2) late readings is skipped, so E2 cannot fire and the case closes at `t_major`. (b) A backlog delivered
+   one reading at a time: `t_major` comes from the onset reading alone and the case closes before the second
+   late reading, which would let E2 fire, has arrived. Both were found on synthetic records, not on a table.
+2. **Rule.** A COMMS case (R3 re-check, or a watched 1-2-meter silence under a profile with the content rule)
+   may not close while any meter whose delivered late readings so far are all near zero (|energy| <=
+   `content.max_abs_kwh`) has at least one but fewer than `content.min_readings` of them. Such a meter is
+   "pending" from the arrival of its first late reading until its `min_readings`-th late reading arrives (E2
+   can then judge it) or a late reading with power arrives. The case closes at `max(t_major, t_clear)`, where
+   `t_clear` is the first time at or after `t_major` at which no meter is pending (infinite if never); E2 and
+   the tie rule are unchanged, and the same close time serves the majority rule of v1_2m. If `t_clear` is after
+   the re-check horizon the case escalates to a person. A reading with unknown energy (NaN, the console's
+   arrival-only replay) is not near zero, so the console behaves as before. Profiles without the content rule
+   (cp11_v1_1) and the outage watch are unchanged.
+3. **Data roles.** Every stored table was already used: development tables, the spent rural2 and semiurb4
+   grids, held-out urban6, and the stage C scenario-1 variants. Every rerun number is therefore
+   **development-only**; nothing is confirmatory and no threshold is selected from it.
+4. **Reported.** Per family and profile, the value before and after of every P11 ledger quantity the change
+   moves, unchanged ones included. The stored tables lack the new per-group time `t_clear`; it is added from the
+   same seeds and configs (as `refill` did for `t_e2m`), checking that the stored times are reproduced.
+5. **Decision rule.** The fix is adopted whatever the numbers, because it only sends more cases to a person
+   (I5, safe direction). The price is reported as the change in human items per transformer-day.
+
+## Addendum E results, 2026-11-29 (development-only; results, not method)
+Run after the commit of addendum E and of the code (`python -m shahid.p11_policy refill`, then `python -m
+shahid.p11_policy`; tables regenerated from the same seeds with the new per-group time `t_clear`; the stored v1
+verdicts and any-meter E2 times were reproduced, the refill stops otherwise). Every number is development-only
+(all tables were already used). SIMULATED. Items per transformer-day, before then after; "-" means the family has
+no labels. No real outage is closed automatically under any v1_2 profile, before or after. Version 1, CP11 v1.1,
+the cross-check, the F30 rows, the 1-2-meter outage timing and the misrouted-outage timing are unchanged.
+Reading: the fix sends more cases to a person (more E2 escalations and more watch escalations, a few more
+immediate alarms); the price is the increase in the load columns, largest on the rural2 families
+(conf_rural2_ff 4.3033 to 4.5505; the variant rural2 fault-free year 4.6831 to 5.0806). The promise of 1.93 is
+still not met on rural2 and still is not reached by any curve point; semiurb4 stays below it (1.8005, upper
+95% bound 1.9004).
+
+| family | v1_2 items/day before | after | v1_2m before | after | v1_2 false outage rate before | after | real outages closed (all v1_2 profiles) |
+|---|---|---|---|---|---|---|---|
+| ff_semiurb5 | 4.5574 | 4.6093 | 4.5574 | 4.6093 | - | - | 0 |
+| ff_urban6 | 4.9454 | 4.9617 | 4.9454 | 4.9617 | - | - | 0 |
+| conf_rural2_ff | 4.3033 | 4.5505 | 4.3033 | 4.5505 | - | - | 0 |
+| conf_semiurb4_ff | 1.7951 | 1.8005 | 1.7951 | 1.8005 | - | - | 0 |
+| feeder_semiurb5 | 5.2937 | 5.3320 | 5.2445 | 5.2828 | 0.1143 | 0.1143 | 0 |
+| cp5 | 5.3042 | 5.3525 | 5.2778 | 5.3251 | 0.0571 | 0.0587 | 0 |
+| feeder_urban6 | 5.6066 | 5.6216 | 5.6011 | 5.6161 | 0.0286 | 0.0286 | 0 |
+| cp7_heldout_urban6 | 5.3934 | 5.4162 | 5.3898 | 5.4117 | 0.0152 | 0.0169 | 0 |
+| cp6_unmetered_profile_10.0kw | 5.2582 | 5.3019 | 5.2432 | 5.2869 | 0.2000 | 0.2000 | 0 |
+| conf_rural2_feeder | 5.2022 | 5.4385 | 5.0956 | 5.3320 | 0.2343 | 0.2343 | 0 |
+| conf_semiurb4_feeder | 2.4290 | 2.4331 | 2.4290 | 2.4331 | 0.0057 | 0.0057 | 0 |
+| var_urban6s1_events | 5.4973 | 5.5583 | 5.4672 | 5.5273 | 0.0721 | 0.0738 | 0 |
+| var_urban6s1_ff | 4.8893 | 4.9413 | 4.8893 | 4.9413 | - | - | 0 |
+| var_urban6s1_feeder | 5.5997 | 5.6503 | 5.5615 | 5.6107 | 0.0857 | 0.0886 | 0 |
+| var_rural2s1_events | 5.5200 | 5.8980 | 5.3115 | 5.6867 | 0.3900 | 0.3964 | 0 |
+| var_rural2s1_ff | 4.6831 | 5.0806 | 4.6831 | 5.0806 | - | - | 0 |
+| var_rural2s1_feeder | 5.6749 | 6.0724 | 5.4699 | 5.8689 | 0.4371 | 0.4400 | 0 |

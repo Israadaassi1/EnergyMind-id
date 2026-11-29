@@ -15,3 +15,7 @@ allowed_paths:
   - docs/process/LOST_HISTORY.md
   - docs/process/ledger_pending/T04.md
   - results/*
+  - docs/process/reviews/*
+  # Orchestrator exception (29 Nov): CHK-01 measures the checker against the ledger, so the restamp moves it;
+  # the orchestrator updates that row on this branch so the merge lands with a consistent ledger.
+  - docs/CLAIMS_LEDGER.md

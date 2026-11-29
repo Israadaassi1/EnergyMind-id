@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "9f63f82",
+  "commit": "9c990cf",
   "config_hash": "83cb134017bb",
   "config": {
    "K": 2,
@@ -31,9 +31,9 @@
    "random_state": 0
   },
   "command": "python -m shahid.iforest",
-  "date": "2026-10-07T11:33:05",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T01:49:38",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "post-hoc baseline, added after CP7 (CP10 Task 6)",
  "validation_sweep": [

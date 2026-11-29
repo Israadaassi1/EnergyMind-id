@@ -64,7 +64,10 @@ customer; H5, unknown causes and incomplete records always go to a person.
 4. `escalated` happens at once if delivered backlogs show no power (E2; under `v1_2m` at least half of the
    tested meters), otherwise at `due_at` when half
    or fewer of the meters have delivered their onset-interval reading (E1, W). `closed` happens as soon as
-   more than half have delivered. A `watch_outage` is decided only at its `due_at`: it closes if every
+   more than half have delivered, but (addendum E, protocol 11) not while a meter whose late readings so far
+   are all near zero has fewer than 2 of them: it waits until that meter has 2 (E2 can then judge it) or
+   delivers a reading with power, and goes to a person at `due_at` if that never happens. A reading with unknown
+   energy (the console's arrival-only replay) is not near zero, so the console is unaffected. A `watch_outage` is decided only at its `due_at`: it closes if every
    meter's onset-interval reading arrived with an energy clearly above zero (more than `0.005` kWh in
    absolute value), otherwise it goes to a person at once as a possible outage (earlier if E2 fires).
    Append the outcome as a new log entry (append-only); never edit the first entry.
@@ -117,8 +120,9 @@ never selected.
 **Stage C outcome for `v1_2m` (partly new: scenario-1 variants of urban6 and rural2; SIMULATED;
 `results/p11/policy_eval.json`, ledger rows P11-19 to P11-25).** On its first independent check `v1_2m`
 closed no real outage automatically and left no outage meter inside a closed group on any of the six
-variant families. Its feeder-event false outage rate was `0.0057` (urban6 variant) and `0.0086` (rural2
-variant), against `0.0857` and `0.4371` for `v1_2`. Its operator load on the variant fault-free years was
-`4.8893` and `4.6831` human items per transformer-day, equal to `v1_2` and above the Phase 1 promise of
+variant families. Its feeder-event false outage rate was `0.0057` (urban6 variant) and `0.0143` (rural2
+variant), against `0.0886` and `0.44` for `v1_2` (values after protocol 11 addendum E, development-only).
+Its operator load on the variant fault-free years was
+`4.9413` and `5.0806` human items per transformer-day, equal to `v1_2` and above the Phase 1 promise of
 `1.93`. A misrouted outage still waits for the full re-check (`8` hours), and 1-2-meter outages reach a
 person after a median of `2.5` hours.

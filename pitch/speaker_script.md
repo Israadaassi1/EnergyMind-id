@@ -24,7 +24,7 @@ Then we tested our own rule against itself. The automatic closure rule closed re
 
 ---
 
-We promised that operators would see at most 1.93 items per transformer day. We did not meet it. On the rural network the new policy gives 4.3033, the old table 9.7992. Only a policy that lets real outages close with no person goes below 1.93, and we did not ship it. We kept safety and missed our promise. We report that plainly.
+We promised that operators would see at most 1.93 items per transformer day. We did not meet it. On the rural network the new policy gives 4.5505, the old table 9.7992. Only a policy that lets real outages close with no person goes below 1.93, and we did not ship it. We kept safety and missed our promise. We report that plainly.
 
 ---
 

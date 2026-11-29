@@ -53,7 +53,7 @@ SCENES = {
         "Simple rules decide everything, but get many wrong. Trained classifiers, under the same safety "
         "limits, decided less or erred more.",
         "Policy version 1.2, the one in this console, is safer and costs more human time. "
-        "On stored simulations, no real outage is closed automatically. Items for a person: 4.3 per "
+        "On stored simulations, no real outage is closed automatically. Items for a person: 4.6 per "
         "transformer and day, against 9.8 before. The price is delay: outages that version 1 called "
         "communication failures reach a person after a median of eight hours. "
         "The 1.93 items we promised in Phase 1 are not met.",
@@ -91,5 +91,5 @@ SCENES = {
 # how the voice reads what the subtitles show
 SAY = {"80,000": "eighty thousand", "450,000": "four hundred and fifty thousand", "2026": "twenty twenty-six",
        "4.32": "four point three two", "3.93": "three point nine three", "0.999": "zero point nine nine nine",
-       "0.996": "zero point nine nine six", "149": "a hundred and forty-nine", "72 percent": "seventy-two percent", "120,000": "a hundred and twenty thousand", "4.3": "four point three", "9.8": "nine point eight", "1.93": "one point nine three", "1.2": "one point two",
+       "0.996": "zero point nine nine six", "149": "a hundred and forty-nine", "72 percent": "seventy-two percent", "120,000": "a hundred and twenty thousand", "4.6": "four point six", "9.8": "nine point eight", "1.93": "one point nine three", "1.2": "one point two",
        "Douz": "[Douz](/dˈuz/)"}

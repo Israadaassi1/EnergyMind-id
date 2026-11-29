@@ -5,7 +5,8 @@ Run: python -m shahid.p11_policy                     stage A (stored records) + 
      python -m shahid.p11_policy build [family ...]  stage B: regenerated per-group tables
                                                      -> results/p11/groups__<f>.parquet, episodes__<f>.parquet
      python -m shahid.p11_policy variants            stage C: scenario-1 variants (partly new), same outputs
-     python -m shahid.p11_policy refill              addendum D: majority E2 time into the stage B tables
+     python -m shahid.p11_policy refill              addenda D, E: majority E2 time and clear time into the tables
+                                                     (a table without t_clear is replayed as before addendum E)
      python -m shahid.p11_policy select              rule S1 for the guard k on the ff_semiurb5 table
                                                      -> results/p11/guard_select.json
      add --plan to build/variants to list the jobs without simulating.
@@ -120,7 +121,7 @@ def run_profiles(g, cfg, table, profiles=PROFILES):
                                        row.sd_O, row.sd_C, onset="2016-01-01")
             r = P.route(rec, table, c)
             times = {"t_major": row.t_major, "t_all_power": row.t_all_power, "t_e2": row.t_e2, "t_e2m": row.t_e2m,
-                     "t_resume": row.t_resume}
+                     "t_resume": row.t_resume, "t_clear": getattr(row, "t_clear", 0.0)}  # addendum E; no column: pre-fix
             o, ht = P.outcome(r, times, row.latency)
             rid = P.OUTCOME_RULE.get(o, r["rule"])
             rules.append(r["rule"]), outs.append(o), hts.append(np.nan if ht is None else ht)
@@ -418,7 +419,7 @@ def group_rows(inp, fitted, thr, cfg):
         rows.append({"onset": x.onset, "t0": t0, "n_meters": len(g), "meters": list(x.meters), "verdict": x.verdict,
                      "p_comms": x.p_comms, "latency": x.latency_intervals, "R": x.R, "M": x.M, "sd_O": x.sd_O,
                      "sd_C": x.sd_C, "t_major": t["t_major"], "t_all_power": t["t_all_power"], "t_e2": t["t_e2"],
-                     "t_e2m": t["t_e2m"],
+                     "t_e2m": t["t_e2m"], "t_clear": t["t_clear"],
                      "t_resume": t["t_resume"], "t_fill_study": float(np.median(A[t0, g])),
                      "t_resume_study": float(np.median(A[t0:t0 + 400, g].min(0)))})
     return pd.DataFrame(rows), len(T) / 96
@@ -494,8 +495,12 @@ def refill_family(args):
     cfg = P.load_config()
     path = OUT / f"groups__{name}.parquet"
     g = pd.read_parquet(path)
-    need = (np.isfinite(g.t_e2) & (g.n_meters >= 3)).to_numpy()
-    t_e2m = np.where(np.isfinite(g.t_e2) & (g.n_meters <= 2), g.t_e2, np.inf)
+    need = (np.isfinite(g.t_e2) & (g.n_meters >= 3)).to_numpy() if "t_e2m" not in g else np.zeros(len(g), bool)
+    if "t_clear" not in g:  # addendum E: every group needs its clear time
+        need = np.ones(len(g), bool)
+    t_e2m = g.t_e2m.to_numpy(float).copy() if "t_e2m" in g else (
+        np.where(np.isfinite(g.t_e2) & (g.n_meters <= 2), g.t_e2, np.inf))
+    t_clear = g.t_clear.to_numpy(float).copy() if "t_clear" in g else np.zeros(len(g))
     W, bad = cfg["recheck"]["after_intervals"], 0
     for seed, sc in sims:
         rows = np.flatnonzero(need & (g.seed == seed).to_numpy())
@@ -511,21 +516,23 @@ def refill_family(args):
             arr[:h], en[:h] = A[t0:t0 + h, idx] - t0, E[t0:t0 + h, idx]
             t = P.backlog_times(arr, en, cfg)
             bad += (len(idx) != g.n_meters.iloc[i]) or (t["t_e2"] != g.t_e2.iloc[i])
-            t_e2m[i] = t["t_e2m"]
+            t_e2m[i], t_clear[i] = t["t_e2m"], t["t_clear"]
     if bad:
         raise SystemExit(f"{name}: {bad} recomputed groups differ from the stored table: refill stopped, table unchanged")
-    g.assign(t_e2m=t_e2m).to_parquet(path)
+    g.assign(t_e2m=t_e2m, t_clear=t_clear).to_parquet(path)
     return name, int(need.sum())
 
 
-def refill(plan):
+def refill(plan, force=False):
+    """Tables that already carry t_e2m and t_clear are skipped unless `force`; the manifest stamp is always
+    refreshed (the manifest is this command's output)."""
     man_path = OUT / "groups_manifest.json"
     man = json.load(open(man_path))
     todo = {}
     for f in man["families"]:
         g = pd.read_parquet(OUT / f"groups__{f}.parquet")
-        if "t_e2m" not in g:
-            todo[f] = int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum())
+        if force or "t_e2m" not in g or "t_clear" not in g:
+            todo[f] = len(g) if force or "t_clear" not in g else int((np.isfinite(g.t_e2) & (g.n_meters >= 3)).sum())
     jobs = {f: j for f, j in {**jobs_stage_b(), **jobs_stage_c()}.items() if f in todo}
     if plan:
         for f, (sims, _, _) in jobs.items():
@@ -536,7 +543,8 @@ def refill(plan):
         for name, k in ex.map(refill_family, jobs.items()):
             man["families"][name]["t_e2m"] = f"refilled ({k} groups recomputed)"
             print("refilled", name, k, flush=True)
-    man["refill_stamp"] = stamp({"families": sorted(jobs)}, "python -m shahid.p11_policy refill")
+    man["refill_stamp"] = man["stamp"] = stamp({"families": sorted(man["families"])},
+                                               "python -m shahid.p11_policy refill" + (" --force" if force else ""))
     write_json(man_path, man)
 
 
@@ -567,7 +575,7 @@ def main(argv):
     if args[0] == "variants":
         return build(jobs_stage_c(), plan)
     if args[0] == "refill":
-        return refill(plan)
+        return refill(plan, "--force" in argv)
     if args[0] == "select":
         return select_k()
     raise SystemExit(__doc__)

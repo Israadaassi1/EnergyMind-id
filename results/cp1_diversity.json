@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "95c9ce2",
+  "commit": "9c990cf",
   "config_hash": "27ffacc47fd7",
   "config": {
    "grid": "1-LV-semiurb5--0-sw",
@@ -18,9 +18,9 @@
    ]
   },
   "command": "python -m shahid.cp1_diversity",
-  "date": "2026-10-05T16:21:21",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-26T09:36:20",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "n_households": 92,
  "by_d": {
