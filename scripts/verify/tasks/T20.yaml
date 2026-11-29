@@ -1,0 +1,13 @@
+id: T20
+title: "CHECKER-PATHS: per-file allowlist keys match on Windows (LEVEL 1 path normalisation)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_numbers.py
+  - $PY -m shahid.check_numbers
+  - test -s docs/process/ledger_pending/T20.md
+allowed_paths:
+  - shahid/check_numbers.py
+  - tests/test_numbers.py
+  - docs/number_allowlist.yaml
+  - docs/process/ledger_pending/T20.md
