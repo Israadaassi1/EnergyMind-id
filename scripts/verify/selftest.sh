@@ -127,7 +127,8 @@ commit "network import"; run_check "V8 network import" 1 v8_no_llm.sh baseline s
 fresh v9; printf '# Selftest table\n\n| a | b |\n|---|---|\n| x | y |\n' > docs/SELFTEST_TABLE.md
 commit "unlabelled table"; run_check "V9 unlabelled table" 1 v9_simulated_labels.py baseline docs/SELFTEST_TABLE.md
 fresh v9b; printf 'x' >> results/figs/cp10_ppv.png
-commit "figure changed"; run_check "V9 unlabelled figure" 1 v9_simulated_labels.py baseline cp10_ppv.png
+sed -i 's/SIMULATED (SimBench grids)/(SimBench grids)/' shahid/cp10.py  # its producer gained the label on 25 Nov (T05)
+commit "figure changed, producer label removed"; run_check "V9 unlabelled figure" 1 v9_simulated_labels.py baseline cp10_ppv.png
 
 # V10: a definition-of-done command that fails
 fresh v10; printf 'id: st-v10\ndod:\n  - test -f selftest_missing_file.txt\n' | manifest st-v10

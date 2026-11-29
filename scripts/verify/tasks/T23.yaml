@@ -15,3 +15,7 @@ allowed_paths:
   - docs/figures/console_situation.png
   - docs/figures/README.md
   - docs/process/ledger_pending/T23.md
+  # Orchestrator exception (29 Nov): V9 also accepts figure producers in video/ (the console figure)
+  - scripts/verify/v9_simulated_labels.py
+  # Orchestrator exception (29 Nov): the V9 selftest case strips the producer label again (cp10.py gained it in T05)
+  - scripts/verify/selftest.sh
