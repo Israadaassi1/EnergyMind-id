@@ -57,7 +57,8 @@ def test_feeder_outage_group_7_goes_to_a_human(cfg, table):
     assert explain.escalate(rec, table)["handled_by"] == "AUTOMATED"  # what version 1 shipped
     r = P.route(rec, table, cfg)
     assert r["handled_by"] == "HUMAN" and r["rule"] == "G1-fits-neither"
-    r2 = P.route(g["record"], table, cfg)  # rounded evidence only: same decision
+    rounded = {k: v for k, v in g["record"].items() if k != "evidence_raw"}  # stored records carry raw evidence too
+    r2 = P.route(rounded, table, cfg)  # rounded evidence only: same decision
     assert r2["rule"] == "G1-fits-neither" and r2["evidence_precision"] == "rounded"
 
 

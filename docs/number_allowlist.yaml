@@ -94,12 +94,15 @@ files:
 ledger:
   P11-11:
     4099: "[derived] sum of families.<f>/table.cross_check.stored_v1_verdicts.n over the five families with stored verdicts: 697 + 1015 + 696 + 1014 + 677"
+  C9-03:
+    0.999: "[parameter] display ceiling '>0.999' of explain.shown_p (a stored 1.0 is shown so), not a result"
   FC-01:
     2: "[parameter] SHAHID_WORKERS used in the fresh-clone run"
   C2-01:
     7: "[parameter] episode size in the smoke config"
     34: "[parameter] episode size in the smoke config"
   C9-01:
+    0.999: "[parameter] display ceiling '>0.999' of explain.shown_p (a stored 1.0 is shown so), not a result"
     7: "[parameter] true outage size in the smoke scenario labels (data/smoke_c4e97238145a/labels/episodes.parquet); the cited log scores it as an 8-meter silent group with one delayed meter (docs/LIMITATIONS.md item 12)"
   C3-01:
     0.1: "[parameter] selection threshold abs(lost) > 0.1 kWh"

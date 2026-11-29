@@ -16,8 +16,9 @@ streamlit run ui/app.py                # from the repository root (ui/dashboard.
 Control-room style after ISA-101 high-performance HMI practice. Surfaces are grey; colour marks only the
 verdict classes (outage red, uncertain amber, communication failure blue) and a verified chain (green).
 Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and
-probabilities read ">0.999" or "<0.001" at the ends. Values come from `results/demo/*.json` and
-`ui/operator_log.jsonl` at render time.
+probabilities read ">0.999" or "<0.001" at the ends; the explanation text uses the same rule
+(`shahid.explain.shown_p`), so no rounded 1.0 reads as certain, and a missing or out-of-range value
+reads "—". Values come from `results/demo/*.json` and `ui/operator_log.jsonl` at render time.
 
 ## Scenarios (`configs/demo_scenarios.yaml`)
 
@@ -28,12 +29,18 @@ scenario opens at its own replay time (`default_cursor`).
 |---|---|---|
 | `showcase` | constructed day (A-UI-SHOWCASE): five events, so every queue has items | largest-feeder outage decided; concentrator failure decided as a communication failure; midday outage of an eight-meter feeder abstained; two-meter data loss decided; one-meter data loss abstained |
 | `calm` | none; ordinary random data loss | tiny silent groups, mostly abstained and sent to a person |
-| `feeder_outage` | outage of the largest feeder at 10:00 | a confident wrong verdict: a delayed large consumer joined the outage group (LIMITATIONS item 12) |
+| `feeder_outage` | outage of the largest feeder at 10:00 | a confident wrong verdict by the frozen detector: a delayed large consumer joined the outage group (LIMITATIONS item 12); policy v1.2's guard sends the group to a person because the evidence fits neither cause |
 | `feeder_outage_morning` | the same outage at 06:00 | decided correctly; added after the 10:00 replay, as its description says |
-| `concentrator_comms` | a data concentrator fails at 14:00 | decided correctly and handled automatically; the re-check is displayed only (no code runs it) |
+| `concentrator_comms` | a data concentrator fails at 14:00 | decided correctly and handled provisionally; the re-check runs from the silence onset (policy v1.2m) and closes the item once more than half of its meters' readings have arrived, otherwise sends it to a person |
 | `both_at_once` | outage and communication failure at once | the merged group called a communication failure: the documented missed outage |
 | `midday_pv` | doubled PV; outage at 13:00, communication failure at 15:00 | both abstained; a one-meter data loss called an outage (base-rate effect) |
 | `small_group` | outage of a two-meter line at 09:00 | decided correctly here |
+
+The console label reads "policy v1.2m on arrival-only replay: the energy content rule E2 is inactive": the stored
+replay keeps when each reading arrived, not its energy, so a re-check closes on arrival alone and an outage verdict
+on a watched group (which needs energy to close) always ends with a person. The explanation in the detail view is
+built from the verdict record and its policy v1.2 route (`shahid.explain.explain_policy`, templates only), and the
+demo logs carry that same route; a net-export group is described in words, never as a negative energy.
 
 The showcase day exercises every part of the screen. It is not a typical day, and its verdicts are not
 results.

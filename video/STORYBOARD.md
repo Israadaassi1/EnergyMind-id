@@ -107,7 +107,8 @@ Sources: the console reads `results/demo/showcase.json` and `ui/operator_log.jso
 `configs/demo_scenarios.yaml`; rule R3: `configs/escalation.yaml`; "no operator has used it": paper
 Section VII and `ui/README.md`. The narration speaks no number in this scene. The console shows
 probabilities through `fmt_p`, which reads ">0.999" and "<0.001" at the ends, so no rounded "1.000"
-appears. The explanation text is the stored record and says "Confidence in this cause: 1.0".
+appears. The explanation text is built from the verdict record and its policy v1.2 route, so it also reads
+">0.999", never "1.0".
 
 ## Scene 5: Results (MANIM)
 

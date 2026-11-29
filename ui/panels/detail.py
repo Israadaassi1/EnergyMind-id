@@ -108,7 +108,7 @@ def render(ctx, g):
                 + pscale(w["posterior"], thr["abstain_band"]))
         st.caption(f"prior {fmt_num(thr['prior_comms'])} · log-LR {fmt_num(w['llr'])} · "
                    + (f"decided at lead {fmt_int(L)}" if final else f"lead {fmt_int(L)} of {fmt_int(state.L_MAX)}, not final"))
-        st.markdown(g["explanation"] if final else "The explanation is issued when the verdict is final.")
+        st.markdown(state.explanation(g) if final else "The explanation is issued when the verdict is final.")
         rec = g["record"]
         if final and rec.get("runner_up") and rec.get("probability") is not None:
             st.caption(f"Alternative cause considered: {SHORT[rec['runner_up']]}, probability {fmt_p(1 - rec['probability'])}")
@@ -120,7 +120,7 @@ def render(ctx, g):
                 f'<div><span>Handled</span><b>{HANDLED[esc["handled_by"]] if cs is None or cs["state"] != "escalated" else "human (re-check)"}</b></div>'
                 f'<div><span>Rule</span><b title="{esc["action"]}">{esc["rule"].split("-")[0]}</b></div></div>')
         if final:
-            for note in state.policy_notes(g, cs, c):  # templates only (I6)
+            for note in state.policy_notes(g, cs, c, with_route=False):  # templates only (I6)
                 st.info(note, icon=":material/schedule:" if cs["state"] == "pending" else ":material/rule:")
         r = resolution(g, ctx["snr_limit"])
         if final and r["below"]:

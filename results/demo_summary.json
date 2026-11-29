@@ -1,13 +1,13 @@
 {
  "stamp": {
-  "commit": "9c990cf",
+  "commit": "b4842e4",
   "config_hash": "2b239a82142c",
   "config": {
    "data": "dataset/episodes_semiurb5_seed101",
    "rule": "Cases are fixed by this rule: the first labelled episode (by start time) with at least 10 meters that (1) is an outage decided OUTAGE, (2) is a communication failure decided COMMS_FAILURE, (3) is abstained (UNCERTAIN); (4) the documented wrong verdict of ledger C9-01 (smoke scenario, first entry of results/decision_log_demo.jsonl)."
   },
   "command": "python -m shahid.demo",
-  "date": "2026-11-29T12:52:08",
+  "date": "2026-11-29T16:30:57",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
