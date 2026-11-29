@@ -19,12 +19,12 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` �
    an SNR of 6.1, CP10-T3), and so is the reporting interval: quarter-hour readings safe, hourly readings
    outside the envelope (missed 0.245, CAD-4).
 3. **Governance by design.** An escalation table whose automatic action was measured, then made
-   provisional (CP10-T0); a gate that escalates instead of closing, evaluated in study code and not wired into the escalation table (P2C-04);
+   provisional (CP10-T0); a gate that escalates instead of closing (P2C-04), now executed by policy v1.2 together with the 8-hour re-check (P11-01);
    hash-chained decision and operator logs (C9-01); an operator console preview with trust devices.
 4. **A failure mechanism measured and removed.** A powered meter merged into an outage group can supply
    the whole residual (EXP-01); it occurs 15.0 and 6.0 times per transformer-year on the unseen grids,
    and splitting silent groups by feeder removed every confident wrong verdict it caused, 4 to 0 (P2C-02).
-5. **A verifiable evidence chain.** Protocols registered before every Phase 2 run, negative results
+5. **A verifiable evidence chain.** Every Phase 2 protocol was committed before its run (checked from git; protocols 00-08 and 10 cannot be proven, see `docs/process/LOST_HISTORY.md`), negative results
    reported, every number in a ledger checked by code, and a fresh-clone reproduction in which 177 of 178
    result files were identical (CP11-REPRO2).
 
@@ -49,7 +49,7 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` �
 
 Ledger P2C-01 and RPT-01. On the three earlier evaluations the same frozen detector decided 0.49–0.72 of the cases with a false-outage rate of 0.00–0.00 and a missed-outage rate of 0.00–0.01 (CP12-T5).
 
-- **Operator load is a design variable.** The recommended policy, a meter-count gate that escalates instead of closing (evaluated in study code, not wired into `configs/escalation.yaml` or `explain.escalate`), cuts human items from 9.80 to 4.15 per transformer-day and false outage verdicts from 14.96 to 0.50 per transformer-year on rural2, with no outage closed silently among 350 whole-feeder outages (P2C-04).
+- **Operator load is a design variable.** The recommended policy, a meter-count gate that escalates instead of closing (first evaluated in study code; executed by policy v1.2 since Phase 2, P11-01), cuts human items from 9.80 to 4.15 per transformer-day and false outage verdicts from 14.96 to 0.50 per transformer-year on rural2, with no outage closed silently among 350 whole-feeder outages (P2C-04).
 - **One failure mechanism is measured and removed.** A powered meter that goes silent at the same moment as an outage can join the outage group and supply its residual. On the whole-feeder runs this happens 15.0 (rural2) and 6.0 (semiurb4) times per transformer-year (P2C-02). Splitting silent groups by feeder removed every confident wrong verdict it caused (4 to 0) without breaking a safety limit (P2C-02).
 
 **Verified scope, in one sentence.** In simulation on five benchmark low-voltage grids, SHAHID separates power outages from communication failures for silent groups above its measured resolution limit, abstains below it, and records every decision in an auditable chain; every boundary of that statement is in the decision-boundary table (Section 8).
@@ -62,7 +62,7 @@ Ledger P2C-01 and RPT-01. On the three earlier evaluations the same frozen detec
 |---|---|
 | G1 monitor and detect | IMPLEMENTED + MEASURED for outage against communication failure; single-meter faults TESTED-NOT-DETECTED |
 | G2 explain and record | IMPLEMENTED + MEASURED (probability, faithful explanation, hash-chained log); usefulness to people PROPOSED |
-| G3 autonomy and oversight | IMPLEMENTED + MEASURED (escalation table, console preview); gate and re-check evaluated in study code, not wired; not validated with operators |
+| G3 autonomy and oversight | IMPLEMENTED + MEASURED (escalation table, console preview); gate and re-check executed by policy v1.2 and shown in the replay console (profile v1_2m, development-only); not validated with operators |
 | G4 knowledge sharing | PROPOSED, with a measured proof of concept |
 
 **About this document.** The submission paper is `SHAHID_Phase1_Proposal.pdf` (built from `proposal/`).
@@ -78,7 +78,7 @@ skipped; `pip install streamlit==1.65.0` enables them.
 
 - **Every number has a ledger row** in `docs/CLAIMS_LEDGER.md`, cited in brackets or by its identifier (for example C7-01). Each row names the result file, the command and the commit that produced it. `python -m shahid.check_numbers --doc docs/EXTENDED_REPORT.md` checks this report against the ledger.
 - **Everything is SIMULATED** on German SimBench grids. Nothing comes from a utility.
-- **Status words:** IMPLEMENTED (code exists), MEASURED (a stamped result exists), PROPOSED (designed, not built or not measured), REGISTERED (protocol committed before any run), TESTED-NOT-DETECTED (tested; the method does not detect it).
+- **Status words:** IMPLEMENTED (code exists), MEASURED (a stamped result exists), PROPOSED (designed, not built or not measured), REGISTERED (protocol committed before its run; for Phase 2 protocols this is checked from git), TESTED-NOT-DETECTED (tested; the method does not detect it).
 - **Development, held-out, confirmatory.** Development data choose settings. Held-out and confirmatory grids are evaluated once with frozen settings; their numbers are never used to change the method.
 
 ### Glossary of symbols
@@ -173,7 +173,7 @@ Ordering rule for every matrix: the safety criteria come first, in order (missed
 | Gate that closes | 0 | 0.0109 | 0.4986 |
 | Gate that escalates (recommended) | 0 | 4.1516 | 0.4986 |
 
-On development, the closing gate lost 16 of 350 whole-feeder outages with no verdict; the escalating gate lost none (P2D-02). The escalating gate is the recommendation because it never closes an outage silently. It is evaluated in study code and is not yet wired into the escalation table.
+On development, the closing gate lost 16 of 350 whole-feeder outages with no verdict; the escalating gate lost none (P2D-02). The escalating gate is the recommendation because it never closes an outage silently. It is executed by policy v1.2 (`shahid/policy.py`).
 
 **M7 — Split silent groups by feeder?** Safety met on both unseen grids, confident wrong comms verdicts on cross-feeder merges 4 to 0 (P2C-02); price on random-meter communication failures, abstention 0.4054 to 0.973 on rural2 (P2C-03). Decision: a configurable option for utilities whose concentrators follow the feeders.
 
@@ -222,7 +222,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 ## Escalation logic
 
-**Implementation status of the gate and the re-check.** The meter-count gate and the R3 re-check are evaluated in study code (`shahid/cp12.py`, `shahid/p2eval.py`). Neither is executed by `explain.escalate`. `configs/escalation.yaml` states the R3 re-check only as action text, and the console preview displays it as pending without acting on it. The gate is not in `configs/escalation.yaml`.
+**Implementation status of the gate and the re-check.** Policy v1.2 (`shahid/policy.py`, protocol 11, `docs/policy_v1_2.md`) executes the meter-count gate and the R3 re-check, counted from the silence onset, and the replay console calls it (`ui/state.py`, profile v1_2m, development-only). `configs/escalation.yaml` keeps the version 1 rules unchanged; the v1.2 rules live in `configs/policy_v1_2.yaml`. The older study-code versions (`shahid/cp12.py`, `shahid/p2eval.py`) remain the source of the P2C-04 rows. No operator has used the console, and the re-check is only ever shown on replayed scenarios (SIMULATED).
 
 **Rules** (`configs/escalation.yaml`, first match wins). Only R3 is handled without a person, and its only action is to annotate the data and open a ticket; dispatching a crew always needs a human.
 
@@ -238,7 +238,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 **Re-check trade-off.** A communication verdict is confirmed only if the stored readings arrive. The timeout sets the price: the share of genuine communication failures sent to a person for confirmation is 0.729, 0.523, 0.074 and 0.000 at 1, 2, 4 and 8 hours (CP12-T2b). Simulated failures last 1–4 hours, so the right timeout depends on real failure durations, which only a utility can supply.
 
-**Gate that escalates (recommended; evaluated in study code, not wired).** Groups of one or two meters wait one hour; if their onset reading arrives, the case closes as data loss; otherwise it goes to a person. Figures in Section 3, matrix M6, and in Section 7.
+**Gate that escalates (recommended; executed by policy v1.2).** Groups of one or two meters wait one hour; if their onset reading arrives, the case closes as data loss; otherwise it goes to a person. Figures in Section 3, matrix M6, and in Section 7.
 
 **Over-trust and under-trust devices (implemented in the console preview).** Against over-trust: the alternative cause shown with every verdict, a random audit sample of automatic closures, and approvals given within seconds flagged. Against under-trust: a track record per verdict class and overrides recorded with their outcome. The console labels the mid-range probability as "current evidence strength, not validated accuracy", because mid-range probabilities are not calibrated over all silent groups (P2D-09).
 
@@ -275,7 +275,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 - Operator load: 10.23 human items per transformer-day on development, almost all from 1–2-meter silences (CP10-T1); 32.1–40.1 fault-free false outage verdicts per transformer-year, a base-rate effect of tiny groups (CP10-T2).
 - Reporting interval (post-hoc study): quarter-hour readings safe; half-hour inconclusive, missed outages 0.036 with an upper bound of 0.0518 (RPT-02); hourly readings outside the envelope, missed 0.245 (CAD-4).
 
-### Phase 2, protocols registered before any run
+### Phase 2, protocols registered before their runs (checked from git)
 
 | Protocol | Registered hypothesis | Verdict | Evidence |
 |---|---|---|---|
@@ -308,18 +308,18 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B8 | Meter and comms parameters are assumptions | no standard or utility values | `docs/ASSUMPTIONS.md` | rates depend on them | DEFERRED (field data) |
 | B9 | Escalation table not validated with operators | no operators available | — | policy is a configurable design | people study REGISTERED 2026-10-14 |
 | B10 | Groups formed by common onset | silence is the only shared signal | simultaneous outage and comms: missed 0.373 (C6-06) | merged events are a known blind spot | split by feeder (protocol 03) — DONE as an option |
-| B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (evaluated in study code, P11-03, P11-08) |
+| B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (executed by policy v1.2, P11-03, P11-08) |
 | B12 | Confident wrong comms verdicts possible | merged or delayed powered meter | smoke demo 0.996 (C9-01); held-out missed 0.009 (C7-01) | R3 made provisional | DONE (provisional R3; split option) |
 | B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DEFERRED (Phase 2 plan priority 4) |
 | B14 | Single-meter faults | the balance localises to a group, not a meter | at most 20% detected (C8-01) | goal G1 partly covered | dedicated test, see B33 |
 | B15 | One held-out grid in Phase 1 | grid supply | — | — | DONE: two further unseen grids (P2C-01) |
-| B16 | Rule R3 unsafe as first written | automatic closure of outages | 24.1% under 10 kW load-shaped energy (CP10-T0) | — | DONE: provisional R3; re-check evaluated in study code, not executed at run time |
+| B16 | Rule R3 unsafe as first written | automatic closure of outages | 24.1% under 10 kW load-shaped energy (CP10-T0) | — | DONE: provisional R3; the re-check is executed by policy v1.2 (replay clock, from the silence onset) |
 | B17 | Goal G1 partly covered | as B14 | C8-01, P2C-06 | — | see B33 |
 | B18 | Grid size class | grid supply | now also a 41-meter grid (P2C-01) | larger networks untested | partly DONE |
 | B19 | One simulated world per grid | compute | worlds 0–3: abstention 0.397–0.401 (CP10-T10) | small spread | DONE (spread reported) |
 | B20 | Operator load from ordinary data loss | tiny random-loss groups | 10.23 items per transformer-day (CP10-T1) | needs a policy | gate that escalates — DONE as option (P2C-04) |
 | B21 | Fitted statistics, no trained classifier | measured (M2) | CLF-02 | "AI" means automated statistical decision | DONE by design |
-| B22 | Closing gate can lose small outages | gate design | 16 of 350 lost on development (P2D-02) | — | escalating gate evaluated (study code), not wired |
+| B22 | Closing gate can lose small outages | gate design | 16 of 350 lost on development (P2D-02) | — | escalating gate executed by policy v1.2 (P11-01) |
 | B23 | Re-check judged on simulated durations | no field durations | 0.729 to 0.000 over 1–8 h (CP12-T2b) | timeout is a utility choice | DEFERRED (field durations) |
 | B24 | False outage verdicts on tiny groups | base rate under a 50/50 prior | 32.1–40.1 per transformer-year (CP10-T2); 9.3 to 33.3 on the five Phase 2 grids (P14-04) | handled by policy | prior tested and rejected (B30); gate — DONE |
 | B25 | Number checker weak for two-decimal rates | tolerance | CHK-01 | generated documents are the real protection | DONE (stated) |
@@ -355,7 +355,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | Real-time or deployed operation | offline, on replayed simulation |
 | Detection of faults inside a single meter | measured and not detected (B33) |
 | Operation with hourly readings | outside the measured envelope (B32) |
-| Reduced workload for version 1 as such | load depends on policy; the gate is a separate choice, evaluated in study code and not wired |
+| Reduced workload for version 1 as such | load depends on policy; the gate is a separate choice, executed by policy v1.2 |
 | Novelty | literature positions SHAHID by comparison only (Section 12) |
 | Operator acceptance | not yet tested with people (B36) |
 
@@ -413,7 +413,7 @@ streamlit run ui/app.py                   # console preview (pip install streaml
 ```
 
 - **Claims ledger.** `docs/CLAIMS_LEDGER.md`: every reported number with its result file, command, commit and configuration hash. Retracted claims are listed at its end.
-- **Protocols and findings.** `docs/process/protocols/` (registered before any run, with dated addenda) and `docs/process/findings/`.
+- **Protocols and findings.** `docs/process/protocols/` (every Phase 2 protocol was committed before its run, checked from git; protocols 00-08 and 10 cannot be proven because the history was lost, `docs/process/LOST_HISTORY.md`; dated addenda follow) and `docs/process/findings/`.
 - **Licences.** Code MIT (`LICENSE`); the simulated dataset ODbL 1.0, derived from SimBench, which is ODbL 1.0; figures and tables contain information from the SimBench database, made available under the ODbL 1.0; reused packages in `docs/REUSE.md`.
 
 [NEWPAGE]
