@@ -438,3 +438,12 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   `origin/israa/phase2-implementation` (`3e3ee97`); the unpushed history adds `docs/phase2/` with two organiser
   e-mail addresses (private repo, so D8 concerns only the public export); CI (`tests.yml`) runs on every push,
   Ubuntu and Windows.
+- **02:49, restamp stopped at step 27 (`p1_prior`):** `FileNotFoundError results/p2/cache/cp5__101.pkl`. The restamp
+  plan runs `p1_prior` (27) and `p1_prior --split` (28) before `p2cache` (29), and a worktree has no cache (it is
+  gitignored). Steps 15 to 26 passed (records 18 074 s, cp11_sims 2 674 s).
+  - Resume, with no code edit so that the stamps stay clean at `9c990cf` (`restamp_job4.sh`, the same scheduled task):
+    it waits for the verification queue, runs `python -m shahid.p2cache` (which skips existing files, so step 29
+    costs nothing), then `restamp run --from 27` and `compare`.
+  - After the run, on `p2/T04`: move `p2cache` before `p1_prior` in `shahid/restamp.py`, and add a test that every
+    step reading the cache comes after it.
+- **The verification queue started at 02:49** (it waits only for the job-end line); T10 first.
