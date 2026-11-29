@@ -53,3 +53,12 @@ python -m shahid.restamp compare --base <commit>    # every result file against 
 ```
 
 `run` needs an empty `cache/`, at most `SHAHID_WORKERS=4`, and about 2 GB of free disk. It deletes `results/cp6/*`, `results/records/*.parquet` and the classifier feature files first, because those stages skip outputs that exist; `git checkout -- results` restores them if the run is abandoned. It does not run `shahid.make_docs` (it rewrites `docs/RESULTS.md`, a document): run it by hand afterwards and review the diff. `compare` ignores stamps and wall-clock fields (`shahid.verify_repro.strip`), reads parquet by value, ignores the commit-bound `detector_version` and hash chain of the decision logs, does not compare images, and exits 0 only when every file is identical. The cadence and Tunisia result files cannot be regenerated (their code is absent) and stay as they are. Runtime and disk figures are ESTIMATES until the first full run.
+
+### What the first full restamp changed (invariant I7)
+
+The full restamp at 9c990cf (59 steps, 298 result files compared) reproduced every file except those below. The record is `docs/process/reviews/T04_compare.md`.
+
+- Floating-point noise from the machine-learning refits: `results/p3/p3_dev.json` (one leaf, `thresholds.d2`, about 1e-13) and `results/cp4_expected_load.json` (334 leaves, relative size up to about 1e-8). The values were regenerated and committed as produced; no reported figure changes. A rerun on another machine or library version can differ at this size.
+- `results/demo/*.json`: only `record.detector_version` changes (it names the commit of the run); the demo evaluation files are identical.
+- `results/checker_limits.json` changes for a real reason: it measures the number checker against the current ledger, which grew from 374 to 936 values since Phase 1. It is rerun on `phase2` at the end, before G3, because later tasks add ledger rows.
+- The classifier-study feature files are working files, gitignored, and not part of the commit.
