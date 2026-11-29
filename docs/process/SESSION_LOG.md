@@ -476,3 +476,30 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    merge; BIZ-08 onwards; report table rows.
 4. T18: addendum E, fix, `p11_policy` replay, changed P11 rows and documents; merge by Wed 2 Dec 20:00.
 5. Then: Playwright walk of the demo path (5 runs, identical screenshots), fresh-clone record, G3 dry run.
+
+## Sun 29 Nov 2026 (evening): every number-changing task merged before G3
+- **Restamp finished** (59 steps, rc 0) and merged as T04 (`3429c96`): 298 result files compared against `9c990cf`,
+  24 differences, all explained in `docs/process/reviews/T04_compare.md` (demo `detector_version`, floating-point noise
+  in `p3_dev.json` and `cp4_expected_load.json`, the checker limits growing with the ledger). `ledger_commits --write`:
+  LEVEL 4 missing ledger commits 43 -> 15, all in the baseline.
+- **T14 demo truth** merged (`b4babe8`): the console text, the demo decision logs and `shahid.demo` carry the policy
+  v1.2 route; demo files regenerated (DEMO-01 unchanged); C9-01 now names the 8-meter silent group.
+- **T18 re-check fix** merged (`a2fed6d`): protocol 11 addendum E first, refill of 17 families (1 h 48 min with the
+  restamp's world cache), policy replay; no v1.2 profile closes a real outage automatically; rural2 v1.2 load 4.3033 ->
+  4.5505 items per transformer-day, semiurb4 1.7951 -> 1.8005 (still below 1.93); 10 P11 rows and 38 document lines.
+- **T19 bonus table** merged (`76915fb`): every one of the six business lines has an ESTIMATE range with its formula
+  (BIZ-08 to BIZ-12); BIZ-07 and BUS-05 follow. A shell had halved LaTeX row terminators in the cost table; fixed
+  before the full check; every `.tex` file scanned clean.
+- **CHK-01** regenerated against the final pre-G3 ledger (970 values).
+- **Playwright walk** of the demo path (outside the repo, Python Playwright on Edge): a warm-up and 5 runs on the
+  T14 console, all 5 steps byte-identical, 0 browser errors.
+- **Checker finding (not fixed):** per-file allowlist keys never match on Windows for documents LEVEL 1 finds by glob
+  (backslash path); worked around with a global entry for CP4's all-digit hash.
+- **Laptop on battery again** at 16:15; asked to stay on AC.
+
+**Next actions:**
+1. Fresh-clone record (`scripts/check_quickstart.sh` on Python 3.11) -> results/local/fresh_clone_run.md.
+2. G3 dry run (reviewer-gate, scratch worktree, read-only), then the real G3 on Thu 3 Dec; tag `phase2-numbers` drafted
+   for the team lead (no tag from a session).
+3. Stage 2 (report) from Fri 4 Dec, or earlier if G3 passes: build the PDF, inspect every page.
+4. Fix the checker's per-file allowlist path on Windows in a small task (one line, `Path(f).as_posix()`), with a test.
