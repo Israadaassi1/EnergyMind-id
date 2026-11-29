@@ -1,5 +1,17 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Sun 29 Nov 2026, 19:00 (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+
+| Task | State | Where |
+|---|---|---|
+| T04 restamp, T14 demo truth, T15 disclosures, T16 property tests, T18 re-check fix, T19 bonus table | merged (`3429c96`, `b4babe8`, `279532f`, `5a94898`, `a2fed6d`, `76915fb`), each after a full run_all PASS | `phase2` |
+| Numbers | final for G3: check_numbers LEVEL 1-3 0 unmatched (9031 document numbers, 2005 ledger values), LEVEL 4 0 new; CHK-01 regenerated | `phase2` at `e9f4f92` |
+| People study (T12) | cut 29 Nov (team lead) | `docs/LIMITATIONS.md` item 32 |
+| Fresh-clone record, G3 dry run | running / next | — |
+| G3 numbers freeze | Thu 3 Dec 20:00 | — |
+
 ## Status at Sun 29 Nov 2026, 13:15 (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
