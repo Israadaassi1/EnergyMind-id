@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "9c990cf",
+  "commit": "b4842e4",
   "config_hash": "d4233c3d3d4c",
   "config": {
    "world": {
@@ -74,7 +74,7 @@
    ]
   },
   "command": "python -m shahid.demo_eval showcase",
-  "date": "2026-11-29T12:58:25",
+  "date": "2026-11-29T16:27:40",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
