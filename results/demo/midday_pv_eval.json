@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "fdeb289",
+  "commit": "9c990cf",
   "config_hash": "f88e9daef0f3",
   "config": {
    "world": {
@@ -54,9 +54,9 @@
    ]
   },
   "command": "python -m shahid.demo_eval midday_pv",
-  "date": "2026-10-13T22:32:18",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T13:01:10",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "note": "SIMULATION EVALUATION: labels are not available to the detector",
  "group_truth": [

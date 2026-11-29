@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "6f9d9e0",
+  "commit": "9c990cf",
   "config_hash": "e574c9143ff9",
   "config": {
    "cell": "concentrators_random",
@@ -22,9 +22,9 @@
    "base": "configs/cp6_base.yaml"
   },
   "command": "python -m shahid.cp6_sweep concentrators_random",
-  "date": "2026-10-06T21:22:24",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T18:54:32",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "methods": {
   "bayes": {

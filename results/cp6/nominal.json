@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "ee3c840",
+  "commit": "9c990cf",
   "config_hash": "1b4a8cf60a1e",
   "config": {
    "cell": "nominal",
@@ -12,9 +12,9 @@
    "base": "configs/cp6_base.yaml"
   },
   "command": "python -m shahid.cp6_sweep nominal",
-  "date": "2026-10-06T11:29:37",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T11:04:24",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "methods": {
   "bayes": {

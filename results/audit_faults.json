@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "81342d6",
+  "commit": "9c990cf",
   "config_hash": "dd5550854b20",
   "config": {
    "world": {
@@ -13,9 +13,9 @@
    ]
   },
   "command": "python -m shahid.audit_faults",
-  "date": "2026-10-07T10:33:33",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T20:47:10",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "scenarios": {
   "physical_outage (feeder line opened)": {

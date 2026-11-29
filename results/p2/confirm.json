@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "235ab3f",
+  "commit": "9c990cf",
   "config_hash": "fd7805f670c2",
   "config": {
    "protocol": "docs/process/protocols/05_confirmatory_batch.md",
@@ -11,9 +11,9 @@
    "v2_band": 0.1
   },
   "command": "python -m shahid.p2_confirm evaluate",
-  "date": "2026-10-14T11:06:44",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T06:12:09",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "confirmatory, run once",
  "frozen_params": {
@@ -2580,7 +2580,7 @@
    }
   },
   "stamp": {
-   "commit": "235ab3f",
+   "commit": "9c990cf",
    "config_hash": "126ca0eb9dca",
    "config": {
     "world": {
@@ -2621,9 +2621,9 @@
     "events": []
    },
    "command": "python -m shahid.p3_single_meter",
-   "date": "2026-10-14T11:08:47",
-   "python": "3.11.7",
-   "platform": "Windows-10-10.0.26200-SP0"
+   "date": "2026-11-29T06:20:38",
+   "python": "3.11.14",
+   "platform": "Windows-10-10.0.26300-SP0"
   },
   "H3": {
    "gain_0.8": false,
