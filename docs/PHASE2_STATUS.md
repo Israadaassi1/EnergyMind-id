@@ -1,29 +1,27 @@
 # SHAHID Phase 2 status (gate G0)
 
-## Status at Sat 28 Nov 2026, 18:15 (dated update; the G0 report below stays as written)
+## Status at Sun 29 Nov 2026, 10:30 (dated update; the G0 report below stays as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
 
 | Task | State | Where |
 |---|---|---|
 | T01 policy v1.2, T03 judge repo, T05 tables, T06 meter health, T07 sharing/poisoning, T08 business, T09 report source, T11 pitch kit (Markdown), T13 judge path | merged | `phase2` |
-| T04 restamp | running, step 7 of 39 (scheduled task `SHAHID_restamp_T04`); about 12 h lost on 26 and 28 Nov to standby, a shutdown and WMI process kills | `p2/T04`, log in the 26 Nov scratchpad queue |
-| T02 console ">0.999" | approved (`d85d484`); waits for the restamp, then regenerated demo logs and its full check | `p2/T02` |
-| T10 video | light part approved (`7d602fe`); voice, scenes, capture, assembly queued (`video/QUEUE.md`); decisions D6, D7 open | `p2/T10` |
-| G3D documents sweep, G3C checker fix (pre-G3 dry run) | approved (`7417260`, `43c3d38`); each needs its full check | `p2/G3D`, `p2/G3C` |
-| T04L ledger commit tool, T11B Beamer deck | in progress (28 Nov) | `p2/T04L`, `p2/T11B` |
+| G3C checker, T10 video (light part), G3D documents sweep, T04L ledger commit tool, T11B Beamer deck | merged 29 Nov after each full `run_all` passed (`6deefac`, `6c44765`, `a8bff8a`, `ee222f4`, `f869fd9`); follow-ups `dd6bb09` (53,000 traced to BIZ-07) and `f5258ef` (deck.tex checked) | `phase2` |
+| T04 restamp | running, step 38 of 59 (scheduled task `SHAHID_restamp_T04`); stopped once at step 27 (cache built only at step 29), resumed without a code edit; the step order is fixed after the run | `p2/T04`, log in the 26 Nov scratchpad queue |
+| T02 console ">0.999" | approved (`d85d484`); waits for the T04 merge, then regenerated demo logs and its full check | `p2/T02` |
+| T10 heavy part | voice, scenes, capture, assembly queued (`video/QUEUE.md`); decisions D6, D7 open | team lead |
 | T12 people study (promise 2) | not started: needs human recruiting, answers by Wed 2 Dec per the plan, else cut | team lead |
-| G3 numbers freeze | dry run done 28 Nov: no blocker; real gate after the restamp and the merges | Thu 3 Dec 20:00 |
+| G3 numbers freeze | dry run done 28 Nov: no blocker; real gate after the restamp and the T04 and T02 merges | Thu 3 Dec 20:00 |
 
 After the restamp:
-1. Run `compare --base 9c990cf`.
-2. Merge T04.
-3. Rerun `business_model` on `phase2` code (business.json gained BIZ-07 after 9c990cf).
-4. Run the T04L tool on the ledger, then `check_numbers`.
-5. Run the full checks of T10, G3C and G3D, one at a time, and merge each.
-6. Finish T02.
-7. Refresh the guide.
-8. Run G3.
+1. Read `compare --base 9c990cf`.
+2. Commit the results on `p2/T04`, then the step-order fix and its test.
+3. Merge T04; rerun `business_model` on `phase2` code (business.json gained BIZ-07 after 9c990cf).
+4. Run `ledger_commits --write --allow-flags`, then `check_numbers`.
+5. Finish T02 (merge `phase2` into it, regenerate the demo logs, full check, merge).
+6. Refresh the guide.
+7. Run G3.
 
 Review records: `docs/process/reviews/`.
 
