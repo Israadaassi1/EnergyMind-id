@@ -46,3 +46,7 @@ report/build/
 report/main.pdf
 report/*.fdb_latexmk
 video/build/
+
+# PowerPoint and PDF built from pitch/deck.md (never commit)
+pitch/slides/deck.pptx
+pitch/slides/deck.pdf

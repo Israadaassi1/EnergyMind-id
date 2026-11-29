@@ -33,6 +33,11 @@ it. The word "AI" appears once, on slide 4. The 3-minute live demo runs between 
 
 Total spoken time 5:00 (slides only), plus the demo.
 
+Structure of the talk: Project (the hook, the cost of a wrong call, the transformer as witness, where the AI is), Results
+(the tests, the demo, the missed promise, collective defense, the limits), Impact (what STEG would need, the cost and
+the ask). The PowerPoint (`pitch/slides/build_pptx.py`) tags each slide with its part and puts the ledger ids of each
+slide in its speaker notes.
+
 ---
 
 ## Slide 1. When the meters go quiet, the transformer still talks.

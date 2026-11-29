@@ -1,6 +1,29 @@
-# Pitch slides (Beamer), SIMULATED
+# Pitch slides (PowerPoint and Beamer), SIMULATED
 
-`deck.tex` is the 5-minute deck as 11 Beamer frames: slides 1 to 6, the live-demo slot (3 min, see
+Two builds of the same 5-minute deck, both mirroring `../deck.md` (the source of truth, change it first):
+`build_pptx.py` makes `deck.pptx` (the main deck, 11 slides: ten talk slides plus the demo slot, tagged
+Project, Results, Impact); `deck.tex` is the Beamer PDF fallback. Neither output is committed (`.gitignore`).
+
+## Build the PowerPoint
+
+python-pptx and Pillow live in a tools environment outside the repo, never in `requirements*.lock`:
+
+    python -m venv ../../../shahid-tools-venv   # any folder outside the repo
+    <that venv>/Scripts/python -m pip install python-pptx Pillow pytest
+    <that venv>/Scripts/python pitch/slides/build_pptx.py            # writes pitch/slides/deck.pptx
+
+Titles, tables and ledger ids are read from `deck.md`; the speaker notes of each slide hold the paragraph of
+`../speaker_script.md` and the slide's ledger ids. Figures: `docs/figures/console_situation.png` (slide 1) and
+`explainer_still.png` (slide 3); the probability scale and the before and after bars are drawn as shapes
+(the 0.03 ends of the scale are drawn wider than to scale so they stay visible). Every slide carries a
+SIMULATED tag and the footer. `tests/test_deck.py` (run it with the tools venv) checks that every number and
+ledger id in the pptx text and notes occurs in `deck.md`; without python-pptx it skips the pptx tests.
+To get a PDF of the pptx, open it in PowerPoint or LibreOffice and export; the Beamer build below is the
+checked PDF fallback.
+
+## Beamer fallback (PDF)
+
+`deck.tex` is the same deck as 11 Beamer frames: slides 1 to 6, the live-demo slot (3 min, see
 `../demo_script.md`), then slides 7 to 10. Text and numbers mirror `../deck.md`, which is the source of
 truth; change `deck.md` first, then this file. 16:9, white background, black text. Every frame carries the
 footer "SIMULATED, SimBench networks. No utility data." Speaker notes are in `\note{}` (from
