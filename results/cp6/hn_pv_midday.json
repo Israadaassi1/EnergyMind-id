@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "6f9d9e0",
+  "commit": "9c990cf",
   "config_hash": "5d665af2a564",
   "config": {
    "cell": "hn_pv_midday",
@@ -22,9 +22,9 @@
    "base": "configs/cp6_base.yaml"
   },
   "command": "python -m shahid.cp6_sweep hn_pv_midday",
-  "date": "2026-10-06T21:25:13",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-28T19:11:14",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "methods": {
   "bayes": {

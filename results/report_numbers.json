@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "be0c737",
+  "commit": "9c990cf",
   "config_hash": "b75630480e00",
   "config": {
    "sources": [
@@ -9,9 +9,9 @@
    ]
   },
   "command": "python -m shahid.report_numbers",
-  "date": "2026-10-14T12:20:08",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T13:02:53",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "confirmatory_coverage_v1": {
   "rural2": 0.6705,

@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "372ffd2",
+  "commit": "9c990cf",
   "config_hash": "a9a4252a4a12",
   "config": {
    "protocol": "docs/process/protocols/03_p5_split.md",
@@ -21,9 +21,9 @@
    }
   },
   "command": "python -m shahid.p5_split",
-  "date": "2026-10-14T08:58:44",
-  "python": "3.11.7",
-  "platform": "Windows-10-10.0.26200-SP0"
+  "date": "2026-11-29T04:45:10",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
  },
  "label": "development, selection data",
  "fault_free_val": {
