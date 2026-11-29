@@ -64,7 +64,10 @@ customer; H5, unknown causes and incomplete records always go to a person.
 4. `escalated` happens at once if delivered backlogs show no power (E2; under `v1_2m` at least half of the
    tested meters), otherwise at `due_at` when half
    or fewer of the meters have delivered their onset-interval reading (E1, W). `closed` happens as soon as
-   more than half have delivered. A `watch_outage` is decided only at its `due_at`: it closes if every
+   more than half have delivered, but (addendum E, protocol 11) not while a meter whose late readings so far
+   are all near zero has fewer than 2 of them: it waits until that meter has 2 (E2 can then judge it) or
+   delivers a reading with power, and goes to a person at `due_at` if that never happens. A reading with unknown
+   energy (the console's arrival-only replay) is not near zero, so the console is unaffected. A `watch_outage` is decided only at its `due_at`: it closes if every
    meter's onset-interval reading arrived with an energy clearly above zero (more than `0.005` kWh in
    absolute value), otherwise it goes to a person at once as a possible outage (earlier if E2 fires).
    Append the outcome as a new log entry (append-only); never edit the first entry.
