@@ -1,0 +1,17 @@
+id: T24
+title: "DECK: PowerPoint built by code from pitch/deck.md, ledger IDs in notes, Beamer PDF fallback in step"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - test -s pitch/slides/build_pptx.py
+  - test -s docs/process/ledger_pending/T24.md
+allowed_paths:
+  - pitch/deck.md
+  - pitch/slides/*
+  - pitch/README.md
+  - .gitignore
+  - tests/test_deck.py
+  - docs/number_allowlist.yaml
+  - docs/process/ledger_pending/T24.md

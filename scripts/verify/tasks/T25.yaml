@@ -1,0 +1,14 @@
+id: T25
+title: "TALK: 600-word speaker script, 3:00 demo script with fallback cue, 25+ hostile answers of at most 40 words"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - test -s docs/process/ledger_pending/T25.md
+allowed_paths:
+  - pitch/speaker_script.md
+  - pitch/demo_script.md
+  - pitch/qa.md
+  - pitch/README.md
+  - docs/number_allowlist.yaml
+  - docs/process/ledger_pending/T25.md
