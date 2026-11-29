@@ -77,6 +77,10 @@ files:
     1.4: "[derived] ratio 0.114 / 0.083 from CP10-T3"
   pitch/slides/deck.tex:
     169: "[parameter] Beamer aspectratio=169 option (16:9 slides), layout, not a result"
+  pitch/qa.md:
+    60: "[derived] rule of three: 3 / 0.05 = 60 decided outages for a 5 % miss bound (R5)"
+    0.05: "[parameter] chosen miss-rate bound of 5 % in the pilot-length arithmetic (R5)"
+    3: "[derived] numerator of the rule of three, 95 % upper bound about 3/n (R5)"
   docs/EXTENDED_REPORT.md:
     1503.08244: "[identifier] arXiv identifier of report reference 1 (docs/literature/REFERENCES.md L1)"
     1912.04543: "[identifier] arXiv identifier of report reference 2 (L2)"

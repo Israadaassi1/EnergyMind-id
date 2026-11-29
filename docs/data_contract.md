@@ -21,9 +21,9 @@ SimBench profile value is the mean power over the interval that starts at its ti
 | interval_start | datetime64 | — | start of interval | load-profile register timestamp |
 | energy_kwh | float64 | kWh | net import over the interval (import − PV export). Negative = net export | difference of import and export registers |
 | arrival_ts | datetime64 | — | when the head-end received it | head-end system receive time |
+| voltage_v | float64 | V | interval voltage at the meter: simulated per-unit voltage x 230 V, with 0.2 % relative noise, rounded to 0.1 V; NaN during an outage. Present when `comms.voltage` is true, which is the default (`configs/defaults.yaml:29`; `shahid/scenario.py:132`, `shahid/observe.py:100-102`) | interval voltage register |
 
-Planned for CP3 (not yet emitted): optional `voltage_v`, a `status` column, delayed and
-backlog arrivals, meter error.
+Already emitted: delayed and backlog arrivals (`arrival_ts`, `comms.p_delay`, `comms.backlog`), per-meter gain error, noise and quantisation (`shahid/observe.py`, `meter_readings`). Still not emitted: a `status` column. Power-fail ("last gasp") messages are produced by `shahid/observe.py:106-114` as a separate table, only when `comms.last_gasp` is true; the default is false and no reported result uses them.
 
 `transformer.parquet`: one row per interval.
 

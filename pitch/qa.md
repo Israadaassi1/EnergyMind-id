@@ -64,3 +64,24 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 
 **Q20. Your own demo shows a confident wrong verdict. Why show it?**
 **A:** Because hiding it would be worse. In the feeder_outage replay a 38-meter outage was called a communication failure at 0.9992 (EXP-01). We built the guard for that case: it sends such evidence to a person. On the variants, v1_2m cut the feeder-event false outage rate to 0.0057 and 0.0086 (P11-03, P11-20).
+
+## Reserve answers
+
+Five extra answers for questions the main twenty do not cover. Same rules: at most 65 words, a ledger row or a file cited, SIMULATED, no utility data.
+
+**R1. Could a last-gasp message from the meter help?**
+**A:** The simulator can emit a power-fail message at outage onset, but it is off by default and no reported result uses it (shahid/observe.py:106-114, configs/defaults.yaml:28). It might help most with one- or two-meter silences, where energy is too small to decide. We measured nothing, so we claim nothing. Whether STEG meters send such a message is unknown.
+
+**R2. What about planned load shedding?**
+**A:** It is class H2 in our design: the system only informs and never acts, and nothing is built (report/sections/08_governance.tex). A rotating cut most likely de-energises the transformer and its meter, so the balance cannot run (A-ROTCUT in docs/ASSUMPTIONS.md, untested). Such cases would belong to an upstream coordinator we propose and have not built.
+
+**R3. Would daily delivery do instead of quarter-hour readings?**
+**A:** Not in simulation. Post hoc, coverage was 0.629 at 15 minutes and 0.421 at 60 (CAD-1). Missed outages rose from 0.006 to 0.245, which the study calls unsafe (CAD-4). With daily batches, coverage was 0.332 (TN-H3). We ask for quarter-hour readings and claim nothing for daily ones.
+
+**R4. What if someone falsifies a customer meter and the transformer meter together?**
+**A:** Then any balance check fails, ours included. We did not test it. The transformer meter's physical security is an assumption (docs/LIMITATIONS.md item 30). We tested one meter under-reporting by half: version 1 gave 29 to 47 false outage verdicts in the year against 32 untampered (P12-06). Integrity cases go to a human only.
+
+**R5. How long must a pilot run to trust it?**
+**A:** Rule of three: with no misses in n decided outages, the 95% upper bound on the miss rate is about 3/n. For a 5% bound, 3/0.05 = 60 decided outages. This is arithmetic, not a result, and says nothing about calendar time. Our simulated pooled figure is 2 missed of 391 outages (P14-15).
+
+Left out on purpose: alarms per operator-hour. It needs an assumed span of control that we have no source for.
