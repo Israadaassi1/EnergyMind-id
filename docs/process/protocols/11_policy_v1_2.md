@@ -356,8 +356,9 @@ file changes. Everything is SIMULATED.
    `gap_sd` units, and the longest run of equal transformer values. Finding: **the brief's test "in the pre-onset
    intervals the transformer sees less than its reporting meters, beyond the baseline gap by k gap_sd" fires on
    healthy witnesses.** Silent or late meters that are net exporters (solar) drop out of the on-time sum, so a
-   healthy transformer reads below its reporting meters: per-interval gaps reach -4.43 kWh on every replay, and
-   the pre-onset-hour median reaches -120 `gap_sd` (showcase, a silent solar group before the onset). That
+   healthy transformer reads below its reporting meters: the lowest per-interval gap is -4.43 kWh or less on every
+   replay (-9.74 on midday_pv), and the pre-onset-hour median reaches -120 `gap_sd` (showcase, onset row 1394;
+   a 20-meter group had gone silent 11 intervals earlier, around midday: read as exporters, not checked further). That
    statistic is therefore not used. Because the replays shaped the rule, `test_witness_check_never_fires_on_
    committed_replays` is a regression test of the implementation, not independent evidence of a low false rate.
 3. **The check** (`shahid/witness.py`, pure, numpy only). Inputs, all from the series a replay already holds:
