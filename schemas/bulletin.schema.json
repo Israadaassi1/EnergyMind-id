@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shahid.example/schemas/bulletin.schema.json",
+  "title": "SHAHID sharing bulletin (SIMULATED)",
+  "description": "The only message a node may share (docs/SHARING_PROTOCOL.md section 2). Closed: no meter id, reading, customer or address field can be added. Shape parameters are dimensionless. Prototype signature: HMAC-SHA256 (shahid.bulletin); production: Ed25519 per node.",
+  "type": "object",
+  "required": [
+    "schema",
+    "node",
+    "epoch",
+    "n_days",
+    "n_groups",
+    "rho_by_lead",
+    "sigma_mult_by_lead",
+    "rho1_by_lead",
+    "sigma1_mult_by_lead",
+    "gap_acf1",
+    "sig"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "shahid-bulletin/1"
+    },
+    "node": {
+      "type": "string",
+      "pattern": "^n-[0-9a-f]{4,16}$"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "n_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "n_groups": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rho_by_lead": {
+      "$ref": "#/$defs/rho"
+    },
+    "rho1_by_lead": {
+      "$ref": "#/$defs/rho"
+    },
+    "sigma_mult_by_lead": {
+      "$ref": "#/$defs/mult"
+    },
+    "sigma1_mult_by_lead": {
+      "$ref": "#/$defs/mult"
+    },
+    "gap_acf1": {
+      "type": "number",
+      "exclusiveMinimum": -1,
+      "exclusiveMaximum": 1
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "sig": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "rho": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "exclusiveMaximum": 1
+      }
+    },
+    "mult": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "cause",
+        "lead",
+        "size_class",
+        "confirmed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cause": {
+          "enum": [
+            "OUTAGE",
+            "COMMS"
+          ]
+        },
+        "lead": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "size_class": {
+          "enum": [
+            "1-2",
+            "3-9",
+            "10+"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
