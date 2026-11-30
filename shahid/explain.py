@@ -118,6 +118,12 @@ def explain_route(rec, route):
         if rid == "W-outage-watch":
             lines.append("The case is closed only if every meter delivers a reading that shows energy; "
                          "otherwise an operator is alerted as a possible outage.")
+    if rid == "U-witness-unsupported":  # addendum F; the reason and its numbers come from rec["witness"]
+        lines.append(f"The transformer meter cannot serve as a witness: {route.get('reason')}. No verdict is given; "
+                     f"a person decides with the meter data.")
+    if rid == "U-upstream":
+        lines.append("The transformer meter went silent together with these meters: a possible upstream or "
+                     "transformer event, shown as one item. No verdict is given; the operator decides what to do.")
     if rid == "A1-integrity":
         lines.append("An integrity violation was flagged: a person investigates; the system takes no action.")
     if rid == "A2-incomplete" or route.get("reason") == "unknown cause":
@@ -140,6 +146,11 @@ def explain_policy(rec, route):
     or `route`. Times as hh:mm; a net-export or negative residual is put in words, never as a negative energy
     or share; the head follows the route, so a group sent to a person never reads as settled."""
     e, auto = rec["evidence"], route.get("handled_by") == "AUTOMATED"
+    if route.get("verdict_withheld"):  # addendum F: no cause, confidence or balance figure for the operator
+        return " ".join([f"{e['n_meters']} meters stopped reporting at {_hm(rec['onset'])}.",
+                         _STAMP.sub(lambda m: m.group(1), explain_route(rec, route)),
+                         (f"Checked at {_hm(rec['decided_at'])}. " if rec.get("decided_at") else "")
+                         + f"Routed by policy {route['policy_version']}."])
     exp, vis, share = e.get("expected_kwh"), e.get("visible_kwh"), e.get("visible_share")
     head = {
         "OUTAGE": "These customers most likely lost power.",
