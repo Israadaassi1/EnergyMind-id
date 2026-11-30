@@ -69,7 +69,7 @@ def test_provisional_comms_text_names_the_recheck_time_and_not_a_date():
 
 def test_console_runs_the_profile_of_the_logs_and_builds_its_text_from_the_route():
     assert state.POLICY_PROFILE == explain.DEMO_PROFILE
-    assert "arrival-only replay" in state.POLICY_LABEL and "E2 is inactive" in state.POLICY_LABEL
+    assert "delivered readings and their energy" in state.POLICY_LABEL and "development-only" in state.POLICY_LABEL
     g = state.load("feeder_outage")["groups"][7]  # independent of the stored text
     text = state.explanation(g)
     assert g["route"]["handled_by"] == "HUMAN" and "still have power" not in text and "-2.1" not in text
@@ -81,6 +81,8 @@ def test_chained_entries_carry_the_policy_route(log):
     es = _entries(log)
     assert es
     for e in es:
+        if e.get("kind") == "recheck":  # T26: re-check outcomes, checked in test_ui_scenarios
+            continue
         assert e["escalation"] == explain.policy_route(e["record"]), (e["seq"], e["escalation"]["rule"])
         assert e["explanation"] == explain.explain_policy(e["record"], e["escalation"])
     assert explain.verify_log(log) == (True, None)

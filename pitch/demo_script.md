@@ -1,7 +1,7 @@
 # SHAHID live demo script: 3:00, offline replay console (SIMULATED)
 
 Everything on screen is a SIMULATED replay of stored simulated days on a SimBench network. It runs through the
-frozen detector and the v1_2m routing policy on an arrival-only replay (the energy content rule E2 is inactive).
+frozen detector and the v1_2m routing policy, with the re-check run on the delivered readings and their energy.
 It is not live data, and no operator has used the console. Say this in the opening sentence and leave the amber
 `LINK: SIMULATED REPLAY` chip visible. Only behaviour the console really has is shown: detect, explain, route to a
 person, wait and re-check, override with a reason, verify the log.
@@ -34,8 +34,8 @@ screen settles.
 
 ## What the jury should take away
 
-- A confident wrong verdict (0.9992) is caught by the guard and goes to a person (policy v1_2m on arrival-only
-  replay, E2 inactive, SIMULATED; ledger EXP-01, P11-03, P11-18).
+- A confident wrong verdict (0.9992) is caught by the guard and goes to a person (policy v1_2m, re-check on delivered
+  readings and their energy, SIMULATED; ledger EXP-01, P11-03, P11-18).
 - A provisional item is not human work and has a visible 8 h clock (P11-04).
 - The person acts with a reason, and the action is in a tamper-evident log (C9-01).
 - The AI never dispatches; the person always decides (invariant I5, `configs/escalation.yaml`).

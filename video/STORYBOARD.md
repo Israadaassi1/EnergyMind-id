@@ -97,7 +97,7 @@ Overlay chips on the empty part of the top bar: `SIMULATED` and `CONSTRUCTED DEM
 | Beat | Interaction (scripted) | Narration |
 |---|---|---|
 | 4a | Situation view at 10:30. "Next event" three times: 13:00, 13:30, 14:15; the replay clock and KPI tiles move. | This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet. |
-| 4b | Queues view, tab *Comms unconfirmed*, the 09:45 concentrator failure. The evidence card, the explanation, then the provisional status with the line `Re-check due at ...`, counted from the silence onset (policy v1.2m). | A data concentrator fails. The evidence card shows what the witness still sees, the probability against its band, and a plain-language explanation written from the same record. The system opens a data ticket on its own, marked provisional, and the item shows when its re-check is due: eight hours after the silence began. If the meters are still silent then, a person gets the case. |
+| 4b | Queues view, tab *Comms unconfirmed*, the 09:45 concentrator failure. The evidence card, the explanation, then the provisional status with the line `Re-check due at ...`, counted from the silence onset (policy v1.2m). | A data concentrator fails. The evidence card shows what the witness still sees, the probability against its band, and a plain-language explanation written from the same record. The system opens no ticket on its own: the item sits in Provisional (re-check pending), not in a person's queue, and shows when its re-check is due: eight hours after the silence began. If the meters are still silent then, a person gets the case. |
 | 4c | Tab *Outages awaiting approval*, the 06:15 outage of the largest feeder; click **Approve**. | When a feeder loses power, the verdict never sends a crew by itself. It waits in its own queue until a person approves. |
 | 4d | Tab *Uncertain*, the 12:30 midday group; the probability inside the band; the small-group watch in the item detail; click **Escalate to supervisor**. | When the evidence is too thin, as here at midday, the system abstains and hands the case over, with the evidence. A single silent meter first waits under a one-hour watch. Here the operator escalates the case to the supervisor. |
 | 4e | Audit view: the approval and the escalation in the hash-chained log; the approval carries the console's fast-approval flag, and a caption appears with it: "Approvals under 5 s are flagged (over-trust check)" (5 s read from `ui/oplog.py` `FAST_SECONDS`); **Verify chain**; open the tamper test, change one digit of a logged value in the copy, **Verify edited copy**: "Verification fails at line 0: the edit is detected". | Every action enters a hash-chained log. Change one character in a copy, and verification fails at that entry. |
@@ -191,8 +191,8 @@ person.
 
 **4.** This is the operator console, replaying a simulated day. It is a preview: no operator has used it
 yet. A data concentrator fails. The evidence card shows what the witness still sees, the probability against
-its band, and a plain-language explanation written from the same record. The system opens a data ticket on
-its own, and nothing more. When a feeder loses power, the verdict never sends a crew by itself. It waits in
+its band, and a plain-language explanation written from the same record. The system opens no ticket on
+its own: the item waits as provisional, with its re-check time, and nothing more. When a feeder loses power, the verdict never sends a crew by itself. It waits in
 its own queue until a person approves. When the evidence is too thin, as here at midday, the system abstains
 and hands the case over, with the evidence. Every action enters a hash-chained log. Change one character in
 a copy, and verification fails at that entry.
