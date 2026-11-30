@@ -19,6 +19,7 @@ Read these before any number in this repository.
 6. **Transformer-level metering in Tunisia is unverified.** The whole method depends on a meter
    on the LV side of the MV/LV transformer. We do not know whether Tunisian substations have one.
    The sensitivity runs (`docs/RESULTS.md` §1, `docs/process/findings/06_detectability.md`) report how results degrade with transformer-meter error.
+   A witness check (protocol 11 addendum F, development-only, not yet in the console) sends a group to a person with no verdict when the transformer reading is missing, frozen, or below all of its customers together; a transformer meter that reads high (gain error above 1) passes it unseen.
 7. **No hardware, no real-time or deployed operation.** The detector runs offline over simulated
    files, with decision-time semantics emulated from arrival timestamps.
 8. **Meter, communication and unmetered-energy parameters are assumptions**, not taken from any
