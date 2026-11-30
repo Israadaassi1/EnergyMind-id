@@ -1,0 +1,29 @@
+id: T26
+title: "CONSOLE-TRUTH: delivered energy in the demo replays, re-check outcomes chained in the decision log"
+kind: none
+results: []
+# As T14.yaml: no results or determinism block. demo_day writes bayes@<commit> into every record, which V5's
+# IGNORE keeps, so the regeneration is checked by its tests and by the unchanged ledger values (V2) instead.
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_demo_route.py tests/test_explain.py tests/test_ui_scenarios.py tests/test_ui_panels.py tests/test_ui_oplog.py tests/test_no_leak.py tests/test_policy.py
+  - "! grep -n 'float(\"nan\")' ui/state.py"
+  - "grep -q '\"energy\"' results/demo/showcase.json"
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/
+  - test -s docs/process/ledger_pending/T26.md
+allowed_paths:
+  - shahid/demo_day.py
+  - shahid/demo.py
+  - shahid/explain.py
+  - ui/*
+  - tests/test_demo_route.py
+  - tests/test_explain.py
+  - tests/test_ui_*
+  - tests/conftest.py
+  - results/demo/*
+  - results/decision_log_demo.jsonl
+  - results/decision_log_demo.jsonl.anchor
+  - results/demo_summary.json
+  - pitch/demo_script.md
+  - video/STORYBOARD.md
+  - docs/policy_v1_2.md
+  - docs/process/ledger_pending/T26.md

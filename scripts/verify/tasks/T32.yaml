@@ -1,0 +1,17 @@
+id: T32
+title: "BULLETIN: closed JSON Schema for the sharing bulletin, privacy test, HMAC sign and verify (code only)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_bulletin.py tests/test_schemas.py tests/test_p13.py
+  - test -s schemas/bulletin.schema.json
+  - $PY -m shahid.bulletin example
+  - git diff --quiet "$BASE" HEAD -- shahid/p13_poisoning.py results/ configs/
+  - test -s docs/process/ledger_pending/T32.md
+allowed_paths:
+  - schemas/bulletin.schema.json
+  - shahid/bulletin.py
+  - tests/test_bulletin.py
+  - docs/SHARING_PROTOCOL.md
+  - docs/INTEGRATION.md
+  - docs/process/ledger_pending/T32.md

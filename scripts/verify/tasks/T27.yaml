@@ -1,0 +1,24 @@
+id: T27
+title: "WITNESS-CHECK: transformer meter checked before its evidence is used; unsupported and upstream routes (code only)"
+protocol: docs/process/protocols/11_policy_v1_2.md
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_witness.py tests/test_policy.py tests/test_policy_props.py tests/test_demo_route.py tests/test_explain.py
+  - grep -q "Addendum F" docs/process/protocols/11_policy_v1_2.md
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json configs/escalation.yaml results/
+  - test -s docs/process/ledger_pending/T27.md
+allowed_paths:
+  - shahid/witness.py
+  - shahid/policy.py
+  - shahid/explain.py
+  - tests/test_witness.py
+  - tests/test_policy.py
+  - tests/test_policy_props.py
+  - docs/process/protocols/11_policy_v1_2.md
+  - docs/policy_v1_2.md
+  - docs/ACTION_CATALOGUE.md
+  - docs/LIMITATIONS.md
+  - docs/process/ledger_pending/T27.md
+  # Orchestrator exception (30 Nov): the witness block and the two U rules live in the v1.2 policy config
+  - configs/policy_v1_2.yaml
