@@ -2,15 +2,19 @@
 
 Status: design document, drafted 25 Nov 2026 (T07 step 1). Everything is SIMULATED on SimBench grids; no
 utility data exists and no multi-node network was ever deployed. What was measured is limited to
-protocol 08 (two nodes, ledger P2D-10) and, once run, protocol 13 (simulated poisoned peers, development
-data only). The remainder is a PROPOSED design and is labelled so.
+protocol 08 (two nodes, ledger P2D-10) and protocol 13 (simulated poisoned peers, development data only,
+P13-01 to P13-05). The bulletin schema and its signing are built as files (`schemas/bulletin.schema.json`,
+`shahid/bulletin.py`, `tests/test_bulletin.py`), with no transport and no coordinator. The remainder is a
+PROPOSED design and is labelled so.
 
 ## 1. What a node shares, what stays local, and why
 
 | Item | Class | Why |
 |---|---|---|
 | Shape parameters of the noise model: `rho_by_lead`, `sigma_mult_by_lead`, `rho1_by_lead`, `sigma1_mult_by_lead`, `gap_acf1` (dimensionless) | shared (measured in protocol 08) | carry no readings and no site scale |
-| Bulletin of a confirmed event: cause class, lead, group size class, outcome, no identifiers | shared (PROPOSED, not built) | lets other nodes learn failure signatures |
+| Bulletin of a confirmed event: cause class, lead, group size class, outcome, no identifiers (the optional `events[]` field; schema built, no producer yet) | shared (PROPOSED) | lets other nodes learn failure signatures |
+| Frozen detector thresholds (`results/detector_params.json`) | knowledge: shared read-only from the frozen release, never re-fitted on a peer's data | a threshold tuned on a peer's data would import that peer's site and any poisoning into the local decision rule; the frozen release is the one reviewed source |
+| Silence onsets (time and size of each silent group) | local | an onset time together with a group size can locate the affected customers; only the coarse `events[]` summary (cause, lead, size class, confirmed) may be shared |
 | Gap scale and baseline (`gap_sd`, `gap_const`) | local | site-specific, in kWh |
 | Meter readings, meter and customer identifiers, addresses | local, never leave the node | personal data and utility asset data |
 | Network topology, feeder names, transformer identifiers | local | utility asset data |
@@ -21,7 +25,7 @@ reading or identity, and only if a measured or argued benefit exists. Protocol 0
 shape parameters gives almost nothing a new site cannot fit itself within a day (P2D-10), so the shared set
 is deliberately small.
 
-## 2. Bulletin schema (JSON, version 1, PROPOSED)
+## 2. Bulletin schema (JSON, version 1, built as a file)
 
 | Field | Type | Unit / values |
 |---|---|---|
@@ -34,14 +38,22 @@ is deliberately small.
 | `sigma_mult_by_lead`, `sigma1_mult_by_lead` | float[6] | dimensionless multipliers, > 0 |
 | `gap_acf1` | float | dimensionless, in [-1, 1] |
 | `events` | object[] (optional, PROPOSED) | `{cause: "OUTAGE" or "COMMS", lead: int, size_class: "1-2", "3-9" or "10+", confirmed: bool}` |
-| `sig` | string | hex hash of the canonical JSON (integrity, not authenticity) |
+| `sig` | string | hex HMAC-SHA256 of the canonical JSON (sorted keys, no spaces, without `sig`) in the prototype; Ed25519 signature per node in production |
+
+The machine-readable contract is [schemas/bulletin.schema.json](../schemas/bulletin.schema.json) (closed:
+`additionalProperties: false` at every level, so a meter id, reading, customer or address field cannot be
+added; `tests/test_bulletin.py` checks this). `shahid/bulletin.py` builds a bulletin from a protocol-13
+vector, signs it and verifies it (`python -m shahid.bulletin example` prints one SIMULATED example). The
+prototype key is a fixed demo key written in the module (not a secret) and no key file exists. A shared-key
+HMAC shows that the bulletin was not altered by anyone without the key; it does not show which node sent
+it. Production would use one Ed25519 key pair per node; this is PROPOSED and not built.
 
 Example (SIMULATED, illustrative placeholders in angle brackets stand for fitted floats):
 ```json
 {"schema":"shahid-bulletin/1","node":"n-7f3a","epoch":1,"n_days":28,"n_groups":<int>,
  "rho_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],"sigma_mult_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],
  "rho1_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],"sigma1_mult_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],
- "gap_acf1":<f>,"events":[],"sig":"<sha256 of the fields above>"}
+ "gap_acf1":<f>,"events":[],"sig":"<HMAC-SHA256 hex of the fields above>"}
 ```
 
 ## 3. Aggregation and distrust
@@ -51,9 +63,13 @@ A receiving node holds its own fit and a set of peer bulletins. Options (all fix
 - **median**: coordinate-wise median over peers (robust).
 - **trim**: coordinate-wise trimmed mean, dropping the largest and smallest value (robust).
 
-Bulletins are first validated: schema, ranges of section 2, finite numbers. An invalid bulletin is
-dropped and logged. A node excludes a bulletin that fails validation, records the exclusion, and falls
-back to its own local fit when fewer than three valid peers remain. Shared parameters never replace local
+Bulletins are first validated: schema, ranges of section 2, finite numbers. What the protocol 13 code
+(`shahid/p13_poisoning.py`, frozen) does today: `aggregate()` drops an invalid peer silently (no log, no
+exclusion record), and with fewer than three valid peers the trim rule returns the coordinate-wise median of
+those peers; there is no fallback to the node's own fit in that code. The design intent is stronger: log
+the exclusion and fall back to the local fit when fewer than three valid peers remain. That is PROPOSED and
+not built, because the P13 numbers are frozen. Signature checking (`shahid.bulletin.verify`) is a separate
+step before aggregation and is not part of the P13 runs. Shared parameters never replace local
 calibration: the node keeps checking its own coverage on its own fault-free days.
 
 **What protocol 13 measured** (six simulated peers on one grid, development data, ledger P13-01 to

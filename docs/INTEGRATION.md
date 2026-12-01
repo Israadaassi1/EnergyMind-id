@@ -27,6 +27,7 @@ Timestamps are timezone-naive. A reading that never arrived has no row.
 |---|---|---|
 | [schemas/verdict.schema.json](../schemas/verdict.schema.json) | the verdict record (cause, probability, evidence in kWh) and its route (rule, handled by, urgency, queue, re-check) | `shahid.explain.verdict_record`, `shahid.policy.route` |
 | [schemas/ticket.schema.json](../schemas/ticket.schema.json) | one ticket per routed item, with the template explanation | `shahid.outbox.write` |
+| [schemas/bulletin.schema.json](../schemas/bulletin.schema.json) | the sharing bulletin between nodes: six-value shape parameters, optional coarse events, HMAC-SHA256 signature; no meter id, reading or customer field (closed schema; no transport built, see [SHARING_PROTOCOL.md](SHARING_PROTOCOL.md)) | `shahid.bulletin` |
 
 Ticket kinds, as the action catalogue allows them:
 
