@@ -82,7 +82,7 @@ def test_chained_entries_carry_the_policy_route(log):
     es, stale = _entries(log), []
     assert es
     for e in es:
-        if e.get("kind") == "recheck":  # T26: re-check outcomes, checked in test_ui_scenarios
+        if e.get("kind") in ("recheck", "meter_health"):  # T26 outcomes: test_ui_scenarios; T28 findings: test_ui_meter_health
             continue
         assert e["escalation"] == explain.policy_route(e["record"]), (e["seq"], e["escalation"]["rule"])
         live = explain.explain_policy(e["record"], e["escalation"])

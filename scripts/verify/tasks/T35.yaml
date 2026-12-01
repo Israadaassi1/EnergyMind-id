@@ -1,0 +1,16 @@
+id: T35
+title: "TRADEOFF: operator load against time to a person, re-tabulated from the stored P11 curves"
+kind: development-only
+results: [results/p14/tradeoff.json]
+determinism:
+  cmd: $PY -m shahid.p14_tables tradeoff
+  outputs: [results/p14/tradeoff.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_p14.py tests/test_no_leak.py
+  - git diff --quiet "$BASE" HEAD -- results/p11/ shahid/p11_policy.py shahid/policy.py configs/ docs/CLAIMS_LEDGER.md
+  - test -s docs/process/ledger_pending/T35.md
+allowed_paths:
+  - shahid/p14_tables.py
+  - results/p14/tradeoff.json
+  - tests/test_p14.py
+  - docs/process/ledger_pending/T35.md
