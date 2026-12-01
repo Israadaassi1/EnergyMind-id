@@ -1,5 +1,21 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Tue 1 Dec 2026, afternoon (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+Every result named in this file is SIMULATED on SimBench.
+
+| Task | State | Where |
+|---|---|---|
+| T26 console truth, T27 witness check, T32 bulletin schema | merged (`54698d4`, `eefab75`, `e8089bd`), each after a full run_all PASS; documents followed | `phase2` |
+| T28 meter health on the runtime path | delivered (R1/R2 only); one fix round running (no look-ahead, log equals console) | `p2/T28` |
+| T30 counterfactual and evidence-strength wording | worker running (Opus) | `p2/T30` |
+| T29, T31, T33, T35 | briefs next; new development-only rows allowed until Thu 3 Dec 20:00 (decision 1 Dec), delta G3 review Fri 4 Dec | — |
+| T36 documents sweep, T37 goal coverage and final walk | Sat 5 / Sun 6 Dec | — |
+
+Decisions (team lead, 1 Dec): additive rows until Thu 3 Dec; v1_2m is the product profile in the report and deck;
+protocol 15 explanation metric (T33) below the cut line; merged worktrees removed (`docs/process/SESSION_LOG.md`).
+
 ## Status at Sun 29 Nov 2026, 19:00 (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
