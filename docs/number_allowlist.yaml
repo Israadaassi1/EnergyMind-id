@@ -65,6 +65,11 @@ files:
     6521: "[identifier] pandapower paper last page"
     2018: "[date] pandapower paper year"
     "10.1109": "[identifier] DOI prefix of the pandapower paper"
+  results/README.md:
+    6.6: "[identifier] proposal section number in the results index (6.6 Operator load and false verdicts)"
+    6.7: "[identifier] proposal section number in the results index (6.7 The learned consumption model)"
+    6.8: "[identifier] proposal section number in the results index (6.8 Single-meter faults)"
+    6.9: "[identifier] proposal section number in the results index (6.9 Sensitivity to the reporting interval)"
   docs/COMPLIANCE.md:
     340: "[parameter] number of injected events per scenario (configs/cp5_episodes.yaml generator n)"
   docs/process/checkpoints/CP3.md:
