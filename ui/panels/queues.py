@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import ICONS, TABS, fmt_int, fmt_p, fmt_pct
+from theme import ICONS, SHORT, TABS, fmt_int, fmt_p, fmt_pct
 
 HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic (provisional)", "WATCH": "watch (provisional)"}
 EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
@@ -24,18 +24,20 @@ def _status(scn, g, c):
 
 def rows(items, c, scn):
     return pd.DataFrame([{"onset": pd.Timestamp(g["onset"]).to_pydatetime(), "meters": g["n_meters"],
-                          "p_comms": "—" if g["route"].get("verdict_withheld") else fmt_p(g["posterior_comms"]),
-                          "evidence": [x["R"] for x in g["leads"]],
+                          "item": SHORT[state.shown(g)],
+                          "p_comms": "—" if state.withheld(g) else fmt_p(g["posterior_comms"]),
+                          "evidence": [] if state.withheld(g) else [x["R"] for x in g["leads"]],
                           "waiting": c - state.case(scn, g, c)["entered_i"],
                           "handled_by": HANDLED[g["route"]["handled_by"]],
                           "status": _status(scn, g, c)}
                          for g in items],
-                        columns=["onset", "meters", "p_comms", "evidence", "waiting", "handled_by", "status"])
+                        columns=["onset", "meters", "item", "p_comms", "evidence", "waiting", "handled_by", "status"])
 
 
 COLUMNS = {
     "onset": st.column_config.DatetimeColumn("Onset", format="HH:mm"),
     "meters": st.column_config.NumberColumn("Meters", format="%d"),
+    "item": st.column_config.TextColumn("Item"),
     "p_comms": st.column_config.TextColumn("Comms strength"),  # fmt_p text: never a rounded 1.000
     "evidence": st.column_config.LineChartColumn("Visible energy by lead"),
     "waiting": st.column_config.NumberColumn("Waiting", format="%d int"),

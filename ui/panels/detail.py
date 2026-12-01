@@ -74,10 +74,11 @@ def pscale(p, band):
 
 def header(scn, g, c):
     final = state.status(g, c) == "decided"
-    v = g["verdict"] if final else "UNCERTAIN"
+    v = state.shown(g, c)
     f = state.feeder_of(scn, g)
     where = f"feeder {fmt_int(f)}" if f is not None else "several feeders"
-    title = {"OUTAGE": "Outage verdict", "UNCERTAIN": "Uncertain — abstained", "COMMS_FAILURE": "Communication-failure verdict"}[v]
+    title = {"OUTAGE": "Outage verdict", "UNCERTAIN": "Uncertain — abstained", "COMMS_FAILURE": "Communication-failure verdict",
+             "UNSUPPORTED": "Unsupported — no verdict given", "UPSTREAM": "Upstream item — no verdict given"}[v]
     if not final:
         title = "Evidence accumulating"
     st_chip = chip("decided", f"chip-{v}") if final else chip("forming", "chip-amber")
@@ -97,22 +98,26 @@ def render(ctx, g):
     v, head = header(scn, g, c)
     with st.container(key=f"card_hero_{v}_{g['index']}"):
         st.html(head)
-        a, b = st.columns(2)
-        a.html(f'<div class="micro">Expected if only data lost</div><div class="hero-num" style="color:{COLORS["COMMS_FAILURE"]}">'
-               f'{fmt_kwh(ev["M"], False)}<span class="unit">kWh ± {fmt_num(ev["sd_C"])}</span></div>')
-        b.html(f'<div class="micro">Visible at transformer</div><div class="hero-num">'
-               f'{fmt_kwh(ev["R"], False)}<span class="unit">kWh ± {fmt_num(ev["sd_O"])}</span></div>')
-        st.altair_chart(whiskers(bars(g, L)), alt="Expected and visible energy with one spread each")
+        held = state.withheld(g)  # addendum F: no figure of the evidence, whatever the lead (forming or decided)
+        if not held:
+            a, b = st.columns(2)
+            a.html(f'<div class="micro">Expected if only data lost</div><div class="hero-num" style="color:{COLORS["COMMS_FAILURE"]}">'
+                   f'{fmt_kwh(ev["M"], False)}<span class="unit">kWh ± {fmt_num(ev["sd_C"])}</span></div>')
+            b.html(f'<div class="micro">Visible at transformer</div><div class="hero-num">'
+                   f'{fmt_kwh(ev["R"], False)}<span class="unit">kWh ± {fmt_num(ev["sd_O"])}</span></div>')
+            st.altair_chart(whiskers(bars(g, L)), alt="Expected and visible energy with one spread each")
         w = waterfall(g, thr, L)
-        if not g["route"].get("verdict_withheld"):  # addendum F: no score for a withheld verdict
+        if not held:  # addendum F: no score for a withheld verdict
             st.html(f'<div class="micro">Evidence strength for a communication failure · {fmt_p(w["posterior"])}</div>'
                     + pscale(w["posterior"], thr["abstain_band"]))
             st.caption("a score from zero to one, not a frequency: likelihood ratio combined with the prior · "
                        f"prior {fmt_num(thr['prior_comms'])} · log-LR {fmt_num(w['llr'])} · "
                        + (f"decided at lead {fmt_int(L)}" if final else f"lead {fmt_int(L)} of {fmt_int(state.L_MAX)}, not final"))
         st.markdown(state.explanation(g) if final else "The explanation is issued when the verdict is final.")
+        if held and not final:
+            st.caption("The transformer meter cannot serve as the witness for this group: no figure of the evidence is shown.")
         rec = g["record"]
-        if final and rec.get("runner_up") and not g["route"].get("verdict_withheld"):
+        if final and rec.get("runner_up") and not held:
             st.caption(f"Alternative cause considered: {SHORT[rec['runner_up']]}")
         esc = g["escalation"]
         cs = state.case(scn, g, c) if final else None
@@ -125,7 +130,7 @@ def render(ctx, g):
             for note in state.policy_notes(g, cs, c, with_route=False):  # templates only (I6)
                 st.info(note, icon=":material/schedule:" if cs["state"] == "pending" else ":material/rule:")
         r = resolution(g, ctx["snr_limit"])
-        if final and r["below"]:
+        if final and r["below"] and not held:
             st.warning(f"Signal-to-noise {fmt_num(r['snr'], 1)} is below the measured resolution limit "
                        f"({fmt_num(r['limit'], 1)}, Section VI-D): in simulation the balance gives the right cause less "
                        "than 90% of the time at this level. Treat the verdict with extra care.", icon=":material/visibility_off:")
@@ -136,7 +141,7 @@ def render(ctx, g):
                         icon=":material/supervisor_account:")
             st.text_input("Reason", key=f"reason_{g['hash']}", label_visibility="collapsed",
                           placeholder="Reason (required to override, defer or escalate)")
-            others = [k for k in ("OUTAGE", "COMMS_FAILURE", "UNCERTAIN") if k != g["verdict"]]
+            others = [k for k in ("OUTAGE", "COMMS_FAILURE", "UNCERTAIN") if k != state.shown(g)]  # a withheld group offers all three
             st.selectbox("Override: replacement cause", others, key=f"repl_{g['hash']}", format_func=lambda k: SHORT[k],
                          help="Used only by Override: the cause you judge it to be instead")
             with st.container(horizontal=True, gap="small"):

@@ -29,7 +29,7 @@ def meter_states(scn, c, meters):
     st_, grp = ["REPORTING"] * len(ids), [None] * len(ids)
     mv = state.meter_view(scn, c)
     for g in state.visible(scn, c):  # later groups overwrite earlier ones
-        s = g["verdict"] if state.status(g, c) == "decided" else "UNCERTAIN"
+        s = state.shown(g, c)
         for m in g["meters"]:
             i = ids.index(m)
             if mv[i]["lag"] >= 1:  # still silent at the replay time; a restored meter is shown reporting
@@ -52,7 +52,7 @@ def meter_states(scn, c, meters):
 
 
 def legend_html():
-    keys = ["REPORTING", "OUTAGE", "UNCERTAIN", "COMMS_FAILURE"]
+    keys = ["REPORTING", "OUTAGE", "UNCERTAIN", "COMMS_FAILURE", "UNSUPPORTED", "UPSTREAM"]
     dots = "".join(chip(f'<i style="width:9px;height:9px;border-radius:50%;background:{COLORS[k]};display:inline-block"></i> '
                         f'{SHORT.get(k, "Reporting")}') for k in keys)
     return ('<div class="topbar">' + dots
@@ -63,7 +63,7 @@ def legend_html():
 
 def render(ctx, topo, sel=None):
     m = meter_states(ctx["scn"], ctx["c"], topo["meters"])
-    keys = ["REPORTING", "OUTAGE", "UNCERTAIN", "COMMS_FAILURE"]
+    keys = ["REPORTING", "OUTAGE", "UNCERTAIN", "COMMS_FAILURE", "UNSUPPORTED", "UPSTREAM"]
     m["shown"] = [SHORT.get(x, "Reporting") for x in m.state]
     names = [SHORT.get(k, "Reporting") for k in keys]
     ax = dict(axis=None, scale=alt.Scale(zero=False))

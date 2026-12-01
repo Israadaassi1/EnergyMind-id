@@ -179,6 +179,17 @@ def test_console_route_equals_p11_route_for_stored_demo_records(table):
                              t_major=np.inf, t_all_power=np.inf, t_e2=np.inf, t_e2m=np.inf, t_resume=np.inf))
         res = Q.run_profiles(pd.DataFrame(rows), cfg, table, profiles=["v1_2m"])["v1_2m"]
         for g, rule in zip(scn["groups"], res["rule"]):
+            # The integrity mark (T28) and the witness check (T27, T29) come before every evaluated step, and the
+            # P11 tables carry neither field: such groups must get their pre-empting rule instead (all_paths only).
+            pr = g["policy_rec"]
+            ws = (pr.get("witness") or {}).get("status", "ok")
+            if pr.get("integrity_violation"):
+                assert g["route"]["rule"] == "A1-integrity", (name, g["index"])
+                continue
+            if ws != "ok":
+                want = "U-upstream" if ws == "silent_with_meters" else "U-witness-unsupported"
+                assert g["route"]["rule"] == want, (name, g["index"], ws)
+                continue
             assert g["route"]["rule"] == rule, (name, g["index"], g["route"]["rule"], rule)
             n += 1
     assert n >= 20

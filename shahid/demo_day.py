@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from shahid import detect, explain, p12_meter_health, policy, scenario
+from shahid import detect, explain, p12_meter_health, policy, scenario, witness
 from shahid.cp5_compare import inputs_of
 from shahid.stamp import git_commit, stamp, write_json
 from shahid.world import grid_meta
@@ -45,8 +45,13 @@ def scenario_cfg(name, path=CFG):
         e = {k: v for k, v in ev.items() if k != "hour"}
         e["start_step"] = day0 + round(ev["hour"] * 4)  # hours on the 15-minute grid (6.25 = 06:15)
         events.append(e)
-    cfg = scenario.merge(yaml.safe_load(open("configs/defaults.yaml", encoding="utf8")),
-                         {"world": world, "seed": d["seed"], "events": events})
+    over = {"world": world, "seed": d["seed"], "events": events}
+    at = lambda spec: {**{k: v for k, v in spec.items() if k != "hour"}, "start_step": day0 + round(spec["hour"] * 4)}
+    if s.get("inject"):  # meter faults (protocol 12 injectors); hour counts from the start of the replayed day, may be negative
+        over["inject"] = [at(x) for x in s["inject"]]
+    if s.get("witness_fault"):  # faulty transformer meter, observed series only (T29); a list, applied in order
+        over["witness_fault"] = [at(x) for x in s["witness_fault"]]
+    cfg = scenario.merge(yaml.safe_load(open("configs/defaults.yaml", encoding="utf8")), over)
     return cfg, s["description"], day0
 
 
@@ -157,6 +162,10 @@ def replay(inputs, params, day0, version="bayes"):
     table = [g for g in detect.evidence_table(inputs, p) if g["t0"] >= day0]
     verdicts = detect.decide_table(table, "bayes", p)
     prior = np.log(p["prior_comms"] / (1 - p["prior_comms"]))
+    w = np.arange(day0, len(T))  # replayed rows; the witness check reads these series, the same ones the trace stores
+    ontime = np.where(A[w] <= w[:, None] + 1, E[w], np.nan)  # readings arrived by the end of the next interval
+    reporting = np.nansum(ontime, 1)
+    wcfg = policy.load_config(profile=explain.DEMO_PROFILE)["witness"]
     groups, log = [], []
     for g, (_, row) in zip(table, verdicts.iterrows()):
         leads = []
@@ -166,6 +175,8 @@ def replay(inputs, params, day0, version="bayes"):
             leads.append({"lead": L, "R": ev["R"], "M": ev["M"], "sd_O": ev["sd_O"], "sd_C": ev["sd_C"],
                           "posterior_comms": post, "llr": llr, "verdict": verdict})
         rec = mark_integrity(explain.routed_record(row, version), marked, g["meters"])
+        # witness check (protocol 11 addendum F, T29): before the route, on series that run through the decision row
+        rec["witness"] = witness.check(T[w], reporting, row["gap0"], p["gap_sd"], g["t0"] - day0, int(row.latency_intervals), wcfg)
         rule = explain.policy_route(rec)  # policy v1.2 under the console profile, not the version 1 table
         text = explain.explain_policy(rec, rule)
         log.append((rec, text, rule))
@@ -173,11 +184,8 @@ def replay(inputs, params, day0, version="bayes"):
         groups.append({"onset": str(g["onset"]), "t0": int(g["t0"]), "n_meters": g["n_meters"],
                        "expected_kwh": expected_series(E, A, T, g["t0"], idx, p),
                        "meters": g["meters"], "leads": leads, "decided_lead": int(row.latency_intervals) - p["K"],
-                       "verdict": row.verdict, "posterior_comms": row.p_comms, "record": rec,
+                       "verdict": row.verdict, "posterior_comms": row.p_comms, "gap0": float(row["gap0"]), "record": rec,
                        "explanation": text, "escalation": rule})
-    w = np.arange(day0, len(T))
-    ontime = np.where(A[w] <= w[:, None] + 1, E[w], np.nan)  # readings arrived by the end of the next interval
-    reporting = np.nansum(ontime, 1)
     trace = [{"interval_start": str(index[t]), "transformer_kwh": float(T[t]),
               "reporting_meters_kwh": float(reporting[i]), "meters_reporting": int(np.isfinite(ontime[i]).sum()),
               "gap_kwh": float(T[t] - reporting[i]), **s}
@@ -199,6 +207,15 @@ def replay(inputs, params, day0, version="bayes"):
             "meter_health": mh}, log
 
 
+def finite(o):
+    """The stored replay with every non-finite number as null: a transformer meter that stops leaves NaN rows (T29)."""
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [finite(v) for v in o]
+    return None if isinstance(o, float) and not np.isfinite(o) else o
+
+
 def run(name):
     cfg, desc, day0 = scenario_cfg(name)
     sim = scenario.simulate(cfg)
@@ -217,7 +234,7 @@ def run(name):
             "zones": inputs["zones"].groupby("zone_id").meter_id.apply(list).to_dict()}
     write_json(OUT / f"{name}.json", {"stamp": stamp(cfg, f"python -m shahid.demo_day {name}"),
                                       "note": "SIMULATED replay; frozen detector; not real-time",
-                                      **meta, **out})
+                                      **finite({**meta, **out})})
     lp = OUT / f"{name}_log.jsonl"
     lp.unlink(missing_ok=True)
     at = str(pd.Timestamp(out["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * out["meter_health"]["at_interval"]))
