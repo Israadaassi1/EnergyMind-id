@@ -123,5 +123,8 @@ Read these before any number in this repository.
     uses energy.
 32. **Explanation usefulness was not measured with people.** The registered people study (protocol 07b,
     `docs/process/people_study/`) was cut on 29 Nov 2026: no outside participants could be recruited before the
-    numbers freeze, so Phase 1 promise 2 is not delivered. Only faithfulness to the verdict record is tested
-    (`tests/test_explain.py`).
+    numbers freeze, so Phase 1 promise 2 is not delivered. Only properties of the texts are measured: faithfulness to the verdict record (`tests/test_explain.py`) and,
+    under protocol 15, the faithfulness share, the share of decided verdicts that state what would change the call
+    and a readability proxy (Flesch reading ease) over the replayed demo logs (P15-01 to P15-03, SIMULATED). None
+    of these measures usefulness or trust, and the reading-ease score was built for English prose, not for texts
+    dense with numbers and units.
