@@ -19,7 +19,8 @@ interval indices converts with `day0 + c * 15 min`.
 | `policy.route(rec, table, cfg)` | the initial route of one record (fields below) |
 | `policy.backlog(readings, meters, onset, now)` | per-meter delivery state built only from readings with `arrival_ts <= now` |
 | `policy.recheck(route, backlog, now, cfg)` | state of an open WATCH or R3 case at time `now` |
-| `explain.explain_route(rec, route)` | template sentence(s) for the new reasons (G1, W, E1, E2, A1) |
+| `explain.explain_route(rec, route)` | template sentence(s) for the new reasons (G1, W, E1, E2, A1, U) |
+| `witness.check(transformer, reporting, gap0, gap_sd, onset, latency, cfg["witness"])` | `{status, reason}` of the transformer meter for one group (addendum F); the caller stores it as `rec["witness"]` |
 | `explain.explain_recheck(rec, result)` | template sentence for a re-check outcome |
 
 `explain.verdict_record`, `explain.explain`, `explain.escalate` and the log functions stay as they are.
@@ -33,6 +34,7 @@ interval indices converts with `day0 + c * 15 min`.
 | `evidence_raw.R`, `.M`, `.sd_O`, `.sd_C` | guard, unrounded. If absent, the rounded `evidence.visible_kwh`, `expected_kwh`, `sd_if_outage_kwh`, `sd_if_comms_kwh` are used and the route says `evidence_precision: "rounded"` |
 | `onset`, `decided_at`, `evidence.meters` | re-check clock and the meters it watches |
 | `integrity_violation` (optional, bool) | H5: investigation by a person only |
+| `witness` (optional, `{status, reason}`) | addendum F: any status other than `ok` routes to a person with no verdict; a record without the key routes as before |
 
 The demo files' groups carry unrounded `leads[decided_lead]` values: pass them as `evidence_raw`.
 
@@ -40,18 +42,37 @@ The demo files' groups carry unrounded `leads[decided_lead]` values: pass them a
 
 | Field | Values |
 |---|---|
-| `rule` | v1 rule id (`R1-...` to `R5-...`, `default`), or `G1-fits-neither`, `W-watch`, `A1-integrity` |
+| `rule` | v1 rule id (`R1-...` to `R5-...`, `default`), or `G1-fits-neither`, `W-watch`, `A1-integrity`, `U-witness-unsupported`, `U-upstream` |
 | `action`, `handled_by` | text from the tables; `HUMAN`, `AUTOMATED` (provisional) or `WATCH` |
 | `urgency` | `immediate`, `deferred` or `provisional` |
 | `queue` | `outage`, `uncertain`, `comms`, `integrity` or `provisional` |
 | `reason`, `fits_neither` | e.g. `"evidence fits neither cause"`; `fits_neither` is also set on human routes |
 | `v1_rule`, `policy_version`, `profile` | what version 1 would have done; `"v1.2"`; config profile |
 | `recheck` | `null`, or `{kind: "watch" or "backlog", onset, due_at, meters}` |
+| `verdict_withheld` | `true` on the two U routes only (absent elsewhere): the verdict stays in the record, the operator's text gives no cause, confidence or balance figure |
 
 No OUTAGE verdict is ever closed without a person unless every silent meter delivered positive evidence
 of power: a gated OUTAGE (fewer than three meters, profile `v1_2`) is a `WATCH` with `kind:
 "watch_outage"`; every other OUTAGE goes to a person at once. No route dispatches a crew or contacts a
 customer; H5, unknown causes and incomplete records always go to a person.
+
+## Witness check (protocol 11 addendum F, T27; development-only)
+
+`shahid/witness.py` checks the transformer series of one group before its evidence is used: `silent_with_meters`
+(it stopped at the group's own onset), `missing` (a missing reading in the window, or no gap baseline), `frozen`
+(the same reading for `witness.frozen_intervals` intervals while its meters moved by more than `k` times the
+frozen `gap_sd`), `implausible` (the gap baseline, taken over fully reported intervals, is below `-k` times
+`gap_sd`: the witness reads less than all of its customers together), else `ok`. The on-time gap is not tested:
+silent or late meters that export make a healthy witness read below its reporting meters. A transformer meter
+that reads high passes. Applied right after A1:
+
+| Rule | Condition | Handled by | Urgency | Queue | Action |
+|---|---|---|---|---|---|
+| `U-witness-unsupported` | `witness.status` is not `ok` and not `silent_with_meters` (an unknown status counts) | HUMAN | immediate | uncertain | "The transformer meter cannot serve as a witness ({reason}); no verdict is given; a person decides with the meter data." |
+| `U-upstream` | `witness.status` is `silent_with_meters` | HUMAN | immediate | outage | "The transformer meter and its customers went silent together: a possible upstream or transformer event; one item for the operator, who decides on any dispatch." |
+
+No stored record carries a `witness` field, so every stored route and every P11 number is unchanged. The console
+replay does not call the check yet (T29 wires it).
 
 ## Driving the re-check from the replay clock
 
