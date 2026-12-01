@@ -37,7 +37,12 @@ WITHHELD_FORBIDDEN = ("most likely lost power", "most likely still have power", 
                       "would normally use", "that no reporting meter accounts for", "If power were lost",
                       *CF.values())
 UNREACHABLE = ("W-timeout", "W-closed-no-verdict", "default", "A2-incomplete", "M_HIGH", "M_LOW")  # section 2.2
-REGISTERED_RULES = 22  # route rules in configs at registration (800e68d)
+REGISTERED_RULES = ("R1-large-outage", "R2-confident-outage", "R3-confident-comms-provisional", "R4-comms-other",
+                    "R5-uncertain", "default", "A1-integrity", "A2-incomplete", "G1-fits-neither", "W-watch",
+                    "W-outage-watch", "W-closed", "W-escalated", "W-timeout", "W-closed-no-verdict", "W-outage-closed",
+                    "W-outage-escalated", "E-closed", "E1-backlog-missing", "E2-backlog-shows-no-power",
+                    "U-witness-unsupported", "U-upstream")  # protocol 15 section 2.2, configs at 800e68d
+REGISTERED_FINDINGS = ("M_HIGH", "R2_FROZEN", "M_LOW", "R1_REPLAY")
 ENTRY_KINDS = ("verdict", "recheck", "meter_health")
 DECIDED = ("OUTAGE", "COMMS_FAILURE")
 
@@ -185,7 +190,8 @@ def coverage(rows, rules, findings):
     reach = [x for x in all_items if x[1] not in UNREACHABLE]
     out["pooled_reachable_v1_2m"] = {**_share(sum(x in all_fired for x in reach), len(reach)),
                                      "excluded": list(UNREACHABLE)}
-    out["added_after_registration"] = rules[REGISTERED_RULES:] if len(rules) > REGISTERED_RULES else []
+    out["added_after_registration"] = ([r for r in rules if r not in REGISTERED_RULES]
+                                       + [f for f in findings if f not in REGISTERED_FINDINGS])
     return out
 
 
@@ -200,7 +206,7 @@ def summarise(rows, rules, findings):
         out["words_per_sentence"][k] = _dist([r["words"] / r["sentences"] for r in rs if r["words"]])
         out["length_words"][k] = _dist([r["words"] for r in rs if r["words"]])
     out["faithfulness"]["pass_mark"] = 1
-    out["faithfulness"]["passed"] = out["faithfulness"]["overall"]["k"] == len(rows)
+    out["faithfulness"]["passed"] = None if not rows else out["faithfulness"]["overall"]["k"] == len(rows)
     out["faithfulness"]["unfaithful"] = [{"file": r["file"], "seq": r["seq"], "kind": r["kind"],
                                           "untraced": r["untraced"]} for r in rows if not r["faithful"]]
     for group, cond in (("decided", lambda r: r["cause"] in DECIDED), ("uncertain", lambda r: r["cause"] == "UNCERTAIN")):

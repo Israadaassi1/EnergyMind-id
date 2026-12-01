@@ -41,10 +41,19 @@ RECHECK = {"kind": "recheck", "group": 1, "onset": "2016-06-09 02:15:00", "state
            "at": "2016-06-09 03:30:00",
            "result": {"at": "2016-06-09 03:30:00", "delivered": 1, "n": 1, "outcome": "watch_resolved_comms",
                       "rule": "W-closed", "state": "closed"}}
-HEALTH = {"kind": "meter_health", "meter": "m044", "week": 1, "rule": "R2", "finding": "R2_FROZEN", "class": "H4",
-          "at": "2016-06-09 00:00:00", "route": {"class": "H4"},
-          "explanation": "Meter m044, week 1: it reported the same value for 8 or more consecutive intervals while its "
-                         "usual consumption is not small (rule R2). Treated as a stuck register."}
+
+
+def _health():
+    """Meter-health entries through the real path: p12_meter_health.week_findings (as replay_findings calls it, R1 and
+    R2 only, thresholds unused) wrapped by demo_day.health_entry."""
+    import numpy as np
+    import yaml
+    from shahid import demo_day, p12_meter_health
+    mcfg = yaml.safe_load(open("configs/p12_monitor.yaml", encoding="utf8"))
+    z, no = np.zeros(2), np.zeros(2, bool)
+    fs = p12_meter_health.week_findings(1, ["m044", "m045"], z, no, no, z, z, np.array([True, False]),
+                                        np.array([False, True]), {"theta1": float("nan"), "theta2": float("nan")}, mcfg)
+    return [demo_day.health_entry(f, "2016-06-09 00:00:00") for f in fs]
 
 
 def _entries(plant=None):
@@ -58,7 +67,7 @@ def _entries(plant=None):
     route = explain.policy_route(rec)
     out.append({"record": rec, "explanation": explain.explain_policy(rec, route), "escalation": route})
     out.append({**RECHECK, "explanation": explain.explain_recheck({}, RECHECK["result"])})
-    out.append(HEALTH)
+    out += _health()
     if plant is not None:
         out[plant[0]] = {**out[plant[0]], "explanation": out[plant[0]]["explanation"] + plant[1]}
     return out
@@ -74,7 +83,7 @@ def test_synthetic_log_is_faithful_and_withheld_stays_withheld(tmp_path, monkeyp
     monkeypatch.chdir(q.explain.ROOT)
     doc = q.main([_log(tmp_path / "x_log.jsonl", _entries())], tmp_path / "out.json")
     a = doc["all"]
-    assert a["counts"] == {"overall": 7, "verdict": 5, "recheck": 1, "meter_health": 1}
+    assert a["counts"] == {"overall": 8, "verdict": 5, "recheck": 1, "meter_health": 2}
     assert a["faithfulness"]["passed"] and a["faithfulness"]["overall"]["share"] == 1
     assert a["withheld_compliance"]["n"] == 1 and a["withheld_compliance"]["passed"]
     rows = doc["entries"]
@@ -84,17 +93,19 @@ def test_synthetic_log_is_faithful_and_withheld_stays_withheld(tmp_path, monkeyp
     assert {r["cf"] for r in rows[:4] if r["cause"] in q.DECIDED} <= set(q.CF)
     assert rows[2]["cause"] == "UNCERTAIN" and a["counterfactual_uncertain"]["any"]["n"] == 1
     cov = a["coverage"]
-    assert cov["route_rules"]["n"] == q.REGISTERED_RULES and cov["finding_kinds"]["n"] == 4
-    assert "W-closed" not in cov["route_rules"]["never_fired"] and "R2_FROZEN" not in cov["finding_kinds"]["never_fired"]
+    assert cov["route_rules"]["n"] == len(q.REGISTERED_RULES) == 22 and cov["finding_kinds"]["n"] == 4
+    assert "W-closed" not in cov["route_rules"]["never_fired"]
+    assert cov["finding_kinds"]["never_fired"] == ["M_HIGH", "M_LOW"]  # R1 and R2 fired, both faithful
+    assert [r["rule"] for r in rows if r["kind"] == "meter_health"] == ["R1_REPLAY", "R2_FROZEN"]
     assert cov["pooled_reachable_v1_2m"]["n"] == 23 and cov["added_after_registration"] == []
 
 
-@pytest.mark.parametrize("i", [0, 3, 4, 5, 6])
+@pytest.mark.parametrize("i", [0, 3, 4, 5, 6, 7])
 def test_a_planted_unfaithful_number_is_caught(tmp_path, monkeypatch, i):
     monkeypatch.chdir(q.explain.ROOT)
     doc = q.main([_log(tmp_path / "x_log.jsonl", _entries((i, " About 7.77 kWh more.")))], tmp_path / "out.json")
     f = doc["all"]["faithfulness"]
-    assert not f["passed"] and f["overall"]["k"] == 6
+    assert not f["passed"] and f["overall"]["k"] == 7
     assert f["unfaithful"] == [{"file": (tmp_path / "x_log.jsonl").as_posix(), "seq": i,
                                 "kind": doc["entries"][i]["kind"], "untraced": ["7.77"]}]
 
@@ -113,7 +124,7 @@ def test_constructed_day_is_left_out_of_replays_only(tmp_path, monkeypatch):
     b = _log(tmp_path / "all_paths_log.jsonl", _entries()[4:])
     doc = q.main([b, a], tmp_path / "out.json")
     assert [lg["path"] for lg in doc["logs"]] == [a.as_posix(), b.as_posix()]  # sorted
-    assert doc["all"]["counts"]["overall"] == 5 and doc["replays_only"]["counts"]["overall"] == 2
+    assert doc["all"]["counts"]["overall"] == 6 and doc["replays_only"]["counts"]["overall"] == 2
 
 
 def test_broken_chain_stops_the_run(tmp_path, monkeypatch):
@@ -146,3 +157,13 @@ def test_absent_counterfactual_gets_its_reason(tmp_path, monkeypatch):
     cd = doc["all"]["counterfactual_decided"]
     assert cd["any"] == {"n": 1, "k": 0, "share": 0.0} and cd["absent_by_reason"] == {"no unrounded evidence": 1}
     assert doc["all"]["faithfulness"]["passed"]
+
+
+def test_a_rule_added_after_registration_is_named(tmp_path, monkeypatch):
+    monkeypatch.chdir(q.explain.ROOT)
+    rules, findings = q.coverage_items()
+    assert tuple(rules) == q.REGISTERED_RULES and tuple(findings) == q.REGISTERED_FINDINGS  # configs as registered
+    monkeypatch.setattr(q, "coverage_items", lambda: (rules[:8] + ["X-new"] + rules[8:], findings))
+    doc = q.main([_log(tmp_path / "x_log.jsonl", _entries()[:1])], tmp_path / "out.json")
+    cov = doc["all"]["coverage"]
+    assert cov["added_after_registration"] == ["X-new"] and cov["route_rules"]["n"] == 23
