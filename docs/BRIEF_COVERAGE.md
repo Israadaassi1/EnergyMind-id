@@ -53,7 +53,7 @@ low-voltage grids; there is no utility data, no Tunisian data and no hardware. L
 
 | Brief item | Status | Evidence | Brief metric in our metrics | Phase 2 plan for the gap |
 |---|---|---|---|---|
-| What is shared, what stays local, and why | DESIGN-ONLY (table); proof of concept IMPLEMENTED+MEASURED | design: extended report "Collective defence" and [PRELIMINARY_DESIGN.md](PRELIMINARY_DESIGN.md) 5.4; proof of concept `shahid/p8_shared.py`: sharing noise-shape parameters brought a negligible gain (P2D-10) | interval coverage and fault-free false outages at a new node | share frozen thresholds and anonymous failure signatures (DESIGN-ONLY) |
+| What is shared, what stays local, and why | DESIGN-ONLY (table); proof of concept IMPLEMENTED+MEASURED; bulletin schema and signing IMPLEMENTED (no transport) | design: extended report "Collective defence" and [PRELIMINARY_DESIGN.md](PRELIMINARY_DESIGN.md) 5.4; proof of concept `shahid/p8_shared.py`: sharing noise-shape parameters brought a negligible gain (P2D-10); closed bulletin schema `schemas/bulletin.schema.json` with a test that no meter id, reading or customer field can be shared, HMAC signing in `shahid/bulletin.py` (Ed25519 per node PROPOSED) | interval coverage and fault-free false outages at a new node | share frozen thresholds and anonymous failure signatures (DESIGN-ONLY) |
 | Single-node prototype | IMPLEMENTED+MEASURED | one transformer, one detector fitted on its own fault-free history (C7-01, CP11-T2f) | — | — |
 
 ## Evaluation named by the brief
