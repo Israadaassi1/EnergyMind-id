@@ -19,6 +19,7 @@ screen settles.
    cue below).
 5. Do not use the `showcase` day: its abstention tile and resolution-limit warning mislead.
 6. Rehearse once per tab. If a screen text differs from the one named here, say what the console shows.
+7. Optional click-through: scenario `all_paths` (a CONSTRUCTED day, not evidence), replay time 23:45: one item of every route, including Unsupported, Upstream item and the Meter health lane. Say it is constructed.
 
 ## Timeline (3:00)
 

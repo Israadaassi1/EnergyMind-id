@@ -106,7 +106,8 @@ development-only, the variants included. Safety is unaffected: addendum E only m
 automatically (P11-19), and synthetic property tests, not grid data, triggered the fix, so nothing leaked from a grid.
 \item \textbf{Witness check.} The transformer meter is checked before its evidence is used (protocol 11, addendum F). A
 missing, frozen or implausibly low transformer meter gives ``unsupported'' and no verdict; one that stops together with its
-meters gives one upstream item. Both go to a person. The check is development-only, with no measured detection rate, and a
+meters gives one upstream item. Both go to a person; the console shows them as Unsupported or as an Upstream item, with no
+cause, score or balance figure. The check is development-only, with no measured detection rate, and a
 transformer meter that reads too high passes it.
 \item \textbf{Authority.} An OUTAGE verdict is never closed without evidence of power. An integrity violation (H5) goes to a person only.
 Nothing dispatches a crew or contacts a customer.
