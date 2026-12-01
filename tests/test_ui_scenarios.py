@@ -309,3 +309,90 @@ def test_console_recheck_equals_logged_outcome(name):
         for cs in (state.case(s, g, end), state._live(s, g, end)):  # shown outcome and live computation
             assert (cs["state"], cs["result"]["rule"]) == (e["state"], e["rule"])
         assert state.policy_notes(g, state.case(s, g, end), end)[-1] == e["explanation"]
+
+
+# ---- T29: the constructed all-paths day ---------------------------------------------------------------------------
+ALL = "all_paths"
+END = state.INTERVALS - 1
+PRODUCED = {"R1-large-outage", "R2-confident-outage", "R3-confident-comms-provisional", "R5-uncertain", "G1-fits-neither",
+            "A1-integrity", "W-watch", "W-closed", "W-escalated", "E-closed", "E2-backlog-shows-no-power",
+            "U-witness-unsupported", "U-upstream"}
+
+
+def routes_at_end(scn):
+    """Initial route of every group, and the route the re-check reached at the end of the day (state.case)."""
+    first = {g["route"]["rule"] for g in scn["groups"]}
+    final = {(state.case(scn, g, END)["result"] or g["route"])["rule"] for g in scn["groups"]}
+    return first, final
+
+
+def test_all_paths_day_shows_every_route():
+    s = state.load(ALL)
+    assert state.spec(ALL)["description"].startswith("CONSTRUCTED demonstration day")
+    first, final = routes_at_end(s)
+    assert PRODUCED <= first | final, sorted(PRODUCED - (first | final))
+    assert {f["route"]["class"] for f in s["meter_health"]["findings"]} == {"H5", "H4"}  # replaying and frozen meter
+    q = state.queues(s, END, [])
+    assert q["METER_HEALTH"] and any(g["route"]["rule"] == "U-upstream" for g in q["OUTAGE"])
+    assert any(g["route"]["rule"] == "U-witness-unsupported" for g in q["UNCERTAIN"])
+
+
+def test_all_paths_log_verifies():
+    from shahid import explain
+    assert explain.verify_log(ROOT / "results" / "demo" / f"{ALL}_log.jsonl") == (True, None)
+    s = state.load(ALL)
+    assert s["log_check"][0], s["log_check"]
+    assert len(s["meter_health_log"]) == 2 and len(s["rechecks"]) >= 1
+
+
+def test_withheld_groups_show_no_cause_figure_or_strength():
+    from shahid import policy
+    s = state.load(ALL)
+    held = [g for g in s["groups"] if state.withheld(g)]
+    assert {g["route"]["rule"] for g in held} == {"U-witness-unsupported", "U-upstream"}
+    for g in held:
+        assert state.shown(g, END) in ("UNSUPPORTED", "UPSTREAM") and state.strength(g, END) is None
+        assert state.shown(g, g["onset_i"]) == "UNCERTAIN"  # hidden or forming: never a class
+        assert g["route"]["handled_by"] == "HUMAN" and g["route"]["recheck"] is None
+        assert "most likely" not in state.explanation(g) and "No verdict is given" in state.explanation(g)
+    from panels import queues, situation, trace
+    for g in held:
+        row = queues.rows([g], END, s).iloc[0]
+        assert row["item"] in ("Unsupported", "Upstream item") and row["p_comms"] == "—" and row["evidence"] == []
+        assert trace.hypothesis(s, END, g).empty
+    feed = [i for i in situation.feed_items(s, END, []) if state.withheld(i["g"])]
+    assert feed and all("strength" not in i["title"] and i["v"] in ("UNSUPPORTED", "UPSTREAM") for i in feed)
+    assert "strength" not in " ".join(i["title"] for i in feed).lower()
+    rep = state.shift_report(ALL, s, END, [])
+    assert "Unsupported" in rep and "Upstream item" in rep
+    tally = state.tally(s, END)
+    assert tally["counts"]["COMMS_FAILURE"] == sum(g["verdict"] == "COMMS_FAILURE" and not state.withheld(g) for g in s["groups"]
+                                                   if state.status(g, END) == "decided")
+
+
+@pytest.mark.parametrize("view", ["Situation", "Queues", "Network", "Trace", "Audit"])
+def test_all_paths_renders_every_view_with_a_withheld_group_selected(view):
+    s = state.load(ALL)
+    g = next(x for x in s["groups"] if x["route"]["rule"] == "U-upstream")
+    at = app()
+    at.query_params["scenario"] = ALL
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    at.session_state["cursor"] = END
+    at.session_state["sel"] = (ALL, g["index"])
+    at.session_state["view"] = view
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    text = " ".join(m.value for m in at.markdown)
+    if view == "Situation":
+        assert "No verdict is given" in text and "most likely" not in text and "Confidence" not in text
+
+
+def test_all_paths_evaluation_toggle_says_there_are_no_outcomes():
+    at = app()
+    at.query_params["scenario"] = ALL
+    at.run()
+    at.session_state["cursor"] = END
+    next(t for t in at.toggle if t.key == "evaluation").set_value(True)
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]

@@ -57,3 +57,31 @@ scenarios:
     shows: ["a two-meter outage, decided correctly here"]
     default_cursor: 38
     events: [{type: outage, line: 4, hour: 9, duration_steps: 8}]
+  all_paths:
+    description: "CONSTRUCTED demonstration day, not a typical day and not evidence: every escalation path placed once so that a juror can click through all of them (A-UI-ALLPATHS); it demonstrates routes and measures nothing"
+    shows: ["03:30 a nine-meter line silent, its stored readings arrive and close it",
+            "04:30 outage of a 34-meter feeder (large outage)",
+            "07:00 a meter that replayed earlier days goes silent (integrity, a person only)",
+            "07:45 one meter silent, readings return within the hour; 08:30 one meter silent, readings do not return in time",
+            "10:00 outage of the largest feeder that fits neither cause", "12:30 outage of a seven-meter feeder",
+            "14:45 a 35-meter zone goes silent and its stored readings show no energy",
+            "18:00 data concentrator fails; stored readings arrive and close it",
+            "20:15 one meter silent while the transformer meter shows a frozen reading (unsupported)",
+            "22:00 three meters and the transformer meter go silent together (one upstream item)",
+            "weekly meter-health review: one replaying meter (integrity), one frozen meter"]
+    default_cursor: 95
+    events: [{type: comms_failure, zone: 11, hour: 3.5, duration_steps: 4},
+             {type: outage, feeder: 0, hour: 4.5, duration_steps: 8},
+             {type: comms_failure, meters: [19], hour: 7, duration_steps: 3},
+             {type: comms_failure, meters: [21], hour: 7.75, duration_steps: 3},
+             {type: comms_failure, meters: [10], hour: 8.5, duration_steps: 8},
+             {type: outage, feeder: 3, hour: 10, duration_steps: 8},
+             {type: outage, feeder: 1, hour: 12.5, duration_steps: 8},
+             {type: comms_failure, zone: 8, hour: 14.75, duration_steps: 12},
+             {type: load_change, zone: 8, hour: 15.25, duration_steps: 10, factor: 0.0},
+             {type: comms_failure, concentrator: 2, hour: 18, duration_steps: 12},
+             {type: comms_failure, meters: [92], hour: 20.25, duration_steps: 6},
+             {type: comms_failure, zone: 16, hour: 22, duration_steps: 8}]
+    inject: [{class: replay, meter: 19, value: 0, hour: -72, duration_steps: 192},
+             {class: frozen, meter: 101, value: 0, hour: -29.5}]
+    witness_fault: [{mode: frozen, hour: 19.5, duration_steps: 10}, {mode: missing, hour: 22}]

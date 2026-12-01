@@ -14,7 +14,7 @@ KPI_H = 178
 def strip(scn, c):
     """Onset markers of the silent groups visible at cursor c, coloured by their state."""
     return pd.DataFrame([{"time": state.time_of(scn, g["onset_i"]), "meters": g["n_meters"],
-                          "state": g["verdict"] if state.status(g, c) == "decided" else "UNCERTAIN",
+                          "state": state.shown(g, c),
                           "index": g["index"]} for g in state.visible(scn, c)],
                         columns=["time", "meters", "state", "index"])
 
@@ -86,8 +86,8 @@ def confidence_html(q, c):
 
 def tickbar_html(scn, c):
     dec = sorted((g for g in state.visible(scn, c) if state.status(g, c) == "decided"), key=lambda g: g["decided_i"])
-    ticks = "".join(f'<i title="{fmt_hm(g["decided_i"])} {SHORT[g["verdict"]]}" style="background:'
-                    f'{COLORS["ABSTAIN"] if g["verdict"] == "UNCERTAIN" else COLORS[g["verdict"]]}"></i>' for g in dec)
+    ticks = "".join(f'<i title="{fmt_hm(g["decided_i"])} {SHORT[state.shown(g)]}" style="background:'
+                    f'{COLORS["ABSTAIN"] if state.shown(g) == "UNCERTAIN" else COLORS[state.shown(g)]}"></i>' for g in dec)
     return f'<div class="tickbar">{ticks or "<span class=kpi-sub>no decisions yet</span>"}</div>'
 
 
@@ -112,7 +112,7 @@ def rail(ctx, k):
                 'not validated accuracy</div>')
     with st.container(key="card_rail_d"):
         st.html('<div class="micro">Decisions today</div>' + tickbar_html(scn, c)
-                + '<div class="kpi-sub" style="margin-top:6px">one tick per decision in time order; grey = abstained</div>')
+                + '<div class="kpi-sub" style="margin-top:6px">one tick per decision in time order; grey = abstained, pale = no verdict given</div>')
 
 
 def feed_items(scn, c, log):
@@ -121,11 +121,11 @@ def feed_items(scn, c, log):
     out = []
     for g in vis:
         dec = state.status(g, c) == "decided"
-        v = g["verdict"] if dec else "UNCERTAIN"
-        p = g["leads"][g["decided_lead"] if dec else state.lead_at(g, c)]["posterior_comms"]
+        v = state.shown(g, c)
+        p = None if state.withheld(g) else g["leads"][g["decided_lead"] if dec else state.lead_at(g, c)]["posterior_comms"]
         f = state.feeder_of(scn, g)
         title = (f"{fmt_int(g['n_meters'])} m silent — {SHORT[v] if dec else 'evidence accumulating'}"
-                 + (f" · comms strength {fmt_p(p)}" if p is not None and not g["route"].get("verdict_withheld") else ""))
+                 + (f" · comms strength {fmt_p(p)}" if p is not None else ""))
         sub = " · ".join([fmt_hm(g["onset"]), f"feeder {fmt_int(f)}" if f is not None else "several feeders",
                           {"HUMAN": "to human", "AUTOMATED": "provisional", "WATCH": "watch"}[g["escalation"]["handled_by"]] if dec else "forming",
                           g["escalation"]["rule"].split("-")[0]] + (["closed"] if g["hash"] in done else []))

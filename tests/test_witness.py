@@ -16,7 +16,9 @@ DET = {**detect.DEFAULTS, **PARAMS["fitted"], **PARAMS["thresholds"]["bayes"]}
 SD = PARAMS["fitted"]["gap_sd"]
 ONSET = pd.Timestamp("2016-06-09 10:00:00")
 PROFILES = ["v1", "cp11_v1_1", "v1_2", "v1_2_strict", "v1_2m"]
-DEMOS = sorted(f for f in glob.glob("results/demo/*.json") if not f.endswith("_eval.json"))  # replays only, no outcomes
+CONSTRUCTED = "all_paths"  # T29: the constructed day injects transformer faults on purpose; it is tested in test_ui_scenarios
+DEMOS = sorted(f for f in glob.glob("results/demo/*.json")
+               if not f.endswith("_eval.json") and not f.endswith(f"{CONSTRUCTED}.json"))  # committed replays, no outcomes
 
 
 @pytest.fixture(scope="module")
@@ -176,3 +178,44 @@ def test_witness_block_is_strict(tmp_path):
         p.write_text(yaml.safe_dump(bad))
         with pytest.raises(ValueError):
             P.load_config(p)
+
+
+# ------------------------------------------------------------------ T29: wired into the replay, and the fault option
+def test_witness_wiring_keeps_every_committed_route(cfg, table):
+    """Every committed replay stores a witness 'ok' per group, computed with the group's own unrounded gap0, and the
+    stored route is exactly the route without a witness (no committed day changes route because of the wiring)."""
+    n = 0
+    for f, d, T, S, t0, g in _replays():
+        w = W.check(T, S, g["gap0"], d["gap_sd_kwh"], t0, g["record"]["latency_intervals"], cfg["witness"])
+        assert w == g["record"]["witness"] and w["status"] == "ok", (f, g["onset"], w)
+        assert "verdict_withheld" not in g["escalation"]
+        rec = {k: v for k, v in g["record"].items() if k != "witness"}
+        assert P.route(rec, table, cfg) == g["escalation"] == P.route(g["record"], table, cfg), (f, g["onset"])
+        assert np.isfinite(g["gap0"])
+        n += 1
+    assert n >= 100
+
+
+def test_transformer_fault_default_leaves_the_observed_series_unchanged():
+    """simulate() with no witness_fault key, an empty list or a fault elsewhere: same meters, same delivery; the
+    transformer series changes only on the faulty rows (frozen repeats row t0 - 1, missing is NaN)."""
+    from shahid import inject, scenario
+    from tests.test_no_leak import CFG
+    base = scenario.simulate(CFG)
+    same = scenario.simulate({**CFG, "witness_fault": []})
+    pd.testing.assert_frame_equal(base["observed"]["transformer"], same["observed"]["transformer"])
+    t = base["observed"]["transformer"].energy_kwh.to_numpy()
+    fr = inject.trafo_fault(t, {"mode": "frozen", "start_step": 10, "duration_steps": 12})
+    assert (fr[10:22] == t[9]).all() and (fr[:10] == t[:10]).all() and (fr[22:] == t[22:]).all()
+    mi = inject.trafo_fault(t, {"mode": "missing", "start_step": 10})
+    assert np.isnan(mi[10:]).all() and (mi[:10] == t[:10]).all()
+    cfg = {**CFG, "witness_fault": [{"mode": "missing", "start_step": 10, "duration_steps": 5}]}
+    hit = scenario.simulate(cfg)
+    got = hit["observed"]["transformer"].energy_kwh.to_numpy()
+    assert np.isnan(got[10:15]).all() and (got[:10] == t[:10]).all() and (got[15:] == t[15:]).all()
+    pd.testing.assert_frame_equal(base["observed"]["meter_readings"], hit["observed"]["meter_readings"])  # nothing else moves
+    assert not np.isnan(t).any()  # the original series is untouched
+    with pytest.raises(ValueError):
+        inject.trafo_fault(t, {"mode": "frozen", "start_step": 0})
+    with pytest.raises(ValueError):
+        inject.trafo_fault(t, {"mode": "garbled", "start_step": 5})

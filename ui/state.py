@@ -96,6 +96,23 @@ def _routed(g, marked=frozenset()):
     return g["escalation"], rec, policy.route(rec, table, policy_cfg())
 
 
+WITHHELD = {"U-witness-unsupported": "UNSUPPORTED", "U-upstream": "UPSTREAM"}  # routes that give no verdict (T27, T29)
+
+
+def withheld(g):
+    """True when the route withholds the verdict (addendum F): the console shows no cause, strength, balance figure or
+    expected energy for this group, in any view, whatever the record holds."""
+    return bool(g["route"].get("verdict_withheld"))
+
+
+def shown(g, c=None):
+    """The class the console displays for a group: its verdict, 'UNSUPPORTED' or 'UPSTREAM' when the route withholds it,
+    and 'UNCERTAIN' while the evidence is still forming (c given). The one place that decides what a group is called."""
+    if c is not None and status(g, c) != "decided":
+        return "UNCERTAIN"
+    return WITHHELD.get(g["route"]["rule"], g["verdict"]) if withheld(g) else g["verdict"]
+
+
 def thresholds():
     p = json.loads((ROOT / "results" / "detector_params.json").read_text(encoding="utf8"))
     return {"abstain_band": p["thresholds"]["bayes"]["abstain_band"],
@@ -251,7 +268,7 @@ def queues(scn, c, oplog_entries):
 
 def tally(scn, c):
     dec = [g for g in visible(scn, c) if status(g, c) == "decided"]
-    counts = {k: sum(g["verdict"] == k for g in dec) for k in QUEUE_ORDER}
+    counts = {k: sum(shown(g) == k for g in dec) for k in QUEUE_ORDER}
     lat = sorted(g["decided_lead"] + K for g in dec)
     return {"counts": counts, "decided": len(dec),
             "abstention_share": counts["UNCERTAIN"] / len(dec) if dec else None,
@@ -289,7 +306,7 @@ def kpis(scn, c, log):
     lat = sorted(g["decided_lead"] + K for g in dec)
     share, k = [], 0
     for i, g in enumerate(dec, 1):  # abstention share after each decision, in time order
-        k += g["verdict"] == "UNCERTAIN"
+        k += shown(g) == "UNCERTAIN"
         share.append(k / i)
     s, s0 = stats_at(scn, c), stats_at(scn, max(c - 4, 0))
     quart = (lambda p: lat[min(len(lat) - 1, int(p * len(lat)))]) if lat else (lambda p: None)
@@ -315,13 +332,15 @@ def matrix(scn, c, log):
     """Decided items per class: awaiting (open in a queue) and resolved (closed by an operator action)."""
     done = closed(log)
     dec = [g for g in visible(scn, c) if status(g, c) == "decided"]
-    return {k: {"awaiting": sum(g["verdict"] == k and g["hash"] not in done for g in dec),
-                "resolved": sum(g["verdict"] == k and g["hash"] in done for g in dec)} for k in QUEUE_ORDER}
+    return {k: {"awaiting": sum(shown(g) == k and g["hash"] not in done for g in dec),
+                "resolved": sum(shown(g) == k and g["hash"] in done for g in dec)} for k in QUEUE_ORDER}
 
 
 def strength(g, c):
     """Current evidence strength for the group's own verdict (a score, not a frequency): 1 - comms score for an
-    outage, the comms score otherwise."""
+    outage, the comms score otherwise; None for a group whose verdict is withheld."""
+    if withheld(g):
+        return None
     p = g["leads"][g["decided_lead"] if status(g, c) == "decided" else lead_at(g, c)]["posterior_comms"]
     return None if p is None else (1 - p if g["verdict"] == "OUTAGE" and status(g, c) == "decided" else p)
 
@@ -374,15 +393,15 @@ def next_event(scn, c):
 
 def shift_report(name, scn, c, log):
     """Markdown shift summary at replay time c: decisions, open queues, operator actions, chain head."""
-    from theme import BANNER, fmt_hm, fmt_int, fmt_p  # theme is pure (no Streamlit)
+    from theme import BANNER, SHORT, fmt_hm, fmt_int, fmt_p  # theme is pure (no Streamlit)
     by_hash = {g["hash"]: g for g in scn["groups"]}
     dec = sorted((g for g in visible(scn, c) if status(g, c) == "decided"), key=lambda g: g["decided_i"])
     q = queues(scn, c, log)
     lines = [f"# SHAHID shift report — {name}", "", f"**{BANNER}**", "",
              f"Replayed day {scn['day0']:%Y-%m-%d}, report at replay time {fmt_hm(c)}; frozen detector version 1.", "",
              "## Decisions", "", "| Decided | Onset | Meters | Verdict | Comms strength | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
-    lines += [f"| {fmt_hm(g['decided_i'])} | {fmt_hm(g['onset'])} | {fmt_int(g['n_meters'])} | {g['verdict']} | "
-              f"{fmt_p(g['posterior_comms'])} | {g['escalation']['handled_by']} | {g['escalation']['rule']} |" for g in dec]
+    lines += [f"| {fmt_hm(g['decided_i'])} | {fmt_hm(g['onset'])} | {fmt_int(g['n_meters'])} | {SHORT[shown(g)] if withheld(g) else g['verdict']} | "
+              f"{'—' if withheld(g) else fmt_p(g['posterior_comms'])} | {g['escalation']['handled_by']} | {g['escalation']['rule']} |" for g in dec]
     lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, *LANES)]
     lines += ["", "## Operator actions", "", "| Time (UTC) | Action | User | Item onset | Seconds | Reason |", "|---|---|---|---|---|---|"]
     for e in log:

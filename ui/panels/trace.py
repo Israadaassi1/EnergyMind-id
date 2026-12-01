@@ -23,7 +23,7 @@ def series(scn, c):
 
 def hypothesis(scn, c, g):
     """Reporting + expected energy of group g from its onset, up to the replay time (detector evidence)."""
-    if g is None:
+    if g is None or state.withheld(g):  # a withheld verdict has no expected-energy line (addendum F)
         return pd.DataFrame(columns=["time", "kwh"])
     rows = []
     cols = [scn["meter_id"].index(m) for m in g["meters"]]
@@ -57,9 +57,10 @@ def chart(scn, c, g, height=300):
     t["time"] = pd.to_datetime(t.interval_start)
     layers = []
     bands = pd.DataFrame([{"a": state.time_of(scn, x["onset_i"]), "b": state.time_of(scn, min(x["decided_i"], c)),
-                           "v": x["verdict"] if state.status(x, c) == "decided" else "UNCERTAIN"}
+                           "v": state.shown(x, c)}
                           for x in state.visible(scn, c) if x["n_meters"] > 1], columns=["a", "b", "v"])
-    cs = alt.Scale(domain=list(VERDICTS), range=[COLORS[k] for k in VERDICTS])
+    keys = [*VERDICTS, "UNSUPPORTED", "UPSTREAM"]
+    cs = alt.Scale(domain=keys, range=[COLORS[k] for k in keys])
     if len(bands):
         layers.append(alt.Chart(bands).mark_rect(opacity=0.08).encode(
             x="a:T", x2="b:T", color=alt.Color("v:N", scale=cs, legend=None)))
@@ -79,7 +80,7 @@ def chart(scn, c, g, height=300):
                                              point=alt.OverlayMarkDef(size=14, color=COLORS["COMMS_FAILURE"])).encode(
             x="time:T", y="kwh:Q", tooltip=[alt.Tooltip("time:T", format="%H:%M"),
                                            alt.Tooltip("kwh:Q", title="if only data lost, kWh", format=".2f")]))
-    marks = pd.DataFrame([{"t": state.time_of(scn, x["decided_i"]), "v": x["verdict"], "y": 0}
+    marks = pd.DataFrame([{"t": state.time_of(scn, x["decided_i"]), "v": state.shown(x), "y": 0}
                           for x in state.visible(scn, c) if state.status(x, c) == "decided" and x["n_meters"] > 1],
                          columns=["t", "v", "y"])
     if len(marks):
@@ -96,7 +97,8 @@ def legend(g):
     return ('<div class="topbar">'
             + chip(f'<i style="width:14px;height:2px;background:{TEXT};display:inline-block"></i> Transformer')
             + chip(f'<i style="width:14px;height:2px;background:{FAINT};display:inline-block"></i> Reporting meters')
-            + chip(f'<i style="width:14px;border-top:2px dashed {COLORS["COMMS_FAILURE"]};display:inline-block"></i> If only data were lost{who}')
+            + ("" if g is not None and state.withheld(g) else
+               chip(f'<i style="width:14px;border-top:2px dashed {COLORS["COMMS_FAILURE"]};display:inline-block"></i> If only data were lost{who}'))
             + chip('<i style="width:12px;height:8px;background:rgba(245,158,11,.35);display:inline-block"></i> Gap')
             + "</div>")
 
@@ -120,5 +122,6 @@ def render(ctx, g):
     st.altair_chart(ch, alt="Transformer energy, reporting meters and the communication-failure hypothesis over the day")
     st.caption(CAPTION + " Triangles: verdicts of multi-meter groups; tinted bands: from onset to verdict.")
     if shown is not None:
-        st.caption(f"Dotted line for: {SHORT[shown['verdict']] if state.status(shown, c) == 'decided' else 'evidence accumulating'}, "
-                   f"{fmt_int(shown['n_meters'], 'meters')} silent from {fmt_hm(shown['onset'])}.")
+        st.caption(f"Dotted line for: {SHORT[state.shown(shown)] if state.status(shown, c) == 'decided' else 'evidence accumulating'}, "
+                   f"{fmt_int(shown['n_meters'], 'meters')} silent from {fmt_hm(shown['onset'])}."
+                   + (" No expected-energy line is drawn: the transformer meter cannot serve as the witness." if state.withheld(shown) else ""))
