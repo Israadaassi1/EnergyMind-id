@@ -17,3 +17,4 @@ allowed_paths:
   - results/p15/*
   - tests/test_p15.py
   - docs/process/ledger_pending/T33.md
+  - shahid/restamp.py   # orchestrator (1 Dec): p15/* joins the Phase 2 results the restamp leaves to their own command
