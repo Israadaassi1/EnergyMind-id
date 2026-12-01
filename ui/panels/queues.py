@@ -11,6 +11,7 @@ EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
          "COMMS_FAILURE": "No communication-failure verdict is waiting for confirmation.",
          "PROVISIONAL": "No provisional item is waiting for its re-check.",
          "SUPERVISOR": "Nothing has been escalated to a supervisor in this session.",
+         "METER_HEALTH": "The weekly meter-health review found nothing at this replay time.",
          "AUDIT": "No automatically handled communication verdict fell into the random audit sample."}
 
 
@@ -23,7 +24,7 @@ def _status(scn, g, c):
 
 def rows(items, c, scn):
     return pd.DataFrame([{"onset": pd.Timestamp(g["onset"]).to_pydatetime(), "meters": g["n_meters"],
-                          "p_comms": fmt_p(g["posterior_comms"]),
+                          "p_comms": "—" if g["route"].get("verdict_withheld") else fmt_p(g["posterior_comms"]),
                           "evidence": [x["R"] for x in g["leads"]],
                           "waiting": c - state.case(scn, g, c)["entered_i"],
                           "handled_by": HANDLED[g["route"]["handled_by"]],
@@ -35,7 +36,7 @@ def rows(items, c, scn):
 COLUMNS = {
     "onset": st.column_config.DatetimeColumn("Onset", format="HH:mm"),
     "meters": st.column_config.NumberColumn("Meters", format="%d"),
-    "p_comms": st.column_config.TextColumn("P(comms)"),  # fmt_p text: never a rounded 1.000
+    "p_comms": st.column_config.TextColumn("Comms strength"),  # fmt_p text: never a rounded 1.000
     "evidence": st.column_config.LineChartColumn("Visible energy by lead"),
     "waiting": st.column_config.NumberColumn("Waiting", format="%d int"),
     "handled_by": st.column_config.TextColumn("Handled by"),
@@ -62,12 +63,21 @@ def render(ctx):
             if key == "SUPERVISOR":
                 st.caption("Items an operator escalated, with the reason in the Audit view. A supervisor lane is a "
                            "hand-over: it does not dispatch a crew or contact a customer.")
+            if key == "METER_HEALTH":
+                st.caption("Weekly meter-health review (protocol 12, rules R1 replay and R2 frozen; M1/M2 need a longer history "
+                           "than this 15-day demo world holds). Read-only: it proposes, it never dispatches a crew, "
+                           "disconnects or bills a customer. A replay finding (H5) is for the integrity investigator only.")
             if not q[key]:
                 with st.container(key=f"card_empty_{key}"):
                     st.markdown(f":material/inbox: **{EMPTY[key]}**")
                     st.caption(f"{fmt_int(decided)} groups decided by this replay time; "
                                f"{fmt_int(len(q[key]))} of them open here. Items leave a queue when approved, "
                                "overridden or escalated.")
+                continue
+            if key == "METER_HEALTH":
+                st.dataframe(pd.DataFrame([{"meter": f["meter"], "week": f["week"], "rule": f["rule"], "class": f["class"],
+                                            "who decides": f["who"], "status": f["status"], "explanation": f["text"]}
+                                           for f in q[key]]), hide_index=True, key=f"q_{key}_{ctx['name']}")
                 continue
             sel = st.dataframe(rows(q[key], c, scn), hide_index=True, column_config=COLUMNS,
                                on_select="rerun", selection_mode="single-row", key=f"q_{key}_{ctx['name']}",

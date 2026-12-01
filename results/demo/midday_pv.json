@@ -1,6 +1,6 @@
 {
  "stamp": {
-  "commit": "9f789f7",
+  "commit": "fca5f32",
   "config_hash": "f88e9daef0f3",
   "config": {
    "world": {
@@ -54,7 +54,7 @@
    ]
   },
   "command": "python -m shahid.demo_day midday_pv",
-  "date": "2026-11-30T14:00:09",
+  "date": "2026-12-01T04:33:30",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0"
  },
@@ -3035,7 +3035,7 @@
     "decided_at": "2016-06-09 03:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3060,7 +3060,7 @@
      "sd_C": 0.22693947978706377
     }
    },
-   "explanation": "1 meters stopped reporting at 01:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.02 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.23 kWh). If only data were lost, it should be near 0.02 kWh (typical spread 0.23 kWh). Reason for not deciding: posterior 0.49 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 04:15 for their late readings. Decided at 03:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 01:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.02 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.23 kWh). If only data were lost, it should be near 0.02 kWh (typical spread 0.23 kWh). Evidence strength for a communication failure: 0.489 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 04:15 for their late readings. Decided at 03:15, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -3173,7 +3173,7 @@
     "decided_at": "2016-06-09 03:45:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3198,7 +3198,7 @@
      "sd_C": 0.20595987256784193
     }
    },
-   "explanation": "1 meters stopped reporting at 02:15. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.2 kWh). If only data were lost, it should be near 0.14 kWh (typical spread 0.21 kWh). Reason for not deciding: posterior 0.37 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 04:45 for their late readings. Decided at 03:45, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 02:15. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.2 kWh). If only data were lost, it should be near 0.14 kWh (typical spread 0.21 kWh). Evidence strength for a communication failure: 0.374 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 04:45 for their late readings. Decided at 03:45, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -3311,7 +3311,7 @@
     "decided_at": "2016-06-09 04:00:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3336,7 +3336,7 @@
      "sd_C": 0.18141410483097414
     }
    },
-   "explanation": "1 meters stopped reporting at 02:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.06 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.18 kWh). If only data were lost, it should be near 0.06 kWh (typical spread 0.18 kWh). Reason for not deciding: posterior 0.47 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 05:00 for their late readings. Decided at 04:00, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 02:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.06 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.18 kWh). If only data were lost, it should be near 0.06 kWh (typical spread 0.18 kWh). Evidence strength for a communication failure: 0.473 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 05:00 for their late readings. Decided at 04:00, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -3449,7 +3449,7 @@
     "decided_at": "2016-06-09 05:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3474,7 +3474,7 @@
      "sd_C": 0.2719908473062929
     }
    },
-   "explanation": "1 meters stopped reporting at 03:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.27 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 0.27 kWh). Reason for not deciding: posterior 0.39 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 06:15 for their late readings. Decided at 05:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 03:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 0.27 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 0.27 kWh). Evidence strength for a communication failure: 0.389 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 06:15 for their late readings. Decided at 05:15, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -3587,7 +3587,7 @@
     "decided_at": "2016-06-09 09:00:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3612,7 +3612,7 @@
      "sd_C": 2.1473958050868016
     }
    },
-   "explanation": "1 meters stopped reporting at 07:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.21 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 2.11 kWh). If only data were lost, it should be near 0.21 kWh (typical spread 2.15 kWh). Reason for not deciding: posterior 0.49 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 10:00 for their late readings. Decided at 09:00, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 07:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.21 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 2.11 kWh). If only data were lost, it should be near 0.21 kWh (typical spread 2.15 kWh). Evidence strength for a communication failure: 0.485 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 10:00 for their late readings. Decided at 09:00, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -3726,7 +3726,7 @@
     "decided_at": "2016-06-09 09:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3752,7 +3752,7 @@
      "sd_C": 1.991947735560293
     }
    },
-   "explanation": "2 meters stopped reporting at 07:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.39 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.97 kWh). If only data were lost, it should be near 0.39 kWh (typical spread 1.99 kWh). Reason for not deciding: posterior 0.48 inside abstention band. Only 2 meters went silent, too few to decide from the balance. The system waits until 10:15 for their late readings. Decided at 09:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "2 meters stopped reporting at 07:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.39 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.97 kWh). If only data were lost, it should be near 0.39 kWh (typical spread 1.99 kWh). Evidence strength for a communication failure: 0.484 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 2 meters went silent, too few to decide from the balance. The system waits until 10:15 for their late readings. Decided at 09:15, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -3866,7 +3866,7 @@
     "decided_at": "2016-06-09 10:00:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -3891,7 +3891,7 @@
      "sd_C": 1.7828152424900472
     }
    },
-   "explanation": "1 meters stopped reporting at 08:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows 1.35 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.77 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 1.78 kWh). Reason for not deciding: posterior 0.51 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 11:00 for their late readings. Decided at 10:00, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 08:30. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows 1.35 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.77 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 1.78 kWh). Evidence strength for a communication failure: 0.513 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 11:00 for their late readings. Decided at 10:00, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4004,7 +4004,7 @@
     "decided_at": "2016-06-09 10:30:00",
     "latency_intervals": 2,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "COMMS_FAILURE",
     "probability": 1.0,
     "runner_up": "OUTAGE",
@@ -4029,7 +4029,7 @@
      "sd_C": 0.8352638538338153
     }
    },
-   "explanation": "1 meters stopped reporting at 10:00. The detector leans towards a communication failure, but this is not closed automatically: a person decides. Over the 2 intervals checked, these meters would normally use 3.22 kWh. The transformer still shows 3.6 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.22 kWh). If only data were lost, it should be near 3.22 kWh (typical spread 0.84 kWh). Confidence in the detector's call: >0.999. The alternative considered was OUTAGE. Only 1 meters went silent, too few to decide from the balance. The system waits until 11:30 for their late readings. Decided at 10:30, 2 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 10:00. The detector leans towards a communication failure, but this is not closed automatically: a person decides. Over the 2 intervals checked, these meters would normally use 3.22 kWh. The transformer still shows 3.6 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.22 kWh). If only data were lost, it should be near 3.22 kWh (typical spread 0.84 kWh). Evidence strength for a communication failure: >0.999 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior). The alternative considered was OUTAGE. What would change the call (same expected energy and spreads, same decision time): abstained if the unexplained energy were below 1.56 kWh, called an outage if the unexplained energy were below 0.36 kWh; no higher value changes it before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 11:30 for their late readings. Decided at 10:30, 2 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4149,7 +4149,7 @@
     "decided_at": "2016-06-09 14:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4181,7 +4181,7 @@
      "sd_C": 1.9622670209887842
     }
    },
-   "explanation": "8 meters stopped reporting at 13:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 4.5 kWh. The transformer still shows 0.97 kWh that no reporting meter accounts for (visible share 0.22). If power were lost, that figure should be close to zero (typical spread 1.38 kWh). If only data were lost, it should be near 4.5 kWh (typical spread 1.96 kWh). Reason for not deciding: posterior 0.18 inside abstention band. Decided at 14:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "8 meters stopped reporting at 13:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 4.5 kWh. The transformer still shows 0.97 kWh that no reporting meter accounts for (visible share 0.22). If power were lost, that figure should be close to zero (typical spread 1.38 kWh). If only data were lost, it should be near 4.5 kWh (typical spread 1.96 kWh). Evidence strength for a communication failure: 0.176 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call: a person decides. What would change the call (same expected energy and spreads, same decision time): no lower value changes it before the balance would fit neither cause (balance guard); called a communication failure if the unexplained energy were above 5.42 kWh. Decided at 14:30, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4282,7 +4282,7 @@
     "decided_at": "2016-06-09 15:15:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4307,7 +4307,7 @@
      "sd_C": 1.8137385431374529
     }
    },
-   "explanation": "1 meters stopped reporting at 13:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.26 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.8 kWh). If only data were lost, it should be near 0.26 kWh (typical spread 1.81 kWh). Reason for not deciding: posterior 0.46 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 16:15 for their late readings. Decided at 15:15, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 13:45. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.26 kWh. The transformer shows less than the reporting meters add up to. If power were lost, that figure should be close to zero (typical spread 1.8 kWh). If only data were lost, it should be near 0.26 kWh (typical spread 1.81 kWh). Evidence strength for a communication failure: 0.460 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 16:15 for their late readings. Decided at 15:15, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4420,7 +4420,7 @@
     "decided_at": "2016-06-09 16:00:00",
     "latency_intervals": 5,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "OUTAGE",
     "probability": 0.985,
     "runner_up": "COMMS_FAILURE",
@@ -4445,7 +4445,7 @@
      "sd_C": 1.1490127536305739
     }
    },
-   "explanation": "1 meters stopped reporting at 14:45. These customers most likely lost power. Over the 5 intervals checked, these meters would normally use 5.18 kWh. The transformer still shows 0.52 kWh that no reporting meter accounts for (visible share 0.1). If power were lost, that figure should be close to zero (typical spread 0.81 kWh). If only data were lost, it should be near 5.18 kWh (typical spread 1.15 kWh). Confidence in the detector's call: 0.985. The alternative considered was COMMS_FAILURE. Only 1 meters went silent, too few to decide from the balance. The system waits until 17:00 for their late readings. The case is closed only if every meter delivers a reading that shows energy; otherwise an operator is alerted as a possible outage. Decided at 16:00, 5 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 14:45. These customers most likely lost power. Over the 5 intervals checked, these meters would normally use 5.18 kWh. The transformer still shows 0.52 kWh that no reporting meter accounts for (visible share 0.1). If power were lost, that figure should be close to zero (typical spread 0.81 kWh). If only data were lost, it should be near 5.18 kWh (typical spread 1.15 kWh). Evidence strength for a communication failure: 0.015 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior). The alternative considered was COMMS_FAILURE. What would change the call (same expected energy and spreads, same decision time): no lower value changes it before the balance would fit neither cause (balance guard); abstained if the unexplained energy were above 0.87 kWh, called a communication failure if the unexplained energy were above 3.76 kWh. Only 1 meters went silent, too few to decide from the balance. The system waits until 17:00 for their late readings. The case is closed only if every meter delivers a reading that shows energy; otherwise an operator is alerted as a possible outage. Decided at 16:00, 5 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4560,7 +4560,7 @@
     "decided_at": "2016-06-09 16:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4587,7 +4587,7 @@
      "sd_C": 1.7790291759045591
     }
    },
-   "explanation": "3 meters stopped reporting at 15:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.61 kWh. The transformer still shows 1.7 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.69 kWh). If only data were lost, it should be near 0.61 kWh (typical spread 1.78 kWh). Reason for not deciding: posterior 0.57 inside abstention band. Decided at 16:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "3 meters stopped reporting at 15:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.61 kWh. The transformer still shows 1.7 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.69 kWh). If only data were lost, it should be near 0.61 kWh (typical spread 1.78 kWh). Evidence strength for a communication failure: 0.572 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call: a person decides. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Decided at 16:30, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4688,7 +4688,7 @@
     "decided_at": "2016-06-09 17:45:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4713,7 +4713,7 @@
      "sd_C": 1.3092329783245902
     }
    },
-   "explanation": "1 meters stopped reporting at 16:15. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer still shows 1.18 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.3 kWh). If only data were lost, it should be near 0.14 kWh (typical spread 1.31 kWh). Reason for not deciding: posterior 0.52 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 18:45 for their late readings. Decided at 17:45, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 16:15. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.14 kWh. The transformer still shows 1.18 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 1.3 kWh). If only data were lost, it should be near 0.14 kWh (typical spread 1.31 kWh). Evidence strength for a communication failure: 0.524 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 18:45 for their late readings. Decided at 17:45, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4826,7 +4826,7 @@
     "decided_at": "2016-06-09 19:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4851,7 +4851,7 @@
      "sd_C": 0.5113037027488374
     }
    },
-   "explanation": "1 meters stopped reporting at 18:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.17 kWh. The transformer still shows 0.55 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.42 kWh). If only data were lost, it should be near 0.17 kWh (typical spread 0.51 kWh). Reason for not deciding: posterior 0.59 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 20:30 for their late readings. Decided at 19:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 18:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.17 kWh. The transformer still shows 0.55 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.42 kWh). If only data were lost, it should be near 0.17 kWh (typical spread 0.51 kWh). Evidence strength for a communication failure: 0.591 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 20:30 for their late readings. Decided at 19:30, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -4964,7 +4964,7 @@
     "decided_at": "2016-06-09 21:30:00",
     "latency_intervals": 6,
     "method": "bayes",
-    "detector_version": "bayes@9f789f7",
+    "detector_version": "bayes@fca5f32",
     "cause": "UNCERTAIN",
     "probability": null,
     "runner_up": null,
@@ -4989,7 +4989,7 @@
      "sd_C": 0.5358026985454041
     }
    },
-   "explanation": "1 meters stopped reporting at 20:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows 0.27 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.52 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 0.54 kWh). Reason for not deciding: posterior 0.52 inside abstention band. Only 1 meters went silent, too few to decide from the balance. The system waits until 22:30 for their late readings. Decided at 21:30, 6 intervals after the meters went silent, by the probability-based detector. Routed by policy v1.2.",
+   "explanation": "1 meters stopped reporting at 20:00. The system cannot tell whether these customers lost power. Over the 6 intervals checked, these meters would normally use 0.13 kWh. The transformer still shows 0.27 kWh that no reporting meter accounts for. If power were lost, that figure should be close to zero (typical spread 0.52 kWh). If only data were lost, it should be near 0.13 kWh (typical spread 0.54 kWh). Evidence strength for a communication failure: 0.523 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior), inside the abstention band 0.03 to 0.97, so the detector makes no call. With the same expected energy and spreads, no value of the unexplained energy changes this call before the balance would fit neither cause (balance guard). Only 1 meters went silent, too few to decide from the balance. The system waits until 22:30 for their late readings. Decided at 21:30, 6 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2.",
    "escalation": {
     "policy_version": "v1.2",
     "profile": "v1_2m",
@@ -35660,5 +35660,15 @@
   8.247,
   2.084,
   5.411
- ]
+ ],
+ "meter_health": {
+  "at_interval": 0,
+  "week": 1,
+  "days": 7,
+  "rules": [
+   "R1",
+   "R2"
+  ],
+  "findings": []
+ }
 }

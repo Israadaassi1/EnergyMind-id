@@ -1,0 +1,19 @@
+id: T33
+title: "EXPLAIN-QUALITY: protocol 15, an automated explanation-quality measure (faithfulness, coverage, counterfactual, readability)"
+protocol: docs/process/protocols/15_explain_quality.md
+kind: registered
+results: [results/p15/explain_quality.json]
+determinism:
+  cmd: $PY -m shahid.p15_explain_quality
+  outputs: [results/p15/explain_quality.json]
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_p15.py tests/test_explain.py tests/test_no_leak.py
+  - test -s docs/process/protocols/15_explain_quality.md
+  - git diff --quiet "$BASE" HEAD -- shahid/explain.py shahid/detect.py results/detector_params.json configs/ docs/CLAIMS_LEDGER.md results/demo/ results/p11/ results/p12/ results/p13/ results/p14/
+  - test -s docs/process/ledger_pending/T33.md
+allowed_paths:
+  - docs/process/protocols/15_explain_quality.md
+  - shahid/p15_explain_quality.py
+  - results/p15/*
+  - tests/test_p15.py
+  - docs/process/ledger_pending/T33.md

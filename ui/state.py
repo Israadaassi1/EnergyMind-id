@@ -18,7 +18,7 @@ DEMO = ROOT / "results" / "demo"
 K, L_MAX, INTERVALS = 2, 4, 96
 AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic comms closures sent to audit
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
-LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR")  # beside the three queues, never merged into them
+LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR", "METER_HEALTH")  # beside the three queues, never merged into them
 POLICY_PROFILE = "v1_2m"  # must equal shahid.explain.DEMO_PROFILE (the profile of the stored logs; tests check)
 POLICY_LABEL = ("policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the "
                 "stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants")
@@ -47,7 +47,8 @@ def load(name):
     scn = json.loads((DEMO / f"{name}.json").read_text(encoding="utf8"))
     lp = DEMO / f"{name}_log.jsonl"
     ok, reason, line = verify_log_ex(lp)
-    log, scn["rechecks"] = [], {}  # verdict entries first (one per silent group), then kind "recheck" entries
+    log, scn["rechecks"], scn["meter_health_log"] = [], {}, []  # verdict entries first (one per silent group), then
+    # kind "recheck" entries, then kind "meter_health" entries (T28)
     for x in (lp.read_bytes().decode("utf8", errors="replace").splitlines() if lp.exists() else []):
         try:
             e = json.loads(x)
@@ -55,18 +56,23 @@ def load(name):
             e = None
         if isinstance(e, dict) and e.get("kind") == "recheck" and isinstance(e.get("result"), dict):
             scn["rechecks"][e.get("group")] = e
+        elif isinstance(e, dict) and e.get("kind") == "meter_health":
+            scn["meter_health_log"].append(e)
         else:
             log.append(e["hash"] if isinstance(e, dict) and isinstance(e.get("hash"), str) else None)
     if len(log) != len(scn["groups"]):
         ok, reason, line = False, f"decision log has {len(log)} entries for {len(scn['groups'])} silent groups", len(log)
     scn["log_check"] = (ok, reason, line)
     day0 = pd.Timestamp(scn["trace"][0]["interval_start"])
+    # H5 at runtime: a meter with a replay finding (class H5) marks every silent group that contains it. The review is
+    # that of the previous week, available from 00:00 (A-MH-REVIEW), so the static route is correct.
+    marked = {e["meter"] for e in scn["meter_health_log"] if e["class"] == "H5"}
     for i, g in enumerate(scn["groups"]):
         g["index"], g["scenario"] = i, name
         g["hash"] = log[i] if i < len(log) and log[i] else f"unlogged-{name}-{i}"
         g["onset_i"] = int((pd.Timestamp(g["onset"]) - day0) / pd.Timedelta(minutes=15))
         g["decided_i"] = g["onset_i"] + K + g["decided_lead"]
-        g["v1_escalation"], g["policy_rec"], g["route"] = _routed(g)
+        g["v1_escalation"], g["policy_rec"], g["route"] = _routed(g, marked)
         g["escalation"] = g["route"]  # the initial route: a superset of the version 1 fields
     scn["day0"] = day0
     return scn
@@ -78,12 +84,14 @@ def policy_cfg():
     return policy.load_config(ROOT / "configs" / "policy_v1_2.yaml", POLICY_PROFILE)
 
 
-def _routed(g):
+def _routed(g, marked=frozenset()):
     """Initial route under the console profile (shahid.policy). The record is the stored verdict record plus the
     unrounded evidence of the decided lead; nothing here reads a label."""
     from shahid import policy
     ev = g["leads"][g["decided_lead"]]
     rec = {**g["record"], "evidence_raw": {k: ev[k] for k in ("R", "M", "sd_O", "sd_C")}}
+    from shahid import demo_day
+    rec = demo_day.mark_integrity(rec, marked, g["meters"])  # same rule as the logged route; A1-integrity, a person only (I5)
     table = policy.load_table(ROOT / "configs" / "escalation.yaml")
     return g["escalation"], rec, policy.route(rec, table, policy_cfg())
 
@@ -206,6 +214,19 @@ def policy_notes(g, cs, c, with_route=True):
     return notes
 
 
+HEALTH_STATUS = {"H5": "investigator only", "H4_OR_H5": "a person decides, nothing automatic",
+                 "H4": "maintenance ticket proposed; a person decides any visit"}
+
+
+def health_items(scn, c):
+    """The weekly meter-health review (T28) as lane items from the review time on: one per chained
+    kind "meter_health" entry, text from configs/p12_monitor.yaml templates (I6). Read-only: no route, outbox
+    or customer is touched here (I5)."""
+    return [{"meter": e["meter"], "week": e["week"], "rule": e["rule"], "class": e["class"], "who": e["route"]["human"],
+             "status": HEALTH_STATUS[e["class"]], "text": e["explanation"], "hash": e["hash"]}
+            for e in scn.get("meter_health_log", []) if c >= scn.get("meter_health", {}).get("at_interval", 0)]
+
+
 def queues(scn, c, oplog_entries):
     """The three queues, never merged, plus the audit sample and the supervisor lane. Decided items only."""
     last = acted(oplog_entries)
@@ -224,6 +245,7 @@ def queues(scn, c, oplog_entries):
             q["AUDIT"].append(g)
         if cs["state"] != "closed":  # a re-check that closed the item takes it out of every queue
             q[cs["lane"]].append(g)
+    q["METER_HEALTH"] = health_items(scn, c)
     return q
 
 
@@ -298,7 +320,8 @@ def matrix(scn, c, log):
 
 
 def strength(g, c):
-    """Current evidence strength for the group's own verdict: P(outage), P(comms), or P(comms) when uncertain."""
+    """Current evidence strength for the group's own verdict (a score, not a frequency): 1 - comms score for an
+    outage, the comms score otherwise."""
     p = g["leads"][g["decided_lead"] if status(g, c) == "decided" else lead_at(g, c)]["posterior_comms"]
     return None if p is None else (1 - p if g["verdict"] == "OUTAGE" and status(g, c) == "decided" else p)
 
@@ -357,7 +380,7 @@ def shift_report(name, scn, c, log):
     q = queues(scn, c, log)
     lines = [f"# SHAHID shift report — {name}", "", f"**{BANNER}**", "",
              f"Replayed day {scn['day0']:%Y-%m-%d}, report at replay time {fmt_hm(c)}; frozen detector version 1.", "",
-             "## Decisions", "", "| Decided | Onset | Meters | Verdict | P(comms) | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
+             "## Decisions", "", "| Decided | Onset | Meters | Verdict | Comms strength | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {fmt_hm(g['decided_i'])} | {fmt_hm(g['onset'])} | {fmt_int(g['n_meters'])} | {g['verdict']} | "
               f"{fmt_p(g['posterior_comms'])} | {g['escalation']['handled_by']} | {g['escalation']['rule']} |" for g in dec]
     lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, *LANES)]

@@ -104,14 +104,16 @@ def render(ctx, g):
                f'{fmt_kwh(ev["R"], False)}<span class="unit">kWh ± {fmt_num(ev["sd_O"])}</span></div>')
         st.altair_chart(whiskers(bars(g, L)), alt="Expected and visible energy with one spread each")
         w = waterfall(g, thr, L)
-        st.html(f'<div class="micro">Probability of a communication failure · {fmt_p(w["posterior"])}</div>'
-                + pscale(w["posterior"], thr["abstain_band"]))
-        st.caption(f"prior {fmt_num(thr['prior_comms'])} · log-LR {fmt_num(w['llr'])} · "
-                   + (f"decided at lead {fmt_int(L)}" if final else f"lead {fmt_int(L)} of {fmt_int(state.L_MAX)}, not final"))
+        if not g["route"].get("verdict_withheld"):  # addendum F: no score for a withheld verdict
+            st.html(f'<div class="micro">Evidence strength for a communication failure · {fmt_p(w["posterior"])}</div>'
+                    + pscale(w["posterior"], thr["abstain_band"]))
+            st.caption("a score from zero to one, not a frequency: likelihood ratio combined with the prior · "
+                       f"prior {fmt_num(thr['prior_comms'])} · log-LR {fmt_num(w['llr'])} · "
+                       + (f"decided at lead {fmt_int(L)}" if final else f"lead {fmt_int(L)} of {fmt_int(state.L_MAX)}, not final"))
         st.markdown(state.explanation(g) if final else "The explanation is issued when the verdict is final.")
         rec = g["record"]
-        if final and rec.get("runner_up") and rec.get("probability") is not None:
-            st.caption(f"Alternative cause considered: {SHORT[rec['runner_up']]}, probability {fmt_p(1 - rec['probability'])}")
+        if final and rec.get("runner_up") and not g["route"].get("verdict_withheld"):
+            st.caption(f"Alternative cause considered: {SHORT[rec['runner_up']]}")
         esc = g["escalation"]
         cs = state.case(scn, g, c) if final else None
         st.html('<div class="meta-strip">'

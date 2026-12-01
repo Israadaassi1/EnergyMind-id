@@ -18,10 +18,10 @@ decides, and whether the behaviour is implemented in the prototype or only desig
 \midrule
 H0 & Normal & Nothing & Nothing & Design only \\
 H1 & Physical event (outage) & Alert with evidence, localise the zone & Approve any crew dispatch & Partly implemented \\
-H2 & Planned load shedding & Inform only & Nothing & Design only \\
+H2 & Planned load shedding & Inform only & Nothing & Partly: a transformer silent with its meters is one upstream item \\
 H3 & Communication failure & Provisional data-quality flag and ticket, no crew & Review, and every case the re-check hands back & Partly implemented \\
-H4 & Meter fault & Reduce trust, open a maintenance ticket & Replace or reconfigure the meter & Design only \\
-H5 & Integrity violation & Nothing except placing the case in a human queue & The whole investigation and any action & Design only \\
+H4 & Meter fault & Reduce trust, open a maintenance ticket & Replace or reconfigure the meter & Partly: the weekly review in the replay (frozen register) \\
+H5 & Integrity violation & Nothing except placing the case in a human queue & The whole investigation and any action & Partly: the weekly review in the replay (replayed days) \\
 H6 & Compound event & Treat as H1 and H4 & As H1 and H4 & Partly: the guard sends a case that fits neither cause to a person \\
 HU & Uncertain & Abstain, state the reason & Review with the evidence & Partly implemented \\
 \bottomrule
