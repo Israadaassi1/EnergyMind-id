@@ -1,0 +1,19 @@
+id: T17
+title: "EXPORT: judge-facing clean export (D8): whitelist with report, pitch, READ_ME_FIRST, schemas; local one-commit build; export-side LEVEL 4 baseline; fresh-clone quickstart"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m pytest -q -p no:cacheprovider tests/test_export.py
+  - "for p in READ_ME_FIRST.md report/main.tex pitch/qa.md schemas/bulletin.schema.json; do bash scripts/export_submission.sh --dry-run 2>/dev/null | grep -qx \"$p\" || exit 1; done"
+  - "! bash scripts/export_submission.sh --dry-run 2>/dev/null | grep -q '^docs/phase2/\\|^docs/PHASE2_\\|^CLAUDE.md$\\|^\\.claude/'"
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py configs/ results/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - scripts/export_submission.sh
+  - scripts/check_quickstart.sh
+  - tests/test_export.py
+  - tests/*.py   # only a skip when the git history is absent, each named in the report
+  - README.md
+  - READ_ME_FIRST.md
+  - docs/README.md
+  - docs/process/ledger_pending/T17.md

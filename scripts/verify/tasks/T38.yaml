@@ -1,0 +1,24 @@
+id: T38
+title: "VIDEO-SYNC: narration and cuts follow the storyboard; the console capture waits for a loaded page; the talk is re-timed"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - "! grep -n -i 'probability' video/narration.py video/cuts.py"
+  - "! grep -n -i 'opens a data ticket on its own\\|may only open a data ticket\\|flag missing data and open a ticket' video/narration.py video/cuts.py video/STORYBOARD.md"
+  - grep -q "stSkeleton" video/build.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ results/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - video/narration.py
+  - video/cuts.py
+  - video/build.py
+  - video/scenes/*
+  - video/STORYBOARD.md
+  - video/README.md
+  - pitch/speaker_script.md
+  - pitch/deck.md
+  - pitch/slides/deck.tex
+  - pitch/demo_script.md
+  - docs/number_allowlist.yaml
+  - docs/process/ledger_pending/T38.md
