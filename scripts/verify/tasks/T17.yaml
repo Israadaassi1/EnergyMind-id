@@ -20,3 +20,4 @@ allowed_paths:
   # Orchestrator fix round (1 Dec): judge documents must not cite internal strategy files
   - pitch/deck.md
   - pitch/qa.md
+  - pitch/slides/deck.tex
