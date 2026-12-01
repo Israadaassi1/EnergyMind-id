@@ -90,7 +90,13 @@ results.
   tamper test on a copy. The chain alone proves that no entry was edited in place; only the anchor also
   reveals a deleted tail, a deleted log or a rewrite from the start, and until an anchor exists the screen
   says so. A corrupted operator log shows a banner instead of an error.
-- Trust: approval times with fast approvals flagged, the audit sample and the override count. The track
+- Trust: approval times with fast approvals flagged, the audit sample (T34: 20% of automatic closures, that is
+  comms verdicts handled automatically plus groups the re-check or the watch closed; never a withheld group) and
+  the override count. Two flags are written into the operator log and counted here: `approved_fits_neither`
+  (an approval of a G1 item) and `override_strong` (an override of evidence strength shown as >0.999 or <0.001,
+  or of a decided cause whose balance is at or beyond the measured resolution limit); never for a withheld
+  group. Selecting an item writes an `OPENED` entry (no reason, not a decision), so approval time starts from a
+  logged event; `oplog.append_action` demands the same reasons as the console. The track
   record and the override outcomes use simulated truth, so they sit behind an explicit switch labelled
   "evaluation only: uses simulated truth, never shown to an operator" (decision 0007).
 - Simulation evaluation: verdicts against simulation labels, behind its own toggle and outside the

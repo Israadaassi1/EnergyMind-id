@@ -8,6 +8,7 @@ min(c - o - K, L_max); its verdict is final once c >= o + K + decided_lead.
 import functools
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -16,7 +17,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "results" / "demo"
 K, L_MAX, INTERVALS = 2, 4, 96
-AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic comms closures sent to audit
+AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic closures sent to audit (T34: re-check and watch closures too)
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
 LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR", "METER_HEALTH")  # beside the three queues, never merged into them
 POLICY_PROFILE = "v1_2m"  # must equal shahid.explain.DEMO_PROFILE (the profile of the stored logs; tests check)
@@ -125,6 +126,34 @@ def resolution_snr():
     return b["cp6_nominal"]["snr"]["x90_logistic"]
 
 
+def resolution(g, limit):
+    """Signal-to-noise of the group at its decided lead, as in the resolution-limit analysis
+    (expected silent energy / its predictive sd); below the measured limit = not resolvable."""
+    ev = g["leads"][g["decided_lead"]]
+    sd = math.sqrt(max(ev["sd_C"] ** 2 - ev["sd_O"] ** 2, 0.0))
+    snr = abs(ev["M"]) / sd if sd else float("inf")
+    return {"snr": snr, "limit": limit, "below": snr < limit}
+
+
+def trust_flag(g, c, action):
+    """Over- and under-trust flag written into the operator log with the action (T34), or None. Never for a withheld
+    group (no cause, strength or balance is shown for it, so an action on it is neither). No threshold is chosen
+    here (I6): 'strong' is the console's own display rule (shahid.explain.shown_p reads '>0.999' or '<0.001') or a
+    balance at or beyond the measured resolution limit (resolution_snr, ledger CP10-T3), the latter for a decided
+    cause only. 'fits neither' is the route's own G1 rule."""
+    if withheld(g):
+        return None
+    if action == "APPROVED":
+        return "approved_fits_neither" if g["route"]["rule"] == "G1-fits-neither" else None
+    if action == "OVERRIDDEN":
+        from shahid.explain import shown_p
+        p = strength(g, c)
+        strong = p is not None and shown_p(p) in (">0.999", "<0.001")
+        beyond = g["verdict"] != "UNCERTAIN" and not resolution(g, resolution_snr())["below"]
+        return "override_strong" if strong or beyond else None
+    return None
+
+
 def explanation(g):
     """The verdict explanation, built from the verdict record and its route (templates only, I6); it names the
     policy version and carries the guard and re-check sentences, so it never contradicts the route."""
@@ -152,10 +181,11 @@ def visible(scn, c):
 
 
 def acted(oplog_entries):
-    """Item hash -> last operator action."""
+    """Item hash -> last operator action (opening an item is logged but is not a decision)."""
     out = {}
     for a in oplog_entries:
-        out[a["item"]] = a["action"]
+        if a["action"] != "OPENED":
+            out[a["item"]] = a["action"]
     return out
 
 
@@ -166,9 +196,11 @@ def audit_key(g):
     return int(hashlib.sha256(s.encode()).hexdigest()[:8], 16) % 100
 
 
-def in_audit_sample(g, share=AUDIT_SHARE):
-    """Deterministic sample of automatically handled comms verdicts (by stable record fields)."""
-    return (g["verdict"] == "COMMS_FAILURE" and g["route"]["handled_by"] == "AUTOMATED"
+def in_audit_sample(g, closed=False, share=AUDIT_SHARE):
+    """Deterministic sample (by stable record fields) of automatic closures: comms verdicts the initial route handled
+    automatically, and any group a re-check or watch closed (`closed`, from `case`). T34: the first population alone
+    held 1 to 3 items per day, none under the key. A withheld group (no verdict given) is never sampled."""
+    return (not withheld(g) and (closed or (g["verdict"] == "COMMS_FAILURE" and g["route"]["handled_by"] == "AUTOMATED"))
             and audit_key(g) < share * 100)
 
 
@@ -258,7 +290,7 @@ def queues(scn, c, oplog_entries):
         if g["hash"] in done:
             continue
         cs = case(scn, g, c)
-        if in_audit_sample(g):
+        if in_audit_sample(g, cs["state"] == "closed"):
             q["AUDIT"].append(g)
         if cs["state"] != "closed":  # a re-check that closed the item takes it out of every queue
             q[cs["lane"]].append(g)
@@ -320,12 +352,6 @@ def kpis(scn, c, log):
             "late": s["n_late"], "outstanding": s["n_outstanding"],
             "reporting_series": [t["n_reporting"] for t in scn["trace"][: c + 1]],
             "audit": len(q["AUDIT"])}
-
-
-@functools.lru_cache(1)
-def escalation():
-    from shahid.explain import load_escalation
-    return load_escalation(ROOT / "configs" / "escalation.yaml")
 
 
 def matrix(scn, c, log):

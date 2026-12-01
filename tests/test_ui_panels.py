@@ -47,11 +47,12 @@ def test_queues_never_merge_and_actions_close_items(scn):
     assert g in deferred[g["verdict"]]
 
 
-def test_audit_sample_is_automatic_comms_only(scn):
+def test_audit_sample_is_automatic_closures_only(scn):
     for name in state.scenarios():
         s = state.load(name)
-        for g in state.queues(s, state.INTERVALS - 1, [])["AUDIT"]:
-            assert g["verdict"] == "COMMS_FAILURE" and g["escalation"]["handled_by"] == "AUTOMATED"
+        for g in state.queues(s, state.INTERVALS - 1, [])["AUDIT"]:  # T34: re-check and watch closures are automatic too
+            assert (g["verdict"] == "COMMS_FAILURE" and g["escalation"]["handled_by"] == "AUTOMATED"
+                    or state.case(s, g, state.INTERVALS - 1)["state"] == "closed")
 
 
 def test_tally_and_thresholds_come_from_result_files(scn):

@@ -12,7 +12,7 @@ import oplog  # noqa: E402
 def test_operator_log_chain(tmp_path):
     p = tmp_path / "log.jsonl"
     oplog.append_action(p, "a" * 64, "APPROVED", "op")
-    oplog.append_action(p, "b" * 64, "DEFERRED", "op")
+    oplog.append_action(p, "b" * 64, "DEFERRED", "op", "later")
     oplog.append_action(p, "c" * 64, "OVERRIDDEN", "op", "readings arrived late")
     assert oplog.verify_log(p) == (True, None)
     lines = p.read_text(encoding="utf8").splitlines()
@@ -29,7 +29,7 @@ def test_escalate_and_fast_approval_flag(tmp_path):
     p = tmp_path / "log.jsonl"
     a = oplog.append_action(p, "a" * 64, "APPROVED", "op", seconds=2.0, scenario="calm")
     b = oplog.append_action(p, "b" * 64, "APPROVED", "op", seconds=30.0)
-    e = oplog.append_action(p, "c" * 64, "ESCALATED", "op", seconds=1.0)
+    e = oplog.append_action(p, "c" * 64, "ESCALATED", "op", "second opinion", seconds=1.0)
     assert a["fast"] is True and b["fast"] is False and e["fast"] is False
     assert a["scenario"] == "calm" and oplog.verify_log(p) == (True, None)
     oplog.reset(p)
@@ -89,3 +89,14 @@ def test_override_records_the_replacement_and_the_console_requires_reasons(tmp_p
     with pytest.raises(ValueError):
         oplog.require("OVERRIDDEN", "why", None)
     oplog.require("ESCALATED", "needs a supervisor")
+
+
+def test_append_action_requires_reasons_for_defer_and_escalate(tmp_path):
+    p = tmp_path / "log.jsonl"
+    for action in ("OVERRIDDEN", "DEFERRED", "ESCALATED"):
+        with pytest.raises(ValueError):
+            oplog.append_action(p, "a" * 64, action, "op", "  ")
+    assert not p.exists()  # nothing written by a refused action
+    oplog.append_action(p, "a" * 64, "DEFERRED", "op", "later")
+    oplog.append_action(p, "a" * 64, "OPENED", "op")  # opening and approving need no reason
+    assert [e["action"] for e in oplog.read(p)] == ["DEFERRED", "OPENED"]

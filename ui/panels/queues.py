@@ -12,7 +12,7 @@ EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
          "PROVISIONAL": "No provisional item is waiting for its re-check.",
          "SUPERVISOR": "Nothing has been escalated to a supervisor in this session.",
          "METER_HEALTH": "The weekly meter-health review found nothing at this replay time.",
-         "AUDIT": "No automatically handled communication verdict fell into the random audit sample."}
+         "AUDIT": "No automatic closure fell into the random audit sample."}
 
 
 def _status(scn, g, c):
@@ -57,7 +57,7 @@ def render(ctx):
     for tab, key in zip(tabs, keys):
         with tab:
             if key == "AUDIT":
-                st.caption(f"A random {fmt_pct(state.AUDIT_SHARE)} of automatically handled communication verdicts, "
+                st.caption(f"A random {fmt_pct(state.AUDIT_SHARE)} of automatic closures (communication verdicts handled automatically, groups the re-check or the watch closed), "
                            "kept apart from the three queues (over-trust check).")
             if key == "PROVISIONAL":
                 st.caption("Automatic or watched items with an open re-check, counted from the silence onset. They are not "
