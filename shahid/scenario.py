@@ -15,6 +15,8 @@ Events (start_step / duration_steps are rows from the world start):
   load_change:   zone: <line idx> | meters: [..], factor: <x>   real consumption change (re-solved)
 Optional `inject:` (protocol 12, default off): meter-side drift, bias or falsified readings of one
 meter's reported energy (shahid/inject.py); truth and delivery unchanged; labels/meter_faults.
+Optional `witness_fault:` (T29, default off): a list of {mode: frozen|missing, start_step, duration_steps} on the OBSERVED
+transformer series only (shahid.inject.trafo_fault); truth, meters and delivery unchanged. Demo day only.
 """
 import copy
 import json
@@ -129,6 +131,9 @@ def simulate(cfg):
             raise ValueError("protocol 12 injection is defined at the 15-min cadence")
         e_obs, faults = inject.apply(e_obs, cfg["inject"], cfg["meter"]["quant_kwh"], index_m)
     t_obs = ob.trafo_reading(t_meas, rng, cfg["tmeter"])
+    if cfg.get("witness_fault"):  # T29, default off: observed transformer series only; no draw from rng
+        for spec in cfg["witness_fault"]:
+            t_obs = inject.trafo_fault(t_obs, spec)
     v_obs = ob.quant(vm * 230 * (1 + rng.normal(0, 0.002, e_meas.shape)), 0.1) \
         if cfg["comms"]["voltage"] else None
     lag, cause = ob.delivery(ns, comm_m, rng, cfg["comms"])

@@ -34,6 +34,10 @@ def episode_summary(ev):
 def render(ctx):
     st.error("SIMULATION EVALUATION — labels are not available to the detector. This view is an evaluation "
              "tool, not part of the operator path.", icon=":material/science:")
+    if not (state.DEMO / f"{ctx['name']}_eval.json").exists():  # a constructed day keeps no outcomes: it is not evidence (I4)
+        st.info("No simulation outcomes are kept for this day. A constructed demonstration day shows paths; it measures nothing "
+                "and is never presented as evidence.", icon=":material/science:")
+        return
     ev = load_eval(ctx["name"])
     s = episode_summary(ev)
     with st.container(horizontal=True):

@@ -69,3 +69,13 @@ Median & 3 & 0.0006 & 0.0006 \\
 and the mean aggregate 0.00053 (P13-05). Sharing is therefore a convenience, not a necessity, and a node that cannot trust
 its peers loses little by fitting locally. The design recommendation is the median, with the stated limit that it does not
 survive half the nodes being poisoned.
+
+\textbf{Tighten-only acceptance (addendum B, development-only).} After the test we added a guard that the
+receiving node applies to the aggregate: a shared spread multiplier or gap autocorrelation is accepted only
+where it is larger than the node's own, and persistence values are never taken from peers. A peer can then
+only widen the node's intervals. Rescored on the same stored evidence, no rule broke under any attack up to
+$f=3$ (P13-06), and under NARROW the fault-free outage rate stayed at the local-only 0.00042 per meter-day
+(P13-07). The guard is not free: with honest peers it moves 0.0040 to 0.0043 of CP5 decisions to UNCERTAIN
+(P13-08), and it does not stop widening, which still moves about 0.036 of CP5 decisions to UNCERTAIN at $f=3$
+(P13-09). Wider intervals do not imply fewer outage verdicts under the likelihood ratio, so these are measured
+numbers, not a guarantee; the guard was designed after the protocol 13 results were seen.

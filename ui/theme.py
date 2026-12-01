@@ -12,10 +12,12 @@ BG, CARD, RAISED, BORDER, HOVER = "#0b1220", "#111a2e", "#16233a", "#1e293b", "#
 TEXT, MUTED, FAINT = "#e2e8f0", "#94a3b8", "#64748b"
 OK = "#34d399"  # ONLY for "chain intact" and verified states
 COLORS = {"OUTAGE": "#ef4444", "UNCERTAIN": "#f59e0b", "COMMS_FAILURE": "#3b82f6",
+          "UNSUPPORTED": "#a8b3c7", "UPSTREAM": "#a8b3c7",  # T29: no verdict is given; neutral, never a cause colour
           "REPORTING": FAINT, "PV": "#a3e635", "LINE": "#334155", "TRANSFORMER": TEXT, "ABSTAIN": "#475569"}
 VERDICTS = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
 GLOW = {"OUTAGE": "glow-red", "UNCERTAIN": "glow-amber", "COMMS_FAILURE": "glow-blue"}
-SHORT = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms failure"}
+SHORT = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms failure",
+         "UNSUPPORTED": "Unsupported", "UPSTREAM": "Upstream item"}
 TABS = {"OUTAGE": "Outages awaiting approval", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms unconfirmed",
         "PROVISIONAL": "Provisional (re-check pending)", "AUDIT": "Audit sample", "SUPERVISOR": "Escalated to supervisor",
         "METER_HEALTH": "Meter health"}
@@ -23,7 +25,8 @@ LABELS = TABS
 ICONS = {"OUTAGE": ":material/power_off:", "UNCERTAIN": ":material/help:",
          "COMMS_FAILURE": ":material/signal_wifi_off:", "PROVISIONAL": ":material/hourglass_top:", "AUDIT": ":material/fact_check:",
          "SUPERVISOR": ":material/supervisor_account:", "METER_HEALTH": ":material/electric_meter:"}
-GLYPH = {"OUTAGE": "power_off", "UNCERTAIN": "help", "COMMS_FAILURE": "signal_wifi_off"}  # Material Symbols names
+GLYPH = {"OUTAGE": "power_off", "UNCERTAIN": "help", "COMMS_FAILURE": "signal_wifi_off",
+         "UNSUPPORTED": "block", "UPSTREAM": "electric_bolt"}  # Material Symbols names
 BANNER = "SIMULATED DATA — Phase 1/2 prototype, not a deployed system."
 VIEWS = {"Situation": ":material/dashboard:", "Queues": ":material/inbox:", "Network": ":material/hub:",
          "Trace": ":material/show_chart:", "Audit": ":material/receipt_long:", "Trust": ":material/shield_person:"}
@@ -102,6 +105,7 @@ CSS = """
 .chip-bad{border-color:#ef4444;color:#ef4444;background:transparent}
 .chip-OUTAGE{border-color:#ef4444;color:#fca5a5}.chip-UNCERTAIN{border-color:#f59e0b;color:#fcd34d}
 .chip-COMMS_FAILURE{border-color:#3b82f6;color:#93c5fd}
+.chip-UNSUPPORTED,.chip-UPSTREAM{border-color:#a8b3c7;color:#cbd5e1}
 .delta-up{color:#34d399}.delta-down{color:#ef4444}
 .topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:34px}
 .mark{font-weight:700;letter-spacing:.12em;color:var(--text);margin-right:6px}

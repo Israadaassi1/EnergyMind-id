@@ -35,7 +35,9 @@ delivered reading, so E2 can fire in the console as in the evaluation, where it 
 well (P11-13). No operator has used the console.
 \item \textbf{Slow drift is not caught} within eight weeks (H12b, P12-03), and half under-reporting is caught in time less
 often on the variant than on development (P12-05).
-\item \textbf{No poisoning rule resists a coordinated half.} At $f=3$ of 6 every aggregation rule breaks (P13-04).
+\item \textbf{No poisoning rule resists a coordinated half.} At $f=3$ of 6 every aggregation rule breaks (P13-04) without the
+tighten-only guard. With it, no rule broke at $f=3$ on development data, but widening still moves about 0.036 of CP5
+decisions to UNCERTAIN (P13-06, P13-09), and the guard was designed after that result was seen.
 \item \textbf{Two studies cannot be regenerated.} The code of the reporting-interval and Tunisia studies is absent, so their
 result files can be read but not rerun (\texttt{docs/process/LOST\_HISTORY.md}).
 \item \textbf{The Phase 1 run order cannot be proven.} Protocol order before runs is checked from git for Phase 2 only.

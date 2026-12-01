@@ -79,6 +79,24 @@ def apply(e_obs, specs, quant_kwh, index):
     return out, pd.DataFrame(rows, columns=["meter", "class", "label", "value", "start", "end"])
 
 
+def trafo_fault(t_obs, spec):
+    """Simulator side (T29): copy of the OBSERVED transformer series with one fault, for the constructed demo day only.
+
+    spec: {"mode": "frozen"|"missing", "start_step": <row>, "duration_steps": <rows, optional: to the end>}.
+    frozen: rows [t0, t1) repeat the reading of row t0 - 1; missing: they are NaN (no reading). Truth, meters and
+    delivery are untouched and nothing is drawn, so the default (no spec) leaves every series byte-identical.
+    A transformer meter that stops together with its meters is `missing` starting at the group's onset.
+    """
+    if spec["mode"] not in ("frozen", "missing"):
+        raise ValueError(spec["mode"])
+    y = np.array(t_obs, dtype=float, copy=True)
+    t0, t1 = span(spec, len(y))
+    if t0 < 1:
+        raise ValueError("a transformer fault needs a reading before its onset")
+    y[t0:t1] = y[t0 - 1] if spec["mode"] == "frozen" else np.nan
+    return y
+
+
 def reported_matrix(sim, cfg):
     """Simulator side: every meter's reported reading before delivery, as `scenario.simulate` drew it.
 

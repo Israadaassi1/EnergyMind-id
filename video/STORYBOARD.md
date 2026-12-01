@@ -90,7 +90,7 @@ Curve shape, 4 degrees of freedom: `results/detector_params.json` (`fitted.t_df`
 ## Scene 4: Working console (CONSOLE)
 
 Recorded live by `build.py console`: Playwright at Full HD, page video only (no browser chrome), a
-cursor ring, presentation mode on, scenario `showcase` (and `feeder_outage` for beat 4f), operator log reset to genesis before the take.
+cursor ring, presentation mode on, scenario `showcase` (and `feeder_outage` for beat 4f), operator log reset to genesis before the take. The `all_paths` day (constructed, T29) is for live click-through only; no beat uses it.
 Overlay chips on the empty part of the top bar: `SIMULATED` and `CONSTRUCTED DEMONSTRATION DAY`; a
 "Working console" lower-third for 2.8 s.
 

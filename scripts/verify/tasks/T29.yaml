@@ -21,6 +21,7 @@ allowed_paths:
   - tests/test_demo_route.py
   - tests/test_explain.py
   - tests/test_witness.py
+  - tests/test_policy_props.py   # orchestrator (1 Dec): the console-equals-P11 test skips groups pre-empted by integrity or witness
   - tests/test_scenario*.py
   - tests/test_ui_*
   - tests/conftest.py
