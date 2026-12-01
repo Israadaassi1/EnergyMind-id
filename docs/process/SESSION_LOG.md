@@ -620,3 +620,27 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 2. Team lead: push `phase2` (fast-forward), tag `phase2-numbers` at `a7da254`, temp cleanup, membership proof.
 3. Stage 3: video heavy steps (voice, scenes, console capture from the fixed walk, assembly, 3-minute fallback), the
    speaker script re-timed (slide 8 grew), rehearsal 1 on Sat 5 Dec; G4 Tue 8 Dec.
+
+## Tue 1 Dec 2026 (evening): G3DF and DECK merged; follow-ups logged
+- **Merged:** G3DF, the delta-review fixes (`ca3460a`); DECK (see below). Every merge today followed a full run_all PASS.
+- **DECK:** `pitch/slides/build_pptx.py` split the speaker script on `---` lines, which T25 (29 Nov) replaced by
+  `### Slide N.` headings, so the PowerPoint build failed since then; `tests/test_deck.py` skips without python-pptx,
+  so every run_all reported "3 skipped" and nothing saw it. Fixed; in the tools venv (`C:/Study/shahid-tools-venv`)
+  the build runs and 4 deck tests pass. `deck.tex` (Beamer fallback, outside the T36/T37 manifests) now mirrors
+  `deck.md`: the v1_2m row with P11-16 and P11-18, the evidence-strength scale, the constructed-day caption; the guide's
+  situation sentence (g3_product) is current. Lesson: a skipped test is not a pass; run the deck tests in the tools venv
+  after any change to `pitch/`.
+
+**Next actions (Stage 3 and G4):**
+1. `video/narration.py` (the spoken source, scanned by check_numbers) follows the STORYBOARD wording of T30 and T36
+   ("evidence strength", no automatic ticket, the tighten-only guard) before the voice step.
+2. `video/build.py` console step waits for the "Present" toggle only, which shows while placeholders still draw: give
+   it the same wait as `console_walk.settle` (the spinner gone and the content present) before recording.
+3. Re-time the speaker script (slide 8 grew by one sentence) and update every stated time or word count with it
+   (deck time table 4:32, the script header).
+4. Export (WP-11, D8, a G4 Must): the whitelist also needs `schemas/bulletin.schema.json`, `shahid/sharing.py`,
+   `shahid/bulletin.py` (jsonschema is pinned in requirements-ui.lock only), `results/p13/tighten.json`,
+   `results/p14/tradeoff.json`, `results/p15/`, `results/demo/all_paths*`.
+5. G4 item: 27 pre-freeze ledger rows whose config hash differs from their stamp (G3-delta L3; BIZ-08..12 are zeros).
+6. Team lead: push `phase2` (fast-forward), tag `phase2-numbers` at `a7da254`, `%TEMP%` cleanup, membership proof;
+   rehearsal 1 on Sat 5 Dec.
