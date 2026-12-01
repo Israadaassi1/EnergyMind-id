@@ -18,7 +18,7 @@ import state  # noqa: E402
 
 MCFG = yaml.safe_load(open(ROOT / "configs" / "p12_monitor.yaml", encoding="utf8"))
 SRC = "feeder_outage"
-AT = "2016-06-09 23:45:00"
+AT = "2016-06-09 00:00:00"
 
 
 def finding(meter, kind):
@@ -60,7 +60,7 @@ def test_meter_health_finding_reaches_policy_log_and_console(day):
     items = state.queues(s, end, [])["METER_HEALTH"]
     assert len(items) == 1 and items[0]["meter"] == m and items[0]["status"] == "investigator only"
     assert items[0]["text"] == finding(m, "R1_REPLAY")["explanation"]  # template from configs/p12_monitor.yaml (I6)
-    assert state.queues(s, 0, [])["METER_HEALTH"] == []  # before the review time nothing shows
+    assert len(state.queues(s, 0, [])["METER_HEALTH"]) == 1  # the review of the previous week is there from 00:00
 
 
 def test_h4_finding_never_acts_on_a_customer(day):
@@ -93,3 +93,17 @@ def test_replay_findings_runs_r1_and_r2_on_delivered_readings():
     fs = p12.replay_findings(E, ["a", "b", "c"], MCFG, 2)
     assert {(f["meter"], f["rule"], f["kind"]) for f in fs} == {("a", "R1", "R1_REPLAY"), ("b", "R2", "R2_FROZEN")}
     assert all(np.isnan(f["thr"]) for f in fs if f["rule"] in ("R1", "R2"))
+
+
+def test_h5_mark_routes_the_same_in_log_and_console(day):
+    m = state.load(SRC)["groups"][7]["meters"][0]
+    f = finding(m, "R1_REPLAY")
+    chain(day, f)
+    s = state.load(SRC)
+    marked = demo_day.integrity_marked([f])
+    assert marked == {m}
+    for g in s["groups"]:
+        logged = explain.policy_route(demo_day.mark_integrity(g["record"], marked, g["meters"]))  # what replay logs
+        assert g["route"] == logged, g["index"]
+        assert (g["route"]["rule"] == "A1-integrity") == (m in g["meters"])
+    assert state.queues(s, 0, [])["METER_HEALTH"][0]["meter"] == m

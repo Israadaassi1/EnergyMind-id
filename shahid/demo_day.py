@@ -117,17 +117,28 @@ def recheck_outcomes(doc, cfg):
     return out
 
 
-def meter_health(E, ids, T):
+def meter_health(E, ids, day0):
     """Weekly meter-health review of the replay (protocol 12 rules R1 and R2, shahid.p12_meter_health.replay_findings).
-    DESIGN CHOICE (A-MH-REVIEW): the review runs once, at the last replay cursor (END, end of the replayed day), over
-    the 7 days ending on that day; its findings are stored here and chained in the log as kind "meter_health".
+    DESIGN CHOICE (A-MH-REVIEW): the review of the previous week, available from 00:00 of the replayed day (at_interval 0):
+    it reads the 7 full days before the replayed day (rows day0 - 7*96 .. day0), so its findings are known before any group
+    of the day forms and a static route is correct. They are stored here and chained in the log as kind "meter_health".
     shortcut: M1 and M2 need per-meter training weeks the 15-day demo world cannot hold (see replay_findings)."""
     mcfg = yaml.safe_load(open(MONITOR, encoding="utf8"))
-    week = (len(T) // 96 - 1) // 7
-    fs = p12_meter_health.replay_findings(E, ids, mcfg, week)
+    fs = p12_meter_health.replay_findings(E[:day0], ids, mcfg, day0 // 96 // 7 - 1)
     for f in fs:
         f["thr"] = None if np.isnan(f["thr"]) else f["thr"]
-    return {"at_interval": END, "week": week, "days": 7, "rules": ["R1", "R2"], "findings": fs}
+    return {"at_interval": 0, "week": day0 // 96 // 7 - 1, "days": 7, "rules": ["R1", "R2"], "findings": fs}
+
+
+def integrity_marked(findings):
+    """Meters with an H5 finding (R1_REPLAY): they mark every silent group that contains them."""
+    return {f["meter"] for f in findings if f["route"]["class"] == "H5"}
+
+
+def mark_integrity(rec, marked, meters):
+    """Policy record with integrity_violation set when the group contains a marked meter, so policy.route gives
+    A1-integrity (a person only, I5). One rule for the logged route (replay) and the console route (ui.state)."""
+    return {**rec, "integrity_violation": True} if marked & set(meters) else rec
 
 
 def health_entry(f, at):
@@ -141,6 +152,8 @@ def replay(inputs, params, day0, version="bayes"):
     row day0, plus the per-interval trace. inputs: observed + context tables only."""
     p = {**detect.DEFAULTS, **params}
     index, meters, E, A, T = detect.arrays(inputs)
+    mh = meter_health(E, meters, day0)
+    marked = integrity_marked(mh["findings"])
     table = [g for g in detect.evidence_table(inputs, p) if g["t0"] >= day0]
     verdicts = detect.decide_table(table, "bayes", p)
     prior = np.log(p["prior_comms"] / (1 - p["prior_comms"]))
@@ -152,7 +165,7 @@ def replay(inputs, params, day0, version="bayes"):
             llr = float(np.log(post / (1 - post)) - prior) if post is not None and 0 < post < 1 else None
             leads.append({"lead": L, "R": ev["R"], "M": ev["M"], "sd_O": ev["sd_O"], "sd_C": ev["sd_C"],
                           "posterior_comms": post, "llr": llr, "verdict": verdict})
-        rec = explain.routed_record(row, version)
+        rec = mark_integrity(explain.routed_record(row, version), marked, g["meters"])
         rule = explain.policy_route(rec)  # policy v1.2 under the console profile, not the version 1 table
         text = explain.explain_policy(rec, rule)
         log.append((rec, text, rule))
@@ -183,7 +196,7 @@ def replay(inputs, params, day0, version="bayes"):
                        for er, ar in zip(E[w], rel)],
             "voltage_v": [[None if np.isnan(x) else round(float(x), 1) for x in r] for r in V.to_numpy()],
             "prev_day_kwh": np.round(np.nansum(E[day0 - 96:day0], 0), 3).tolist(),
-            "meter_health": meter_health(E, meters, T)}, log
+            "meter_health": mh}, log
 
 
 def run(name):
@@ -207,6 +220,9 @@ def run(name):
                                       **meta, **out})
     lp = OUT / f"{name}_log.jsonl"
     lp.unlink(missing_ok=True)
+    at = str(pd.Timestamp(out["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * out["meter_health"]["at_interval"]))
+    for f in out["meter_health"]["findings"]:  # first: known before any group forms; never an outbox write or a route change
+        explain.append_entry(lp, health_entry(f, at))
     for rec, text, rule in log:
         explain.append_log(lp, rec, text, rule)
     doc = json.loads((OUT / f"{name}.json").read_text(encoding="utf8"))
@@ -216,9 +232,6 @@ def run(name):
                                   "rule": r["rule"], "at": r["at"], "result": r,
                                   "explanation": explain.explain_recheck(g["record"], r)})
     mh = doc["meter_health"]
-    at = str(pd.Timestamp(doc["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * mh["at_interval"]))
-    for f in mh["findings"]:  # never an outbox write or a route change here: the console and policy.route read these
-        explain.append_entry(lp, health_entry(f, at))
     print(name, "groups:", len(out["groups"]), "meter-health findings:", len(mh["findings"]), "log valid:", explain.verify_log(lp), flush=True)
 
 

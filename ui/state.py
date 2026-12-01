@@ -64,9 +64,8 @@ def load(name):
         ok, reason, line = False, f"decision log has {len(log)} entries for {len(scn['groups'])} silent groups", len(log)
     scn["log_check"] = (ok, reason, line)
     day0 = pd.Timestamp(scn["trace"][0]["interval_start"])
-    # H5 at runtime: a meter with a replay finding (class H5) marks every silent group that contains it.
-    # shortcut: the mark applies to the group's route for the whole replay, the finding shows in its lane from the
-    # review time (A-MH-REVIEW); upgrade by routing at the review time if a scenario needs it.
+    # H5 at runtime: a meter with a replay finding (class H5) marks every silent group that contains it. The review is
+    # that of the previous week, available from 00:00 (A-MH-REVIEW), so the static route is correct.
     marked = {e["meter"] for e in scn["meter_health_log"] if e["class"] == "H5"}
     for i, g in enumerate(scn["groups"]):
         g["index"], g["scenario"] = i, name
@@ -91,8 +90,8 @@ def _routed(g, marked=frozenset()):
     from shahid import policy
     ev = g["leads"][g["decided_lead"]]
     rec = {**g["record"], "evidence_raw": {k: ev[k] for k in ("R", "M", "sd_O", "sd_C")}}
-    if marked & set(g["meters"]):
-        rec["integrity_violation"] = True  # policy.route sends it to A1-integrity, a person only (I5)
+    from shahid import demo_day
+    rec = demo_day.mark_integrity(rec, marked, g["meters"])  # same rule as the logged route; A1-integrity, a person only (I5)
     table = policy.load_table(ROOT / "configs" / "escalation.yaml")
     return g["escalation"], rec, policy.route(rec, table, policy_cfg())
 
@@ -225,7 +224,7 @@ def health_items(scn, c):
     or customer is touched here (I5)."""
     return [{"meter": e["meter"], "week": e["week"], "rule": e["rule"], "class": e["class"], "who": e["route"]["human"],
              "status": HEALTH_STATUS[e["class"]], "text": e["explanation"], "hash": e["hash"]}
-            for e in scn.get("meter_health_log", []) if c >= scn.get("meter_health", {}).get("at_interval", INTERVALS - 1)]
+            for e in scn.get("meter_health_log", []) if c >= scn.get("meter_health", {}).get("at_interval", 0)]
 
 
 def queues(scn, c, oplog_entries):
