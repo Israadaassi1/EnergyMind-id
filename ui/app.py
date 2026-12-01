@@ -49,6 +49,10 @@ def load_topology(grid):
 def select(g):
     if ss.sel != (g["scenario"], g["index"]):
         ss.sel, ss.opened_at = (g["scenario"], g["index"]), time.time()
+        try:  # opening is logged, so approval time is measured from a logged event; no reason needed
+            oplog.append_action(OPLOG, g["hash"], "OPENED", ss.get("operator", "operator"), scenario=g["scenario"])
+        except (ValueError, OSError) as err:
+            ss.act_error = str(err)
 
 
 def goto(view):
@@ -89,7 +93,7 @@ def act(g, action, reason_key, replacement_key=None):
         oplog.require(action, reason, repl)
         oplog.append_action(OPLOG, g["hash"], action, ss.get("operator", "operator"), reason,
                             seconds=time.time() - (ss.opened_at or time.time()), scenario=g["scenario"],
-                            replacement=repl)
+                            replacement=repl, flag=state.trust_flag(g, ss.cursor, action))
         ss.sel, ss.act_error = None, None
     except (ValueError, OSError) as err:
         ss.act_error = str(err)
@@ -141,7 +145,7 @@ chain = oplog.verify_log_ex(OPLOG)  # total: (ok, reason, line), never raises
 ok_chain, chain_reason, bad_line = chain
 anchor = oplog.read_anchor(OPLOG)
 ss.chain_anchor = anchor  # also kept in the session, where the Audit view reads it
-ctx = {"name": name, "scn": scn, "c": c, "log": log, "escalation": state.escalation(), "thr": state.thresholds(),
+ctx = {"name": name, "scn": scn, "c": c, "log": log, "thr": state.thresholds(),
        "snr_limit": state.resolution_snr(), "select": select, "goto": goto, "oplog_path": OPLOG,
        "fast_seconds": oplog.FAST_SECONDS, "act": act, "act_error": ss.act_error, "chain": chain, "anchor": anchor,
        "presentation": ss.get("presentation", False)}

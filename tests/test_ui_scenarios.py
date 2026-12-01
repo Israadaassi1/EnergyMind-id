@@ -396,3 +396,75 @@ def test_all_paths_evaluation_toggle_says_there_are_no_outcomes():
     next(t for t in at.toggle if t.key == "evaluation").set_value(True)
     at.run()
     assert not at.exception, [e.value for e in at.exception]
+
+
+# ---- T34: over- and under-trust devices that fire, opening logged, an audit lane that is not empty --------------
+def _act_on(name, g, action, reason="", replacement=None):
+    at = app()
+    at.query_params["scenario"] = name
+    at.run()
+    at.session_state["cursor"] = state.INTERVALS - 1
+    at.session_state["sel"] = (name, g["index"])
+    at.run()
+    at.session_state[f"reason_{g['hash']}"] = reason
+    if replacement:
+        at.session_state[f"repl_{g['hash']}"] = replacement
+    next(b for b in at.button if b.key == f"{action}_{g['hash']}").click()
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    return at
+
+
+def test_approval_of_a_fits_neither_item_is_flagged(session_log):
+    s = state.load("feeder_outage")
+    g = s["groups"][7]  # G1-fits-neither (see test_guard_sends_feeder_outage_group_7_to_a_person)
+    at = _act_on("feeder_outage", g, "APPROVED")
+    assert oplog.read(session_log)[-1]["flag"] == "approved_fits_neither"
+    other = next(x for x in s["groups"] if x["route"]["rule"] != "G1-fits-neither" and not state.withheld(x))
+    assert state.trust_flag(other, state.INTERVALS - 1, "APPROVED") is None
+    at.session_state["view"] = "Trust"
+    at.run()
+    assert not at.exception and any("1 approval(s) of an item that fits neither" in h.value for h in at.get("html"))
+
+
+def test_override_of_strong_evidence_is_counted(session_log):
+    s = state.load("showcase")
+    c = state.INTERVALS - 1
+    strong = next(g for g in s["groups"] if state.trust_flag(g, c, "OVERRIDDEN") and state.status(g, c) == "decided")
+    repl = "OUTAGE" if state.shown(strong) != "OUTAGE" else "COMMS_FAILURE"
+    at = _act_on("showcase", strong, "OVERRIDDEN", "operator disagrees", repl)
+    assert oplog.read(session_log)[-1]["flag"] == "override_strong"
+    at.session_state["view"] = "Trust"
+    at.run()
+    assert not at.exception and any("1 override(s) of strong evidence" in h.value for h in at.get("html"))
+
+
+def test_trust_flags_never_fire_for_a_withheld_group():
+    s = state.load("all_paths")
+    held = [g for g in s["groups"] if state.withheld(g)]
+    assert held
+    assert all(state.trust_flag(g, state.INTERVALS - 1, a) is None for g in held for a in ("APPROVED", "OVERRIDDEN"))
+    assert all(not state.in_audit_sample(g, True) for g in held)
+
+
+def test_opening_an_item_is_logged(session_log):
+    at = app()
+    at.query_params["scenario"] = "showcase"
+    at.run()
+    g = state.load("showcase")["groups"][0]
+    at.text_input(key="jump").input("0").run()
+    assert not at.exception, [e.value for e in at.exception]
+    es = oplog.read(session_log)
+    assert [e["action"] for e in es] == ["OPENED"] and es[0]["item"] == g["hash"] and es[0]["reason"] == ""
+    assert oplog.verify_log_ex(session_log)[0]
+    at.text_input(key="jump").input("0").run()  # the same item again: no second entry
+    assert len(oplog.read(session_log)) == 1
+    assert state.acted(es) == {}  # opening is not a decision: the item stays open and an escalation is not undone
+
+
+def test_audit_lane_is_not_empty_on_the_all_paths_day():
+    s = state.load("all_paths")
+    lane = state.queues(s, state.INTERVALS - 1, [])["AUDIT"]
+    assert lane and all(not state.withheld(g) for g in lane)
+    # a closure by the watch or the re-check is sampled, not only the initial automatic comms route
+    assert any(state.case(s, g, state.INTERVALS - 1)["state"] == "closed" and g["verdict"] != "COMMS_FAILURE" for g in lane)

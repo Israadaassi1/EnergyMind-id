@@ -14,20 +14,25 @@ from pathlib import Path
 from shahid.explain import (GENESIS, _hash, anchor_path, append_entry, read_anchor,  # noqa: F401
                             verify_log, verify_log_ex)
 
-ACTIONS = ("APPROVED", "OVERRIDDEN", "DEFERRED", "ESCALATED")
+ACTIONS = ("OPENED", "APPROVED", "OVERRIDDEN", "DEFERRED", "ESCALATED")  # OPENED: an item was selected (no reason; not a decision)
 CAUSES = ("OUTAGE", "COMMS_FAILURE", "UNCERTAIN")
-FAST_SECONDS = 5.0  # DESIGN CHOICE (A-UI-FAST); kept in sync with ui/state.py
+FAST_SECONDS = 5.0  # DESIGN CHOICE (A-UI-FAST); the one definition: append_action flags with it, the console reads ctx["fast_seconds"]
 ENTRY_KEYS = {"timestamp", "action", "user", "item", "hash"}
 
 
-def require(action, reason, replacement=None):
-    """What the console demands before it records an action: Override, Defer and Escalate each need a
-    reason, and an override also needs the replacement cause. Raises ValueError with the message to show."""
+def _need_reason(action, reason):
+    """The one rule: Override, Defer and Escalate each need a reason; Open and Approve do not."""
     if action not in ACTIONS:
         raise ValueError(action)
-    if action != "APPROVED" and not (reason or "").strip():
+    if action not in ("OPENED", "APPROVED") and not (reason or "").strip():
         raise ValueError({"OVERRIDDEN": "an override needs a reason", "DEFERRED": "a deferral needs a reason",
                           "ESCALATED": "an escalation needs a reason"}[action])
+
+
+def require(action, reason, replacement=None):
+    """What the console demands before it records an action: the reasons of `_need_reason`, and an override also
+    needs the replacement cause. Raises ValueError with the message to show."""
+    _need_reason(action, reason)
     if action == "OVERRIDDEN" and replacement not in CAUSES:
         raise ValueError("an override needs the replacement cause")
 
@@ -47,21 +52,21 @@ def _archived_head(path):
     return None
 
 
-def append_action(path, item_hash, action, user, reason="", seconds=None, scenario=None, replacement=None):
+def append_action(path, item_hash, action, user, reason="", seconds=None, scenario=None, replacement=None, flag=None):
     """Append one operator action that points to a decision-log entry (by its hash).
     seconds: time from opening the item to the action; approvals under FAST_SECONDS are flagged.
-    An override needs a reason here; the console (`require`) also asks a reason of defer and escalate."""
-    if action not in ACTIONS:
-        raise ValueError(action)
+    Same reasons as the console (`_need_reason`); the console also asks the replacement of an override.
+    flag: a trust flag from state.trust_flag, stored with the entry."""
+    _need_reason(action, reason)
     reason = (reason or "").strip()
-    if action == "OVERRIDDEN" and not reason:
-        raise ValueError("an override needs a reason")
     if replacement is not None and replacement not in CAUSES:
         raise ValueError(f"unknown replacement cause {replacement}")
     entry = {"timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "action": action, "user": user, "item": item_hash, "reason": reason}
     if replacement:
         entry["replacement"] = replacement
+    if flag:
+        entry["flag"] = flag
     if scenario is not None:
         entry["scenario"] = scenario
     if seconds is not None:

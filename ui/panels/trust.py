@@ -81,6 +81,11 @@ def render(ctx):
             st.html('<div class="micro" style="margin-top:10px">Overrides this session</div>'
                     f'<div class="railcard">{fmt_pct(len(ov), len(acts)) + " of approve or override actions" if acts else "no approve or override action yet"}'
                     '</div>')
+            flagged = {f: sum(e.get("flag") == f for e in ctx["log"]) for f in ("override_strong", "approved_fits_neither")}
+            st.html('<div class="micro" style="margin-top:10px">Trust flags this session (counted from the operator log)</div>'
+                    f'<div class="railcard">{fmt_int(flagged["override_strong"])} override(s) of strong evidence (strength '
+                    '&gt;0.999 or &lt;0.001, or a balance beyond the measured resolution) · '
+                    f'{fmt_int(flagged["approved_fits_neither"])} approval(s) of an item that fits neither cause</div>')
             if ov:
                 st.dataframe(pd.DataFrame([{"item onset": groups[e["item"]]["onset"][11:16] if e["item"] in groups else "other scenario",
                                             "replacement": e.get("replacement", ""), "reason": e["reason"]} for e in ov]),
@@ -106,6 +111,6 @@ def render(ctx):
                 st.caption("No approval yet in this session.")
         with st.container(key="card_auditq"):
             q = state.queues(ctx["scn"], ctx["c"], ctx["log"])
-            st.html(f'<div class="micro">Random audit sample · {fmt_pct(state.AUDIT_SHARE)} of automatic comms verdicts</div>'
+            st.html(f'<div class="micro">Random audit sample · {fmt_pct(state.AUDIT_SHARE)} of automatic closures (comms verdicts handled automatically, re-check and watch closures)</div>'
                     f'<div class="railcard">{fmt_int(len(q["AUDIT"]))} pending at this replay time</div>')
             st.button("Open audit sample", icon=":material/fact_check:", on_click=ctx["goto"], args=("Queues",))

@@ -41,15 +41,6 @@ def accumulation(g):
                           "M_hi": x["M"] + x["sd_C"], "posterior_comms": x["posterior_comms"]} for x in g["leads"]])
 
 
-def resolution(g, limit):
-    """Signal-to-noise of the group at its decided lead, as in the resolution-limit analysis
-    (expected silent energy / its predictive sd); below the measured limit = not resolvable."""
-    ev = g["leads"][g["decided_lead"]]
-    sd = math.sqrt(max(ev["sd_C"] ** 2 - ev["sd_O"] ** 2, 0.0))
-    snr = abs(ev["M"]) / sd if sd else float("inf")
-    return {"snr": snr, "limit": limit, "below": snr < limit}
-
-
 def whiskers(b):
     """Two whisker bars on one shared kWh scale (mean marker, one spread each side, zero rule)."""
     y = alt.Y("what:N", sort=None, axis=None)
@@ -129,7 +120,7 @@ def render(ctx, g):
         if final:
             for note in state.policy_notes(g, cs, c, with_route=False):  # templates only (I6)
                 st.info(note, icon=":material/schedule:" if cs["state"] == "pending" else ":material/rule:")
-        r = resolution(g, ctx["snr_limit"])
+        r = state.resolution(g, ctx["snr_limit"])
         if final and r["below"] and not held:
             st.warning(f"Signal-to-noise {fmt_num(r['snr'], 1)} is below the measured resolution limit "
                        f"({fmt_num(r['limit'], 1)}, Section VI-D): in simulation the balance gives the right cause less "
