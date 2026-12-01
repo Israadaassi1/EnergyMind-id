@@ -572,3 +572,30 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 4. Briefs and dispatch: T29 all-paths day (after T28 and T30; inject the replaying meter in the week before the
    replayed day), T31 tighten-only guard (Opus, protocol 13 addendum first), T35, T33 (protocol 15 by Opus);
    rows by Thu 3 Dec 20:00, delta G3 review Fri 4 Dec.
+
+## Tue 1 Dec 2026 (day): every planned task up to T35 merged; additive rows closed a day early
+- **Merged** (each after a full run_all PASS; the later ones on a tree with the earlier merged in first; documents
+  followed in the next commit): T28 meter health (`6408175`), T30 counterfactual and evidence strength (`ac31066`),
+  T35 trade-off table (`ca067b9`), T31 tighten-only guard (`84f285c`), T29 constructed all-paths day (`bcfc897`),
+  T33 explanation-quality measure (`d0e447d`), T34 trust devices (`10b2f6f`).
+- **Ledger (decision 1 Dec):** 14 additive, development-only rows: TRD-01..06, P13-06..09, EXP-04
+  ([SIMULATED, CONSTRUCTED]), P15-01..03. Compared with the freeze `a7da254`: 226 rows unchanged, 0 removed.
+- **Orchestrator fixes on task branches:** T30 manifest widened to the demo regeneration run on its branch; T29
+  console-equals-P11 test asserts the pre-empting rule for integrity and witness groups; T33 restamp plan gains
+  `p15/*`. Each followed by a fresh full run_all.
+- **Findings recorded in the documents:** a falsified meter can shift the gap baseline enough that the witness check
+  calls a healthy transformer implausible (LIMITATIONS, witness item); the T31 brief's own claim "the abstention band
+  never narrows" is false under the Student-t ratio (the worker pinned a counterexample; no document says a poisoner
+  can only push towards abstention); the T35 pending LaTeX had halved row terminators (repaired; memory note saved).
+- **Worker usage limit:** the T29 worker stopped on the Sonnet 5-hour limit and resumed after the reset with its
+  work intact.
+- **Disk:** merged worktrees removed as they closed (team-lead OK); C: about 8 GB free. `%TEMP%` holds 14 GB, mostly
+  the V1 `--basetemp` folders and V5 throwaway clones plus old scratchpads: cleanup proposed to the team lead, not done.
+
+**Next actions:**
+1. Console walk (5 runs) and the console figure on the final console (T37 part); report rebuild.
+2. Delta G3 review brief and run (reviewer-gate, Fri 4 Dec): the 14 new rows only; acceptance: check_numbers 0
+   unmatched and 0 changed rows against `a7da254`.
+3. T36 documents sweep (stale-phrase list of artifacts_status section 5; product profile v1_2m in the report and deck,
+   decision 1 Dec), then T37 goal-coverage table.
+4. Team lead: push `phase2` (fast-forward), the tag `phase2-numbers`, the temp cleanup, membership proof.

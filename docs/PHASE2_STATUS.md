@@ -1,6 +1,6 @@
 # SHAHID Phase 2 status (gate G0)
 
-## Status at Tue 1 Dec 2026, afternoon (dated update; the sections below stay as written)
+## Status at Tue 1 Dec 2026, midday (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
 Every result named in this file is SIMULATED on SimBench.
@@ -8,9 +8,9 @@ Every result named in this file is SIMULATED on SimBench.
 | Task | State | Where |
 |---|---|---|
 | T26 console truth, T27 witness check, T32 bulletin schema | merged (`54698d4`, `eefab75`, `e8089bd`), each after a full run_all PASS; documents followed | `phase2` |
-| T28 meter health on the runtime path | delivered (R1/R2 only); one fix round running (no look-ahead, log equals console) | `p2/T28` |
-| T30 counterfactual and evidence-strength wording | worker running (Opus) | `p2/T30` |
-| T29, T31, T33, T35 | briefs next; new development-only rows allowed until Thu 3 Dec 20:00 (decision 1 Dec), delta G3 review Fri 4 Dec | — |
+| T28, T30, T35, T31, T29, T33, T34 | merged 1 Dec (`6408175`, `ac31066`, `ca067b9`, `84f285c`, `bcfc897`, `d0e447d`, `10b2f6f`), each after a full run_all PASS; documents followed | `phase2` |
+| New ledger rows | 14 additive, development-only (TRD-01..06, P13-06..09, EXP-04, P15-01..03); 226 freeze rows unchanged | `docs/CLAIMS_LEDGER.md` |
+| Delta G3 review | Fri 4 Dec (the 14 new rows only) | — |
 | T36 documents sweep, T37 goal coverage and final walk | Sat 5 / Sun 6 Dec | — |
 
 Decisions (team lead, 1 Dec): additive rows until Thu 3 Dec; v1_2m is the product profile in the report and deck;
