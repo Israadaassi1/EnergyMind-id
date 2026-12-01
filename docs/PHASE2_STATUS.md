@@ -9,8 +9,9 @@ Every result named in this file is SIMULATED on SimBench.
 |---|---|---|
 | T26 console truth, T27 witness check, T32 bulletin schema | merged (`54698d4`, `eefab75`, `e8089bd`), each after a full run_all PASS; documents followed | `phase2` |
 | T28, T30, T35, T31, T29, T33, T34 | merged 1 Dec (`6408175`, `ac31066`, `ca067b9`, `84f285c`, `bcfc897`, `d0e447d`, `10b2f6f`), each after a full run_all PASS; documents followed | `phase2` |
-| New ledger rows | 14 additive, development-only (TRD-01..06, P13-06..09, EXP-04, P15-01..03); 226 freeze rows unchanged | `docs/CLAIMS_LEDGER.md` |
-| Delta G3 review | Fri 4 Dec (the 14 new rows only) | — |
+| New ledger rows | 14 additive, development-only (TRD-01..06, P13-06..09, EXP-04, P15-01..03); 225 freeze rows unchanged, P2D-10 wording corrected (team lead, 1 Dec); delta G3 review PASS WITH FIXES, fixes merged (`docs/process/reviews/G3delta.md`, `ca3460a`) | `docs/CLAIMS_LEDGER.md` |
+| T36 documents sweep, T37 goal coverage, console walk and figure | merged 1 Dec (`52ad0ca`, `3dde46d`, `97b0ba6`) | `phase2` |
+| Delta G3 review | held 1 Dec (planned Fri 4 Dec): PASS WITH FIXES, no blocker; fixes merged | `docs/process/reviews/G3delta.md` |
 | T36 documents sweep, T37 goal coverage and final walk | Sat 5 / Sun 6 Dec | — |
 
 Decisions (team lead, 1 Dec): additive rows until Thu 3 Dec; v1_2m is the product profile in the report and deck;
