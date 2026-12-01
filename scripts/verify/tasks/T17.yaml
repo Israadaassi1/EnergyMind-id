@@ -17,3 +17,6 @@ allowed_paths:
   - READ_ME_FIRST.md
   - docs/README.md
   - docs/process/ledger_pending/T17.md
+  # Orchestrator fix round (1 Dec): judge documents must not cite internal strategy files
+  - pitch/deck.md
+  - pitch/qa.md
