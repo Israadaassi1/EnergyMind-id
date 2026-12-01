@@ -1,0 +1,14 @@
+id: T34
+title: "TRUST: an audit sample that fires, fits-neither approvals and strong-evidence overrides flagged, opening logged"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_ui_oplog.py tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_ui_meter_health.py tests/test_no_leak.py
+  - "! grep -n 'ctx\\[\"escalation\"\\]' ui/app.py ui/panels/*.py"
+  - git diff --quiet "$BASE" HEAD -- shahid/ configs/ results/
+  - test -s docs/process/ledger_pending/T34.md
+allowed_paths:
+  - ui/*
+  - tests/test_ui_*
+  - tests/conftest.py
+  - docs/process/ledger_pending/T34.md
