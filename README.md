@@ -87,6 +87,7 @@ python -m streamlit run ui/app.py --server.headless true --server.address localh
 
 `python -m shahid.models verify` checks the frozen model artefacts in [models/](models/MANIFEST.yaml).
 `scripts/check_quickstart.sh` runs the commands above in a fresh clone of `HEAD`.
+`scripts/export_submission.sh --dry-run` lists the judge-facing whitelist; `--build <dir>` builds it locally as a one-commit repository (no remote is created; the team lead publishes it).
 
 Full reproduction: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
