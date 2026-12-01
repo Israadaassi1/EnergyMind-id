@@ -198,7 +198,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 | FC6 reproducibility | fresh clone | 177 of 178 identical (CP11-REPRO2) | VALIDATED |
 | Deliverable: dataset and anomaly documentation | `dataset/`, `docs/anomaly_generation.md` | fault model check AU-05 | VALIDATED |
 | Deliverable: trained models | fitted parameters | `results/detector_params.json` and per-grid fits | VALIDATED (by design) |
-| Deliverable: demonstration video | runbook and script | to be recorded by the team | PROPOSED |
+| Deliverable: demonstration video | explainer `docs/media/shahid_explainer.mp4` (88 s); console walkthrough runbook and storyboard `video/STORYBOARD.md` | the explainer exists; the walkthrough take is for the team to record | IMPLEMENTED (explainer); PROPOSED (walkthrough) |
 
 [NEWPAGE]
 
@@ -230,7 +230,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 |---|---|---|---|
 | R1 | outage verdict, 20 meters or more | alert at once; operator decides on dispatch | human |
 | R2 | outage verdict, probability 0.95 or more | outage alert with the evidence; operator confirms | human |
-| R3 | comms verdict, probability 0.95 or more, at most 40 meters | provisional data-quality ticket; re-check the backlog of readings | automatic, provisional |
+| R3 | comms verdict, probability 0.95 or more, at most 40 meters | provisional data-quality ticket (what the table permits; the console holds the item as provisional and opens no ticket); re-check the backlog of readings | automatic, provisional |
 | R4 | any other comms verdict | communications ticket, reviewed within the shift | human |
 | R5 | abstention | review with the evidence | human |
 
@@ -265,6 +265,8 @@ that a meter id, a reading or a customer field is rejected, and the prototype si
 (`shahid/bulletin.py`; per-node Ed25519 keys PROPOSED). There is no transport and no coordinator.
 
 **What the proof of concept measured** (protocol 08, P2D-10). A new site that receives another site's shape parameters gains almost nothing: with one day of its own data, coverage of the nominal central interval was 0.978 when fitted locally and 0.96 with shared parameters, against 0.964 for a full-year local fit; no condition reached the usable band, and shared parameters gave more fault-free outage verdicts (9 against 4). **Design insight:** local calibration is fast, so collective defence should not rest on sharing noise parameters. It rests on what did transfer — frozen thresholds that kept the false-outage rate at 0.0 on unseen grids (P2C-01) — and, as PROPOSED next steps, on anonymous failure signatures and operator-confirmed outcomes.
+
+**Poisoned shared parameters** (protocol 13, P13-01 to P13-05; SIMULATED, development data). Six simulated peers, some of them poisoned. The mean and the trimmed mean break at 2 poisoned peers and the median at 3 under the narrowing attack; H13 was not supported (P13-01, P13-02, P13-04). **Tighten-only guard** (P13-06 to P13-09; designed after that result, so post-hoc): a node accepts from the peer aggregate only values that widen its own intervals. No rule broke at 1, 2 or 3 of 6. The guard has a cost: more decisions move to UNCERTAIN, and it does not stop widening. Wider intervals do not guarantee fewer outage verdicts, so this is measured, not proved. A confirmation on data not used to design the guard is still to do.
 
 [NEWPAGE]
 

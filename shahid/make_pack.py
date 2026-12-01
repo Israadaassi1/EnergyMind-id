@@ -265,7 +265,7 @@ def main():
              ["G3 what the system may do alone", "escalation table; meter-count gate and comms re-check as "
                                                  "separate options (post-hoc variants)",
               "operator load and outcome tables per policy row (below)", "not validated with operators"],
-             ["G4 knowledge sharing across nodes", "—", "—", "design note only"]]) + "\n",
+             ["G4 knowledge sharing across nodes", "—", "—", "design note and a simulated proof of concept only"]]) + "\n",
          "**G3 in detail: what each policy row does without a human.**\n\n" + g3 + "\n",
          "## Headline: frozen version 1 on three evaluations\n",
          htab + "\n",
