@@ -16,6 +16,62 @@ low-voltage grids; there is no utility data, no Tunisian data and no hardware. L
 | OUT OF SCOPE | deliberately excluded, with the reason |
 | NOT ADDRESSED | nothing exists |
 
+## Goal items A1.1 to A4.6: what is built, and how a juror checks it (T37, 1 Dec 2026)
+
+Derived from the repository after T26 to T36 were merged, not from the earlier plan. Everything is **SIMULATED**.
+Every check below is a command or file key that was run or opened when this table was written, except where it says
+"console": console steps were not clicked through here; the headless render tests named beside them were run. Commands
+run from the repository root.
+
+| Status | Meaning |
+|---|---|
+| BUILT | merged, tested, reachable from `ui/app.py` or `python -m shahid.demo` |
+| BUILT-STUDY | measured by study code; not on the runtime path |
+| PARTIAL | part of the item is built, the rest is named in the row |
+| DESIGN-ONLY | a written design exists; nothing built |
+| CUT | decided not to do, with the reason |
+
+CONSTRUCTED evidence (the `all_paths` day, EXP-04) shows that a path fires; it never gives a rate. The explanation
+metrics of protocol 15 measure faithfulness, counterfactual presence and readability; they do not measure
+usefulness. The tighten-only guard widens intervals; it does not guarantee fewer outage verdicts.
+
+| Item | How a juror checks it | Ledger | Status |
+|---|---|---|---|
+| A1.1 Grid event or data problem | `python -m shahid.demo`; console: scenario `feeder_outage_morning`, then `concentrator_comms` | CP12-T5, DEMO-01, P2C-01 | BUILT |
+| A1.2 Drift | `results/p12/dev.json`, keys `E2_E5_by_setting` (`drift_*`) and `hypotheses` (`H12b_*`): drift is a measured negative | P12-02, P12-03, P12-05 | BUILT-STUDY |
+| A1.3 Bias: offset, gain, under-reporting | `results/p12/dev.json`, `E2_E5_by_setting` (`offset_*`, `gain_*`); classes in `docs/anomaly_generation.md`; small biases mostly not detected | P12-02, P12-05, P2C-06 | BUILT-STUDY |
+| A1.4 Replay and frozen readings | console: scenario `all_paths`, lane Meter health; `python -m pytest -q tests/test_ui_meter_health.py`; rates in `results/p12/dev.json` | P12-02, P12-03 | BUILT (rules R1 and R2) |
+| A1.5 Witness fault gives "unsupported" | `python -m pytest -q tests/test_witness.py`; console: `all_paths` day, item "Unsupported". Development-only, no measured detection rate | C6-04 (related stress), EXP-04 (path) | BUILT |
+| A1.6 Meter health in policy, log and console | console: lane Meter health on `all_paths`, then the Audit view (Verify chain); `python -m pytest -q tests/test_ui_meter_health.py`. M1 and M2 run in study code only | P12-01 to P12-06, EXP-04 | PARTIAL |
+| A1.7 Upstream and planned shedding | console: `all_paths` day, item "Upstream item". It cannot tell a planned cut from a fault (no feed of planned work: `docs/ACTION_CATALOGUE.md`, H2) | EXP-04 (path) | PARTIAL |
+| A1.8 Classes documented, not-modelled stated | `docs/anomaly_generation.md`, the class table and "Not modelled" | none | BUILT |
+| A2.1 A strength on every event | console: every item card shows an evidence strength, except items whose verdict is withheld; `python -m pytest -q tests/test_ui_panels.py` | C7-05, P2D-09 | BUILT |
+| A2.2 Meaning of the score | console: situation panel ("a score, not a frequency"); calibration limit in P2D-09 | P2D-09 | BUILT |
+| A2.3 Template explanation per event type | console: item card; `python -m pytest -q tests/test_explain.py tests/test_demo_route.py` | C9-01, C9-03 | BUILT |
+| A2.4 Counterfactual | console: item card, "What would change the call"; `python -m pytest -q tests/test_explain.py`; the demo prints one | P15-02 | BUILT |
+| A2.5 Anchored log | console: Audit view, Verify chain, then the tamper test; `python -m pytest -q tests/test_ui_oplog.py` | C9-01 | BUILT |
+| A2.6 Explanation quality | `python -m pytest -q tests/test_p15.py`; `results/p15/explain_quality.json`. Faithfulness, counterfactual share, readability: not usefulness. The people study is CUT (no outside participants before the numbers freeze) | P15-01 to P15-03 | BUILT-STUDY; people study CUT |
+| A3.1 One authority source | `configs/escalation.yaml`, `configs/policy_v1_2.yaml`; `python -m pytest -q tests/test_policy.py` | P11-01 | BUILT |
+| A3.2 What runs is what was measured | `python -m pytest -q tests/test_ui_scenarios.py -k recheck` | P11-09, P11-16, P11-18 | BUILT |
+| A3.3 Situations H0 to H6, HU; never dispatches | `docs/ACTION_CATALOGUE.md`; `python -m pytest -q tests/test_policy.py -k "dispatch or never_automated or h5"`. H0 has no detector; H1 is limited to outages | P11-01, P11-12, P11-19 | PARTIAL |
+| A3.4 Approve, override, defer, escalate, logged | console: item card buttons, then the Audit view; `python -m pytest -q tests/test_ui_oplog.py` | C9-01 | BUILT |
+| A3.5 Over-trust | console: Trust view (fast-approval flag, audit sample, approving a fits-neither item); the effect is not measured | none | BUILT (devices) |
+| A3.6 Under-trust | console: Trust view (overriding strong evidence, track record behind the evaluation switch); the effect is not measured | none | BUILT (devices) |
+| A3.7 Load against time to a person | report table `tab:tradeoff`; `results/p14/tradeoff.json`, `families.cp5/table.recheck_curve`; `results/p11/policy_eval.json`, `families.cp5.human_items_per_transformer_day`. The Phase 1 promise of 1.93 is not met | P11-09, P11-10, P11-16, P11-17, P11-21, P11-24, TRD-01 to TRD-06 | BUILT-STUDY |
+| A3.8 Every path on one day | console: scenario `all_paths`, cursor to 23:45; `python -m pytest -q tests/test_ui_scenarios.py -k all_paths`. A constructed day: a path, never a rate | EXP-04 | BUILT (CONSTRUCTED) |
+| A4.1 Shared, local, why | `docs/SHARING_PROTOCOL.md` section 1; report table `tab:sharing`; proof of concept `results/p8/shared.json` (negligible gain) | P2D-10 | DESIGN-ONLY |
+| A4.2 Privacy basis, what stays local | `docs/SHARING_PROTOCOL.md` sections 1 and 5: readings and identifiers never leave the node; the Tunisian legal source is not cited and a human must supply it | none | PARTIAL |
+| A4.3 Schema and privacy test | `python -m pytest -q tests/test_bulletin.py`; `schemas/bulletin.schema.json` | none | BUILT (no transport) |
+| A4.4 Tighten-only in code | `python -m pytest -q tests/test_sharing.py`; `results/p13/tighten.json`. Used by the poisoning study, not by the console. It widens intervals; it does not promise fewer outage verdicts | P13-06 to P13-09 | BUILT-STUDY |
+| A4.5 Robust aggregation, its limit, parameter sharing | `results/p13/poisoning.json`, keys `breaking_f` and `h13`; report table `tab:poison`; `results/p8/shared.json` | P13-01 to P13-05, P2D-10 | BUILT-STUDY |
+| A4.6 Signing, coordinator, multi-node | `python -m shahid.bulletin example` (HMAC signature); `docs/SHARING_PROTOCOL.md`. The coordinator, Ed25519 keys and a three-node demo are DESIGN-ONLY or CUT | none | PARTIAL |
+| All: one pipeline, one table, one log | `python -m shahid.demo`, then the console `all_paths` day, then the Audit view (READ_ME_FIRST path). Live mode is CUT; nothing runs in real time | EXP-04, C9-01 | BUILT (replay) |
+
+Status changes since the 29 Nov plan: to BUILT: A1.1, A1.4, A1.5, A1.8, A2.1 to A2.4, A3.1, A3.2, A3.4 to A3.6, A3.8 and the
+all-items row; A1.6 and A1.7 from NOT BUILT to PARTIAL; A2.6 from CUT to BUILT-STUDY (only the people study stays CUT);
+A4.3 from DESIGN-ONLY to BUILT; A4.4 from NOT BUILT to BUILT-STUDY; A4.1 from PARTIAL to DESIGN-ONLY (the proof of concept
+measured a negligible gain). The other rows keep their status.
+
 ## Goal 1: anomaly and bias detection
 
 | Brief item | Status | Evidence | Brief metric in our metrics | Phase 2 plan for the gap |

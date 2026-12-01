@@ -43,6 +43,13 @@ In the console, open the scenario `feeder_outage_morning`.
 | Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
+## Goal coverage
+
+[docs/BRIEF_COVERAGE.md](docs/BRIEF_COVERAGE.md) lists every goal item (A1.1 to A4.6) with the command, console step or
+file key that checks it, its ledger rows and a status: BUILT, BUILT-STUDY, PARTIAL, DESIGN-ONLY or CUT. Of 29 rows, 17 are
+BUILT, 6 BUILT-STUDY, 5 PARTIAL and 1 DESIGN-ONLY. Cut: the people study of the explanations, live mode and a three-node demo.
+The all-paths day is constructed: it shows that each path fires, never a rate. All SIMULATED.
+
 ## What was measured
 
 Method and thresholds frozen on one network, then each evaluation run once (all SIMULATED).

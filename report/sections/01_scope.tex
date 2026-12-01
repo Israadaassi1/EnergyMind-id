@@ -19,16 +19,17 @@ Everything here is SIMULATED on German SimBench grids \cite{meinecke2020simbench
 \toprule
 \textbf{Goal} & \textbf{Component} & \textbf{Evidence} & \textbf{Status} \\
 \midrule
-G1 detect & Energy-balance test with abstention & Sec.~\ref{sec:results} & Measured \\
-G1 single-meter faults & Per-meter gap regression & Sec.~\ref{sec:limits} & Tested, not detected \\
-G1 drift, falsified readings & Injectors, meter-health test & Sec.~\ref{sec:data} & Measured; partly not supported on the variant \\
-G2 explain, record & Template explanations, hash chain & Sec.~\ref{sec:explain} & Measured \\
-G3 autonomy, oversight & Escalation table, console & Sec.~\ref{sec:escalation} & Implemented; load promise not met \\
-G4 knowledge sharing & Sharing protocol & Sec.~\ref{sec:collective} & Proposed, with a measured test \\
+G1 detect & Energy-balance test with abstention & Sec.~\ref{sec:results} & Built, measured \\
+G1 single-meter faults & Per-meter gap regression & Sec.~\ref{sec:limits} & Study; tested, not detected \\
+G1 drift, falsified readings, witness & Meter-health review, witness check & Sec.~\ref{sec:data} & Replay, frozen, witness built; drift not detected \\
+G2 explain, record & Templates, counterfactual, hash chain & Sec.~\ref{sec:explain} & Built; usefulness not measured \\
+G3 autonomy, oversight & Escalation table, console, trust devices & Sec.~\ref{sec:escalation} & Built; load promise not met \\
+G4 knowledge sharing & Bulletin schema, tighten-only guard & Sec.~\ref{sec:collective} & Study and schema; no transport \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Status words.} \emph{Measured}: a stamped result exists. \emph{Implemented}: the code exists.
-\emph{Proposed}: designed, not built or not measured. \emph{Tested, not detected}: tested, and the method does not detect it.
+\textbf{Status words.} \emph{Built}: merged, tested and reachable from the console or the demo. \emph{Study}: measured by study code, not on the runtime path.
+\emph{Measured}: a stamped result exists. \emph{Tested, not detected}: tested, and the method does not detect it.
+The constructed all-paths day shows that each path fires, never a rate. Item by item: \texttt{docs/BRIEF\_COVERAGE.md}.
 Every number in this report traces to a row of the claims ledger (\texttt{docs/CLAIMS\_LEDGER.md}), checked by code.
