@@ -44,8 +44,8 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **Q13. Why not deep learning?**
 **A:** We tried it, after freezing. Under the same limits trained classifiers missed 0.089 to 0.250 of validation outages; the frozen test missed 0.036. Neural nets missed 0.165 to 0.229 on held-out weeks. [CLF-02, CLF-06]
 
-**Q14. Is the probability calibrated?**
-**A:** Only at the extremes. Over all silent groups the expected calibration error is 0.494, so calibration was not supported; on labelled episodes it is 0.043. We show it as evidence strength. [P2D-09]
+**Q14. Is the score calibrated?**
+**A:** Only at the extremes: over all silent groups the expected calibration error is 0.494; on labelled episodes 0.043. So we call it evidence strength, a score from zero to one, not a frequency. [P2D-09]
 
 **Q15. What if a shared parameter is poisoned?**
 **A:** Six simulated peers: the mean and trimmed mean break at 2 bad sites, the median at 3. Trimming surviving two attackers was not supported. At half the peers we claim nothing. [P13-02, P13-01, P13-04]
