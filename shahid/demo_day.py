@@ -11,7 +11,8 @@ Only the observed and context tables reach the detector (cp5_compare.inputs_of).
                                       route (explain.DEMO_PROFILE); arrival and delivered energy per meter
   results/demo/<scenario>_log.jsonl   hash-chained decision log, same format as shahid.explain.demo: one entry
                                       per silent group, then one kind "recheck" entry per re-check that closed
-                                      or escalated by the end of the replayed day
+                                      or escalated by the end of the replayed day, then one kind "meter_health"
+                                      entry per finding of the weekly meter-health review (T28)
 Simulation outcomes for the evaluation view are written separately by shahid.demo_eval.
 SIMULATED. Not real-time: the day is computed offline and replayed.
 """
@@ -23,12 +24,13 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from shahid import detect, explain, policy, scenario
+from shahid import detect, explain, p12_meter_health, policy, scenario
 from shahid.cp5_compare import inputs_of
 from shahid.stamp import git_commit, stamp, write_json
 from shahid.world import grid_meta
 
 CFG = "configs/demo_scenarios.yaml"
+MONITOR = "configs/p12_monitor.yaml"
 OUT = Path("results/demo")
 
 
@@ -115,6 +117,25 @@ def recheck_outcomes(doc, cfg):
     return out
 
 
+def meter_health(E, ids, T):
+    """Weekly meter-health review of the replay (protocol 12 rules R1 and R2, shahid.p12_meter_health.replay_findings).
+    DESIGN CHOICE (A-MH-REVIEW): the review runs once, at the last replay cursor (END, end of the replayed day), over
+    the 7 days ending on that day; its findings are stored here and chained in the log as kind "meter_health".
+    shortcut: M1 and M2 need per-meter training weeks the 15-day demo world cannot hold (see replay_findings)."""
+    mcfg = yaml.safe_load(open(MONITOR, encoding="utf8"))
+    week = (len(T) // 96 - 1) // 7
+    fs = p12_meter_health.replay_findings(E, ids, mcfg, week)
+    for f in fs:
+        f["thr"] = None if np.isnan(f["thr"]) else f["thr"]
+    return {"at_interval": END, "week": week, "days": 7, "rules": ["R1", "R2"], "findings": fs}
+
+
+def health_entry(f, at):
+    """The chained log entry of one meter-health finding (record of p12_meter_health.week_findings)."""
+    return {"kind": "meter_health", "meter": f["meter"], "week": f["week"], "rule": f["rule"], "finding": f["kind"],
+            "class": f["route"]["class"], "at": at, "route": f["route"], "explanation": f["explanation"]}
+
+
 def replay(inputs, params, day0, version="bayes"):
     """Evidence, verdict, explanation and escalation for every silent group with onset on or after
     row day0, plus the per-interval trace. inputs: observed + context tables only."""
@@ -161,7 +182,8 @@ def replay(inputs, params, day0, version="bayes"):
             "energy": [[round(float(x), 4) if a >= 0 else None for x, a in zip(er, ar)]  # delivered E, None if never
                        for er, ar in zip(E[w], rel)],
             "voltage_v": [[None if np.isnan(x) else round(float(x), 1) for x in r] for r in V.to_numpy()],
-            "prev_day_kwh": np.round(np.nansum(E[day0 - 96:day0], 0), 3).tolist()}, log
+            "prev_day_kwh": np.round(np.nansum(E[day0 - 96:day0], 0), 3).tolist(),
+            "meter_health": meter_health(E, meters, T)}, log
 
 
 def run(name):
@@ -193,7 +215,11 @@ def run(name):
         explain.append_entry(lp, {"kind": "recheck", "group": i, "onset": g["onset"], "state": r["state"],
                                   "rule": r["rule"], "at": r["at"], "result": r,
                                   "explanation": explain.explain_recheck(g["record"], r)})
-    print(name, "groups:", len(out["groups"]), "log valid:", explain.verify_log(lp), flush=True)
+    mh = doc["meter_health"]
+    at = str(pd.Timestamp(doc["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * mh["at_interval"]))
+    for f in mh["findings"]:  # never an outbox write or a route change here: the console and policy.route read these
+        explain.append_entry(lp, health_entry(f, at))
+    print(name, "groups:", len(out["groups"]), "meter-health findings:", len(mh["findings"]), "log valid:", explain.verify_log(lp), flush=True)
 
 
 def main(names):

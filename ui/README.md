@@ -47,6 +47,8 @@ time reaches its `at`, and computes it live before. The explanation in the detai
 built from the verdict record and its policy v1.2 route (`shahid.explain.explain_policy`, templates only), and the
 demo logs carry that same route; a net-export group is described in words, never as a negative energy.
 
+**Meter health lane (T28).** A fourth lane beside Provisional, Audit and Supervisor, never merged into the three queues. `shahid.demo_day` runs the weekly meter-health review of protocol 12 once per replay, at the last cursor (23:45, A-MH-REVIEW), over the 7 days ending on the replayed day, and stores the findings in the replay (`meter_health`) and as chained `kind: meter_health` entries of the decision log. Each lane item carries the template text of `configs/p12_monitor.yaml` (I6) and who decides: a replay finding (R1_REPLAY, class H5) says "investigator only" and marks every silent group that contains the meter, which then routes to A1-integrity; M_LOW (H4 or H5) goes to a person and sets no flag; M_HIGH and R2_FROZEN (H4) read "maintenance ticket proposed". The lane is read-only: nothing is written to the outbox, no route of any other group changes, and nothing dispatches a crew or acts on a customer (I5). **M1 and M2 are not run:** they standardise each meter on its own training weeks, which `results/p12/` does not store and the 15-day demo world cannot hold (and no threshold is re-selected, I3); only rules R1 and R2 run. The committed days have no finding (a result, not a defect: no fault is injected into them); the all-paths day injects one.
+
 The showcase day exercises every part of the screen. It is not a typical day, and its verdicts are not
 results.
 

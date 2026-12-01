@@ -11,6 +11,7 @@ EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
          "COMMS_FAILURE": "No communication-failure verdict is waiting for confirmation.",
          "PROVISIONAL": "No provisional item is waiting for its re-check.",
          "SUPERVISOR": "Nothing has been escalated to a supervisor in this session.",
+         "METER_HEALTH": "The weekly meter-health review found nothing at this replay time.",
          "AUDIT": "No automatically handled communication verdict fell into the random audit sample."}
 
 
@@ -62,12 +63,21 @@ def render(ctx):
             if key == "SUPERVISOR":
                 st.caption("Items an operator escalated, with the reason in the Audit view. A supervisor lane is a "
                            "hand-over: it does not dispatch a crew or contact a customer.")
+            if key == "METER_HEALTH":
+                st.caption("Weekly meter-health review (protocol 12, rules R1 replay and R2 frozen; M1/M2 need a longer history "
+                           "than this 15-day demo world holds). Read-only: it proposes, it never dispatches a crew, "
+                           "disconnects or bills a customer. A replay finding (H5) is for the integrity investigator only.")
             if not q[key]:
                 with st.container(key=f"card_empty_{key}"):
                     st.markdown(f":material/inbox: **{EMPTY[key]}**")
                     st.caption(f"{fmt_int(decided)} groups decided by this replay time; "
                                f"{fmt_int(len(q[key]))} of them open here. Items leave a queue when approved, "
                                "overridden or escalated.")
+                continue
+            if key == "METER_HEALTH":
+                st.dataframe(pd.DataFrame([{"meter": f["meter"], "week": f["week"], "rule": f["rule"], "class": f["class"],
+                                            "who decides": f["who"], "status": f["status"], "explanation": f["text"]}
+                                           for f in q[key]]), hide_index=True, key=f"q_{key}_{ctx['name']}")
                 continue
             sel = st.dataframe(rows(q[key], c, scn), hide_index=True, column_config=COLUMNS,
                                on_select="rerun", selection_mode="single-row", key=f"q_{key}_{ctx['name']}",
