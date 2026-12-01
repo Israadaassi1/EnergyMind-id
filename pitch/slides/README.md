@@ -14,7 +14,7 @@ python-pptx and Pillow live in a tools environment outside the repo, never in `r
 
 Titles, tables and ledger ids are read from `deck.md`; the speaker notes of each slide hold the paragraph of
 `../speaker_script.md` and the slide's ledger ids. Figures: `docs/figures/console_situation.png` (slide 1) and
-`explainer_still.png` (slide 3); the probability scale and the before and after bars are drawn as shapes
+`explainer_still.png` (slide 3); the evidence-strength scale and the before and after bars are drawn as shapes
 (the 0.03 ends of the scale are drawn wider than to scale so they stay visible). Every slide carries a
 SIMULATED tag and the footer. `tests/test_deck.py` (run it with the tools venv) checks that every number and
 ledger id in the pptx text and notes occurs in `deck.md`; without python-pptx it skips the pptx tests.
