@@ -5,7 +5,7 @@ results: []
 dod:
   - $PY -m pytest -q -p no:cacheprovider tests/test_explain.py tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_policy.py tests/test_no_leak.py
   - "! grep -rn 'Probability of a communication' ui/"
-  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/ results/
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/ results/p11/ results/p12/ results/p13/ results/p14/
   - test -s docs/process/ledger_pending/T30.md
 allowed_paths:
   - shahid/explain.py
@@ -15,3 +15,8 @@ allowed_paths:
   - tests/test_demo_route.py
   - tests/test_ui_*
   - docs/process/ledger_pending/T30.md
+  # Orchestrator (1 Dec): the demo regeneration after T28 and T30 runs on this branch
+  - results/demo/*
+  - results/decision_log_demo.jsonl
+  - results/decision_log_demo.jsonl.anchor
+  - results/demo_summary.json

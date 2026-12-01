@@ -148,3 +148,132 @@ def test_old_format_logs_still_verify_as_format_1(tmp_path):
     assert ok and reason.startswith("format 1, no anchor") and line is None
     explain.append_entry(p, {"record": {"i": 3}})  # appending to a format-1 log continues the chain
     assert explain.verify_log_ex(p)[0]
+
+
+# ---- T30: evidence strength and the counterfactual (A2.1, A2.2, A2.4); stored demo records, no regeneration ----
+from pathlib import Path  # noqa: E402
+
+from shahid import detect, policy  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+DEMOS = sorted(p for p in (ROOT / "results" / "demo").glob("*.json") if not p.name.endswith("_eval.json"))
+F30 = (-5.0, 4.65, 0.131, 1.219)  # the F30 case of tests/test_policy_props.py: called COMMS far below zero
+SIDE = {"below": -1.0, "above": 1.0}
+
+
+def _k():
+    return explain._policy_cfg(explain.DEMO_PROFILE)["guard"]["k"]
+
+
+def _verdict(x, M, sd_O, sd_C):
+    return detect.score({"R": x, "M": M, "sd_O": sd_O, "sd_C": sd_C}, "bayes", explain.detector_p())[0]
+
+
+def _stored():
+    for f in DEMOS:
+        for g in json.loads(f.read_text(encoding="utf8"))["groups"]:
+            yield g["record"], explain.policy_route(g["record"])
+
+
+def _raw(rec):
+    return tuple(rec["evidence_raw"][k] for k in ("R", "M", "sd_O", "sd_C"))
+
+
+def _row(R, M, sd_O, sd_C, n=36):
+    verdict, p, reason = detect.score({"R": R, "M": M, "sd_O": sd_O, "sd_C": sd_C}, "bayes", explain.detector_p())
+    return {"onset": pd.Timestamp("2016-06-09 06:00"), "decided_at": pd.Timestamp("2016-06-09 06:30"),
+            "latency_intervals": 2, "method": "bayes", "n_meters": n, "meters": [f"m{i:03d}" for i in range(n)],
+            "n_intervals": 2, "R": R, "M": M, "visible_share": R / M, "sd_O": sd_O, "sd_C": sd_C, "gap0": 0.02,
+            "verdict": verdict, "p_comms": p, "abstain_reason": reason}
+
+
+def _check_flips(ev, steps_by_side):
+    """Each stated threshold, +/- 1e-6 kWh through detect.score, gives the two verdicts the text names; each guard
+    edge is where policy.fits_neither turns true."""
+    R, M, sO, sC = ev
+    for side, steps in steps_by_side.items():
+        s, before = SIDE[side], _verdict(R, M, sO, sC)
+        for x, v in steps:
+            if v == "GUARD":
+                assert not policy.fits_neither(x, M, sO, sC, _k()) and policy.fits_neither(x + s * 1e-6, M, sO, sC, _k())
+                assert _verdict(x, M, sO, sC) == before
+                continue
+            assert _verdict(x - s * 1e-6, M, sO, sC) == before and _verdict(x + s * 1e-6, M, sO, sC) == v, (side, x)
+            before = v
+
+
+@pytest.mark.parametrize("cause", ["OUTAGE", "COMMS_FAILURE", "UNCERTAIN"])
+def test_counterfactual_threshold_flips_the_verdict(cause):
+    n = 0
+    for rec, route in _stored():
+        cf = explain.counterfactual(rec, route)
+        if rec["cause"] != cause or not cf.startswith("What would change the call"):
+            continue
+        f = explain.flips(*_raw(rec), _k())
+        _check_flips(_raw(rec), f)
+        for side, steps in f.items():
+            for x, v in steps:
+                if v != "GUARD":
+                    assert f"{explain._WORD[v]} {explain._cond(x, side)}" in cf  # the text names this verdict and value
+        n += 1
+    assert n, f"no stored {cause} record with a counterfactual"
+
+
+def test_every_number_in_the_counterfactual_comes_from_the_record_or_params():
+    a = explain.detector_p()["abstain_band"]
+    band = {str(explain._num(a, 3)), str(explain._num(1 - a, 3))}
+    for rec, route in _stored():
+        text = explain.explain_policy(rec, route)
+        allowed = set(NUM.findall(json.dumps(rec) + json.dumps(route))) | band | set(BOUNDS.values())
+        ev = explain._raw(rec)
+        if ev is not None:
+            s = detect.score(dict(zip(("R", "M", "sd_O", "sd_C"), ev)), "bayes", explain.detector_p())[1]
+            assert explain.strength(rec) == s  # the frozen detector itself, not a copy of its formula
+            allowed |= set(NUM.findall(explain.shown_p(s)))
+            if explain.counterfactual(rec, route).startswith("What would change"):
+                f = explain.flips(*ev, _k())
+                _check_flips(ev, f)
+                allowed |= {str(explain._num(abs(x))) for st in f.values() for x, v in st if v != "GUARD"}
+        for n in NUM.findall(text):
+            assert n in allowed, (n, text)
+
+
+def test_counterfactual_in_a_g1_tail_defers_to_the_guard():
+    rec = explain.routed_record(_row(*F30), "test")
+    route = explain.policy_route(rec)
+    assert rec["cause"] == "COMMS_FAILURE" and route["rule"] == "G1-fits-neither" and route["handled_by"] == "HUMAN"
+    cf = explain.counterfactual(rec, route)
+    assert cf.startswith("No change of the unexplained energy") and "balance guard" in cf and not NUM.findall(cf)
+    text = explain.explain_policy(rec, route)
+    assert cf in text and "What would change the call" not in text
+
+
+def test_the_search_stops_at_the_guard_and_never_reports_the_turned_back_tail():
+    """F30 shape inside the guard (the feeder_outage_morning outage): below the outage window the score abstains,
+    then the guard edge; the tail where detect.score turns back to COMMS (about R = -2.5) is never reported."""
+    ev = (-0.173, 4.654, 0.131, 1.219)
+    assert _verdict(-3.0, *ev[1:]) == "COMMS_FAILURE"  # the turned-back tail exists
+    f = explain.flips(*ev, _k())
+    assert [v for _, v in f["below"]] == ["UNCERTAIN", "GUARD"] and [v for _, v in f["above"]] == ["UNCERTAIN", "COMMS_FAILURE"]
+    _check_flips(ev, f)
+    lo = f["below"][-1][0]
+    xs = np.linspace(lo, ev[0], 4000)  # a dense scan of the guarded range finds the same single change below R
+    vs = [_verdict(x, *ev[1:]) for x in xs]
+    changes = [xs[i] for i in range(1, len(xs)) if vs[i] != vs[i - 1]]
+    assert len(changes) == 1 and abs(changes[0] - f["below"][0][0]) <= xs[1] - xs[0]
+
+
+def test_uncertain_reads_its_strength_inside_the_band_and_who_decides():
+    rec = explain.routed_record(_row(0.973, 4.505, 1.376, 1.962, n=8), "test")
+    route = explain.policy_route(rec)
+    assert rec["cause"] == "UNCERTAIN" and route["handled_by"] == "HUMAN"
+    text = explain.explain_policy(rec, route)
+    assert "Evidence strength for a communication failure: 0.17" in text and "not a frequency" in text
+    assert "inside the abstention band 0.03 to 0.97, so the detector makes no call: a person decides." in text
+    assert "posterior" not in text and "probability" not in text.lower() and "Confidence" not in text
+
+
+def test_no_operator_text_calls_the_score_a_probability():
+    hits = [p for p in (ROOT / "ui").rglob("*") if p.suffix in (".py", ".md")
+            and "Probability of a communication" in p.read_text(encoding="utf8")]
+    assert not hits, hits

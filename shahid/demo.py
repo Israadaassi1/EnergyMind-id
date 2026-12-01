@@ -50,7 +50,7 @@ def main():
     print(RULE, "\n")
     for title, rows in picks:
         c = rows.sort_values("start").iloc[0]
-        rec = explain.verdict_record(v.loc[int(c.verdict_row)], "version 1 (frozen)")
+        rec = explain.routed_record(v.loc[int(c.verdict_row)], "version 1 (frozen)")  # unrounded evidence: strength and counterfactual
         print(f"[{title}] true cause: {c.cause}")
         print(explain.explain_policy(rec, explain.policy_route(rec)), "\n")
     text, cause, r = known_failure()

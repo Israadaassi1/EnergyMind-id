@@ -18,7 +18,7 @@ import state  # noqa: E402
 
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
 LOGS = sorted((ROOT / "results" / "demo").glob("*_log.jsonl")) + [ROOT / "results" / "decision_log_demo.jsonl"]
-ONE = re.compile(r"(?:cause|call): 1\.0\b")  # the old and new confidence sentences
+ONE = re.compile(r"(?:cause|call|failure): 1\.0\b")  # the old confidence sentences and the T30 strength sentence
 
 
 def _entries(path):
@@ -45,7 +45,8 @@ def test_net_export_group_text_is_plain_and_follows_the_route():
     for bad in ("still have power", "-2.1", "1.62", "visible share", "by method", "bayes", "1.0", "2016-06-09"):
         assert bad not in text, bad
     assert "at 10:00" in text and "Decided at 10:30" in text and "policy v1.2" in text
-    assert "Confidence in the detector's call: >0.999." in text and "net export" in text
+    assert "Evidence strength for a communication failure: 0.999 (a score" in text and "net export" in text
+    assert "What would change the call" not in text  # a net export is not a clean test: no counterfactual
 
 
 def test_every_number_in_the_routed_text_comes_from_the_record_or_route():
@@ -84,7 +85,7 @@ def test_chained_entries_carry_the_policy_route(log):
         if e.get("kind") in ("recheck", "meter_health"):  # T26 outcomes: test_ui_scenarios; T28 findings: test_ui_meter_health
             continue
         assert e["escalation"] == explain.policy_route(e["record"]), (e["seq"], e["escalation"]["rule"])
-        assert e["explanation"] == explain.explain_policy(e["record"], e["escalation"])
+        assert e["explanation"] == explain.explain_policy(e["record"], e["escalation"]), e["seq"]
     assert explain.verify_log(log) == (True, None)
 
 
