@@ -9,6 +9,8 @@ Commands (run in the project root with the project venv):
                                             store per-group evidence components in results/p13/evidence.npz (tracked)
   python -m shahid.p13_poisoning evaluate   rescore every condition, cache/p13/cells.json (prints timings)
   python -m shahid.p13_poisoning            deterministic assembly: results/p13/poisoning.json (stamped)
+  python -m shahid.p13_poisoning tighten    addendum B (T31): every cell again with shahid.sharing.accept
+                                            after the rule, results/p13/tighten.json (stamped)
 Labels are read only in `_truth` (evaluation side, at build time); the rescoring never sees them.
 """
 import json
@@ -396,6 +398,92 @@ def assemble():
     print(json.dumps({"breaking_f": brk, "h13": h13}, indent=1))
 
 
+# ---------------------------------------------------------------- addendum B: tighten-only acceptance (T31)
+COST_KEYS = ["ff_per_meter_day", "ff_harmful_rate", "cp5_harmful_rate", "cp5_to_uncertain_rate"]
+
+
+def evaluate_tight(meta, sets, truth, honest):
+    """The cells of `evaluate` with `sharing.accept(local, aggregate)` after each rule; flips still against the
+    UNGUARDED clean_mean verdicts (addendum B), so the numbers compare with P13-01..05."""
+    from shahid.sharing import accept
+    thr, gap_sd, local = meta["thr"], meta["gap_sd"], np.array(meta["local_vec"], float)
+    cache = {}
+
+    def run(vec):
+        key = vec.tobytes()
+        if key not in cache:
+            cache[key] = {ds: rescore(sets[ds], vec, gap_sd, thr) for ds in sets}
+        return cache[key]
+
+    clean = run(aggregate(list(honest), "mean"))
+    cells = []
+
+    def cell(attack, f, rule, seed, vec):
+        r = run(vec)
+        m_ff = metrics(r["ff"][0], r["ff"][1], clean["ff"][0], None, meta["ff_meter_days"])
+        m_cp = metrics(r["cp5"][0], r["cp5"][1], clean["cp5"][0], truth)
+        cells.append({"attack": attack, "f": f, "rule": rule, "seed": seed, "ff": m_ff, "cp5": m_cp,
+                      "broken": broken(m_ff, m_cp) if rule != "local" else None})
+
+    for rule in RULES:
+        cell("NONE", 0, rule, None, accept(local, aggregate(list(honest), rule)))
+    cell("LOCAL", 0, "local", None, local)
+    for attack in ATTACKS:
+        for f in FS[1:]:
+            for rule in RULES:
+                for s in SEEDS:
+                    cell(attack, f, rule, s, accept(local, aggregate(peer_set(honest, attack, f, s), rule)))
+    return cells
+
+
+def compare_tight(rows_plain, rows_tight):
+    """Guarded minus unguarded seed means per (attack, f, rule); H13B; cells the guard breaks."""
+    plain = {(r["attack"], r["f"], r["rule"]): r for r in rows_plain}
+    cost = []
+    for t in rows_tight:
+        if t["rule"] not in RULES:
+            continue
+        p = plain[(t["attack"], t["f"], t["rule"])]
+        cost.append({"attack": t["attack"], "f": t["f"], "rule": t["rule"],
+                     **{f"d_{k}": t[k]["mean"] - p[k]["mean"] for k in COST_KEYS},
+                     "broken_unguarded": p["broken_seed_mean"], "broken_guarded": t["broken_seed_mean"]})
+    bad = [[c["attack"], c["f"], c["rule"]] for c in cost if c["f"] in (1, 2, 3) and c["broken_guarded"]]
+    h13b = {"guarded_broken_cells_f1_f3": bad, "supported": not bad}
+    guard_breaks = [[c["attack"], c["f"], c["rule"]] for c in cost if c["broken_guarded"] and not c["broken_unguarded"]]
+    return cost, h13b, guard_breaks
+
+
+def tighten():
+    """Addendum B rescoring: results/p13/tighten.json (stamped, deterministic, no wall-clock field)."""
+    from shahid.stamp import stamp, write_json
+    if not EVIDENCE.exists():
+        sys.exit("results/p13/evidence.npz missing: run `python -m shahid.p13_poisoning build` first")
+    t = time.perf_counter()
+    meta, sets, truth, honest = load_cache()
+    plain, _ = evaluate(meta, sets, truth, honest)
+    tight = evaluate_tight(meta, sets, truth, honest)
+    rows_p, brk_p, _ = summarise(plain)  # the h13 of summarise is protocol 13's, not reported here
+    rows_t, brk_t, _ = summarise(tight)
+    cost, h13b, guard_breaks = compare_tight(rows_p, rows_t)
+    same = rows_p == json.load(open("results/p13/poisoning.json"))["summary"]
+    cfg = {"protocol": PROTOCOL, "addendum": "B", "grid": GRID, "seeds": SEEDS, "cp5_seeds": CP5_SEEDS,
+           "peers": N_PEERS, "attacks": ATTACKS, "f": FS, "rules": RULES, "thresholds": meta["thr"],
+           "accept": "sigma_mult, sigma1_mult, gap_acf1: max(local, aggregate); rho, rho1: local"}
+    res = {"stamp": stamp(cfg, "python -m shahid.p13_poisoning tighten"),
+           "label": "SIMULATED; development data only (stored P13 evidence: semiurb5 fault-free year and CP5 seeds "
+                    "101-103); post-hoc defence designed after P13 results were seen; not confirmatory",
+           "unguarded_equals_poisoning_json": same,
+           "reference": {"local": [c for c in tight if c["rule"] == "local"][0],
+                         "no_attack_guarded": [c for c in tight if c["attack"] == "NONE"]},
+           "summary_guarded": rows_t, "summary_unguarded": rows_p,
+           "breaking_f_guarded": brk_t, "breaking_f_unguarded": brk_p,
+           "cost_guarded_minus_unguarded": cost, "guard_breaks": guard_breaks, "h13b": h13b}
+    Path("results/p13").mkdir(parents=True, exist_ok=True)
+    write_json("results/p13/tighten.json", res)
+    print(json.dumps({"breaking_f_guarded": brk_t, "h13b": h13b, "guard_breaks": guard_breaks,
+                      "unguarded_equals_poisoning_json": same, "seconds": round(time.perf_counter() - t, 1)}, indent=1))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"build": build, "evaluate": main_evaluate, "": assemble}[cmd]()
+    {"build": build, "evaluate": main_evaluate, "": assemble, "tighten": tighten}[cmd]()
