@@ -14,14 +14,14 @@ SHORT = {
         "whose data stopped, but not of customers who lost power. That meter is our witness.",
         "From their own history, the silent customers should use M: 4.32 kilowatt-hours over two readings. "
         "The witness still sees R: 3.93. If the power had been cut, R would be close to zero. Here it is close to M.",
-        "So the probability of a communication failure is above 0.999: decided, and no crew is sent. "
+        "So the evidence strength for a communication failure is above 0.999: decided, and no crew is sent. "
         "Between 0.03 and 0.97 the system does not decide: a person does.",
     ],
     "S04Console": [
         "This is the operator console, replaying a simulated day. It is a preview: no operator has used it "
         "yet, and every verdict here comes from stored simulations.",
-        "A data concentrator fails. On its own, the system may only open a data ticket, marked provisional. "
-        "The item shows when its re-check is due: eight hours after the silence began.",
+        "A data concentrator fails. On its own, the system opens no ticket: the item waits as provisional, "
+        "with its re-check time, due eight hours after the silence began.",
         "A feeder loses power: thirty-seven meters go dark at once. The outage verdict waits in its own queue: "
         "no crew moves until a person reads the evidence and approves it.",
         "At midday, seven meters go quiet and the evidence is too thin. The system abstains, and the case "
@@ -59,7 +59,7 @@ EXPLAINER = {
         "The witness still sees R: 3.93.",
         "If the power had been cut, R would be close to zero. If only the data was lost, R would be close to M.",
         "Each cause predicts a curve. At 3.93, an outage is almost impossible; lost data is what we would expect.",
-        "So the probability of a communication failure is above 0.999. Between 0.03 and 0.97 the system "
+        "So the evidence strength for a communication failure is above 0.999. Between 0.03 and 0.97 the system "
         "abstains, and a person decides.",
         "Policy 1.2 adds a guard: if the evidence fits neither cause, a person decides.",
     ],

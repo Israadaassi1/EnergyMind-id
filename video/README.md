@@ -9,6 +9,8 @@ subtitles. Everything shown is SIMULATED; [STORYBOARD.md](STORYBOARD.md) traces 
 | short: the pitching demo, with the console | 2:54 | `video/.venv/Scripts/python video/build.py --cut short` |
 | summary: the full demo | 4:51 | `video/.venv/Scripts/python video/build.py` |
 
+The lengths above were measured on earlier text; the narration has since grown (summary 947 words, short 403, explainer 217; the summary is about 6:19 of speech at 2.5 words/s, an estimate). The voice run (WP-10) re-measures all three.
+
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled
 video at 720p, a silent preview loop and a poster frame.

@@ -30,7 +30,7 @@ class S06Governance(Timed):
         cap = self.caption("another simulated case · 8 meters", TEXT)
         fr = fraction()
         pv = T(pshow(P_TWIST), 44, COMMS, SEMIBOLD).next_to(fr, DOWN, buff=0.35)
-        plab = T("probability: data lost", 18, FAINT).next_to(fr, UP, buff=0.3)
+        plab = T("evidence strength: data lost", 18, FAINT).next_to(fr, UP, buff=0.3)
         self.play(FadeIn(cap), FadeIn(H.ax), FadeIn(H.xl), Create(H.out), Create(H.com), run_time=1.2)
         self.play(Create(H.rx), FadeIn(H.rlab), GrowFromCenter(H.do), GrowFromCenter(H.dc),
                   FadeIn(fr), FadeIn(plab), FadeIn(pv), run_time=1.0)
