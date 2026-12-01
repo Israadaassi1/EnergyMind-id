@@ -214,6 +214,21 @@ def week_findings(week, ids, z, m1, m2, m2dir, m2stat, r1, r2, th, mcfg):
     return out
 
 
+def replay_findings(E, ids, mcfg, week, days=7):
+    """Runtime entry (T28): the weekly review of the demo replay, rules R1 (replay) and R2 (frozen) only, over the
+    last `days` days of the delivered readings E (T x N); records as week_findings, routed and explained from
+    configs/p12_monitor.yaml. Reads nothing but E; no threshold is selected or changed (I3).
+    shortcut: M1/M2 standardise each meter on its own training weeks, which results/p12 does not store and the
+    15-day demo world cannot hold; upgrade when a world of at least 4 weeks is replayed."""
+    D = len(E) // DAY
+    r1 = r1_days(E, mcfg["rules"]["r1"])[max(0, D - days):D].any(0)
+    r2 = r2_days(E, mcfg["rules"]["r2"])[max(0, D - days):D].any(0)
+    none = np.zeros(len(ids), bool)
+    nan = {"theta1": float("nan"), "theta2": float("nan")}  # unused: M1 and M2 never alarm here
+    return week_findings(week, ids, np.zeros(len(ids)), none, none, np.zeros(len(ids)), np.zeros(len(ids)), r1, r2,
+                         nan, mcfg)
+
+
 AUTHORITY = ["H5", "H4_OR_H5", "H4"]  # most human authority first (protocol 12 addendum B)
 
 
@@ -238,7 +253,7 @@ def kinds_of(z, m1, m2, m2dir, r1, r2):
 
 MONITOR_FUNCTIONS = [load_monitor_inputs, monitor_arrays, n_weeks, d2_weeks, D2Window, standardise,
                      zscores, cusum, slot_expectation, run_length, r1_days, r2_days, weekly, route,
-                     explain, week_findings, meter_week_class, kinds_of]
+                     explain, week_findings, replay_findings, meter_week_class, kinds_of]
 
 
 # ---------------------------------------------------------------- selection (fault-free development only)
