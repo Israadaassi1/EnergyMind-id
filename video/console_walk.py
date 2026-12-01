@@ -36,6 +36,12 @@ def settle(pg, ms=2500):
         pg.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden", timeout=20000)
     except Exception:  # shortcut: a status widget that never shows is fine; a stuck one is caught by the screenshot check
         pass
+    # A first load runs load_scenario (witness, review and counterfactual per group) for several seconds: a "Running"
+    # spinner or skeleton placeholders are static, so the capture loop alone would take them for a settled page.
+    pg.wait_for_function("() => { const t = document.body.innerText.toLowerCase();"
+                         " return !t.includes('running load_') && !document.querySelector('[data-testid=\"stSkeleton\"]')"
+                         " && (t.includes('event feed') || t.includes('verdict') || t.includes('audit')); }",
+                         timeout=120000)
     pg.wait_for_timeout(ms)
 
 
