@@ -1,0 +1,17 @@
+id: T30
+title: "COUNTERFACTUAL: what would flip the verdict; the posterior named evidence strength (code only)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_explain.py tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_policy.py tests/test_no_leak.py
+  - "! grep -rn 'Probability of a communication' ui/"
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/ results/
+  - test -s docs/process/ledger_pending/T30.md
+allowed_paths:
+  - shahid/explain.py
+  - shahid/demo.py
+  - ui/*
+  - tests/test_explain.py
+  - tests/test_demo_route.py
+  - tests/test_ui_*
+  - docs/process/ledger_pending/T30.md

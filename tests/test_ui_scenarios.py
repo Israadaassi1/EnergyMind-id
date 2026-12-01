@@ -240,7 +240,7 @@ def test_provisional_comms_escalates_at_onset_plus_32_when_the_backlog_is_not_de
     assert pd.Timestamp(g["route"]["recheck"]["due_at"]) == state.time_of(s, due_i) and g["decided_i"] + 32 != due_i
     cut = [[-1 if s["meter_id"][j] in g["meters"] else a for j, a in enumerate(row)]
            for row in s["arrival"]]  # the same day, but the stored readings never arrive
-    s2 = {**s, "arrival": cut, "_cases": {}}
+    s2 = {**s, "arrival": cut, "_cases": {}, "rechecks": {}}  # a different day: no logged outcome
     q = state.queues(s2, due_i - 1, [])
     assert _in(q, g, "PROVISIONAL") and state.case(s2, g, due_i - 1)["state"] == "pending"
     assert "Re-check due at" in " ".join(state.policy_notes(g, state.case(s2, g, due_i - 1), due_i - 1))
@@ -263,3 +263,49 @@ def test_small_group_shows_the_watch_with_its_end_time():
     assert _in(q, g, "PROVISIONAL")
     note = " ".join(state.policy_notes(g, state.case(s, g, c), c))
     assert g["route"]["recheck"]["due_at"] in note and "too few to decide" in note
+
+
+# ---- T26 console truth: delivered energy in the replays, re-check outcomes in the chained log ---------------------
+def _log_rechecks(name):
+    import json
+    p = ROOT / "results" / "demo" / f"{name}_log.jsonl"
+    return [e for e in (json.loads(x) for x in p.read_text(encoding="utf8").splitlines() if x) if e.get("kind") == "recheck"]
+
+
+def test_console_recheck_uses_delivered_energy():
+    s = state.load("showcase")
+    g = next(g for g in s["groups"] if g["route"]["rule"] == "R3-confident-comms-provisional")
+    assert state.case(s, g, state.INTERVALS - 1)["state"] == "closed"  # delivered energy shows power: closes
+    ids = [s["meter_id"].index(m) for m in g["meters"]]
+    for t in range(g["onset_i"], g["onset_i"] + state.policy_cfg()["recheck"]["after_intervals"]):
+        for j in ids:
+            if s["energy"][t][j] is not None:
+                s["energy"][t][j] = 0.0  # every delivered backlog reading shows no energy
+    s["rechecks"], s["_cases"] = {}, {}  # the live computation, not the logged outcome
+    cs = state.case(s, g, state.INTERVALS - 1)
+    assert cs["state"] == "escalated" and cs["result"]["outcome"] == "e2_no_power"
+    assert cs["lane"] == "OUTAGE"
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_recheck_outcomes_are_chained_in_the_log(name):
+    from shahid import explain
+    s = state.load(name)
+    end = state.INTERVALS - 1
+    want = {g["index"]: state._live(s, g, end)["state"] for g in s["groups"] if g["route"]["recheck"] is not None}
+    want = {i for i, st in want.items() if st != "pending"}
+    got = _log_rechecks(name)
+    assert sorted(e["group"] for e in got) == sorted(want)  # exactly one entry per closed or escalated case
+    assert explain.verify_log(ROOT / "results" / "demo" / f"{name}_log.jsonl") == (True, None)
+    assert s["log_check"][0], s["log_check"]
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_console_recheck_equals_logged_outcome(name):
+    s = state.load(name)
+    end = state.INTERVALS - 1
+    for e in _log_rechecks(name):
+        g = s["groups"][e["group"]]
+        for cs in (state.case(s, g, end), state._live(s, g, end)):  # shown outcome and live computation
+            assert (cs["state"], cs["result"]["rule"]) == (e["state"], e["rule"])
+        assert state.policy_notes(g, state.case(s, g, end), end)[-1] == e["explanation"]

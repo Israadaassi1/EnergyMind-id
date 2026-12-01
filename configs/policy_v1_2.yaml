@@ -16,6 +16,10 @@ content:                     # E2 "a delivered backlog shows no power"
   min_readings: 2
   min_share: 0.8
   max_abs_kwh: 0.005         # |energy| at or below this is "no energy"; above it is evidence of power
+witness:                     # protocol 11 addendum F: transformer meter checked before its evidence is used
+  frozen_intervals: 8        # N: protocol 12 R2 frozen-register run (configs/p12_monitor.yaml r2 min_run), not re-chosen
+  k: 3                       # G1's multiplier (guard.k), not re-chosen; times the frozen gap_sd (results/detector_params.json)
+  pre_intervals: 8           # window starts this many intervals before the onset; = N so a pre-onset freeze fits
 profiles:
   v1:          {guard: false, gate: "off", gate_outage: "off", recheck: "off", recheck_rules: [], content: false}
   cp11_v1_1:   {guard: false, gate: close, gate_outage: same, recheck: decision,
@@ -112,6 +116,16 @@ rules:                     # routes added by v1.2 (version 1 rules keep their ow
     urgency: immediate
     queue: outage
     action: "Send to the operator at once as a possible outage: a meter's delivered readings show no energy."
+  U-witness-unsupported:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: uncertain
+    action: "The transformer meter cannot serve as a witness ({reason}); no verdict is given; a person decides with the meter data."
+  U-upstream:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: outage
+    action: "The transformer meter and its customers went silent together: a possible upstream or transformer event; one item for the operator, who decides on any dispatch."
 urgency_v1:                  # urgency and queue of the unchanged version 1 rules
   R1-large-outage: immediate
   R2-confident-outage: immediate

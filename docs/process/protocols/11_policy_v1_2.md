@@ -296,6 +296,9 @@ Registered before any change to `shahid/policy.py` and before any rerun. Detecto
    the re-check horizon the case escalates to a person. A reading with unknown energy (NaN, the console's
    arrival-only replay) is not near zero, so the console behaves as before. Profiles without the content rule
    (cp11_v1_1) and the outage watch are unchanged.
+   *Dated note, 2026-12-01 (orchestrator; the text above stays as registered):* since task T26 (merged
+   `54698d4`) the console's replays store the energy of every delivered reading, so the NaN case named above
+   no longer arises in the console; the rule itself is unchanged.
 3. **Data roles.** Every stored table was already used: development tables, the spent rural2 and semiurb4
    grids, held-out urban6, and the stage C scenario-1 variants. Every rerun number is therefore
    **development-only**; nothing is confirmatory and no threshold is selected from it.
@@ -337,3 +340,70 @@ still not met on rural2 and still is not reached by any curve point; semiurb4 st
 | var_rural2s1_events | 5.5200 | 5.8980 | 5.3115 | 5.6867 | 0.3900 | 0.3964 | 0 |
 | var_rural2s1_ff | 4.6831 | 5.0806 | 4.6831 | 5.0806 | - | - | 0 |
 | var_rural2s1_feeder | 5.6749 | 6.0724 | 5.4699 | 5.8689 | 0.4371 | 0.4400 | 0 |
+
+## Addendum F, 2026-11-30: witness check (design addendum, no run)
+Registered (task T27) before any code it governs (`shahid/witness.py`, the two routes in `shahid/policy.py` and
+`shahid/explain.py`, the `witness:` block of `configs/policy_v1_2.yaml`, `tests/test_witness.py`). Detector v1
+(`shahid/detect.py`, `results/detector_params.json`) does not change; no simulation is run and no `results/`
+file changes. Everything is SIMULATED.
+1. **Motivation.** Nothing checks the transformer series before the detector uses it as the witness:
+   `detect.score` tests only the expected energy, and a NaN transformer reading gives a NaN residual that the
+   posterior turns into UNCERTAIN "inside abstention band" (read from the code, untested): a silent failure
+   presented as an abstention. A gain error is studied only in stress cells (C6-04, CP10-T0/T8), and G1 catches
+   some of those after scoring, on automated routes only. Goal items A1.5 (a faulty or missing witness gives
+   "unsupported", never a verdict) and A1.7, merge part (a witness silent together with its meters is one
+   upstream item). Under D4 the check sits in the policy layer, like G1.
+2. **Disclosure (seen before registration).** To design the check the author read, on the committed replays
+   `results/demo/*.json` (semiurb5 development data; not spent, not held-out; no label was read), the
+   per-interval gap `transformer_kwh - reporting_meters_kwh`, its median over the pre-onset hour of each group in
+   `gap_sd` units, and the longest run of equal transformer values. Finding: **the brief's test "in the pre-onset
+   intervals the transformer sees less than its reporting meters, beyond the baseline gap by k gap_sd" fires on
+   healthy witnesses.** Silent or late meters that are net exporters (solar) drop out of the on-time sum, so a
+   healthy transformer reads below its reporting meters: the lowest per-interval gap is -4.43 kWh or less on every
+   replay (-9.74 on midday_pv), and the pre-onset-hour median reaches -120 `gap_sd` (showcase, onset row 1394;
+   a 20-meter group had gone silent 11 intervals earlier, around midday: read as exporters, not checked further). That
+   statistic is therefore not used. Because the replays shaped the rule, `test_witness_check_never_fires_on_
+   committed_replays` is a regression test of the implementation, not independent evidence of a low false rate.
+3. **The check** (`shahid/witness.py`, pure, numpy only). Inputs, all from the series a replay already holds:
+   transformer energy per interval T, on-time energy of the reporting meters S, the gap baseline gap0 (the
+   detector's median of T minus all meters over the previous day's fully reported intervals), the frozen
+   `gap_sd`, the onset row t0 and the decision latency (K + L intervals, the record's `latency_intervals`).
+   Window: rows [t0 - `pre_intervals`, t0 + latency), clipped at the first row the series holds. First match:
+   - `silent_with_meters`: T finite at t0 - 1 and missing (NaN or beyond the series) on every row of
+     [t0, t0 + latency): the witness stopped at the group's own onset. Checked before `missing`, or it could
+     never fire; a partial stop is `missing`.
+   - `missing`: any T row of the window is NaN or absent, or gap0 is not finite (the detector's residual would
+     be NaN).
+   - `frozen`: N = `frozen_intervals` consecutive equal T values inside the window while the reporting meters
+     move: max(S) - min(S) over the same rows exceeds k `gap_sd` (a change a healthy witness must show).
+   - `implausible`: gap0 < -k `gap_sd`. In a fully reported interval every customer, importing or exporting,
+     is inside the sum, and line losses are never negative, so a healthy witness has gap0 >= 0 up to noise;
+     below -k `gap_sd` it reads less than all of its customers together, which is physically impossible.
+   - `ok` otherwise. A NaN in S is ignored (S is a sum of what arrived).
+   Output `{"status", "reason"}`, with the numbers the reason quotes stored next to it (I6).
+4. **Thresholds** (fixed here, none chosen on labels or on any grid's outcomes; `configs/policy_v1_2.yaml`):
+   | key | value | source |
+   |---|---|---|
+   | `frozen_intervals` N | 8 | protocol 12's registered R2 frozen-register rule (`configs/p12_monitor.yaml` r2 `min_run`), not re-chosen; the transformer register (0.01 kWh) is coarser than a customer's, so a run shorter than R2's is not used |
+   | `k` | 3 | the multiplier of G1 (`guard.k`), not re-chosen; applied to the frozen `gap_sd` of `results/detector_params.json` |
+   | `pre_intervals` | 8 | = N, so a frozen run that started before the onset fits in the window |
+5. **New routes** (applied right after A1 integrity, before every other step; first match wins):
+   | rule | condition | handled_by | urgency | queue |
+   |---|---|---|---|---|
+   | `U-witness-unsupported` | `rec["witness"]["status"]` is any value other than `ok` and `silent_with_meters` | HUMAN | immediate | uncertain |
+   | `U-upstream` | `rec["witness"]["status"] == "silent_with_meters"` | HUMAN | immediate | outage |
+   Both carry the reason and `verdict_withheld: true`: the frozen verdict stays in the record (audit) and the
+   operator's text gives no cause, no confidence and no balance figures. An unknown status counts as not `ok`
+   (safe direction). A record **without** a `witness` key routes exactly as before; `verdict_withheld` is added
+   to U routes only, so every other route dict is unchanged.
+6. **Limits** (also as `shortcut:` comments in the code). A gain error above 1 cannot be seen from the
+   transformer side: it looks like losses or unmetered load, and passes. A gain error below 1 passes when net
+   export dominates the baseline intervals. The baseline test has no recency: gap0 is a median over the previous
+   day, so a witness that fails a few hours before the onset is caught only once it dominates that median. When
+   no interval of the day is fully reported the detector falls back to `gap_const` and the test cannot fire. A
+   freeze that starts later than N intervals before the decision is not caught. The check is not wired into the
+   console replay (`shahid/demo_day.py`) here; T29 wires it.
+7. **Data roles and numbers.** No stored evaluation record carries a witness status, so every P11 number and
+   ledger row stands unchanged. The check is **development-only, with no measured detection rate**: no fault
+   is injected into a witness and nothing is run. Tests (`tests/test_witness.py`) use synthetic series and the
+   committed replays only.

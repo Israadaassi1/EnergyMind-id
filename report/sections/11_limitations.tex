@@ -30,8 +30,9 @@ rural2: v1.2 gives 4.5505, and the longer watches and the variants do not reach 
 re-check, 8.0 hours by default (curve in P11-07). A one- or two-meter outage waits for the watch (P11-08, P11-17).
 \item \textbf{Profile v1\_2m was defined after stage B.} It is development-only there. The scenario-1 variants (P11-20) were its first
 check, on 25 November. The values now shown come from the rerun after addendum E and are development-only, so they are not a confirmation.
-\item \textbf{E2 never fires in the console replay,} because the replay files carry no energy for the silent meters. In the
-evaluation it fires on genuine communication failures as well (P11-13).
+\item \textbf{The console is a replay of simulated days, not an operator trial.} The stored replays keep the energy of every
+delivered reading, so E2 can fire in the console as in the evaluation, where it fires on genuine communication failures as
+well (P11-13). No operator has used the console.
 \item \textbf{Slow drift is not caught} within eight weeks (H12b, P12-03), and half under-reporting is caught in time less
 often on the variant than on development (P12-05).
 \item \textbf{No poisoning rule resists a coordinated half.} At $f=3$ of 6 every aggregation rule breaks (P13-04).

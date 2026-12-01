@@ -8,8 +8,10 @@ Only the observed and context tables reach the detector (cp5_compare.inputs_of).
                                       known at that replay time), arrival and voltage per meter,
                                       every silent group with its evidence and posterior at each
                                       lead, expected energy per interval, verdict, explanation, policy v1.2
-                                      route (explain.DEMO_PROFILE)
-  results/demo/<scenario>_log.jsonl   hash-chained decision log, same format as shahid.explain.demo
+                                      route (explain.DEMO_PROFILE); arrival and delivered energy per meter
+  results/demo/<scenario>_log.jsonl   hash-chained decision log, same format as shahid.explain.demo: one entry
+                                      per silent group, then one kind "recheck" entry per re-check that closed
+                                      or escalated by the end of the replayed day
 Simulation outcomes for the evaluation view are written separately by shahid.demo_eval.
 SIMULATED. Not real-time: the day is computed offline and replayed.
 """
@@ -18,9 +20,10 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import yaml
 
-from shahid import detect, explain, scenario
+from shahid import detect, explain, policy, scenario
 from shahid.cp5_compare import inputs_of
 from shahid.stamp import git_commit, stamp, write_json
 from shahid.world import grid_meta
@@ -73,6 +76,45 @@ def cursor_stats(A, T, E, day0):
     return out
 
 
+END = 95  # last replay cursor of the console (ui.state.INTERVALS - 1): the re-check outcomes are taken there
+
+
+def delivered_readings(doc, meters, onset_i, W):
+    """Readings of `meters` in the re-check window (intervals onset_i .. onset_i + W - 1) as the replay delivered
+    them (arrival >= 0), in the columns policy.backlog reads. The console and the logged outcomes both call this.
+    shortcut: only the replayed day is stored, so a window running past its end is clipped there; the re-check
+    windows of the demo scenarios close inside the day, upgrade if a scenario places an onset after 16:00."""
+    day0 = pd.Timestamp(doc["trace"][0]["interval_start"])
+    ids, rows = doc["meter_id"], []
+    for m in meters:
+        j = ids.index(m)
+        for t in range(onset_i, min(onset_i + W, len(doc["arrival"]))):
+            a = doc["arrival"][t][j]
+            if a >= 0:
+                rows.append({"meter_id": m, "interval_start": day0 + pd.Timedelta(minutes=15 * t),
+                             "energy_kwh": doc["energy"][t][j], "arrival_ts": day0 + pd.Timedelta(minutes=15 * a)})
+    return pd.DataFrame(rows, columns=["meter_id", "interval_start", "energy_kwh", "arrival_ts"])
+
+
+def recheck_outcomes(doc, cfg):
+    """{group index: policy.recheck result} for every group whose route has a re-check that is closed or escalated
+    at the console's last cursor; the same calls as ui.state.case (policy.backlog, then policy.recheck)."""
+    day0 = pd.Timestamp(doc["trace"][0]["interval_start"])
+    now, out = day0 + pd.Timedelta(minutes=15 * END), {}
+    for i, g in enumerate(doc["groups"]):
+        route = g["escalation"]
+        rc = route["recheck"]
+        if rc is None:
+            continue
+        onset_i = int((pd.Timestamp(g["onset"]) - day0) / pd.Timedelta(minutes=15))
+        b = policy.backlog(delivered_readings(doc, rc["meters"], onset_i, cfg["recheck"]["after_intervals"]),
+                           rc["meters"], rc["onset"], now, cfg)
+        r = policy.recheck(route, b, now, cfg)
+        if r["state"] != "pending":
+            out[i] = r
+    return out
+
+
 def replay(inputs, params, day0, version="bayes"):
     """Evidence, verdict, explanation and escalation for every silent group with onset on or after
     row day0, plus the per-interval trace. inputs: observed + context tables only."""
@@ -115,7 +157,10 @@ def replay(inputs, params, day0, version="bayes"):
     V = V.reindex(index=index[w], columns=meters)
     return {"trace": trace, "groups": groups, "n_meters": len(meters),
             "gap_baseline_kwh": gap0, "gap_sd_kwh": float(p["gap_sd"]),
-            "arrival": rel.tolist(), "voltage_v": [[None if np.isnan(x) else round(float(x), 1) for x in r] for r in V.to_numpy()],
+            "arrival": rel.tolist(),
+            "energy": [[round(float(x), 4) if a >= 0 else None for x, a in zip(er, ar)]  # delivered E, None if never
+                       for er, ar in zip(E[w], rel)],
+            "voltage_v": [[None if np.isnan(x) else round(float(x), 1) for x in r] for r in V.to_numpy()],
             "prev_day_kwh": np.round(np.nansum(E[day0 - 96:day0], 0), 3).tolist()}, log
 
 
@@ -142,6 +187,12 @@ def run(name):
     lp.unlink(missing_ok=True)
     for rec, text, rule in log:
         explain.append_log(lp, rec, text, rule)
+    doc = json.loads((OUT / f"{name}.json").read_text(encoding="utf8"))
+    for i, r in recheck_outcomes(doc, policy.load_config(profile=explain.DEMO_PROFILE)).items():
+        g = doc["groups"][i]
+        explain.append_entry(lp, {"kind": "recheck", "group": i, "onset": g["onset"], "state": r["state"],
+                                  "rule": r["rule"], "at": r["at"], "result": r,
+                                  "explanation": explain.explain_recheck(g["record"], r)})
     print(name, "groups:", len(out["groups"]), "log valid:", explain.verify_log(lp), flush=True)
 
 

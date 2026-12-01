@@ -46,13 +46,13 @@ def main():
              ("typical: communication failure decided correctly",
               big[(big.cause == "COMMS_FAILURE") & (big.verdict == "COMMS_FAILURE")]),
              ("typical: abstained, sent to a human", big[big.verdict == "UNCERTAIN"])]
-    print("SIMULATED data (SimBench grid), frozen version 1 detector (lr_band); the C9-01 case is routed by policy v1.2.")
+    print("SIMULATED data (SimBench grid), frozen version 1 detector (lr_band); every case is routed by policy v1.2.")
     print(RULE, "\n")
     for title, rows in picks:
         c = rows.sort_values("start").iloc[0]
         rec = explain.verdict_record(v.loc[int(c.verdict_row)], "version 1 (frozen)")
         print(f"[{title}] true cause: {c.cause}")
-        print(explain.explain(rec), "\n")
+        print(explain.explain_policy(rec, explain.policy_route(rec)), "\n")
     text, cause, r = known_failure()
     print(f"[known failure, ledger C9-01] true cause: {cause}")
     print(text)
