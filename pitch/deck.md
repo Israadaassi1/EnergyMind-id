@@ -45,7 +45,7 @@ slide in its speaker notes.
 
 - **On screen:** the title and the question "Crew or data fix?" over the console Situation view (the
   grey silent group of meters is a stage direction, not slide text). Footer tag SIMULATED.
-- **Figure:** `docs/figures/console_situation.png` (console Situation view).
+- **Figure:** `docs/figures/console_situation.png` (console Situation view of the `showcase` replay, a constructed day, SIMULATED).
 - **Numbers:** none.
 
 ## Slide 2. A wrong call costs a truck roll or leaves customers in the dark
@@ -69,10 +69,10 @@ slide in its speaker notes.
 
 ## Slide 4. It decides only when the evidence is decisive. Otherwise a person does.
 
-- **On screen:** a probability scale labelled "decides only within 0.03 of either end; a person decides in between" [C5-05]. Text: "The AI here is a
+- **On screen:** an evidence-strength scale (a score from zero to one, not a frequency) labelled "decides only within 0.03 of either end; a person decides in between" [C5-05]. Text: "The AI here is a
   fitted likelihood-ratio test with a rule to abstain. No black box." Comparison line: "Trained classifiers
   missed 0.089 to 0.250 of validation outages under the same limits; the frozen test missed 0.036 [CLF-02]."
-- **Figure:** the probability scale with the band (one figure).
+- **Figure:** the evidence-strength scale with the band (one figure).
 - **Numbers:** band 0.03 [C5-05]; classifiers 0.089 to 0.250 missed, frozen 0.036 [CLF-02]. Policy: v1
   detector, validation weeks (SIMULATED).
 
