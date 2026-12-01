@@ -45,6 +45,8 @@ $SHAHID_PY -m shahid.demo                    # 30 s, deterministic
 $SHAHID_PY -m streamlit run ui/app.py --server.headless true --server.address localhost
 bash scripts/verify/run_all.sh <task-id>     # the Haiku contract JSON (V1-V10)
 bash scripts/verify/selftest.sh              # proves every check catches a deliberate break
+bash scripts/export_submission.sh --build <scratch dir>   # D8 judge export, local one commit, no remote;
+                                             # then bash <dir>/scripts/check_quickstart.sh (full suite)
 ```
 A worktree has no `.venv`: `scripts/verify/` finds the main checkout's on its own; for direct commands use
 `SHAHID_PY="$(git rev-parse --path-format=absolute --git-common-dir)/../.venv/Scripts/python.exe"`.

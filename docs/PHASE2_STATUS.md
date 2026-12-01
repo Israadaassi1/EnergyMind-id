@@ -1,5 +1,15 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Tue 1 Dec 2026, night (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+
+| Task | State | Where |
+|---|---|---|
+| T38 video and talk sync | merged (`5648d3f`) after a full run_all PASS: narration and cuts say "evidence strength" and "no ticket on its own"; the video's console capture waits for a loaded page (untested until WP-10); talk re-timed to 4:49 (11 s buffer; slide 8 42 s) | `phase2` |
+| T17 judge-facing export (D8) | merged (`0610012`): whitelist with READ_ME_FIRST, report/, pitch/, schemas/ and the cited scientific records; `--build` makes a local one-commit export with a generated LEVEL 4 baseline; the export's quickstart passed (501 tests). Not published: the team lead decides | `phase2` |
+| G4 ledger provenance | 24 config-hash cells (P13-01..05, BUS-01..07, BIZ-01..12) and 2 commit cells (DEMO-01, EXP-03) differ from their stamps; values unchanged; awaiting the team lead's OK to correct frozen rows | `docs/CLAIMS_LEDGER.md` |
+
 ## Status at Tue 1 Dec 2026, midday (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.

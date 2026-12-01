@@ -644,3 +644,30 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 5. G4 item: 27 pre-freeze ledger rows whose config hash differs from their stamp (G3-delta L3; BIZ-08..12 are zeros).
 6. Team lead: push `phase2` (fast-forward), tag `phase2-numbers` at `a7da254`, `%TEMP%` cleanup, membership proof;
    rehearsal 1 on Sat 5 Dec.
+
+## Tue 1 Dec 2026 (night): T38 and T17 merged
+- **T38** (`5648d3f`, full run_all PASS): `video/narration.py`, `video/cuts.py`, the scene strings and the storyboard copies
+  now say "evidence strength" and that the console opens no ticket on its own; 56,000 dinars kept (BIZ-07 55951.44).
+  The storyboard's "measured" times came from the 644-word text of 25 Nov; the summary narration has 947 words, so the
+  column now holds estimates (about 6.5 minutes with pauses) until the voice run. The short cut is unchanged in length
+  (403 words; measured 2:54). `video/build.py` waits for a loaded console like `console_walk.settle` (untested until
+  WP-10). The talk is 4:49 at 130 words a minute, 11 s of buffer: slide 8 was labelled 27 s but had read 42 s since G3DF.
+- **T17** (`0610012`): the export whitelist adds `READ_ME_FIRST.md`, `report/`, `pitch/`, `schemas/`, and (orchestrator
+  fix round) the records judge documents cite: `docs/process/` findings, decisions, checkpoints, people_study,
+  business_sources and `reviews/T04_compare.md`; gate reviews, briefs, the session log and the status files stay out.
+  `--build <dir>` copies HEAD's whitelisted content into a local one-commit repository (no remote), writes an export-side
+  LEVEL 4 baseline (40 cited commits), drops README rows to left-out files, and fails on a dead markdown link. The
+  export's README quickstart passed (501 tests, `check_numbers` LEVEL 4 0 new, demo, console 200). The pitch kit cites
+  `report/references.bib` for the Tunisia sources instead of `docs/phase2/`. Full run_all: one export-test failure
+  caused by the KEEP change, fixed in the test; V2, V3, V7, V10 rerun PASS.
+- **G4 audit of ledger provenance:** 24 config-hash cells and 2 commit cells of frozen rows differ from their stamps
+  (EXP-01/02 and P2C-06 correctly cite nested stamps); values unchanged (LEVEL 2 passes). Asked the team lead.
+- Scratch folders the permission system kept me from deleting: `%TEMP%/shahid_export_t17`, the scratchpad
+  `export_check` (asked the team lead).
+
+**Next actions:**
+1. Team lead: push `phase2`, tag `phase2-numbers` at `a7da254`, `%TEMP%` cleanup, the 26 provenance cells, membership
+   proof by Mon 7 Dec.
+2. WP-10 video heavy steps (voice, capture with the new wait, assembly); rehearsal 1 Sat 5 Dec (watch slide 8).
+3. G5 polish: plain-text mentions of internal files in exported documents (`video/QUEUE.md`,
+   `docs/tunisia/TUNISIA_FEASIBILITY.md`, dated records); G4 Tue 8 Dec.
