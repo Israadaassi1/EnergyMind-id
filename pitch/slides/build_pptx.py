@@ -61,8 +61,18 @@ def parse_deck(text):
 
 
 def speaker_paragraphs():
-    body = re.sub(r"^# .*\n", "", SCRIPT_MD.read_text(encoding="utf8"))
-    return [p.strip() for p in body.split("\n---\n") if p.strip()]
+    """The spoken text of slides 1-10, in order: the body under each '### Slide N.' heading of speaker_script.md
+    (since T25 the script is sectioned by headings; the earlier '---' separators are gone)."""
+    text = SCRIPT_MD.read_text(encoding="utf8")
+    parts = re.split(r"^### Slide (\d+)\..*$", text, flags=re.M)
+    by_slide = {}
+    for n, body in zip(parts[1::2], parts[2::2]):
+        body = re.split(r"^#", body, maxsplit=1, flags=re.M)[0]  # stop at the next heading of any level
+        by_slide[int(n)] = " ".join(body.split())
+    missing = [n for n in range(1, 11) if not by_slide.get(n)]
+    if missing:
+        raise SystemExit(f"speaker_script.md: no text for slide(s) {missing}")
+    return [by_slide[n] for n in range(1, 11)]
 
 
 # ---------------------------------------------------------------- drawing helpers

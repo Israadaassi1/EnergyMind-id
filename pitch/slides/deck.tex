@@ -35,7 +35,8 @@
 \Large Crew or data fix?\par\vspace{0.8em}
 \simtag{SIMULATED}
 \column{0.5\textwidth}
-\centering\fig{console_situation.png}{\linewidth}{console\_situation.png}
+\centering\fig{console_situation.png}{\linewidth}{console\_situation.png}\par
+{\tiny console, \texttt{showcase} replay: a constructed day, SIMULATED}
 \end{columns}
 \note{Thirty-eight meters go silent at the same moment. Did those customers lose power, or only their data? A crew can fix the first. A technician fixes the second. Everything is simulated on public SimBench networks.}
 \end{frame}
@@ -79,6 +80,7 @@ M is what the silent customers would normally use.\par\vspace{0.6em}
   \node[below] at (0,-0.1) {0};
   \node[below] at (1,-0.1) {1};
   \node[above] at (0.5,0.3) {\small decides only within 0.03 of either end; a person decides in between};
+  \node[below] at (0.5,-0.1) {\footnotesize evidence strength for a communication failure: a score from zero to one, not a frequency};
 \end{tikzpicture}
 \end{center}
 \large The AI here is a fitted likelihood-ratio test with a rule to abstain. No black box.\par\vspace{0.6em}
@@ -159,11 +161,12 @@ Policy (SIMULATED) & rural2 & semiurb4 & Real outages closed with no person\\
 v1 (Phase 1 table) & 9.7992 & 4.0273 & yes, see slide 6\\
 CP11 v1.1 (study code) & 0.015 & 0.0 & yes, 10 to 43 per family [P11-01]\\
 v1.2 & 4.5505 & 1.8005 & 0\\
+v1\_2m (console, proposed) & 4.5505 & 1.8005 & 0 [P11-16]\\
 Phase 1 promise & at most 1.93 & at most 1.93 &\\
 \bottomrule
 \end{tabularx}
-\par\vspace{0.6em}\small
-Ledger: P11-09 (all four cells), P11-01. On the variant networks v1\_2m gives 4.9413 and 5.0806 [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.7131 on rural2, never 1.93 [P11-17].\par\vspace{0.5em}
+\par\vspace{0.3em}\scriptsize
+Ledger: P11-09, P11-01. v1\_2m: same load as v1.2 on the fault-free years [P11-16]; rural2 feeder events, false outage rate 0.0114 against 0.2343 for v1.2 [P11-18] (development-only). On the variant networks v1\_2m gives 4.9413 and 5.0806 [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.7131 on rural2, never 1.93 [P11-17].\par\vspace{0.5em}
 \normalsize ``Only the policy that lets real outages close with no person gets below 1.93. We did not ship it.''
 \note{We kept safety and missed our promise. We report that plainly.}
 \end{frame}

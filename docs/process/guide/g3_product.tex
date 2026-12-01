@@ -122,8 +122,11 @@ HU & uncertain & abstain, state the reason, ask for data & review the case\\
 \bottomrule
 \end{tabularx}
 \end{center}
-The prototype detects H1, H3 and HU directly; H4 and H5 come from the meter-health monitor (task T06);
-H0, H2 and H6 are design-only.
+The prototype detects H1, H3 and HU directly. H4 and H5 come from the weekly meter-health review: its replay and
+frozen rules run in the console replay since task T28 (an H5 finding routes the meter's groups to a person only), its
+drift rules M1 and M2 in study code only (task T06). H2 is partly built: a transformer meter that stops with its
+meters gives one upstream item (tasks T27 and T29), which cannot tell a planned cut from a fault. H6 is covered only
+by the ``fits neither cause'' guard. H0 is design-only.
 
 \subsection{The logs: tamper-evident by design}
 Every decision and every operator action is appended to a \textbf{hash-chained log}: each entry stores the
