@@ -64,7 +64,9 @@ def test_every_rule_id_is_reached_by_a_synthetic_record(cfg, table):
     # decision-time routes
     for rec in [{**COMMS, "integrity_violation": True}, {"cause": "COMMS_FAILURE"}, scored(-5.0, 4.65, 0.131, 1.219)[2],
                 small_c, small_o, OUT, scored(0.0, 4.0, 0.2, 1.0, n=5)[2], scored(3.0, 3.1, 0.2, 0.9, n=45)[2], COMMS,
-                scored(1.5, 3.1, 1.5, 1.8, n=5)[2], {"cause": "OTHER", "evidence": {"n_meters": 3}}]:
+                scored(1.5, 3.1, 1.5, 1.8, n=5)[2], {"cause": "OTHER", "evidence": {"n_meters": 3}},
+                {**COMMS, "witness": {"status": "frozen", "reason": "stuck"}},          # U-witness-unsupported (addendum F)
+                {**OUT, "witness": {"status": "silent_with_meters", "reason": "silent"}}]:  # U-upstream
         seen.add(P.route(rec, table, cfg)["rule"])
     # outcomes of open cases (profile v1_2m)
     zero = {m: [0.0] * 4 for m in ms4}

@@ -26,9 +26,10 @@ INF = math.inf
 R3 = "R3-confident-comms-provisional"
 
 _TOP = {"version", "default_profile", "guard", "gate", "recheck", "content", "profiles", "rules",
-        "urgency_v1", "queue_v1"}
+        "urgency_v1", "queue_v1", "witness"}
 _SUB = {"guard": {"k", "k_source"}, "gate": {"min_meters_not_gated", "watch_intervals"},
-        "recheck": {"after_intervals"}, "content": {"min_readings", "min_share", "max_abs_kwh"}}
+        "recheck": {"after_intervals"}, "content": {"min_readings", "min_share", "max_abs_kwh"},
+        "witness": {"frozen_intervals", "k", "pre_intervals"}}
 _PROFILE = {"guard": (True, False), "gate": ("off", "close", "escalate"),
             "gate_outage": ("off", "same", "evidence"), "recheck": ("off", "decision", "onset"),
             "recheck_rules": None, "content": (True, False)}
@@ -37,7 +38,7 @@ _RULE = {"handled_by", "urgency", "queue", "action"}
 _HANDLERS = {"HUMAN", "AUTOMATED", "WATCH"}
 NEW_RULES = {"A1-integrity", "A2-incomplete", "G1-fits-neither", "W-watch", "W-outage-watch", "W-closed",
              "W-escalated", "W-timeout", "W-closed-no-verdict", "W-outage-closed", "W-outage-escalated",
-             "E-closed", "E1-backlog-missing", "E2-backlog-shows-no-power"}
+             "E-closed", "E1-backlog-missing", "E2-backlog-shows-no-power", "U-witness-unsupported", "U-upstream"}
 _TABLE_TOP, _TABLE_RULE = {"rules", "default"}, {"id", "when", "action", "handled_by", "recheck_after_intervals"}
 _TABLE_WHEN, _TABLE_DEFAULT = {"cause", "min_probability", "max_meters", "min_meters"}, {"action", "handled_by"}
 
@@ -50,7 +51,8 @@ OUTCOME_RULE = {"watch_resolved_comms": "W-closed", "watch_escalated": "W-escala
 INITIAL_OUTCOME = {"R1-large-outage": "outage_verdict", "R2-confident-outage": "outage_verdict",
                    "R3-confident-comms-provisional": "comms_auto_closed", "R4-comms-other": "comms_review",
                    "R5-uncertain": "uncertain", "default": "default_human", "A1-integrity": "integrity",
-                   "A2-incomplete": "default_human", "G1-fits-neither": "guard_fits_neither"}
+                   "A2-incomplete": "default_human", "G1-fits-neither": "guard_fits_neither",
+                   "U-witness-unsupported": "witness_unsupported", "U-upstream": "upstream"}
 
 
 def _keys(d, allowed, where):
@@ -72,6 +74,10 @@ def load_config(path="configs/policy_v1_2.yaml", profile=None):
         raise ValueError(f"{path}: missing keys {sorted(missing)}")
     for k, allowed in _SUB.items():
         _keys(cfg[k], allowed, f"{path}:{k}")
+    w = cfg["witness"]  # addendum F
+    ints_ok = all(isinstance(w.get(x), int) and w[x] > 0 for x in ("frozen_intervals", "pre_intervals"))
+    if set(w) != _SUB["witness"] or not ints_ok or not (isinstance(w["k"], (int, float)) and w["k"] > 0):
+        raise ValueError(f"{path}: witness = {w!r}")
     for name, p in cfg["profiles"].items():
         _keys(p, {**_PROFILE, **_OPTIONAL}, f"{path}:profiles.{name}")
         for k in ("recheck_after_intervals", "watch_intervals"):  # optional curves (addenda B, D)
@@ -172,6 +178,13 @@ def route(rec, table, cfg):
             "recheck": None, "evidence_precision": None, "v1_rule": None}
     if rec.get("integrity_violation"):
         return {**base, **_new_rule(cfg, "A1-integrity"), "reason": "integrity violation (H5)"}
+    w = rec.get("witness")  # addendum F: a record without this key routes as before
+    if w is not None and not (isinstance(w, dict) and w.get("status") == "ok"):
+        status = w.get("status") if isinstance(w, dict) else None
+        reason = (w.get("reason") if isinstance(w, dict) else None) or f"witness status {status!r}"
+        r = _new_rule(cfg, "U-upstream" if status == "silent_with_meters" else "U-witness-unsupported")
+        return {**base, **r, "action": r["action"].replace("{reason}", reason), "reason": reason,
+                "verdict_withheld": True}  # the verdict stays in the record, the operator is not shown it
     try:
         v1 = explain.escalate(rec, table)
         cause, n = rec["cause"], int(rec["evidence"]["n_meters"])

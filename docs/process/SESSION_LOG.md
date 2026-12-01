@@ -537,3 +537,38 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    in notes, about 10 slides for 4:40), demo script with a fallback cue, at least 25 hostile Q&A answers of at most
    40 words; rehearsal 1 on Sat 5 Dec.
 4. Team lead: create the tag `phase2-numbers` at `a7da254`; membership proof by Mon 7 Dec.
+
+## Tue 1 Dec 2026: T26, T27, T32 merged; four team-lead decisions; T28 and T30 dispatched
+- **Resume.** Plan source: `results/local/artifacts_status.md` (29 Nov evening, the four-artefact plan, tasks T26-T37)
+  on top of the 29 Nov roadmap. T26, T27 and T32 had been delivered on their branches on 30 Nov, unverified.
+- **Team-lead decisions (1 Dec):** (1) additive, development-only ledger rows may be added until Thu 3 Dec 20:00
+  (EXP-04, P13-06, P15-*, the T35 rows), no existing row ever changed, delta G3 review Fri 4 Dec; this covers T31's
+  rescoring of the stored P13 cells under a protocol 13 addendum. (2) The product profile in the report and deck
+  is v1_2m, with P11-16 and P11-18 cited beside P11-09 (documents, in T36). (3) The automated explanation-quality
+  metric (protocol 15, T33) replaces the cut people study, below the cut line. (4) Merged, clean worktrees may be
+  removed: 25 removed (branches kept), C: free 7.6 -> 11 GB; T04 and T18 (world caches) and T10 (the video tool
+  environment, used by `video/console_walk.py`) kept.
+- **Merged** (each after a full run_all PASS, the later ones on a tree with the earlier merged in first):
+  T26 console truth (`54698d4`; follow-up `5762ea4`), T27 witness check (`eefab75`; follow-up `4d09935`), T32
+  bulletin schema and HMAC (`e8089bd`; follow-up `4d29690`).
+  - T26 spot-check: the smoke log differs only by its stamp (C9-01, C9-03 hold); before/after re-check table
+    computed from both consoles at the end of each replayed day: 112 groups with a re-check, 0 outcomes changed, so
+    the demo script and storyboard needed no outcome change.
+  - T27 spot-check: addendum F precedes the code; thresholds reused from registered rules (protocol 12 R2, G1 k);
+    the replay viewing is disclosed; the never-fires test is a regression test, not evidence.
+  - The report still builds: 13 pages, 0 overfull, 0 undefined.
+- **Dispatched:** T28 meter health on the runtime path (Sonnet). Delivered with R1/R2 only (results/p12 stores no
+  per-meter training statistics for M1/M2; a shortcut, stated in ui/README); 0 findings on every committed day. Fix
+  round sent: the H5 mark used a review stamped 23:45 for groups decided earlier (look-ahead), and the logged route
+  did not carry the mark (runs != logged). T30 counterfactual and evidence-strength wording (Opus), branched after
+  the T27 merge.
+- **Held:** the console figure (`video/console_walk.py --figure`) is regenerated once after T28 and T30 merge; it
+  still shows the pre-T26 policy label.
+
+**Next actions:**
+1. T28 fix -> phase2 merged in -> full run_all -> merge; documents from `ledger_pending/T28.md`.
+2. T30 -> phase2 merged in -> regenerate the demo files (its text changes) -> full run_all -> merge.
+3. Console figure and the 5-run walk on the merged console; report rebuild.
+4. Briefs and dispatch: T29 all-paths day (after T28 and T30; inject the replaying meter in the week before the
+   replayed day), T31 tighten-only guard (Opus, protocol 13 addendum first), T35, T33 (protocol 15 by Opus);
+   rows by Thu 3 Dec 20:00, delta G3 review Fri 4 Dec.
