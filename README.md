@@ -23,7 +23,7 @@ leaves every crew dispatch to a person.
 3. Unexplained energy R: the transformer reading minus the energy of the meters still reporting.
 4. Two hypotheses: an outage predicts R near zero, a communication failure R near M, each with a spread
    fitted on fault-free days.
-5. Decide or abstain: the likelihood ratio gives a probability. Inside a narrow band SHAHID abstains and
+5. Decide or abstain: the likelihood ratio gives a score, the evidence strength (not a frequency). Inside a narrow band SHAHID abstains and
    sends the case to a person, with the evidence, an explanation and a hash-chained log entry.
 6. Escalate (policy v1.2, Phase 2): the frozen verdict is routed, never changed. Evidence that fits
    neither cause goes to a person; one- and two-meter silences are watched before anyone is alerted; a
