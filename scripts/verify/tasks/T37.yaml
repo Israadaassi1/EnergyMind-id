@@ -1,0 +1,18 @@
+id: T37
+title: "COVERAGE: the goal-coverage table from the repository as it is now (part 2; part 1 was the walk and figure)"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - grep -q "tab:goals" report/sections/01_scope.tex
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ results/ docs/CLAIMS_LEDGER.md proposal/
+allowed_paths:
+  - READ_ME_FIRST.md
+  - docs/BRIEF_COVERAGE.md
+  - pitch/deck.md
+  - pitch/demo_script.md
+  - video/STORYBOARD.md
+  - docs/process/ledger_pending/T37.md
+  # Orchestrator exception (1 Dec): the goal table of the report
+  - report/sections/01_scope.tex

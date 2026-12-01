@@ -38,7 +38,7 @@ The transformer meter is assumed always to deliver on time (ASSUMPTION A-TCOMMS)
 
 ## Meter-side faults: drift, biased and falsified readings (protocol 12)
 
-Status: IMPLEMENTED and SIMULATED; no run is reported here yet. Protocol:
+Status: IMPLEMENTED and SIMULATED; results are in the ledger (P12-01 to P12-06). Protocol:
 `docs/process/protocols/12_meter_health.md`. Code: `shahid/inject.py` (class rules), the optional
 `inject:` key of `scenario.simulate` (off by default), and `shahid/p12_meter_health.py` (study and
 weekly monitor). Settings: `configs/p12_study.yaml`. Every value is a DESIGN CHOICE of the protocol.

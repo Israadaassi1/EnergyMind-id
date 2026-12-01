@@ -25,7 +25,7 @@ Read these before any number in this repository.
 8. **Meter, communication and unmetered-energy parameters are assumptions**, not taken from any
    standard or utility. See `docs/ASSUMPTIONS.md`.
 9. **The escalation table (G3) has not been validated with operators.** The knowledge-sharing
-   design (G4) is a proposal only.
+   design (G4) is a proposal with a measured proof of concept (P2D-10, P13-01 to P13-09); the bulletin is a signed schema (T32) with no transport and no coordinator.
 10. **Silent groups are formed by common onset.** Two simultaneous events in different zones are
     judged as one merged group (measured in the sensitivity runs).
 11. **Small silent groups are often undecidable.** When the expected energy of the silent
@@ -52,8 +52,8 @@ Read these before any number in this repository.
     data (AUDIT.md §4).
 16. **Escalation rule R3 (automated handling of confident comms verdicts) is unsafe as written.**
     The demo shows a confident wrong comms verdict, and load-shaped unmetered energy produces
-    missed outages without raising abstention (AUDIT.md §10). The team must decide whether to
-    require human confirmation before any automated comms handling.
+    missed outages without raising abstention (AUDIT.md §10). Since policy v1.2 the rule is provisional:
+    the console holds the item for a re-check and escalation after 8 h, and opens no ticket on its own.
 17. **Goal 1 is only partly covered.** Biased, drifting or noisy single meters are not detected
     (`docs/process/findings/08_single_meter.md`). The method diagnoses silent groups, not faulty meters.
 18. **Both grids are the same size class**: about 100 customers on a 0.63 MVA transformer. Transfer

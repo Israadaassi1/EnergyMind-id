@@ -40,7 +40,7 @@ In the console, open the scenario `feeder_outage_morning`.
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
 | Video | explainer `docs/media/shahid_explainer.mp4`; storyboard [video/README.md](video/README.md) |
-| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (20 prepared answers) |
+| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
 ## What was measured
@@ -62,13 +62,14 @@ to 0.103 and raises missed outages to 0.513 (C7-06), so the decisions come from 
 ## What it may do alone
 
 Crew dispatch and customer contact always need a person ([configs/escalation.yaml](configs/escalation.yaml),
-[docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md)). The only automatic action is a provisional
-data-quality ticket for a confident communication verdict, re-checked later. The first version of that rule
+[docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md)). The only automatic handling is to hold a confident
+communication verdict as provisional and re-check it later; the table permits a data ticket, but the console opens none. The first version of that rule
 closed real outages without a person in 0.9 to 1.8% of cases, and in 24.1% under heavy load-shaped
 unmetered energy (CP10-T0), so it was made provisional. Policy v1.2 never closes a real outage without a
 person on the stored families, by construction in this simulator (P11-01) and sends the ones version 1 called communication failures to a person
 after a median of 8.0 h on 7 of 8 development families (P11-04). It is executed by `shahid/policy.py` and the replay console
 (see [docs/policy_v1_2.md](docs/policy_v1_2.md) and [docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md)); no operator has used it.
+The console runs profile v1_2m, the policy we propose (development-only: P11-16, P11-18). Its score is an evidence strength, not a frequency, and each item says what would change the call. It also holds a witness check, a weekly meter-health review, an audit sample of automatic closures and a re-check trade-off table (TRD-01 to TRD-06). Shared parameters are accepted tighten-only (P13-06 to P13-09, designed after the poisoning result); the bulletin is a signed schema with no transport.
 
 ## Limits
 

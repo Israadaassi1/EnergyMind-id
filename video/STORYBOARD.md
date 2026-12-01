@@ -25,7 +25,7 @@ timings and the subtitles. The script below is a copy of it.
 |---|---|---|---|---|---|
 | 1 | `S01Hook` | 0:00.0–0:14.6 | MANIM | 33 | the question |
 | 2 | `S02Context` | 0:14.2–0:47.8 | MANIM + CARD | 70 | why it matters in Tunisia; two opposite responses |
-| 3 | `S03Idea` | 0:47.4–1:54.6 | MANIM | 146 | the witness, two hypotheses, the probability, the band |
+| 3 | `S03Idea` | 0:47.4–1:54.6 | MANIM | 146 | the witness, two hypotheses, the evidence strength, the band |
 | 4 | `S04Console` | 1:54.2–2:45.8 | CONSOLE | 120 | the working console |
 | 5 | `S05Results` | 2:45.4–3:29.0 | MANIM | 97 | held-out result, baselines, where it fails |
 | 6 | `S06Governance` | 3:28.6–4:10.2 | MANIM | 90 | the honest twist, what it may do alone, trust devices |
@@ -78,7 +78,7 @@ summer 2026 heatwave: refs [4] newarab2026heatwave, [5] africanmanager2026heat, 
 | 3b two numbers | Two bars grow at the right: M (dashed) to the demo's M, R (blue) to its R, with live numbers. | `M expected` · `R witness sees` · `kWh, 2 readings` | From the silent customers' own history, we expect them to use M: here, the case's M in kilowatt-hours over two readings. The witness still sees R, energy that no reporting meter accounts for: 3.93. |
 | 3c two worlds | The network fades. The R bar drains to near zero beside a red line, then rises to M beside a blue line. | `If power was cut: R ≈ 0` / `If only data was lost: R ≈ M` | If the power had been cut, R would be close to zero. If only the data stopped, R would be close to M. |
 | 3d curves | The bars become a kWh axis. A red Student-t curve at 0 (spread 0.16) and a blue one at M (spread 0.68) draw themselves; a dashed marker drops at R of the case; a red dot sits flat on the axis, a blue dot high on its curve. | `spread if outage 0.16 · if data lost 0.68` | Each cause predicts a curve, with a spread learned from the transformer's fault-free days. At 3.93, an outage is almost impossible; a communication failure is just what we would expect. |
-| 3e probability | The two dots fly into `p = blue / (blue + red)`; the value counts up to `> 0.999`. A probability scale appears with the band 0.03–0.97 shaded amber; the needle sits at the blue end. | `p > 0.999` · `between 0.03 and 0.97: a person decides` | Comparing the two heights gives a probability: communication failure, above 0.999. And the system decides only when the probability falls outside a narrow band at either end. Anything in between goes to a person. |
+| 3e evidence strength | The two dots fly into `p = blue / (blue + red)`; the value counts up to `> 0.999`. A scale of evidence strength (a score, not a frequency) appears with the band 0.03–0.97 shaded amber; the needle sits at the blue end. | `p > 0.999` · `between 0.03 and 0.97: a person decides` | Comparing the two heights gives a score, the evidence strength for a communication failure: above 0.999. It is a score, not a frequency. And the system decides only when the evidence strength falls outside a narrow band at either end. Anything in between goes to a person. |
 | 3f guard (policy v1.2) | The scene clears to one card. | `policy v1.2 · the guard` · `evidence fits neither cause → a person decides` | Policy version 1.2 adds a guard. If the evidence fits neither cause, the system does not decide, however confident the ratio looks. A person does. A gate also holds back small silences: fewer than three meters are watched; such a case closes only if every meter shows power, and is never sent to a crew automatically. |
 
 Sources: M and R of the demo case (values on screen and in narration.py), spreads 0.16 and 0.68, 2 readings, 34 meters: `results/decision_log_demo.jsonl`
@@ -97,11 +97,11 @@ Overlay chips on the empty part of the top bar: `SIMULATED` and `CONSTRUCTED DEM
 | Beat | Interaction (scripted) | Narration |
 |---|---|---|
 | 4a | Situation view at 10:30. "Next event" three times: 13:00, 13:30, 14:15; the replay clock and KPI tiles move. | This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet. |
-| 4b | Queues view, tab *Comms unconfirmed*, the 09:45 concentrator failure. The evidence card, the explanation, then the provisional status with the line `Re-check due at ...`, counted from the silence onset (policy v1.2m). | A data concentrator fails. The evidence card shows what the witness still sees, the probability against its band, and a plain-language explanation written from the same record. The system opens no ticket on its own: the item sits in Provisional (re-check pending), not in a person's queue, and shows when its re-check is due: eight hours after the silence began. If the meters are still silent then, a person gets the case. |
+| 4b | Queues view, tab *Provisional (re-check pending)*, the 09:45 concentrator failure. The evidence card, the explanation, then the provisional status with the line `Re-check due at ...`, counted from the silence onset (policy v1.2m). | A data concentrator fails. The evidence card shows what the witness still sees, the evidence strength against its band, and a plain-language explanation written from the same record. The system opens no ticket on its own: the item sits in Provisional (re-check pending), not in a person's queue, and shows when its re-check is due: eight hours after the silence began. If the meters are still silent then, a person gets the case. |
 | 4c | Tab *Outages awaiting approval*, the 06:15 outage of the largest feeder; click **Approve**. | When a feeder loses power, the verdict never sends a crew by itself. It waits in its own queue until a person approves. |
-| 4d | Tab *Uncertain*, the 12:30 midday group; the probability inside the band; the small-group watch in the item detail; click **Escalate to supervisor**. | When the evidence is too thin, as here at midday, the system abstains and hands the case over, with the evidence. A single silent meter first waits under a one-hour watch. Here the operator escalates the case to the supervisor. |
+| 4d | Tab *Uncertain*, the 12:30 midday group; the evidence strength inside the band; the small-group watch in the item detail; click **Escalate to supervisor**. | When the evidence is too thin, as here at midday, the system abstains and hands the case over, with the evidence. A single silent meter first waits under a one-hour watch. Here the operator escalates the case to the supervisor. |
 | 4e | Audit view: the approval and the escalation in the hash-chained log; the approval carries the console's fast-approval flag, and a caption appears with it: "Approvals under 5 s are flagged (over-trust check)" (5 s read from `ui/oplog.py` `FAST_SECONDS`); **Verify chain**; open the tamper test, change one digit of a logged value in the copy, **Verify edited copy**: "Verification fails at line 0: the edit is detected". | Every action enters a hash-chained log. Change one character in a copy, and verification fails at that entry. |
-| 4f | New take on scenario `feeder_outage`: the 10:00 feeder event of 38 meters, called COMMS by the frozen detector, is routed to a person by the guard (reason `evidence fits neither cause` in the item detail). **Untested capture step** (`guard` in build.py), part 2b. | One more case: a feeder outage that the frozen detector calls a communication failure, with very high confidence. The guard sees that the evidence fits neither cause, and routes it to a person, with that reason in the item detail. |
+| 4f | New take on scenario `feeder_outage`: the 10:00 feeder event of 38 meters, called COMMS by the frozen detector, is routed to a person by the guard (reason `evidence fits neither cause` in the item detail). **Untested capture step** (`guard` in build.py), part 2b. | One more case: a feeder outage that the frozen detector calls a communication failure, with a very high evidence strength. The guard sees that the evidence fits neither cause, and routes it to a person, with that reason in the item detail. |
 
 Sources: the console reads `results/demo/showcase.json` and `ui/operator_log.jsonl`; showcase events per
 `configs/demo_scenarios.yaml`; rule R3: `configs/escalation.yaml`; "no operator has used it": paper
@@ -133,7 +133,7 @@ Baselines (coverage, error): naive (0.871, 0.092), step (1.0, 0.615), count (1.0
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
 | 6a twist | The curves return with the 8-meter case: M 2.31, R 1.27, spreads 0.13 and 0.74; `p = 0.996` in blue; a red stamp `TRUE CAUSE: OUTAGE`; an amber arrow at R. | `another simulated case · 8 meters` · `a delayed, heavy reading inflated R` | But confidence is not truth. Another case scored 0.996 for data lost; it was an outage, and one delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure: it reaches a person at the latest at its eight-hour re-check, if half or fewer of the meters have sent their readings. |
-| 6b rules | Five rule cards R1–R5; R3 alone carries an "automatic, provisional" chip, the others a person icon; a lock beside "crew or customers: always a person". | `escalation table · first matching rule wins` | That is why the rules are written down, as an escalation table. The system may act alone in one way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always needs a person. |
+| 6b rules | Five rule cards R1–R5; R3 alone carries an "automatic, provisional" chip, the others a person icon; a lock beside "crew or customers: always a person". | `escalation table · first matching rule wins` | That is why the rules are written down, as an escalation table. The system may act alone in one way only: hold a missing-data case as provisional, with a re-check. The table would let it open a data ticket, but the console does not. Dispatching a crew or contacting customers always needs a person. |
 | 6c trust | The table fades; two lists: against over-trust (alternative cause on every verdict, audit sample of automatic closures, very fast approvals flagged), against under-trust (track record per verdict class). | `effect not yet measured with operators` | Against over-trust, every verdict shows its alternative cause, automatic closures are sampled for audit, and very fast approvals are flagged. Against under-trust, each verdict class shows its track record. |
 
 Sources: twist: `results/decision_log_demo.jsonl` line 1 (8 meters, M 2.31, R 1.27, spreads 0.13 and
@@ -185,12 +185,12 @@ expect them to use M: here, the case's M in kilowatt-hours over two readings. Th
 reporting meter accounts for: 3.93. If the power had been cut, R would be close to zero. If only the data
 stopped, R would be close to M. Each cause predicts a curve, with a spread learned from the transformer's
 fault-free days. At 3.93, an outage is almost impossible; a communication failure is just what we would
-expect. Comparing the two heights gives a probability: communication failure, above 0.999. And the system
-decides only when the probability falls outside a narrow band at either end. Anything in between goes to a
+expect. Comparing the two heights gives a score, the evidence strength for a communication failure: above 0.999. It is a score, not a frequency. And the system
+decides only when the evidence strength falls outside a narrow band at either end. Anything in between goes to a
 person.
 
 **4.** This is the operator console, replaying a simulated day. It is a preview: no operator has used it
-yet. A data concentrator fails. The evidence card shows what the witness still sees, the probability against
+yet. A data concentrator fails. The evidence card shows what the witness still sees, the evidence strength against
 its band, and a plain-language explanation written from the same record. The system opens no ticket on
 its own: the item waits as provisional, with its re-check time, and nothing more. When a feeder loses power, the verdict never sends a crew by itself. It waits in
 its own queue until a person approves. When the evidence is too thin, as here at midday, the system abstains
@@ -208,7 +208,7 @@ networks. No Tunisian data has been tested yet.
 delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure:
 it reaches a person at the latest at its eight-hour re-check, if half or fewer of the meters have sent
 their readings. That is why the rules are written down, as an escalation table. The system may act alone
-in one way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always
+in one way only: hold a missing-data case as provisional, with a re-check. The table would let it open a data ticket, but the console does not. Dispatching a crew or contacting customers always
 needs a person. Against over-trust, every verdict shows its alternative cause, automatic closures are
 sampled for audit, and very fast approvals are flagged. Against under-trust, each verdict class shows its
 track record.
@@ -252,14 +252,14 @@ thirty-four of them go silent at once. Did those customers lose power, or only t
 **2.** SHAHID asks the transformer. A meter on its low-voltage side still counts the energy of customers whose
 data stopped, but not of customers who lost power. That meter is our witness. From their own history, the
 silent customers should use M: the case's M in kilowatt-hours over two readings. The witness still sees R: 3.93. If the
-power had been cut, R would be close to zero. Here it is close to M. So the probability of a communication
+power had been cut, R would be close to zero. Here it is close to M. So the evidence strength for a communication
 failure is above 0.999: decided, and no crew is sent. Between 0.03 and 0.97 the system does not decide: a
 person does.
 
 **3.** This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet,
 and every verdict here comes from stored simulations. A data concentrator fails. The evidence card shows what
-the witness still sees, the probability against its band, and a plain-language explanation written from the
-same record. On its own, the system may only open a data ticket, and rule R3 marks even that as provisional.
+the witness still sees, the evidence strength against its band, and a plain-language explanation written from the
+same record. On its own, the system opens no ticket: the item waits as provisional, with its re-check time, and rule R3 marks it so.
 A feeder loses power: thirty-seven meters go dark at once. The outage verdict waits in its own queue: no crew
 moves until a person reads the evidence and approves it. At midday, seven meters go quiet and the evidence is
 too thin. The system abstains, and the case goes to a supervisor
@@ -322,7 +322,7 @@ thirty-four go silent at once. Lost power, or only lost data?
 witness. From their own history, the silent customers should use M: the case's M in kilowatt-hours over two readings.
 The witness still sees R: 3.93. If the power had been cut, R would be close to zero. If only the data was
 lost, R would be close to M. Each cause predicts a curve. At 3.93, an outage is almost impossible; lost data
-is what we would expect. So the probability of a communication failure is above 0.999. Between 0.03 and
+is what we would expect. So the evidence strength for a communication failure is above 0.999. Between 0.03 and
 0.97 the system abstains, and a person decides.
 
 **3.** On a held-out urban network, evaluated once, it decided 72 percent of events, with no false outages

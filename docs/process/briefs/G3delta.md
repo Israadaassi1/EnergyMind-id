@@ -10,7 +10,10 @@ TRD-01..06 (T35), P13-06..09 (T31), EXP-04 (T29), P15-01..03 (T33), and every do
 
 ## Acceptance (each a command or a file check)
 1. No row that existed at the freeze changed or disappeared: compare every ledger row id and text of
-   `git show a7da254:docs/CLAIMS_LEDGER.md` with HEAD (expected: 226 unchanged, 0 removed, 14 added).
+   `git show a7da254:docs/CLAIMS_LEDGER.md` with HEAD (expected: 225 unchanged, 0 removed, 14 added, and one
+   approved wording correction: P2D-10, commit `949430d`, team lead 1 Dec: "no condition inside the usable band" was
+   over-broad; `results/p8/shared.json` has rural3 shared usable at 28 days; the clause now names the H8 window
+   (at most 4 days); values and the H8 verdict unchanged). Check that correction against the result file.
 2. `python -m shahid.check_numbers` exit 0 (LEVEL 1-3 0 unmatched, LEVEL 4 NEW 0); `python -m shahid.check_tables` exit 0.
 3. Each new row's result regenerates by its command identically (stamps ignored): `p14_tables tradeoff`,
    `p13_poisoning tighten`, `p15_explain_quality`; `demo_day all_paths` is covered by the T29 tests (it rewrites
