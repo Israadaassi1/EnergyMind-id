@@ -1,0 +1,23 @@
+id: T36
+title: "SWEEP: every document says what the code now does (v1_2m as the product; section 5 stale lines; T26-T35 features)"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - "! grep -rn -i 'bought nothing\\|arrival-only replay\\|E2 is inactive\\|opens a data ticket on its own\\|20 prepared answers\\|node diagram from SHARING_PROTOCOL' README.md READ_ME_FIRST.md docs/*.md pitch/*.md video/STORYBOARD.md report/sections/*.tex"
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py shahid/explain.py configs/ results/ docs/CLAIMS_LEDGER.md proposal/
+  - test -s docs/process/ledger_pending/T36.md
+allowed_paths:
+  - README.md
+  - READ_ME_FIRST.md
+  - docs/*.md
+  - pitch/*.md
+  - video/STORYBOARD.md
+  - video/README.md
+  - ui/README.md
+  - shahid/make_pack.py
+  - tests/test_p8.py
+  - docs/process/ledger_pending/T36.md
+  # Orchestrator exception (1 Dec), as for T09: the report sections named by section 5 and decision 1 Dec
+  - report/sections/*.tex
