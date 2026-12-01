@@ -296,6 +296,9 @@ Registered before any change to `shahid/policy.py` and before any rerun. Detecto
    the re-check horizon the case escalates to a person. A reading with unknown energy (NaN, the console's
    arrival-only replay) is not near zero, so the console behaves as before. Profiles without the content rule
    (cp11_v1_1) and the outage watch are unchanged.
+   *Dated note, 2026-12-01 (orchestrator; the text above stays as registered):* since task T26 (merged
+   `54698d4`) the console's replays store the energy of every delivered reading, so the NaN case named above
+   no longer arises in the console; the rule itself is unchanged.
 3. **Data roles.** Every stored table was already used: development tables, the spent rural2 and semiurb4
    grids, held-out urban6, and the stage C scenario-1 variants. Every rerun number is therefore
    **development-only**; nothing is confirmatory and no threshold is selected from it.
