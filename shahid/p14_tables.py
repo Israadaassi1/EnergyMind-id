@@ -769,7 +769,39 @@ def assemble():
     return 0
 
 
+# ------------------------------------------------------------------------------------------ T35 trade-off
+P11_EVAL = Path("results/p11/policy_eval.json")
+# Only the stage-B `/table` families carry the load (human items per transformer-day) next to the time to a
+# person: cp5 events (development) and rural2 feeder events (spent grid, development-only). Stage-A families
+# carry the time but a null load; the fault-free families carry the load but no outages; the held-out and
+# post hoc families are left out (the brief allows two). Default profiles (configs/escalation.yaml): v1_2, v1_2m.
+TRADEOFF_FAMILIES = ["cp5/table", "conf_rural2_feeder/table"]
+DEFAULT_PROFILE = {"recheck_curve": "v1_2", "watch_curve": "v1_2m"}
+
+
+def tradeoff():
+    """Copy the stored curves as they are. `selected` is the stored flag (False everywhere: the curves were not a
+    selection, P11-07 and P11-17); `is_default` marks the shipped profile (re-check 8 h, watch 1 h). Nulls stay null."""
+    src = json.load(open(P11_EVAL))["families"]
+    out = {"label": LABEL, "source": str(P11_EVAL), "protocol": PROTOCOL,
+           "note": "development-only re-tabulation of stored curves; no new statistic, nothing filled where the "
+                   "store is null; rural2 is a spent grid; small outages of rural2 feeder events: none (n = 0)",
+           "families": {}}
+    for fam in TRADEOFF_FAMILIES:
+        f = src[fam]
+        rows = {c: [{**r, "is_default": r["profile"] == DEFAULT_PROFILE[c]} for r in f[c]]
+                for c in DEFAULT_PROFILE}
+        out["families"][fam] = {"role": f["role"], "label": f["label"], **rows}
+    return out
+
+
 def main(argv):
+    if argv[:1] == ["tradeoff"]:
+        OUT.mkdir(parents=True, exist_ok=True)
+        write_json(OUT / "tradeoff.json", {"stamp": stamp({"protocol": PROTOCOL, "source": str(P11_EVAL),
+                   "families": TRADEOFF_FAMILIES}, "python -m shahid.p14_tables tradeoff"), **tradeoff()})
+        print("wrote results/p14/tradeoff.json")
+        sys.exit(0)
     if argv[:1] == ["runs"]:
         if len(argv) != 2 or argv[1] not in RUNS:
             sys.exit("usage: python -m shahid.p14_tables runs R1|R2|R3")
