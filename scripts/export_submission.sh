@@ -12,8 +12,9 @@
 # left-out path (it exits 1 if there is any).
 # Whitelist: code, tests, configs, results, dataset, models, README, READ_ME_FIRST, LICENSE, report and pitch
 # sources, schemas, public docs, protocols.
-# Left out: docs/phase2/, docs/process/ (except protocols/ and LOST_HISTORY.md, which a judge needs to read the
-# honesty notes), docs/PHASE2_*.md, .claude/, CLAUDE.md, the two strategy PDFs at the root.
+# Left out: docs/phase2/, docs/process/ (except the scientific records judge documents cite: protocols/,
+# LOST_HISTORY.md, findings/, decisions/, checkpoints/, people_study/, business_sources.md and the restamp record
+# reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md, the two strategy PDFs at the root.
 set -u
 usage() { echo "usage: $0 --dry-run [--excluded] | --build <dir>" >&2; exit 2; }
 MODE="${1:-}"
@@ -36,7 +37,9 @@ DENY=(
   docs/phase2/ docs/process/ docs/PHASE2_ .claude/ CLAUDE.md
 )
 # re-allowed inside a denied prefix
-KEEP=( docs/process/protocols/ docs/process/LOST_HISTORY.md )
+KEEP=( docs/process/protocols/ docs/process/LOST_HISTORY.md docs/process/findings/ docs/process/decisions/
+       docs/process/checkpoints/ docs/process/people_study/ docs/process/business_sources.md
+       docs/process/reviews/T04_compare.md )
 
 starts() { case "$1" in "$2"*) return 0 ;; esac; return 1; }
 inc=(); exc=()
@@ -80,7 +83,7 @@ PY="${SHAHID_PY:-${QUICKSTART_PY:-python}}"
 is_left_out() { local p="$1" e; for e in "${exc[@]}"; do [ "$e" = "$p" ] && return 0; case "$e" in "$p"/*) [ ! -e "$p" ] && return 0 ;; esac; done; return 1; }
 
 # 1. drop the rows of docs/README.md whose link points to a left-out file or folder
-awk '/^\| \[/ && (/\]\(phase2\// || /\]\(PHASE2_/ || /\]\(process\// && !/\]\(process\/(protocols\/|LOST_HISTORY)/)  {next} {print}' docs/README.md > docs/README.md.new \
+awk '/^\| \[/ && (/\]\(phase2\// || /\]\(PHASE2_/ || /\]\(process\// && !/\]\(process\/(protocols\/|LOST_HISTORY|findings\/|decisions\/|checkpoints\/|people_study\/|business_sources)/)  {next} {print}' docs/README.md > docs/README.md.new \
   && mv docs/README.md.new docs/README.md
 
 # 2. LEVEL 4 baseline: every cited commit (none resolves in a one-commit repository), generated

@@ -87,7 +87,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** It may be: limitation 2. Frozen v1, run once on two never-used grids, gave false outage 0.0 and missed 0.0093 and 0.0. Real data could still break it. [docs/LIMITATIONS.md item 2, P2C-01]
 
 **Q28. Why does this matter for Tunisia?**
-**A:** STEG's smart-meter rollout (secondary press) will make silent meters common. But the method needs a transformer meter and quarter-hour readings. We claim no fit until STEG answers. [docs/phase2/03_TUNISIA_CONTEXT.md, TN-H2]
+**A:** STEG's smart-meter rollout (secondary press) will make silent meters common. But the method needs a transformer meter and quarter-hour readings. We claim no fit until STEG answers. [report/references.bib, TN-H2]
 
 **Q29. What if readings come hourly, not every 15 minutes?**
 **A:** Unsafe in simulation: missed outages rose from 0.006 at 15 minutes to 0.245 at 60. Thirty minutes was inconclusive at 0.036. We ask for quarter-hour readings. [CAD-4]

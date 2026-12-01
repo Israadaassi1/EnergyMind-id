@@ -160,7 +160,7 @@ fails.
 | Meter-drift monitor | H12b not supported (2% per week drift never detected in 8 weeks) | P12-03 |
 
 - **Footer line:** "No STEG data. No operator has used the console. The Tunisia facts are sourced secondary press
-  reports (docs/phase2/03_TUNISIA_CONTEXT.md)."
+  reports (report/references.bib)."
 - **Figure:** this table only.
 
 ## Slide 10. What STEG would need, what it would cost, and our ask
