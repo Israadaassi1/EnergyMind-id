@@ -9,7 +9,7 @@ Every result named in this file is SIMULATED on SimBench.
 |---|---|---|
 | T26 console truth, T27 witness check, T32 bulletin schema | merged (`54698d4`, `eefab75`, `e8089bd`), each after a full run_all PASS; documents followed | `phase2` |
 | T28, T30, T35, T31, T29, T33, T34 | merged 1 Dec (`6408175`, `ac31066`, `ca067b9`, `84f285c`, `bcfc897`, `d0e447d`, `10b2f6f`), each after a full run_all PASS; documents followed | `phase2` |
-| New ledger rows | 14 additive, development-only (TRD-01..06, P13-06..09, EXP-04, P15-01..03); 226 freeze rows unchanged | `docs/CLAIMS_LEDGER.md` |
+| New ledger rows | 14 additive, development-only (TRD-01..06, P13-06..09, EXP-04, P15-01..03); 225 freeze rows unchanged, P2D-10 wording corrected (team lead, 1 Dec); delta G3 review PASS WITH FIXES (`docs/process/reviews/G3delta.md`), fixes in G3DF | `docs/CLAIMS_LEDGER.md` |
 | Delta G3 review | Fri 4 Dec (the 14 new rows only) | — |
 | T36 documents sweep, T37 goal coverage and final walk | Sat 5 / Sun 6 Dec | — |
 

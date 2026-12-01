@@ -89,8 +89,8 @@ value, and the persistence (rho) vectors are never taken from peers, because the
 sign. A bulletin that fails validation is not accepted at all. A peer can then only widen the node's
 intervals, never narrow them. Wider intervals are not the same as fewer outage verdicts (with a much wider
 COMMS spread, a residual near zero can still turn into OUTAGE), so the effect on verdicts was measured, on the
-stored protocol 13 evidence. With the guard no rule broke under any attack up to three of six peers, and under
-NARROW the fault-free outage rate stayed at the local-only 0.00042 per meter-day. The guard has a cost: with
+stored protocol 13 evidence. With the guard no rule broke under any of the five tested attacks up to three of six peers, and under
+NARROW the fault-free outage rate stayed at the local-only 0.00042 per meter-day at two and three of six. The guard has a cost: with
 honest peers it moves 0.0043 (mean) or 0.0040 (median, trim) of CP5 decisions to UNCERTAIN, about what local
 fitting does, and it does not stop widening, which still moves about 0.036 of CP5 decisions to UNCERTAIN at
 three of six. So a poisoner can still push the node towards abstention, where a person decides. This guard was

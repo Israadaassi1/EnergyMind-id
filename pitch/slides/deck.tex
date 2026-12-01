@@ -184,16 +184,17 @@ Ledger: P11-09 (all four cells), P11-01. On the variant networks v1\_2m gives 4.
 \toprule
 Test (SIMULATED) & Result & Ledger\\
 \midrule
-Share noise parameters to a new site, one day of data & coverage 0.96 shared, 0.978 local: no gain & P2D-10\\
+Share noise parameters to a new site, one day of data & coverage 0.96 shared, 0.978 local: a negligible gain & P2D-10\\
 Frozen thresholds on never-used grids & false outage 0.0 & P2C-01\\
 Poisoned peers, 6 sites, NARROW attack & mean and trim break at 2 bad sites, median at 3 & P13-02\\
 H13 (trim survives two attackers) & not supported & P13-01\\
+Tighten-only guard, post hoc (development-only) & no rule breaks at 1, 2 or 3 bad sites of 6; more abstentions & P13-06\\
 \bottomrule
 \end{tabularx}
 \end{columns}
 \vspace{0.6em}
-\large ``We claim no robustness at half the peers [P13-04].''
-\note{Node diagram follows docs/SHARING_PROTOCOL.md.}
+\large ``Without the guard we claim no robustness at half the peers [P13-04].''
+\note{Backup: the sharing table in docs/SHARING\_PROTOCOL.md; the guard is development-only and post hoc (P13-06, P13-09).}
 \end{frame}
 
 % ---------------- 9

@@ -145,7 +145,7 @@ fails.
 | H13 (trim survives two attackers) | not supported | P13-01 |
 | Tighten-only guard, designed after the result above (development-only) | no rule breaks at 1, 2 or 3 bad sites of 6; it widens intervals and adds abstentions, it does not guarantee fewer outage verdicts | P13-06, P13-09 |
 
-- **Say on slide:** "We claim no robustness at half the peers [P13-04]."
+- **Say on slide:** "Without the guard we claim no robustness at half the peers [P13-04]; the guard is development-only and post hoc."
 - **Figure:** this table; the sharing table in `docs/SHARING_PROTOCOL.md` is the backup.
 
 ## Slide 9. We measured where it fails, and say so first
