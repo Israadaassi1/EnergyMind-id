@@ -1,15 +1,21 @@
 \subsection{Confidence Scores \& Explainability}\label{sec:explain}
-\textbf{Confidence score.} Every verdict carries the probability of communication failure. On the held-out
+\textbf{Confidence score.} Every verdict carries an evidence strength for a communication failure: the likelihood ratio of the two causes
+combined with the prior, a score from zero to one, not a frequency. On the held-out
 network, probabilities below 0.1 (80 events) and above 0.9 (124 events) match the observed shares of
 communication failures, 0.013 and 0.992 (C7-05). Over all 6210 held-out silent groups, mid-range values are not
 calibrated frequencies: the expected calibration error is 0.494 (P2D-09). Most small groups are data losses
-decided under an equal prior. The console therefore labels a mid-range value ``current evidence strength, not
-validated accuracy''.
+decided under an equal prior. The console and the explanation therefore call it evidence strength, never a probability, and
+read ``>0.999'' rather than a rounded 1.0.
 
 \textbf{Plain-language explanation.} A fixed template is filled from the verdict record. It states how many
 meters went silent and when, the expected energy, the unexplained energy with the spread expected under each
-cause, the probability, the alternative cause and, when abstaining, the reason. A test fails if an explanation
-contains a number that is not in the record. No generated text is used, so no explanation can state a number
+cause, the evidence strength, the alternative cause and, when abstaining, the strength against the abstention band.
+It also states what would change the call: the unexplained energy at which the frozen detector's score crosses
+each band edge, with the expected energy and spreads held fixed, solved on the detector function itself. Far from
+both expected values the Student-t score turns back towards the cause with the wider spread, so the search stops
+at the balance guard, and a balance beyond it gets no counterfactual. A test fails if an explanation contains a
+number that is not in the record or computed from it by the frozen detector, and if a stated threshold, moved by
+a millionth of a kWh, does not flip the verdict as the text says. No generated text is used, so no explanation can state a number
 the system did not compute. The decision is interpretable by construction: it rests on two physical quantities
 in kWh that an operator can check against the transformer reading. Post-hoc explainers such as SHAP
 \cite{lundberg2017shap} were used only to inspect the comparison classifiers.

@@ -1,0 +1,33 @@
+id: T29
+title: "ALL-PATHS: a constructed demonstration day on which every route fires; the witness check wired into the replay"
+kind: none
+results: []
+# As T26.yaml: demo_day writes bayes@<commit> into every record; checked by tests and unchanged ledger values (V2).
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_demo_route.py tests/test_explain.py tests/test_ui_scenarios.py tests/test_ui_panels.py tests/test_ui_oplog.py tests/test_ui_meter_health.py tests/test_witness.py tests/test_policy.py tests/test_no_leak.py
+  - test -s results/demo/all_paths.json
+  - grep -q "CONSTRUCTED demonstration day" configs/demo_scenarios.yaml
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/policy_v1_2.yaml configs/escalation.yaml results/p11/ results/p12/
+  - test -s docs/process/ledger_pending/T29.md
+allowed_paths:
+  - shahid/demo_day.py
+  - shahid/demo.py
+  - shahid/explain.py
+  - shahid/scenario.py
+  - shahid/inject.py
+  - shahid/observe.py
+  - shahid/witness.py
+  - ui/*
+  - tests/test_demo_route.py
+  - tests/test_explain.py
+  - tests/test_witness.py
+  - tests/test_scenario*.py
+  - tests/test_ui_*
+  - tests/conftest.py
+  - results/demo/*
+  - results/decision_log_demo.jsonl
+  - results/decision_log_demo.jsonl.anchor
+  - results/demo_summary.json
+  - docs/process/ledger_pending/T29.md
+  # Orchestrator exception (1 Dec): the constructed day lives in the demo scenario config
+  - configs/demo_scenarios.yaml

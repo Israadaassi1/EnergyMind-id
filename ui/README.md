@@ -15,8 +15,9 @@ streamlit run ui/app.py                # from the repository root (ui/dashboard.
 
 Control-room style after ISA-101 high-performance HMI practice. Surfaces are grey; colour marks only the
 verdict classes (outage red, uncertain amber, communication failure blue) and a verified chain (green).
-Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and
-probabilities read ">0.999" or "<0.001" at the ends; the explanation text uses the same rule
+Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and the
+evidence strength (the detector's posterior: a score from 0 to 1, not a frequency) reads ">0.999" or
+"<0.001" at the ends; the explanation text uses the same rule
 (`shahid.explain.shown_p`), so no rounded 1.0 reads as certain, and a missing or out-of-range value
 reads "—". Values come from `results/demo/*.json` and `ui/operator_log.jsonl` at render time.
 
@@ -47,6 +48,8 @@ time reaches its `at`, and computes it live before. The explanation in the detai
 built from the verdict record and its policy v1.2 route (`shahid.explain.explain_policy`, templates only), and the
 demo logs carry that same route; a net-export group is described in words, never as a negative energy.
 
+**Meter health lane (T28).** A fourth lane beside Provisional, Audit and Supervisor, never merged into the three queues. `shahid.demo_day` runs the weekly meter-health review of protocol 12 once per replay, as the review of the previous week available from 00:00 (A-MH-REVIEW), over the 7 full days before the replayed day, and stores the findings in the replay (`meter_health`) and as chained `kind: meter_health` entries of the decision log. Each lane item carries the template text of `configs/p12_monitor.yaml` (I6) and who decides: a replay finding (R1_REPLAY, class H5) says "investigator only" and marks every silent group that contains the meter, which then routes to A1-integrity; M_LOW (H4 or H5) goes to a person and sets no flag; M_HIGH and R2_FROZEN (H4) read "maintenance ticket proposed". The lane is read-only: nothing is written to the outbox, no route of any other group changes, and nothing dispatches a crew or acts on a customer (I5). **M1 and M2 are not run:** they standardise each meter on its own training weeks, which `results/p12/` does not store and the 15-day demo world cannot hold (and no threshold is re-selected, I3); only rules R1 and R2 run. The committed days have no finding (a result, not a defect: no fault is injected into them); the all-paths day injects one.
+
 The showcase day exercises every part of the screen. It is not a typical day, and its verdicts are not
 results.
 
@@ -61,11 +64,15 @@ results.
     reporting. Deltas compare with one hour earlier (A-UI-DELTA);
   - the grid balance: transformer, reporting meters, and a dotted "if only data were lost" line (reporting
     plus the group's expected energy), with the gap shaded;
-  - a rail with the abstention gauge, the verdict matrix, open-item confidence (evidence strength, not
-    validated accuracy) and a tick bar of today's decisions;
+  - a rail with the abstention gauge, the verdict matrix, open-item evidence strength (a score, not a
+    frequency; not validated accuracy) and a tick bar of today's decisions;
   - the event feed, newest first, and the selected item's evidence card or a grid-health card.
-- Evidence card: expected against visible energy with their spreads, the probability on its band, the
-  explanation from `shahid.explain`, the rule, and the resolution-limit warning. The actions Approve,
+- Evidence card: expected against visible energy with their spreads, the evidence strength for a
+  communication failure on its band (a score from 0 to 1, not a frequency: the likelihood ratio of the two
+  causes combined with the prior; hidden when the verdict is withheld), the explanation from
+  `shahid.explain` (it gives the strength, the abstention band for an abstained group, and what would change
+  the call: the unexplained energy at which detect.score crosses a band edge, searched only up to the
+  balance guard; T30), the rule, and the resolution-limit warning. The actions Approve,
   Override (with a reason), Defer and Escalate each enter the hash-chained operator log with the time
   taken. Override, Defer and Escalate need a reason, and Override also records the replacement cause.
   Escalate moves the item to a supervisor lane (a tab in Queues); the console never dispatches a crew or

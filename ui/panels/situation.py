@@ -76,7 +76,7 @@ def confidence_html(q, c):
     for k in VERDICTS:
         ps = [p for p in (state.strength(g, c) for g in q[k]) if p is not None]
         m = sum(ps) / len(ps) if ps else None
-        lab = {"OUTAGE": "P(outage)", "UNCERTAIN": "P(comms)", "COMMS_FAILURE": "P(comms)"}[k]
+        lab = {"OUTAGE": "outage strength", "UNCERTAIN": "comms strength", "COMMS_FAILURE": "comms strength"}[k]
         name = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms"}[k]
         w = 0 if m is None else 100 * m
         out.append(f'<div class="probrow"><span>{name} · {lab}</span><div class="bar"><i style="width:{w}%;'
@@ -103,12 +103,13 @@ def rail(ctx, k):
             st.html('<div class="micro">Abstention today</div>'
                     f'<div class="railcard">{fmt_int(k["abstained"])} of {fmt_int(k["decided"])} decided groups</div>'
                     f'<div class="kpi-sub" style="margin-top:4px">abstain when {fmt_num(ctx["thr"]["abstain_band"])} &lt; '
-                    f'P(comms) &lt; {fmt_num(1 - ctx["thr"]["abstain_band"])}</div>')
+                    f'comms strength &lt; {fmt_num(1 - ctx["thr"]["abstain_band"])}</div>')
     with st.container(key="card_rail_b"):
         st.html('<div class="micro">Verdict matrix</div>' + matrix_html(state.matrix(scn, c, ctx["log"])))
     with st.container(key="card_rail_c"):
-        st.html('<div class="micro">Open-item confidence</div>' + confidence_html(q, c)
-                + '<div class="kpi-sub" style="margin-top:6px">current evidence strength, not validated accuracy</div>')
+        st.html('<div class="micro">Open-item evidence strength</div>' + confidence_html(q, c)
+                + '<div class="kpi-sub" style="margin-top:6px">current evidence strength (a score, not a frequency), '
+                'not validated accuracy</div>')
     with st.container(key="card_rail_d"):
         st.html('<div class="micro">Decisions today</div>' + tickbar_html(scn, c)
                 + '<div class="kpi-sub" style="margin-top:6px">one tick per decision in time order; grey = abstained</div>')
@@ -124,7 +125,7 @@ def feed_items(scn, c, log):
         p = g["leads"][g["decided_lead"] if dec else state.lead_at(g, c)]["posterior_comms"]
         f = state.feeder_of(scn, g)
         title = (f"{fmt_int(g['n_meters'])} m silent — {SHORT[v] if dec else 'evidence accumulating'}"
-                 + (f" · P(comms) {fmt_p(p)}" if p is not None else ""))
+                 + (f" · comms strength {fmt_p(p)}" if p is not None and not g["route"].get("verdict_withheld") else ""))
         sub = " · ".join([fmt_hm(g["onset"]), f"feeder {fmt_int(f)}" if f is not None else "several feeders",
                           {"HUMAN": "to human", "AUTOMATED": "provisional", "WATCH": "watch"}[g["escalation"]["handled_by"]] if dec else "forming",
                           g["escalation"]["rule"].split("-")[0]] + (["closed"] if g["hash"] in done else []))
