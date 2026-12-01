@@ -1,0 +1,28 @@
+id: T28
+title: "METER-HEALTH: weekly meter-health findings in the replay, H4 and H5 at runtime, a console lane"
+kind: none
+results: []
+# As T26.yaml: demo_day writes bayes@<commit> into every record, so the regeneration is checked by its tests and
+# by the unchanged ledger values (V2) instead of a determinism block.
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_demo_route.py tests/test_explain.py tests/test_ui_scenarios.py tests/test_ui_panels.py tests/test_ui_oplog.py tests/test_p12.py tests/test_policy.py tests/test_no_leak.py
+  - grep -rlq "p12_meter_health" ui/ shahid/demo_day.py
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/ results/p12/
+  - test -s docs/process/ledger_pending/T28.md
+allowed_paths:
+  - shahid/demo_day.py
+  - shahid/demo.py
+  - shahid/explain.py
+  - shahid/p12_meter_health.py
+  - ui/*
+  - tests/test_demo_route.py
+  - tests/test_explain.py
+  - tests/test_p12.py
+  - tests/test_ui_*
+  - tests/conftest.py
+  - results/demo/*
+  - results/decision_log_demo.jsonl
+  - results/decision_log_demo.jsonl.anchor
+  - results/demo_summary.json
+  - docs/ACTION_CATALOGUE.md
+  - docs/process/ledger_pending/T28.md
