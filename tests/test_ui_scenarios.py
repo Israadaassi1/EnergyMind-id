@@ -337,6 +337,18 @@ def test_all_paths_day_shows_every_route():
     assert any(g["route"]["rule"] == "U-witness-unsupported" for g in q["UNCERTAIN"])
 
 
+def test_all_paths_route_counts_equal_ledger_exp04():
+    """EXP-04 (docs/CLAIMS_LEDGER.md): the end-of-day routes of the constructed day, counted (G3-delta L5)."""
+    import collections
+    s = state.load(ALL)
+    final = collections.Counter((state.case(s, g, END)["result"] or g["route"])["rule"] for g in s["groups"])
+    assert len(s["groups"]) == 21
+    assert final == {"W-escalated": 5, "W-closed": 5, "E-closed": 2, "R1-large-outage": 1, "R2-confident-outage": 1,
+                     "R5-uncertain": 1, "G1-fits-neither": 1, "A1-integrity": 1, "E2-backlog-shows-no-power": 1,
+                     "U-witness-unsupported": 2, "U-upstream": 1}
+    assert len(s["rechecks"]) == 13
+
+
 def test_all_paths_log_verifies():
     from shahid import explain
     assert explain.verify_log(ROOT / "results" / "demo" / f"{ALL}_log.jsonl") == (True, None)

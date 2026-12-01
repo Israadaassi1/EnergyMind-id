@@ -25,7 +25,7 @@ Read these before any number in this repository.
 8. **Meter, communication and unmetered-energy parameters are assumptions**, not taken from any
    standard or utility. See `docs/ASSUMPTIONS.md`.
 9. **The escalation table (G3) has not been validated with operators.** The knowledge-sharing
-   design (G4) is a proposal with a measured proof of concept (P2D-10, P13-01 to P13-09); the bulletin is a signed schema (T32) with no transport and no coordinator.
+   design (G4) is a proposal with a measured proof of concept (P2D-10, P13-01 to P13-05; P13-06 to P13-09 development-only, post-hoc); the bulletin is a signed schema (T32) with no transport and no coordinator.
 10. **Silent groups are formed by common onset.** Two simultaneous events in different zones are
     judged as one merged group (measured in the sensitivity runs).
 11. **Small silent groups are often undecidable.** When the expected energy of the silent
@@ -125,6 +125,6 @@ Read these before any number in this repository.
     `docs/process/people_study/`) was cut on 29 Nov 2026: no outside participants could be recruited before the
     numbers freeze, so Phase 1 promise 2 is not delivered. Only properties of the texts are measured: faithfulness to the verdict record (`tests/test_explain.py`) and,
     under protocol 15, the faithfulness share, the share of decided verdicts that state what would change the call
-    and a readability proxy (Flesch reading ease) over the replayed demo logs (P15-01 to P15-03, SIMULATED). None
+    and a readability proxy (Flesch reading ease) over the replayed demo logs (P15-01 to P15-03, SIMULATED, development-only). None
     of these measures usefulness or trust, and the reading-ease score was built for English prose, not for texts
     dense with numbers and units.

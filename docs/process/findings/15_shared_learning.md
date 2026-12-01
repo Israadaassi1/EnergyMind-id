@@ -10,6 +10,9 @@ before; this is not a confirmatory test.
   criterion.**
 - **But no condition is usable**, not even the full-year fit of the site itself (0.964 urban6, 0.952
   rural3): the intervals are too wide on both grids under the registered definition.
+  *Erratum, 1 Dec 2026 (orchestrator; the line above stays as written):* within the H8 window (at most 4 days of
+  local data) no condition is usable, but at 28 days the shared parameters are usable on rural3 while the local fit
+  is not (`results/p8/shared.json` `h8.by_grid.rural3`); ledger P2D-10 reworded with the team lead's OK.
 - Shared parameters also give more fault-free outage verdicts (urban6 with one day: 9 against 4).
 - One day of the site's own data already comes close to the full-year fit.
 

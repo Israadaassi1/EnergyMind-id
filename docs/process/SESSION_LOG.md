@@ -599,3 +599,24 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 3. T36 documents sweep (stale-phrase list of artifacts_status section 5; product profile v1_2m in the report and deck,
    decision 1 Dec), then T37 goal-coverage table.
 4. Team lead: push `phase2` (fast-forward), the tag `phase2-numbers`, the temp cleanup, membership proof.
+
+## Tue 1 Dec 2026 (afternoon): T36, T37 merged; P2D-10 corrected; delta G3 review
+- **Merged:** T37 part 1, the console walk waits for the page to load and the console figure is regenerated
+  (`97b0ba6`); T36 documents sweep, v1_2m named as the product (`52ad0ca`); T37 part 2 goal-coverage table (`3dde46d`).
+  Every task of the 29 Nov plan is merged.
+- **Team-lead decision (1 Dec): correct P2D-10's wording.** T36 found that "no condition inside the usable band" is
+  over-broad: `results/p8/shared.json` has rural3 shared parameters usable at 28 days (the local fit never). The
+  clause now names the H8 window (at most 4 days); values and the H8 verdict unchanged (`949430d`); EXTENDED_REPORT and
+  a dated erratum on finding 15 follow.
+- **Delta G3 review** (reviewer-gate, fresh context): PASS WITH FIXES, no blocker (`docs/process/reviews/G3delta.md`):
+  225 pre-freeze rows unchanged, the P2D-10 correction exact, the 14 new rows reproduce identically, protocol order
+  holds. Fixes (development-only and post-hoc tags, the trade-off table is profile v1_2, wording, ledger config hashes,
+  an EXP-04 count test, the LaTeX deck) applied in G3DF.
+- **Console figure finding:** two figure captures differed because the capture took load_scenario's static spinner
+  for a settled page; a pipe through tail had hidden the first failure's exit code.
+
+**Next actions:**
+1. G3DF full run_all, merge; report rebuild.
+2. Team lead: push `phase2` (fast-forward), tag `phase2-numbers` at `a7da254`, temp cleanup, membership proof.
+3. Stage 3: video heavy steps (voice, scenes, console capture from the fixed walk, assembly, 3-minute fallback), the
+   speaker script re-timed (slide 8 grew), rehearsal 1 on Sat 5 Dec; G4 Tue 8 Dec.

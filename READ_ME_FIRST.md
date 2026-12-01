@@ -76,7 +76,7 @@ unmetered energy (CP10-T0), so it was made provisional. Policy v1.2 never closes
 person on the stored families, by construction in this simulator (P11-01) and sends the ones version 1 called communication failures to a person
 after a median of 8.0 h on 7 of 8 development families (P11-04). It is executed by `shahid/policy.py` and the replay console
 (see [docs/policy_v1_2.md](docs/policy_v1_2.md) and [docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md)); no operator has used it.
-The console runs profile v1_2m, the policy we propose (development-only: P11-16, P11-18). Its score is an evidence strength, not a frequency, and each item says what would change the call. It also holds a witness check, a weekly meter-health review, an audit sample of automatic closures and a re-check trade-off table (TRD-01 to TRD-06). Shared parameters are accepted tighten-only (P13-06 to P13-09, designed after the poisoning result); the bulletin is a signed schema with no transport.
+The console runs profile v1_2m, the policy we propose (development-only: P11-16, P11-18). Its score is an evidence strength, not a frequency, and each item says what would change the call. It also holds a witness check, a weekly meter-health review, an audit sample of automatic closures and a re-check trade-off table (TRD-01 to TRD-06, development-only). Shared parameters are accepted tighten-only (P13-06 to P13-09, development-only, designed after the poisoning result); the bulletin is a signed schema with no transport.
 
 ## Limits
 
