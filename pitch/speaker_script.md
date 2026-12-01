@@ -57,8 +57,8 @@ ship it. We kept safety and missed our promise.
 ### Slide 8. Collective defense and poisoning (about 27 s)
 
 Collective defense means sharing what transfers, not what is personal. Readings and meter identities stay local.
-Sharing noise parameters bought nothing: 0.96 shared, 0.978 local. We also poisoned the shared parameters. Two bad
-sites out of six break the mean. The median holds to two. At three, we claim nothing. Frozen thresholds did transfer: false outages stayed at zero on new networks.
+Sharing noise parameters gave a negligible gain: 0.96 shared, 0.978 local. We also poisoned the shared parameters. Two bad
+sites out of six break the mean. The median holds to two. At three, we claim nothing. A guard that accepts only shared values that widen our intervals held at three, but we designed it after seeing the result, and it adds abstentions. Frozen thresholds did transfer: false outages stayed at zero on new networks.
 
 ## Impact
 

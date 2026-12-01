@@ -121,28 +121,32 @@ fails.
 | v1 (Phase 1 table) | 9.7992 | 4.0273 | yes, see slide 6 |
 | CP11 v1.1 (study code) | 0.015 | 0.0 | yes, 10 to 43 per family [P11-01] |
 | v1.2 | 4.5505 | 1.8005 | 0 |
+| v1_2m (the console profile, proposed) | 4.5505 | 1.8005 | 0 [P11-16] |
 | Phase 1 promise | at most 1.93 | at most 1.93 | |
 
-- **Ledger:** P11-09 (all four cells), P11-01. On the variant networks v1_2m gives 4.9413 and 5.0806
+- **Ledger:** P11-09 (all four cells), P11-01. v1_2m carries the same load as v1.2 on the fault-free years
+  [P11-16]. On the rural2 feeder events its false outage rate is 0.0114, against 0.2343 for v1.2 [P11-18]
+  (development-only; v1_2m was defined after stage B). On the variant networks v1_2m gives 4.9413 and 5.0806
   [P11-21]; a longer small-group watch of 1, 2, 4 h reaches 3.7131 on rural2, never 1.93 [P11-17].
 - **Say on slide:** "Only the policy that lets real outages close with no person gets below 1.93. We did not
   ship it."
 
 ## Slide 8. Collective defense: share what transfers, not what is personal
 
-- **On screen:** node diagram. Readings, meter ids and topology stay local. Shape parameters and anonymous
-  failure signatures travel (signatures are PROPOSED, not built). Beside it, a short table of what was
-  measured:
+- **On screen:** one line, then the table. Readings, meter ids and topology stay local. Shape parameters and
+  anonymous failure signatures travel (signatures are PROPOSED, not built). The bulletin exists as a signed
+  schema with a privacy test (T32), but there is no transport and no coordinator. What was measured:
 
 | Test (SIMULATED) | Result | Ledger |
 |---|---|---|
-| Share noise parameters to a new site, one day of data | coverage 0.96 shared, 0.978 local: no gain | P2D-10 |
+| Share noise parameters to a new site, one day of data | coverage 0.96 shared, 0.978 local: a negligible gain | P2D-10 |
 | Frozen thresholds on never-used grids | false outage 0.0 | P2C-01 |
 | Poisoned peers, 6 sites, NARROW attack | mean and trim break at 2 bad sites, median at 3 | P13-02 |
 | H13 (trim survives two attackers) | not supported | P13-01 |
+| Tighten-only guard, designed after the result above (development-only) | no rule breaks at 1, 2 or 3 bad sites of 6; it widens intervals and adds abstentions, it does not guarantee fewer outage verdicts | P13-06, P13-09 |
 
 - **Say on slide:** "We claim no robustness at half the peers [P13-04]."
-- **Figure:** the node diagram from `docs/SHARING_PROTOCOL.md` plus this table.
+- **Figure:** this table; the sharing table in `docs/SHARING_PROTOCOL.md` is the backup.
 
 ## Slide 9. We measured where it fails, and say so first
 
