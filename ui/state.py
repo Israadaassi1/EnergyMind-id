@@ -298,7 +298,8 @@ def matrix(scn, c, log):
 
 
 def strength(g, c):
-    """Current evidence strength for the group's own verdict: P(outage), P(comms), or P(comms) when uncertain."""
+    """Current evidence strength for the group's own verdict (a score, not a frequency): 1 - comms score for an
+    outage, the comms score otherwise."""
     p = g["leads"][g["decided_lead"] if status(g, c) == "decided" else lead_at(g, c)]["posterior_comms"]
     return None if p is None else (1 - p if g["verdict"] == "OUTAGE" and status(g, c) == "decided" else p)
 
@@ -357,7 +358,7 @@ def shift_report(name, scn, c, log):
     q = queues(scn, c, log)
     lines = [f"# SHAHID shift report — {name}", "", f"**{BANNER}**", "",
              f"Replayed day {scn['day0']:%Y-%m-%d}, report at replay time {fmt_hm(c)}; frozen detector version 1.", "",
-             "## Decisions", "", "| Decided | Onset | Meters | Verdict | P(comms) | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
+             "## Decisions", "", "| Decided | Onset | Meters | Verdict | Comms strength | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {fmt_hm(g['decided_i'])} | {fmt_hm(g['onset'])} | {fmt_int(g['n_meters'])} | {g['verdict']} | "
               f"{fmt_p(g['posterior_comms'])} | {g['escalation']['handled_by']} | {g['escalation']['rule']} |" for g in dec]
     lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, *LANES)]

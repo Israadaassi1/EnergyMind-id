@@ -23,7 +23,7 @@ def _status(scn, g, c):
 
 def rows(items, c, scn):
     return pd.DataFrame([{"onset": pd.Timestamp(g["onset"]).to_pydatetime(), "meters": g["n_meters"],
-                          "p_comms": fmt_p(g["posterior_comms"]),
+                          "p_comms": "—" if g["route"].get("verdict_withheld") else fmt_p(g["posterior_comms"]),
                           "evidence": [x["R"] for x in g["leads"]],
                           "waiting": c - state.case(scn, g, c)["entered_i"],
                           "handled_by": HANDLED[g["route"]["handled_by"]],
@@ -35,7 +35,7 @@ def rows(items, c, scn):
 COLUMNS = {
     "onset": st.column_config.DatetimeColumn("Onset", format="HH:mm"),
     "meters": st.column_config.NumberColumn("Meters", format="%d"),
-    "p_comms": st.column_config.TextColumn("P(comms)"),  # fmt_p text: never a rounded 1.000
+    "p_comms": st.column_config.TextColumn("Comms strength"),  # fmt_p text: never a rounded 1.000
     "evidence": st.column_config.LineChartColumn("Visible energy by lead"),
     "waiting": st.column_config.NumberColumn("Waiting", format="%d int"),
     "handled_by": st.column_config.TextColumn("Handled by"),
