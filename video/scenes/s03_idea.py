@@ -1,4 +1,4 @@
-"""Scene 3, the centrepiece: the witness, two hypotheses, the probability and the abstention band.
+"""Scene 3, the centrepiece: the witness, two hypotheses, the evidence strength and the abstention band.
 
 Numbers: results/decision_log_demo.jsonl line 2 (34-meter case, decided correctly, ledger C9-01);
 p recomputed from the logged evidence with shahid/detect.py score(): 0.99998, shown as "> 0.999".
@@ -87,11 +87,11 @@ class S03Idea(Timed):
         self.play(Flash(H.dc, color=COMMS, flash_radius=0.3), run_time=0.8)
         self.hold()
 
-        # ---- 3e: probability and band -----------------------------------------------------------------
+        # ---- 3e: evidence strength and band -----------------------------------------------------------------
         fr = fraction()
         pt = ValueTracker(0.5)
         pval = always_redraw(lambda: T(pshow(pt.get_value()), 44, COMMS, SEMIBOLD).next_to(fr, DOWN, buff=0.35))
-        plab = T("probability: data lost", 18, FAINT).next_to(fr, UP, buff=0.3)
+        plab = T("evidence strength: data lost", 18, FAINT).next_to(fr, UP, buff=0.3)
         self.play(TransformFromCopy(VGroup(H.dc, H.dc.copy(), H.do), VGroup(fr[1][0], fr[1][2][0], fr[1][2][2])),
                   FadeIn(fr[0]), FadeIn(fr[1][1]), FadeIn(fr[1][2][1]), FadeIn(plab), run_time=1.4)
         self.add(pval)

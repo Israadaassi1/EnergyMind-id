@@ -22,8 +22,9 @@ SCENES = {
         "If the power had been cut, R would be close to zero. If only the data stopped, R would be close to M.",
         "Each cause predicts a curve, with a spread learned from the transformer's fault-free days. "
         "At 3.93, an outage is almost impossible; a communication failure is just what we would expect.",
-        "Comparing the two heights gives a probability: communication failure, above 0.999. "
-        "And the system decides only when the probability falls outside a narrow band at either end. "
+        "Comparing the two heights gives a score, the evidence strength for a communication failure: above 0.999. "
+        "It is a score, not a frequency. "
+        "And the system decides only when the evidence strength falls outside a narrow band at either end. "
         "Anything in between goes to a person.",
         "Policy version 1.2 adds a guard. If the evidence fits neither cause, the system does not decide, "
         "however confident the ratio looks. A person does. A gate also holds back small silences: "
@@ -31,9 +32,10 @@ SCENES = {
     ],
     "S04Console": [
         "This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet.",
-        "A data concentrator fails. The evidence card shows what the witness still sees, the probability "
+        "A data concentrator fails. The evidence card shows what the witness still sees, the evidence strength "
         "against its band, and a plain-language explanation written from the same record. "
-        "The system opens a data ticket on its own, marked provisional, and the item shows when its re-check "
+        "The system opens no ticket on its own: the item sits in Provisional (re-check pending), not in a "
+        "person's queue, and shows when its re-check "
         "is due: eight hours after the silence began. If the meters are still silent then, a person gets the case.",
         "When a feeder loses power, the verdict never sends a crew by itself. "
         "It waits in its own queue until a person approves.",
@@ -43,7 +45,7 @@ SCENES = {
         "Every action enters a hash-chained log. Verification passes. Change one character in a copy, "
         "and verification fails at that entry.",
         "One more case: a feeder outage that the frozen detector calls a communication failure, "
-        "with very high confidence. The guard sees that the evidence fits neither cause, "
+        "with a very high evidence strength. The guard sees that the evidence fits neither cause, "
         "and routes it to a person, with that reason in the item detail.",
     ],
     "S05Results": [
@@ -67,7 +69,8 @@ SCENES = {
         "as a provisional communication failure: it reaches a person at the latest at its "
         "eight-hour re-check, if half or fewer of the meters have sent their readings.",
         "That is why the rules are written down, as an escalation table. The system may act alone in one "
-        "way only: flag missing data and open a ticket. Dispatching a crew or contacting customers always "
+        "way only: hold a missing-data case as provisional, with a re-check. The table would let it open a "
+        "data ticket, but the console does not. Dispatching a crew or contacting customers always "
         "needs a person.",
         "Against over-trust, every verdict shows its alternative cause, automatic closures are sampled for "
         "audit, and very fast approvals are flagged. Against under-trust, each verdict class shows its "

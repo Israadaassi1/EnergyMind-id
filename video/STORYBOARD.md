@@ -1,6 +1,6 @@
 # SHAHID demo video: storyboard
 
-Length measured by the build (about six minutes for the summary cut, estimated; part 2b measures it), Full HD, 30 fps, H.264 + AAC. One neutral synthetic
+Length: about six and a half minutes for the summary cut (estimate, 947 words at 2.5 words/s plus pauses; the voice run, WP-10, measures it), Full HD, 30 fps, H.264 + AAC. One neutral synthetic
 voice, no music. Everything shown is SIMULATED. Every number on screen or in the narration is listed with
 its source under its scene and again in the source index at the end.
 
@@ -21,19 +21,19 @@ timings and the subtitles. The script below is a copy of it.
 
 ## Arc and timing
 
-| # | Scene class | Time (measured) | Type | Words | Purpose |
+| # | Scene class | Speech (estimate, 2.5 words/s) | Type | Words | Purpose |
 |---|---|---|---|---|---|
-| 1 | `S01Hook` | 0:00.0–0:14.6 | MANIM | 33 | the question |
-| 2 | `S02Context` | 0:14.2–0:47.8 | MANIM + CARD | 70 | why it matters in Tunisia; two opposite responses |
-| 3 | `S03Idea` | 0:47.4–1:54.6 | MANIM | 146 | the witness, two hypotheses, the evidence strength, the band |
-| 4 | `S04Console` | 1:54.2–2:45.8 | CONSOLE | 120 | the working console |
-| 5 | `S05Results` | 2:45.4–3:29.0 | MANIM | 97 | held-out result, baselines, where it fails |
-| 6 | `S06Governance` | 3:28.6–4:10.2 | MANIM | 90 | the honest twist, what it may do alone, trust devices |
-| 7 | `S07Impact` | 4:09.8–4:39.9 | MANIM + CARD | 66 | district cost, prerequisite |
-| 8 | `S08Work` | 4:39.6–4:51.2 | CARD | 22 | how we work; closing title |
-| | | | | **644** | |
+| 1 | `S01Hook` | 13 s | MANIM | 33 | the question |
+| 2 | `S02Context` | 28 s | MANIM + CARD | 71 | why it matters in Tunisia; two opposite responses |
+| 3 | `S03Idea` | 86 s | MANIM | 215 | the witness, two hypotheses, the evidence strength, the band |
+| 4 | `S04Console` | 87 s | CONSOLE | 217 | the working console |
+| 5 | `S05Results` | 67 s | MANIM | 167 | held-out result, baselines, where it fails |
+| 6 | `S06Governance` | 56 s | MANIM | 140 | the honest twist, what it may do alone, trust devices |
+| 7 | `S07Impact` | 31 s | MANIM + CARD | 77 | district cost, prerequisite |
+| 8 | `S08Work` | 11 s | CARD | 27 | how we work; closing title |
+| | | | | **947** (speech about 379 s, 6:19, before the pauses between beats) | |
 
-Scenes overlap by the 0.4 s crossfade. Each beat lasts 0.3 s of lead-in, its sentences with 0.35 s
+Scenes overlap by the 0.4 s crossfade. The times above are computed (estimate), not measured; the voice run replaces them. Each beat lasts 0.3 s of lead-in, its sentences with 0.35 s
 between them, and 0.5 s of air. A scene whose animation outruns its narration stops the build.
 
 **Decisions taken at storyboard approval.**
@@ -62,7 +62,7 @@ illustration, labelled as such.
 
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
-| 2a | A 5×9 grid of squares, each 10,000 meters (the 450,000 of the reported first phase); 8 squares fill blue (80,000). | `STEG is rolling out smart meters` · `80,000 LV meters by end of March 2026` · `450,000 reported first phase` · source line | Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot zones by the end of March 2026, in a first phase of 450,000. |
+| 2a | A 5×9 grid of squares, each 10,000 meters (the 450,000 of the reported first phase); 8 squares fill blue (80,000). | `STEG is rolling out smart meters` · `80,000 LV meters by end of March 2026` · `450,000 reported first phase` · source line | Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot zones by the end of March 2026, in a reported first phase of 450,000. |
 | 2b | Four districts of houses; each goes dark in turn while the previous one comes back. | `summer 2026: rotating power cuts` · source line | That summer, during a heatwave, its network went through rotating power cuts. |
 | 2c | Split screen: red "Outage / send a crew", a truck drives in; blue "Data lost / no crew", a faded truck is crossed out. | `Outage · send a crew` / `Data lost · no crew` | So when a group of meters goes quiet, someone must choose quickly between two causes with opposite answers. An outage needs a crew. A communication failure needs no crew at all. |
 
@@ -75,7 +75,7 @@ summer 2026 heatwave: refs [4] newarab2026heatwave, [5] africanmanager2026heat, 
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
 | 3a witness | The network returns with the 34 silent meters; energy particles still flow down every feeder. A kWh meter appears under the transformer; a halo pulses. | `the transformer meter: the witness` | Here is the idea. All the energy these customers use passes through one transformer, and a meter on its low-voltage side keeps counting. That meter is our witness. |
-| 3b two numbers | Two bars grow at the right: M (dashed) to the demo's M, R (blue) to its R, with live numbers. | `M expected` · `R witness sees` · `kWh, 2 readings` | From the silent customers' own history, we expect them to use M: here, the case's M in kilowatt-hours over two readings. The witness still sees R, energy that no reporting meter accounts for: 3.93. |
+| 3b two numbers | Two bars grow at the right: M (dashed) to the demo's M, R (blue) to its R, with live numbers. | `M expected` · `R witness sees` · `kWh, 2 readings` | From the silent customers' own history, we expect them to use M: here, 4.32 kilowatt-hours over two readings. The witness still sees R, energy that no reporting meter accounts for: 3.93. |
 | 3c two worlds | The network fades. The R bar drains to near zero beside a red line, then rises to M beside a blue line. | `If power was cut: R ≈ 0` / `If only data was lost: R ≈ M` | If the power had been cut, R would be close to zero. If only the data stopped, R would be close to M. |
 | 3d curves | The bars become a kWh axis. A red Student-t curve at 0 (spread 0.16) and a blue one at M (spread 0.68) draw themselves; a dashed marker drops at R of the case; a red dot sits flat on the axis, a blue dot high on its curve. | `spread if outage 0.16 · if data lost 0.68` | Each cause predicts a curve, with a spread learned from the transformer's fault-free days. At 3.93, an outage is almost impossible; a communication failure is just what we would expect. |
 | 3e evidence strength | The two dots fly into `p = blue / (blue + red)`; the value counts up to `> 0.999`. A scale of evidence strength (a score, not a frequency) appears with the band 0.03–0.97 shaded amber; the needle sits at the blue end. | `p > 0.999` · `between 0.03 and 0.97: a person decides` | Comparing the two heights gives a score, the evidence strength for a communication failure: above 0.999. It is a score, not a frequency. And the system decides only when the evidence strength falls outside a narrow band at either end. Anything in between goes to a person. |
@@ -100,7 +100,7 @@ Overlay chips on the empty part of the top bar: `SIMULATED` and `CONSTRUCTED DEM
 | 4b | Queues view, tab *Provisional (re-check pending)*, the 09:45 concentrator failure. The evidence card, the explanation (it ends with what would change the call), then the provisional status with the line `Re-check due at ...`, counted from the silence onset (policy v1.2m). | A data concentrator fails. The evidence card shows what the witness still sees, the evidence strength against its band, and a plain-language explanation written from the same record. The system opens no ticket on its own: the item sits in Provisional (re-check pending), not in a person's queue, and shows when its re-check is due: eight hours after the silence began. If the meters are still silent then, a person gets the case. |
 | 4c | Tab *Outages awaiting approval*, the 06:15 outage of the largest feeder; click **Approve**. | When a feeder loses power, the verdict never sends a crew by itself. It waits in its own queue until a person approves. |
 | 4d | Tab *Uncertain*, the 12:30 midday group; the evidence strength inside the band; the small-group watch in the item detail; click **Escalate to supervisor**. | When the evidence is too thin, as here at midday, the system abstains and hands the case over, with the evidence. A single silent meter first waits under a one-hour watch. Here the operator escalates the case to the supervisor. |
-| 4e | Audit view: the approval and the escalation in the hash-chained log; the approval carries the console's fast-approval flag, and a caption appears with it: "Approvals under 5 s are flagged (over-trust check)" (5 s read from `ui/oplog.py` `FAST_SECONDS`); **Verify chain**; open the tamper test, change one digit of a logged value in the copy, **Verify edited copy**: "Verification fails at line 0: the edit is detected". | Every action enters a hash-chained log. Change one character in a copy, and verification fails at that entry. |
+| 4e | Audit view: the approval and the escalation in the hash-chained log; the approval carries the console's fast-approval flag, and a caption appears with it: "Approvals under 5 s are flagged (over-trust check)" (5 s read from `ui/oplog.py` `FAST_SECONDS`); **Verify chain**; open the tamper test, change one digit of a logged value in the copy, **Verify edited copy**: "Verification fails at line 0: the edit is detected". | Every action enters a hash-chained log. Verification passes. Change one character in a copy, and verification fails at that entry. |
 | 4f | New take on scenario `feeder_outage`: the 10:00 feeder event of 38 meters, called COMMS by the frozen detector, is routed to a person by the guard (reason `evidence fits neither cause` in the item detail). **Untested capture step** (`guard` in build.py), part 2b. | One more case: a feeder outage that the frozen detector calls a communication failure, with a very high evidence strength. The guard sees that the evidence fits neither cause, and routes it to a person, with that reason in the item detail. |
 
 Sources: the console reads `results/demo/showcase.json` and `ui/operator_log.jsonl`; showcase events per
@@ -116,7 +116,7 @@ appears. The explanation text is built from the verdict record and its policy v1
 |---|---|---|---|
 | 5a | Three numerals: 0.723, 0.000, 0.009; a bar: decided 72.3%, to a person 27.7% (amber). | `held-out urban network · method frozen · evaluated once` | On a held-out urban network, evaluated once with the method frozen, the Phase 1 policy decided 72 percent of events. Among them: no false outages, and under one percent of outages missed. The rest went to a person. |
 | 5b | Coverage (x) against false + missed outages (y): grey squares for the four simple rules, rings for the trained classifiers (one per seed), a blue star for SHAHID at (0.723, 0.009). | `better: right and low` | Simple rules decide everything, but get many wrong. Trained classifiers, under the same safety limits, decided less or erred more. |
-| 5c | The plane clears; two bars of items for a person per transformer-day, Phase 1 policy 9.8 and policy v1.2 4.6, a dashed line at the promised 1.93 labelled `not met`. | `policy v1.2 · stored simulations · SIMULATED` | Policy version 1.2, the one in this console, is safer and costs more human time. On stored simulations, no real outage is closed automatically. Items for a person: 4.3 per transformer and day, against 9.8 before. The price is delay: outages that version 1 called communication failures reach a person after a median of eight hours. The 1.93 items we promised in Phase 1 are not met. |
+| 5c | The plane clears; two bars of items for a person per transformer-day, Phase 1 policy 9.8 and policy v1.2 4.6, a dashed line at the promised 1.93 labelled `not met`. | `policy v1.2 · stored simulations · SIMULATED` | Policy version 1.2, the one in this console, is safer and costs more human time. On stored simulations, no real outage is closed automatically. Items for a person: 4.6 per transformer and day, against 9.8 before. The price is delay: outages that version 1 called communication failures reach a person after a median of eight hours. The 1.93 items we promised in Phase 1 are not met. |
 | 5d | Bars of missed-outage rate: 15-min readings 0.006, 60-min readings 0.245, 10 kW load-shaped unmetered energy 0.241, against a dashed 0.05 limit. | `SIMULATED on German benchmark networks · no Tunisian data tested yet` | It fails where the physics says it should: with hourly readings, or with unmetered energy that follows the load, about a quarter of outages are missed. All of this is simulated, on German benchmark networks. No Tunisian data has been tested yet. |
 
 Sources: 0.723, 0.000, 0.009 and the plane: read at render time from
@@ -146,7 +146,7 @@ devices and "effect not measured": `ui/panels/trust.py`, `docs/BRIEF_COVERAGE.md
 | Beat | Visual | On-screen text | Narration |
 |---|---|---|---|
 | 7a | A grid of 149 transformer glyphs; one lights blue; `13.3 s` to score one transformer-year. | `a Douz-sized district: 149 substations` · `one laptop process` | For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of one transformer is scored in about thirteen seconds. |
-| 7b | Two bars: `≥ 120486 TND` (Phase 1 policy, 9.8 items per transformer-day) and an outlined bar of the share 4.6 / 9.8 for policy v1.2, labelled `≈ 52,911 TND, less than half` (BIZ-07, rural2, same assumptions). | `operator review: the main cost` · `lower bound per district-year: minimum wage, 5 min per item` | The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items, so less than half of that, but it still has a cost. |
+| 7b | Two bars: `≥ 120486 TND` (Phase 1 policy, 9.8 items per transformer-day) and an outlined bar of the share 4.6 / 9.8 for policy v1.2, labelled `≈ 55,951 TND, less than half` (BIZ-07, rural2, same assumptions). | `operator review: the main cost` · `lower bound per district-year: minimum wage, 5 min per item` | The real cost is people. At minimum wage, reviewing the cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items: about 56,000 dinars, less than half, but still a cost. |
 | 7c | A transformer with its kWh meter, ringed amber. | `prerequisite: an energy meter at each transformer` | And it all needs an energy meter at each transformer. |
 
 Sources, read at render time: 149 substations: `configs/business.yaml`
@@ -166,7 +166,7 @@ paths are stripped. The build stops if a check fails.
 
 ---
 
-## Narration script (644 words)
+## Narration script (947 words)
 
 Pronunciation: SHAHID as `ʃəhˈid` (sha-HEED); STEG as one word, `stˈɛɡ`; Douz as `dˈuz`. Numbers are read
 as words (`SAY` in narration.py).
@@ -174,53 +174,64 @@ as words (`SAY` in narration.py).
 **1.** Every fifteen minutes, smart meters report what their customers used. At six in the evening,
 thirty-four of them go silent at once. Did those customers lose power, or did only their data stop?
 
-**2.** Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot zones
-by the end of March 2026, in a reported first phase of 450,000. That summer, during a heatwave, its network went
+**2.** Tunisia's utility, STEG, is rolling out smart meters: about 80,000 low-voltage meters in pilot zones by
+the end of March 2026, in a reported first phase of 450,000. That summer, during a heatwave, its network went
 through rotating power cuts. So when a group of meters goes quiet, someone must choose quickly between two
 causes with opposite answers. An outage needs a crew. A communication failure needs no crew at all.
 
-**3.** Here is the idea. All the energy these customers use passes through one transformer, and a meter on
-its low-voltage side keeps counting. That meter is our witness. From the silent customers' own history, we
-expect them to use M: here, the case's M in kilowatt-hours over two readings. The witness still sees R, energy that no
-reporting meter accounts for: 3.93. If the power had been cut, R would be close to zero. If only the data
-stopped, R would be close to M. Each cause predicts a curve, with a spread learned from the transformer's
-fault-free days. At 3.93, an outage is almost impossible; a communication failure is just what we would
-expect. Comparing the two heights gives a score, the evidence strength for a communication failure: above 0.999. It is a score, not a frequency. And the system
-decides only when the evidence strength falls outside a narrow band at either end. Anything in between goes to a
-person.
+**3.** Here is the idea. All the energy these customers use passes through one transformer, and a meter on its
+low-voltage side keeps counting. That meter is our witness. From the silent customers' own history, we expect
+them to use M: here, 4.32 kilowatt-hours over two readings. The witness still sees R, energy that no reporting
+meter accounts for: 3.93. If the power had been cut, R would be close to zero. If only the data stopped, R
+would be close to M. Each cause predicts a curve, with a spread learned from the transformer's fault-free
+days. At 3.93, an outage is almost impossible; a communication failure is just what we would expect. Comparing
+the two heights gives a score, the evidence strength for a communication failure: above 0.999. It is a score,
+not a frequency. And the system decides only when the evidence strength falls outside a narrow band at either
+end. Anything in between goes to a person. Policy version 1.2 adds a guard. If the evidence fits neither
+cause, the system does not decide, however confident the ratio looks. A person does. A gate also holds back
+small silences: fewer than three meters are watched; such a case closes only if every meter shows power, and
+is never sent to a crew automatically.
 
-**4.** This is the operator console, replaying a simulated day. It is a preview: no operator has used it
-yet. A data concentrator fails. The evidence card shows what the witness still sees, the evidence strength against
-its band, and a plain-language explanation written from the same record. The system opens no ticket on
-its own: the item waits as provisional, with its re-check time, and nothing more. When a feeder loses power, the verdict never sends a crew by itself. It waits in
-its own queue until a person approves. When the evidence is too thin, as here at midday, the system abstains
-and hands the case over, with the evidence. Every action enters a hash-chained log. Change one character in
-a copy, and verification fails at that entry.
+**4.** This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet.
+A data concentrator fails. The evidence card shows what the witness still sees, the evidence strength against
+its band, and a plain-language explanation written from the same record. The system opens no ticket on its
+own: the item sits in Provisional (re-check pending), not in a person's queue, and shows when its re-check is
+due: eight hours after the silence began. If the meters are still silent then, a person gets the case. When a
+feeder loses power, the verdict never sends a crew by itself. It waits in its own queue until a person
+approves. When the evidence is too thin, as here at midday, the system abstains and hands the case over, with
+the evidence. A single silent meter first waits under a one-hour watch. Here the operator escalates the case
+to the supervisor. Every action enters a hash-chained log. Verification passes. Change one character in a
+copy, and verification fails at that entry. One more case: a feeder outage that the frozen detector calls a
+communication failure, with a very high evidence strength. The guard sees that the evidence fits neither
+cause, and routes it to a person, with that reason in the item detail.
 
-**5.** On a held-out urban network, evaluated once with the method frozen, it decided 72 percent of events.
-Among them: no false outages, and under one percent of outages missed. The rest went to a person. Simple
-rules decide everything, but get many wrong. Trained classifiers, under the same safety limits, decided less
-or erred more. It fails where the physics says it should: with hourly readings, or with unmetered energy
-that follows the load, about a quarter of outages are missed. All of this is simulated, on German benchmark
-networks. No Tunisian data has been tested yet.
+**5.** On a held-out urban network, evaluated once with the method frozen, the Phase 1 policy decided 72
+percent of events. Among them: no false outages, and under one percent of outages missed. The rest went to a
+person. Simple rules decide everything, but get many wrong. Trained classifiers, under the same safety limits,
+decided less or erred more. Policy version 1.2, the one in this console, is safer and costs more human time.
+On stored simulations, no real outage is closed automatically. Items for a person: 4.6 per transformer and
+day, against 9.8 before. The price is delay: outages that version 1 called communication failures reach a
+person after a median of eight hours. The 1.93 items we promised in Phase 1 are not met. It fails where the
+physics says it should: with hourly readings, or with unmetered energy that follows the load, about a quarter
+of outages are missed. All of this is simulated, on German benchmark networks. No Tunisian data has been
+tested yet.
 
-**6.** But confidence is not truth. Another case scored 0.996 for data lost; it was an outage, and one
-delayed reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure:
-it reaches a person at the latest at its eight-hour re-check, if half or fewer of the meters have sent
-their readings. That is why the rules are written down, as an escalation table. The system may act alone
-in one way only: hold a missing-data case as provisional, with a re-check. The table would let it open a data ticket, but the console does not. Dispatching a crew or contacting customers always
-needs a person. Against over-trust, every verdict shows its alternative cause, automatic closures are
-sampled for audit, and very fast approvals are flagged. Against under-trust, each verdict class shows its
-track record.
+**6.** But confidence is not truth. Another case scored 0.996 for data lost; it was an outage, and one delayed
+reading had inflated R. Version 1.2 now treats such a case as a provisional communication failure: it reaches
+a person at the latest at its eight-hour re-check, if half or fewer of the meters have sent their readings.
+That is why the rules are written down, as an escalation table. The system may act alone in one way only: hold
+a missing-data case as provisional, with a re-check. The table would let it open a data ticket, but the
+console does not. Dispatching a crew or contacting customers always needs a person. Against over-trust, every
+verdict shows its alternative cause, automatic closures are sampled for audit, and very fast approvals are
+flagged. Against under-trust, each verdict class shows its track record.
 
-**7.** For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of
-one transformer is scored in about thirteen seconds. The real cost is people. At minimum wage, reviewing the
-cases of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items:
-about 56,000 dinars, less than half, but still a cost. And it
-all needs an energy meter at each transformer.
+**7.** For a district the size of STEG's Douz agency, with 149 substations, computing is cheap: a year of one
+transformer is scored in about thirteen seconds. The real cost is people. At minimum wage, reviewing the cases
+of the Phase 1 policy costs at least 120,000 dinars a year. Policy 1.2 needs fewer than half the items: about
+56,000 dinars, less than half, but still a cost. And it all needs an energy meter at each transformer.
 
-**8.** Every Phase 2 protocol was committed before its run, checked from git. Every number traces to a claims ledger, and every check
-passes. SHAHID: the witness layer.
+**8.** Every Phase 2 protocol was committed before its run, checked from git. Every number traces to a claims
+ledger, and every check passes. SHAHID: the witness layer.
 
 ---
 
@@ -234,38 +245,38 @@ business and work-process scenes are left out. Timecodes: shot list below (measu
 | # | Scene class | Type | Words | Content |
 |---|---|---|---|---|
 | 1 | `S01Hook` (reused; beat a compressed to fit) | MANIM | 31 | 34 meters go silent at 18:00 |
-| 2 | `SIdeaShort` | MANIM | 98 | the witness; M against R with the two worlds; p > 0.999 on the band |
-| 3 | `S04Console` | CONSOLE | 184 | replay to 14:15; comms evidence card; outage approved; 12:30 case escalated; audit view with the fast-approval caption; tamper test |
-| 4 | `SResultsShort` | MANIM | 64 | 0.723 / 0.000 / 0.009 and the decided/person bar; one limit: hourly readings |
+| 2 | `SIdeaShort` | MANIM | 99 | the witness; M against R with the two worlds; p > 0.999 on the band |
+| 3 | `S04Console` | CONSOLE | 180 | replay to 14:15; comms evidence card; outage approved; 12:30 case escalated; audit view with the fast-approval caption; tamper test |
+| 4 | `SResultsShort` | MANIM | 67 | 0.723 / 0.000 / 0.009 and the decided/person bar; one limit: hourly readings |
 | 5 | `SCloseShort` | CARD | 26 | prerequisite and title |
 | | | | **403** | |
 
 ### Short-cut narration
 
-> **Phase 2 note (T10 part 2a).** `narration.py` and `cuts.py` are the source. This copy of the script is updated for
-> scenes 3 to 5 and 7 and the short-cut results; the short cut's scene 3 now has seven beats (re-check due time,
-> guard) as in `SHORT`. Part 2b regenerates this copy from the code after the first voice run.
+> **Phase 2 note (T10 part 2a, T38).** `narration.py` and `cuts.py` are the source. The full-script copies in this
+> file (summary, short cut, explainer) equal the code beat for beat since T38; the short cut's scene 3 has seven beats
+> (re-check due time, guard) as in `SHORT`.
 
 **1.** Every fifteen minutes, smart meters report what their customers used. At six in the evening,
 thirty-four of them go silent at once. Did those customers lose power, or only their data?
 
 **2.** SHAHID asks the transformer. A meter on its low-voltage side still counts the energy of customers whose
 data stopped, but not of customers who lost power. That meter is our witness. From their own history, the
-silent customers should use M: the case's M in kilowatt-hours over two readings. The witness still sees R: 3.93. If the
-power had been cut, R would be close to zero. Here it is close to M. So the evidence strength for a communication
-failure is above 0.999: decided, and no crew is sent. Between 0.03 and 0.97 the system does not decide: a
-person does.
+silent customers should use M: 4.32 kilowatt-hours over two readings. The witness still sees R: 3.93. If the
+power had been cut, R would be close to zero. Here it is close to M. So the evidence strength for a
+communication failure is above 0.999: decided, and no crew is sent. Between 0.03 and 0.97 the system does not
+decide: a person does.
 
 **3.** This is the operator console, replaying a simulated day. It is a preview: no operator has used it yet,
-and every verdict here comes from stored simulations. A data concentrator fails. The evidence card shows what
-the witness still sees, the evidence strength against its band, and a plain-language explanation written from the
-same record. On its own, the system opens no ticket: the item waits as provisional, with its re-check time, and rule R3 marks it so.
-A feeder loses power: thirty-seven meters go dark at once. The outage verdict waits in its own queue: no crew
+and every verdict here comes from stored simulations. A data concentrator fails. On its own, the system opens
+no ticket: the item waits as provisional, with its re-check time, due eight hours after the silence began. A
+feeder loses power: thirty-seven meters go dark at once. The outage verdict waits in its own queue: no crew
 moves until a person reads the evidence and approves it. At midday, seven meters go quiet and the evidence is
-too thin. The system abstains, and the case goes to a supervisor
-with its evidence, instead of a guess. Every action enters a hash-chained log. That approval came in under
-five seconds, so the console flags it for review: a check against over-trust. Change one character in a copy
-of the log, and verification fails at that entry: the record cannot be quietly edited.
+too thin. The system abstains, and the case goes to a supervisor with its evidence, instead of a guess. Every
+action enters a hash-chained log. That approval came in under five seconds, so the console flags it for
+review: a check against over-trust. Change one character in a copy of the log, and verification fails at that
+entry. One more case: an outage the frozen detector calls a communication failure. The guard sees that the
+evidence fits neither cause, and sends it to a person.
 
 **4.** On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, with no
 false outages and under one percent of outages missed. Policy 1.2 is safer: no real outage is closed
@@ -284,7 +295,7 @@ to our claims ledger. SHAHID: the witness layer.
 | p > 0.999 (recomputed above 0.999; logged 1.0) | 2 | same line with `shahid/detect.py` `score()` |
 | band 0.03–0.97 | 2 | `results/detector_params.json` `thresholds.bayes.abstain_band` |
 | rule R3 provisional | 3 | `configs/escalation.yaml` |
-| 37 meters (06:15 outage), 7 meters (12:30 group), probability 0.145 | 3 | `results/demo/showcase.json` (`groups[*].n_meters`, `posterior_comms` 0.1448), constructed demonstration day |
+| 37 meters (06:15 outage), 7 meters (12:30 group), evidence strength 0.145 | 3 | `results/demo/showcase.json` (`groups[*].n_meters`, `posterior_comms` 0.1448), constructed demonstration day |
 | under five seconds, the fast-approval flag | 3 | `ui/oplog.py` `FAST_SECONDS` = 5.0; the take's `ui/operator_log.jsonl` entry (`fast: true`), checked by the build |
 | 72 percent (0.723), no false outages (0.000), under one percent missed (0.009), 72.3% / 27.7% | 4 | C7-01; CLF-03; `results/studies/classifier_comparison/summary.json` `frozen.urban6` |
 | missed 0.006 at 15-min readings, 0.245 at 60-min ("about a quarter") | 4 | CAD-4 |
@@ -308,29 +319,30 @@ subtitles; the `media` step writes the repository copies in `docs/media/`: `shah
 | # | Scene class | Type | Words | Content |
 |---|---|---|---|---|
 | 1 | `S01Hook` | MANIM | 26 | 34 meters go silent at 18:00 |
-| 2 | `S03Idea` | MANIM | 102 | the witness; M against R; the two worlds; the two curves; p > 0.999 and the band |
-| 3 | `SResultsShort` | MANIM | 38 | 0.723 / 0.000 / 0.009, decided 72.3%, to a person 27.7%; the hourly-readings line on screen |
+| 2 | `S03Idea` | MANIM | 117 | the witness; M against R; the two worlds; the two curves; p > 0.999 and the band |
+| 3 | `SResultsShort` | MANIM | 55 | 0.723 / 0.000 / 0.009, decided 72.3%, to a person 27.7%; the hourly-readings line on screen |
 | 4 | `SCloseShort` | CARD | 19 | prerequisite and title |
-| | | | (sum) | |
+| | | | **217** | |
 
 ### Explainer narration
 
 **1.** Every fifteen minutes, smart meters report what their customers used. At six in the evening,
 thirty-four go silent at once. Lost power, or only lost data?
 
-**2.** SHAHID asks the transformer. A meter on its low-voltage side keeps counting: that meter is the
-witness. From their own history, the silent customers should use M: the case's M in kilowatt-hours over two readings.
-The witness still sees R: 3.93. If the power had been cut, R would be close to zero. If only the data was
-lost, R would be close to M. Each cause predicts a curve. At 3.93, an outage is almost impossible; lost data
-is what we would expect. So the evidence strength for a communication failure is above 0.999. Between 0.03 and
-0.97 the system abstains, and a person decides.
+**2.** SHAHID asks the transformer. A meter on its low-voltage side keeps counting: that meter is the witness.
+From their own history, the silent customers should use M: 4.32 kilowatt-hours over two readings. The witness
+still sees R: 3.93. If the power had been cut, R would be close to zero. If only the data was lost, R would be
+close to M. Each cause predicts a curve. At 3.93, an outage is almost impossible; lost data is what we would
+expect. So the evidence strength for a communication failure is above 0.999. Between 0.03 and 0.97 the system
+abstains, and a person decides. Policy 1.2 adds a guard: if the evidence fits neither cause, a person decides.
 
-**3.** On a held-out urban network, evaluated once, it decided 72 percent of events, with no false outages
-and under one percent of outages missed. The rest went to a person. Everything here is simulated, on German
-benchmark networks.
+**3.** On a held-out urban network, evaluated once, the Phase 1 policy decided 72 percent of events, with no
+false outages and under one percent of outages missed. Policy 1.2 closes no real outage automatically; it asks
+a person for 4.6 items per transformer and day, against 9.8. Everything here is simulated, on German benchmark
+networks.
 
-**4.** SHAHID needs an energy meter at each transformer. Every number traces to the claims ledger. SHAHID:
-the witness layer.
+**4.** SHAHID needs an energy meter at each transformer. Every number traces to the claims ledger. SHAHID: the
+witness layer.
 
 ### Explainer sources
 

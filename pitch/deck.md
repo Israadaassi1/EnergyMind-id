@@ -19,7 +19,7 @@ it. The word "AI" appears once, on slide 4. The 3-minute live demo runs between 
 
 | # | Time | Slide |
 |---|---|---|
-| 1 | 0:21 | Hook |
+| 1 | 0:22 | Hook |
 | 2 | 0:26 | Why a wrong call hurts |
 | 3 | 0:26 | The transformer is the witness |
 | 4 | 0:22 | Where the AI is |
@@ -27,11 +27,11 @@ it. The word "AI" appears once, on slide 4. The 3-minute live demo runs between 
 | 6 | 0:34 | We tested our own rule and fixed it |
 | demo | 3:00 | Live console demo |
 | 7 | 0:24 | Promise 1 not met |
-| 8 | 0:27 | Collective defense and poisoning |
+| 8 | 0:42 | Collective defense and poisoning |
 | 9 | 0:24 | Limits and Tunisia |
-| 10 | 0:35 | Cost and what we ask |
+| 10 | 0:36 | Cost and what we ask |
 
-Total spoken time 4:32 (slides only, from the speaker script at about 130 words a minute), leaving 28 seconds of
+Total spoken time 4:49 (slides only, 624 words from the speaker script at 130 words a minute, estimate), leaving 11 seconds of
 buffer inside the 5 minutes; plus the demo.
 
 Structure of the talk: Project (the hook, the cost of a wrong call, the transformer as witness, where the AI is), Results
