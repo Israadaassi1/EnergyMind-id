@@ -20,8 +20,8 @@ AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic comms cl
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
 LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR")  # beside the three queues, never merged into them
 POLICY_PROFILE = "v1_2m"  # must equal shahid.explain.DEMO_PROFILE (the profile of the stored logs; tests check)
-POLICY_LABEL = ("policy v1.2m on arrival-only replay: the energy content rule E2 is inactive; defined after stage B, "
-                "development-only; first independent check: scenario-1 variants")
+POLICY_LABEL = ("policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the "
+                "stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants")
 QKEY = {"outage": "OUTAGE", "uncertain": "UNCERTAIN", "comms": "COMMS_FAILURE", "integrity": "UNCERTAIN",
         "provisional": "PROVISIONAL"}  # policy queue name -> console lane
 REQUIRED = ("configs/policy_v1_2.yaml","configs/demo_scenarios.yaml", "configs/escalation.yaml", "results/detector_params.json", "results/cp10.json")
@@ -47,13 +47,16 @@ def load(name):
     scn = json.loads((DEMO / f"{name}.json").read_text(encoding="utf8"))
     lp = DEMO / f"{name}_log.jsonl"
     ok, reason, line = verify_log_ex(lp)
-    log = []
+    log, scn["rechecks"] = [], {}  # verdict entries first (one per silent group), then kind "recheck" entries
     for x in (lp.read_bytes().decode("utf8", errors="replace").splitlines() if lp.exists() else []):
         try:
             e = json.loads(x)
-            log.append(e["hash"] if isinstance(e, dict) and isinstance(e.get("hash"), str) else None)
         except ValueError:
-            log.append(None)
+            e = None
+        if isinstance(e, dict) and e.get("kind") == "recheck" and isinstance(e.get("result"), dict):
+            scn["rechecks"][e.get("group")] = e
+        else:
+            log.append(e["hash"] if isinstance(e, dict) and isinstance(e.get("hash"), str) else None)
     if len(log) != len(scn["groups"]):
         ok, reason, line = False, f"decision log has {len(log)} entries for {len(scn['groups'])} silent groups", len(log)
     scn["log_check"] = (ok, reason, line)
@@ -145,23 +148,28 @@ def in_audit_sample(g, share=AUDIT_SHARE):
 
 
 def _readings(scn, g):
-    """Readings of the group's meters in the re-check window, as delivered in the replay (arrival >= 0). The
-    replay stores arrivals, not energy: energy is NaN, so no delivered reading counts as evidence of power or of
-    no power. The console decides on arrival only; the watch of an OUTAGE verdict (it needs energy to close)
-    therefore always ends with a person (fail closed)."""
-    W = policy_cfg()["recheck"]["after_intervals"]
-    ids, rows = scn["meter_id"], []
-    for m in g["meters"]:
-        j = ids.index(m)
-        for t in range(g["onset_i"], min(g["onset_i"] + W, INTERVALS)):
-            a = scn["arrival"][t][j]
-            if a >= 0:
-                rows.append({"meter_id": m, "interval_start": time_of(scn, t), "energy_kwh": float("nan"),
-                             "arrival_ts": time_of(scn, a)})
-    return pd.DataFrame(rows, columns=["meter_id", "interval_start", "energy_kwh", "arrival_ts"])
+    """Readings of the group's meters in the re-check window, as delivered in the replay, with their energy."""
+    from shahid import demo_day
+    return demo_day.delivered_readings(scn, g["meters"], g["onset_i"], policy_cfg()["recheck"]["after_intervals"])
 
 
 def case(scn, g, c):
+    """The live computation (_live) until the replay time c reaches the logged re-check outcome of the group
+    (a kind "recheck" entry of the decision log); from then on the logged result stands."""
+    e = scn["rechecks"].get(g["index"])
+    if e and c >= int(round((pd.Timestamp(e["at"]) - scn["day0"]) / pd.Timedelta(minutes=15))):
+        r = e["result"]
+        esc = r["state"] == "escalated"
+        return {"state": r["state"], "result": r, "entered_i": _at_i(scn, r) if esc else g["decided_i"],
+                "lane": QKEY[r["queue"]] if esc else None}
+    return _live(scn, g, c)
+
+
+def _at_i(scn, r):
+    return int(round((pd.Timestamp(r["at"]) - scn["day0"]) / pd.Timedelta(minutes=15)))
+
+
+def _live(scn, g, c):
     """State of a decided group at replay time c: 'final', 'pending' (provisional, re-check open), 'closed' (the
     re-check closed it) or 'escalated' (the re-check sent it to a person), with its lane. Driven by
     shahid.policy.recheck on the readings delivered by c; the clock runs from the silence onset."""
@@ -179,7 +187,7 @@ def case(scn, g, c):
             out["lane"] = "PROVISIONAL"  # automatic or watched: not human work until the re-check says so
         elif r["state"] == "escalated":
             out["lane"] = QKEY[r["queue"]]
-            out["entered_i"] = int(round((pd.Timestamp(r["at"]) - scn["day0"]) / pd.Timedelta(minutes=15)))
+            out["entered_i"] = _at_i(scn, r)
         memo[(g["index"], c)] = out
     return memo[(g["index"], c)]
 
