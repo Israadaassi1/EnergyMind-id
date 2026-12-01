@@ -276,8 +276,8 @@ def _hm(ts):
 
 
 def explain_policy(rec, route):
-    """The explanation stored with a routed verdict (policy v1.2): templates only (I6), every number from `rec`
-    or `route`. Times as hh:mm; a net-export or negative residual is put in words, never as a negative energy
+    """The explanation stored with a routed verdict (policy v1.2): templates only (I6), every number from `rec`,
+    `route`, or the frozen detect.score on the record's unrounded evidence (strength, counterfactual). Times as hh:mm; a net-export or negative residual is put in words, never as a negative energy
     or share; the head follows the route, so a group sent to a person never reads as settled."""
     e, auto = rec["evidence"], route.get("handled_by") == "AUTOMATED"
     if route.get("verdict_withheld"):  # addendum F: no cause, confidence or balance figure for the operator
