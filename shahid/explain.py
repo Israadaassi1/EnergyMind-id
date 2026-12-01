@@ -3,8 +3,9 @@
 Origin: ORIGINAL. Status: IMPLEMENTED (no UI). The escalation table is a DESIGN CHOICE that has not
 been validated with operators.
 
-Every number in an explanation is copied from the verdict record (tests/test_explain.py enforces
-this). The decision log is append-only JSON lines; each entry carries the SHA-256 of the previous
+Every number in an explanation is copied from the verdict record, or computed by the frozen detect.score
+from the record's unrounded evidence and results/detector_params.json (the evidence strength and the
+counterfactual, T30); tests/test_explain.py enforces this. The decision log is append-only JSON lines; each entry carries the SHA-256 of the previous
 entry, so any edit or deletion breaks the chain (`verify_log`).
 """
 import contextlib
@@ -21,6 +22,10 @@ import yaml
 
 GENESIS = "0" * 64
 DEMO_PROFILE = "v1_2m"  # policy profile of the console, the demo logs and the demo (configs/policy_v1_2.yaml)
+ROOT = Path(__file__).resolve().parents[1]
+STRENGTH = ("a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with "
+            "the prior")  # A2.2: what the posterior is; P2D-09 found the mid-range uncalibrated
+_WORD = {"OUTAGE": "called an outage", "COMMS_FAILURE": "called a communication failure", "UNCERTAIN": "abstained"}
 
 
 def _num(x, nd=2):
@@ -133,6 +138,135 @@ def explain_route(rec, route):
     return " ".join(lines)
 
 
+@functools.lru_cache(None)
+def detector_p():
+    """Frozen version 1 parameters of the bayes (lr_band) method, merged as detect.detect gets them."""
+    from shahid import detect
+    p = json.loads((ROOT / "results" / "detector_params.json").read_text(encoding="utf8"))
+    return {**detect.DEFAULTS, **p["fitted"], **p["thresholds"]["bayes"]}
+
+
+def _raw(rec):
+    """(R, M, sd_O, sd_C) unrounded from the record, or None when missing, non-finite or not a bayes record."""
+    raw = rec.get("evidence_raw") or {}
+    ev = [raw.get(k) for k in ("R", "M", "sd_O", "sd_C")]
+    if rec.get("method") != "bayes" or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in ev) \
+            or min(ev[2], ev[3]) <= 0:  # a spread of zero has no score (and would stall the counterfactual search)
+        return None
+    return tuple(float(v) for v in ev)
+
+
+def _score(R, M, sd_O, sd_C):
+    """detect.score itself (frozen), so the explanation can never drift from the detector."""
+    from shahid import detect
+    return detect.score({"R": R, "M": M, "sd_O": sd_O, "sd_C": sd_C}, "bayes", detector_p())
+
+
+def strength(rec):
+    """Evidence strength for a communication failure: detect.score's posterior recomputed from the record's
+    unrounded evidence (identical to the logged one). Without that evidence, the record's rounded probability
+    of the called cause is turned into the same quantity; None when neither exists."""
+    ev = _raw(rec)
+    if ev is not None:
+        return _score(*ev)[1]
+    p = rec.get("probability")
+    return None if p is None else {"COMMS_FAILURE": p, "OUTAGE": 1 - p}.get(rec.get("cause"))
+
+
+@functools.lru_cache(4096)
+def flips(R, M, sd_O, sd_C, k):
+    """Where the verdict of detect.score changes as the unexplained energy R moves away from its observed value,
+    M, sd_O and sd_C held fixed (A2.4). Returns {"below": [...], "above": [...]}, each a list of (x, verdict just
+    beyond x); a side ends at the first decided verdict other than the observed one, or with (x, "GUARD") at the
+    edge of guard G1 (policy.fits_neither, so its formula is not re-derived). Beyond that edge the Student-t
+    tails turn the score back (finding F30) and the guard, not the score, applies: nothing past it is searched.
+    Each change is solved with brentq on detect.score's posterior minus the band edge it crosses.
+    shortcut: two crossings of the same band edge inside one search step (a dip that barely crosses the edge)
+    are missed; each edge has at most two crossings on the whole line (the t-density ratio gives a quadratic)
+    and the step is 1/25 of the smaller spread near either centre; upgrade: bracket with that quadratic."""
+    from scipy.optimize import brentq
+    from shahid import policy
+    a = detector_p()["abstain_band"]
+    post = lambda x: _score(x, M, sd_O, sd_C)[1]  # noqa: E731
+    verdict = lambda x: _score(x, M, sd_O, sd_C)[0]  # noqa: E731
+    outside = lambda x: policy.fits_neither(x, M, sd_O, sd_C, k)  # noqa: E731
+    cause0, out = verdict(R), {}
+    for side, sgn in (("below", -1.0), ("above", 1.0)):
+        steps, x, cur = [], R, cause0
+        while True:
+            h = max(min(sd_O, sd_C), min(abs(x), abs(x - M))) / 25  # fine near the two centres, coarser far out
+            y, edge = x + sgn * h, False
+            if outside(y):  # the guard edge lies in (x, y]: bisect the boolean guard to the last point inside
+                lo, hi = x, y
+                for _ in range(60):
+                    mid = (lo + hi) / 2
+                    lo, hi = (lo, mid) if outside(mid) else (mid, hi)
+                y, edge = lo, True
+            vy = verdict(y)
+            if vy != cur:
+                levels = {frozenset({"OUTAGE", "UNCERTAIN"}): [a], frozenset({"UNCERTAIN", "COMMS_FAILURE"}): [1 - a],
+                          frozenset({"OUTAGE", "COMMS_FAILURE"}): [a, 1 - a]}[frozenset({cur, vy})]
+                roots = sorted((brentq(lambda t, e=e: post(t) - e, min(x, y), max(x, y), xtol=1e-12), e)
+                               for e in levels)
+                roots = roots if sgn > 0 else roots[::-1]
+                for i, (r, _) in enumerate(roots):
+                    steps.append((r, vy if i == len(roots) - 1 else "UNCERTAIN"))
+                cur = vy
+                if vy not in ("UNCERTAIN", cause0):
+                    break
+            if edge:
+                steps.append((y, "GUARD"))
+                break
+            x = y
+        out[side] = steps
+    return out
+
+
+def _cond(x, side):
+    """The condition 'R below/above x' in words; a negative R is a shortfall, never printed as negative energy."""
+    v = _num(abs(x))
+    if side == "below":
+        return (f"if the unexplained energy were below {v} kWh" if x > 0 else
+                f"if the transformer showed a shortfall of more than {v} kWh")
+    return (f"if the unexplained energy were above {v} kWh" if x >= 0 else
+            f"if the shortfall were less than {v} kWh")
+
+
+def counterfactual(rec, route):
+    """A2.4: what would change the call, from the record's unrounded evidence and the frozen parameters
+    (templates only, I6). "" when it cannot be stated honestly: no unrounded evidence, a net export (the balance
+    is not a clean test), no score, or a recomputed verdict that differs from the record's."""
+    ev = _raw(rec)
+    if ev is None or ev[1] < 0:
+        return ""
+    verdict, p, _ = _score(*ev)
+    if p is None or verdict != rec.get("cause"):
+        return ""
+    from shahid import policy
+    k = _policy_cfg(route.get("profile") or DEMO_PROFILE)["guard"]["k"]
+    if policy.fits_neither(*ev, k):  # F30: in this tail the score turns back; the guard applies, not the score
+        return ("No change of the unexplained energy that would flip the call is given: the balance fits neither "
+                "cause, this far from both expected values the score is no guide, and the balance guard flags it "
+                "instead.")
+    f = flips(*ev, k)
+    if all(len(s) == 1 and s[0][1] == "GUARD" for s in f.values()):
+        return ("With the same expected energy and spreads, no value of the unexplained energy changes this call "
+                "before the balance would fit neither cause (balance guard).")
+    sides = []
+    for side, steps in f.items():
+        bits = []
+        for x, v in steps:
+            if v == "GUARD":
+                bits.append("past that the balance would fit neither cause (balance guard)" if bits else
+                            f"no {'lower' if side == 'below' else 'higher'} value changes it before the balance "
+                            f"would fit neither cause (balance guard)")
+            else:
+                bits.append(f"{_WORD[v]} {_cond(x, side)}")
+        sides.append(", ".join(bits))
+    return "What would change the call (same expected energy and spreads, same decision time): " + \
+        "; ".join(sides) + "."
+
+
 _STAMP = re.compile(r"\d{4}-\d\d-\d\d (\d\d:\d\d):\d\d")
 
 
@@ -177,15 +311,23 @@ def explain_policy(rec, route):
                  f"{e['sd_if_outage_kwh']} kWh). If only data were lost, it should be "
                  + ("the net export of these meters" if net_export else f"near {exp} kWh")
                  + f" (typical spread {e['sd_if_comms_kwh']} kWh).")
-    if rec["probability"] is not None:
-        lines.append(f"Confidence in the detector's call: {shown_p(rec['probability'])}. "
+    s = strength(rec)
+    if rec["cause"] in ("OUTAGE", "COMMS_FAILURE") and s is not None:
+        lines.append(f"Evidence strength for a communication failure: {shown_p(s)} ({STRENGTH}). "
                      f"The alternative considered was {rec['runner_up']}.")
-    if rec["abstain_reason"]:
+    elif rec["cause"] == "UNCERTAIN" and s is not None:  # A2.1: replaces the "posterior ... inside band" reason
+        a = detector_p()["abstain_band"]
+        lines.append(f"Evidence strength for a communication failure: {shown_p(s)} ({STRENGTH}), inside the "
+                     f"abstention band {_num(a, 3)} to {_num(1 - a, 3)}, so the detector makes no call"
+                     + (": a person decides." if route.get("handled_by") == "HUMAN" else "."))
+    elif rec["abstain_reason"]:
         lines.append(f"Reason for not deciding: {rec['abstain_reason']}.")
+    if cf := counterfactual(rec, route):
+        lines.append(cf)
     if route_text := explain_route(rec, route):
         lines.append(_STAMP.sub(lambda m: m.group(1), route_text))  # shortcut: hh:mm only; a re-check due after midnight shows no date
     lines.append(f"Decided at {_hm(rec['decided_at'])}, {rec['latency_intervals']} intervals after the meters "
-                 f"went silent, by the probability-based detector. Routed by policy {route['policy_version']}.")
+                 f"went silent, by the likelihood-ratio detector. Routed by policy {route['policy_version']}.")
     return " ".join(lines)
 
 
