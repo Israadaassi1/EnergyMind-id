@@ -63,13 +63,13 @@ class SIdeaShort(Timed):
         self.play(rT.animate.set_value(CASE["R"]), run_time=1.4, rate_func=ease_out_cubic)
         self.play(FadeIn(worlds, shift=DOWN * 0.2), run_time=0.8)
         self.hold()
-        # ---- c: the probability and the band ----------------------------------------------------------
+        # ---- c: the evidence strength and the band ----------------------------------------------------------
         dots.clear_updaters()
         for b in (mbar, rbar, mnum, rnum):
             b.clear_updaters()
         pt = ValueTracker(0.5)
         pval = always_redraw(lambda: T(pshow(pt.get_value()), 72, COMMS, SEMIBOLD).move_to([0, 1.0, 0]))
-        plab = T("probability: only data lost", 24, MUTED).move_to([0, 2.3, 0])
+        plab = T("evidence strength: only data lost", 24, MUTED).move_to([0, 2.3, 0])
         S = Scale(pt)
         self.play(FadeOut(VGroup(tr, lines, meters, witness, dots, cap, mbar, rbar, mnum, rnum, ml, rl, floor,
                                  unit, worlds)), run_time=0.8)

@@ -1,4 +1,4 @@
-# Speaker script (SIMULATED; about 600 words, about 4:40 at 130 words a minute)
+# Speaker script (SIMULATED; about 620 words, about 4:49 at 130 words a minute)
 
 Three parts: Project (slides 1 to 4), Results (slides 5 to 8, with the live demo between 6 and 7), Impact (slides 9
 and 10). One block per slide of [deck.md](deck.md), with the seconds it needs. The numbers spoken are the numbers on
@@ -7,7 +7,7 @@ not counted here. Say SIMULATED within the opening 20 seconds.
 
 ## Project
 
-### Slide 1. Hook (about 21 s)
+### Slide 1. Hook (about 22 s)
 
 Thirty-eight meters go silent at once. Did those customers lose power, or only their data? A crew fixes one. A
 technician fixes the other. SHAHID tells them apart, from energy and not from guesses. All of it is simulated. When the meters go quiet, the
@@ -54,7 +54,7 @@ We promised at most 1.93 items per transformer-day. We did not meet it. On the r
 4.5505, the old table 9.7992. Only a policy that lets real outages close with no person gets below 1.93. We did not
 ship it. We kept safety and missed our promise.
 
-### Slide 8. Collective defense and poisoning (about 27 s)
+### Slide 8. Collective defense and poisoning (about 42 s)
 
 Collective defense means sharing what transfers, not what is personal. Readings and meter identities stay local.
 Sharing noise parameters gave a negligible gain: 0.96 shared, 0.978 local. We also poisoned the shared parameters. Two bad
@@ -68,7 +68,7 @@ We measured where it fails. Without a transformer meter, every method of this ki
 cases. With hourly readings, 0.245 of outages are missed. Unmetered load that follows the load shape misses 0.122 at
 five kilowatts. Our drift monitor failed its test. No operator has used the console.
 
-### Slide 10. Cost and what we ask (about 35 s)
+### Slide 10. Cost and what we ask (about 36 s)
 
 For a district of 149 substations, review costs 120486.23 dinars a year at minimum wage under the Phase 1 table, and
 55951.44 under policy v1.2. These are estimates on simulated rates, not STEG prices. We ask STEG one question. Do your

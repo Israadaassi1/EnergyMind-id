@@ -1,5 +1,5 @@
 """Shared style for every scene: palette from ui/theme.py, Inter and JetBrains Mono, beat timing, and the
-drawing helpers used by more than one scene (network, hypothesis curves, probability scale)."""
+drawing helpers used by more than one scene (network, hypothesis curves, evidence-strength scale)."""
 import json
 import os
 from pathlib import Path
@@ -159,7 +159,7 @@ def pshow(p):
 
 
 class Scale(VGroup):
-    """Probability scale 0..1 with the abstention band and a needle following tracker pt."""
+    """Evidence-strength scale 0..1 with the abstention band and a needle following tracker pt."""
 
     def __init__(self, pt, y=-2.55):
         super().__init__()

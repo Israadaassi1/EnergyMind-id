@@ -36,6 +36,11 @@ XFADE = 0.4                        # s crossfade between scenes
 FPS = 30
 CUT, OUT, ORDER = None, None, None  # set by use_cut()
 PORT = 8599
+# Page loaded: no "Running load_..." spinner, no skeleton placeholder, content present. The "Present" toggle shows while
+# load_scenario still runs. Copied from video/console_walk.py settle() (not imported: that file sets up the whole walk).
+LOADED_JS = ("() => { const t = document.body.innerText.toLowerCase();"
+             " return !t.includes('running load_') && !document.querySelector('[data-testid=\"stSkeleton\"]')"
+             " && (t.includes('event feed') || t.includes('verdict') || t.includes('audit')); }")
 FONT_ZIPS = {"Inter": ("https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
                        ["Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf"]),
              "JetBrainsMono": ("https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
@@ -248,6 +253,7 @@ def console():
             t_open = time.monotonic()
             pg.goto(f"http://localhost:{PORT}/?scenario=showcase")
             pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
+            pg.wait_for_function(LOADED_JS, timeout=120000)
             pg.wait_for_timeout(2500)
             pg.get_by_text("Present", exact=True).click()
             pg.mouse.move(960, 600)
@@ -347,6 +353,7 @@ def console():
                 Outages queue, and its detail shows the guard's sentence."""
                 pg.goto(f"http://localhost:{PORT}/?scenario=feeder_outage")
                 pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
+                pg.wait_for_function(LOADED_JS, timeout=120000)
                 pg.get_by_text("Present", exact=True).click()
                 pg.wait_for_timeout(1500)
                 click(pg.get_by_role("button", name="inbox"))
