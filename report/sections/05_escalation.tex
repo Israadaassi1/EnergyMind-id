@@ -77,6 +77,24 @@ energy clearly above zero. Otherwise it goes to a person at once.
 decision. If half or fewer of the silent meters have delivered their onset reading after 8 hours, or a tie, it goes to a person.
 A communication case may not close while a meter whose late readings so far are all near zero has fewer than two of them (addendum E of the
 protocol). If that is still so at the re-check horizon, the case goes to a person.
+Table~\ref{tab:tradeoff} shows the price of the default: a longer re-check means fewer human items but a later person for a misrouted outage.
+\begin{table}[!htb]
+\caption{Re-check horizon against operator load and time to a person for outages version 1 called communication failure (SIMULATED; development-only re-tabulation of stored curves, ledger TRD-01 to TRD-06, from P11-07; rural2 is a spent grid). Med.: median time to a person in hours; share: share reaching a person within 1~h; items: human items per transformer-day on the events. The default is 8~h; none of the horizons was selected on these data.}\label{tab:tradeoff}
+\tabfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}l Y Y Y Y Y Y@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{cp5 events (n = 2)}} & \multicolumn{3}{c}{\textbf{rural2 feeder (n = 4)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Horizon} & med. & share & items & med. & share & items \\
+\midrule
+1 h & 1.0 & 1.0 & 5.6639 & 1.0 & 1.0 & 5.6298 \\
+2 h & 2.0 & 0.0 & 5.6175 & 2.0 & 0.25 & 5.5970 \\
+4 h & 4.0 & 0.0 & 5.4271 & 4.0 & 0.25 & 5.4781 \\
+8 h (default) & 8.0 & 0.0 & 5.3525 & 8.0 & 0.25 & 5.4385 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 \item \textbf{E2: delivered readings show no power.} A silent meter whose delivered backlog shows no power sends the case to a
 person at once. It was meant to catch outages. It also fires on genuine communication failures when a low-consumption
 customer's backlog is near zero at night: 80 of 350 on rural2 feeder events (P11-13). That is a correction we report.

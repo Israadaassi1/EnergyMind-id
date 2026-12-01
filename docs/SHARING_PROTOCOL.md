@@ -82,6 +82,21 @@ about a third of peers assumed hostile, and a trim must drop at least as many va
 are assumed attackers. The margins are small and the limits are design choices, so this is a development
 result on simulated peers, not a guarantee. A coordinated majority defeats any coordinate-wise rule.
 
+**Tighten-only acceptance (protocol 13 addendum B, built: `shahid/sharing.py`; development-only, post-hoc;
+ledger P13-06 to P13-09; SIMULATED).** After aggregation the node accepts from its peers only what widens its
+own intervals: each sigma multiplier and the gap autocorrelation become the larger of the local and the shared
+value, and the persistence (rho) vectors are never taken from peers, because their effect has no cautious
+sign. A bulletin that fails validation is not accepted at all. A peer can then only widen the node's
+intervals, never narrow them. Wider intervals are not the same as fewer outage verdicts (with a much wider
+COMMS spread, a residual near zero can still turn into OUTAGE), so the effect on verdicts was measured, on the
+stored protocol 13 evidence. With the guard no rule broke under any attack up to three of six peers, and under
+NARROW the fault-free outage rate stayed at the local-only 0.00042 per meter-day. The guard has a cost: with
+honest peers it moves 0.0043 (mean) or 0.0040 (median, trim) of CP5 decisions to UNCERTAIN, about what local
+fitting does, and it does not stop widening, which still moves about 0.036 of CP5 decisions to UNCERTAIN at
+three of six. So a poisoner can still push the node towards abstention, where a person decides. This guard was
+designed after the protocol 13 results were seen and is rescored on the same development data: it is a design
+result, not a confirmed defence.
+
 ## 4. Mapping to the brief's concepts
 
 - **Lightweight multi-agent**: each substation node is an autonomous agent with local state, a fixed

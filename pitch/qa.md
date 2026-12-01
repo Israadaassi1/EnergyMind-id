@@ -48,7 +48,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** Only at the extremes: over all silent groups the expected calibration error is 0.494; on labelled episodes 0.043. So we call it evidence strength, a score from zero to one, not a frequency. [P2D-09]
 
 **Q15. What if a shared parameter is poisoned?**
-**A:** Six simulated peers: the mean and trimmed mean break at 2 bad sites, the median at 3. Trimming surviving two attackers was not supported. At half the peers we claim nothing. [P13-02, P13-01, P13-04]
+**A:** Six simulated peers: the mean and trimmed mean break at 2 bad sites, the median at 3. Refusing any value that narrows our intervals, no rule broke up to 3, at the cost of more abstentions. [P13-02, P13-06, P13-09]
 
 **Q16. Who is accountable when it is wrong?**
 **A:** A person. The system never dispatches a crew or disconnects a customer, and every action enters a hash-chained log. No operator has used the console. [configs/escalation.yaml, C9-01]
