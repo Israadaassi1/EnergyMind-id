@@ -671,3 +671,19 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 2. WP-10 video heavy steps (voice, capture with the new wait, assembly); rehearsal 1 Sat 5 Dec (watch slide 8).
 3. G5 polish: plain-text mentions of internal files in exported documents (`video/QUEUE.md`,
    `docs/tunisia/TUNISIA_FEASIBILITY.md`, dated records); G4 Tue 8 Dec.
+
+## Tue 1 Dec 2026 (late night): video render stopped, push handed to the team lead
+- **WP-10 short cut:** the voice step ran (`video/build.py --cut short voice`, Kokoro, 175.4 s of speech over five
+  scenes, under the 3:00 ceiling). The orchestrator stopped the scenes step: free space on C: fell from 8.0 GB to
+  0.9 GB while it ran (the build folder itself stayed at 13 MB, so the space went to temporary or paging files) and
+  came back to 7.9 GB when it stopped. The render needs the `%TEMP%` cleanup (about 14 GB) first. Outputs in
+  `video/build/` are untracked.
+- **Team lead (1 Dec):** commit messages carry no co-author trailer from now on (`_common.md` updated); older commits
+  stay as they are, because the ledger and the stamps cite their hashes. The team lead asked for the push; the git
+  guardrail blocks `git push` from the agent, so the team lead runs it (`phase2` is a fast-forward of `origin/phase2`).
+
+**Next actions:**
+1. Team lead: `git push origin phase2`; `%TEMP%` cleanup; tag `phase2-numbers` at `a7da254`; the 26 provenance cells;
+   membership proof by Mon 7 Dec.
+2. After the cleanup: `video/build.py --cut short scenes`, then `console`, then `assemble` (video/QUEUE.md), one at a
+   time, with a disk watcher.

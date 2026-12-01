@@ -22,8 +22,8 @@
 - **Invariants I1-I8** (CLAUDE.md) are hard rules. Never push, rewrite history, or delete branches or tags;
   never edit `results/` by hand; no LLM calls in `shahid/` or `ui/`; everything says SIMULATED; nothing that
   was not run is reported.
-- **Commits.** Small, conventional, citing the task id; end each message with
-  `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- **Commits.** Small, conventional, citing the task id; no co-author or AI attribution trailer (team lead,
+  1 Dec 2026).
 - **Report** (at most 40 lines): branch and last commit, diff summary, every command you ran with its exit
   code, the last `run_all.sh` verdict, pending ledger rows, what you did not finish and why, open questions.
 
