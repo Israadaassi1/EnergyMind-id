@@ -1,5 +1,19 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Wed 2 Dec 2026, night (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+Every result named in this file is SIMULATED on SimBench. Scope of the night run: `audit/SHAHID_gap_audit_2026-12-02.pdf`.
+
+| Task | State | Where |
+|---|---|---|
+| T39 export polish | merged (`a0aff9d`); the afternoon row above said running | `phase2` |
+| T40 live injection, T41 three-node exchange | merged (`d94c20d`, `7e255eb`), each after a full run_all PASS | `phase2` |
+| T36 documents sweep, T37 goal coverage | merged 1 Dec (`52ad0ca`, `3dde46d`); the 1 Dec midday row dated them 5/6 Dec | `phase2` |
+| CIFIX (audit I-02, I-16, I-19) | merged (`c41b74e`) after a full run_all PASS without the reference flag: golden power-flow digests and the bit-identical live-day check run only where `SHAHID_REFERENCE_MACHINE=1`; floats compared to a relative tolerance elsewhere; POSIX path in `tradeoff.json` generation; CLAUDE.md quotes no test count | `phase2`; CI green waits for the team lead's push |
+| Disclosures I-05, I-07, rewords I-13 | merged (`434cfa5`): LIMITATIONS item 33, detector card and METHOD say `t_df` and `prior_comms` are set by hand, the multipliers use a normal quantile, `gap_acf1` uses more than the training weeks (no number quoted: no ledger row); README no longer promises a finished demo video; READ_ME_FIRST points to the coverage table instead of quoting its totals | `phase2` |
+| T42 outbox, T43 value rules and H2 mask, T44 drift flag | next, in parallel worktrees behind a registry seam; built and tested, no new rates | — | (dated update; the sections below stay as written)
+
 ## Status at Wed 2 Dec 2026, afternoon (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
