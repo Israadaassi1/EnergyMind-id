@@ -752,3 +752,25 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 - **T40 design facts measured:** one demo day costs 43 s in a cold process (grid CSV load about 8 s, numba compile about
   7 s) and about 4 s warm in the same process (grid_meta 3.1 s of it), so a console that keeps its process warm can
   recompute an injected day on demand. The core simulation code stays unchanged.
+
+## Wed 2 Dec 2026 (late): T40 and T41 merged; CI on GitHub is red
+- **Merged** (each after a full run_all PASS): T40 live injection (`d94c20d`; 519 passed), T41 three-node collective
+  exchange and the console view Collective (`7e255eb`; 530 passed). Goal coverage on `phase2`: 19 BUILT, 5 BUILT-STUDY,
+  5 PARTIAL.
+- **CI on GitHub fails on every `phase2` push** (read-only check, `gh run list`): on `d8efb92` Ubuntu 4 failed, 499
+  passed; Windows 3 failed, 500 passed. Causes: (1) `tests/test_inject.py::test_no_injection_is_byte_identical_to_base_commit`
+  compares golden digests of power-flow floats recorded on this laptop; another CPU or OS differs in the last bits
+  (the guarded invariant, hook off changes nothing, holds on every machine); (2) `results/p14/tradeoff.json` stores
+  `source` with Windows backslashes, so `tests/test_p14.py::test_tradeoff_is_deterministic_and_matches_the_committed_file`
+  fails on Linux. No number is affected. Proposed task (waiting for the team lead): same-machine byte identity plus a
+  reference-machine golden check with the difference documented (I7); POSIX paths in `p14_tables`, the committed file
+  left as it is, the test separator-insensitive.
+- **Report and pitch lines to update at the end** (the team lead deferred the report): "no transport, no coordinator"
+  in `report/sections/01_scope.tex:27`, `04_workflow.tex:34`, `06_collective.tex:34`, `08b_noosphere.tex:5`,
+  `10_changes.tex:39` and `pitch/deck.md:138`; live injection in the demo script and the deck.
+
+**Next actions:**
+1. Team lead: order of the CI fix (recommended before T42), then T42 outbox tickets, T43 data rules and the H2 mask,
+   T44 drift monitor at runtime.
+2. Video route (beat-sized renders, 720p, or the fallback) at the end, with the report and deck PDFs.
+3. Team lead: push the tag `phase2-numbers`; membership proof by Mon 7 Dec; rehearsal 1 on Sat 5 Dec.
