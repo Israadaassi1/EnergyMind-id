@@ -22,11 +22,12 @@ K, L_MAX, INTERVALS = 2, 4, 96
 AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic closures sent to audit (T34: re-check and watch closures too)
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
 LANES = ("PROVISIONAL", "AUDIT", "SUPERVISOR", "METER_HEALTH")  # beside the three queues, never merged into them
+OPTIONAL_LANES = ("PLANNED", "FLAGS")  # runtime-hook lanes (shahid.runtime_hooks): shown only when they hold an item
 POLICY_PROFILE = "v1_2m"  # must equal shahid.explain.DEMO_PROFILE (the profile of the stored logs; tests check)
 POLICY_LABEL = ("policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the "
                 "stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants")
 QKEY = {"outage": "OUTAGE", "uncertain": "UNCERTAIN", "comms": "COMMS_FAILURE", "integrity": "UNCERTAIN",
-        "provisional": "PROVISIONAL"}  # policy queue name -> console lane
+        "provisional": "PROVISIONAL", "planned": "PLANNED"}  # policy queue name -> console lane
 REQUIRED = ("configs/policy_v1_2.yaml","configs/demo_scenarios.yaml", "configs/escalation.yaml", "results/detector_params.json", "results/cp10.json")
 
 
@@ -61,11 +62,13 @@ def load(name):
     """Scenario with its decision log verified on load: scn['log_check'] = (ok, reason, line). A short or
     unreadable log never raises; its groups get a placeholder hash and the check says what is wrong."""
     from shahid.explain import verify_log_ex
+    from shahid import runtime_hooks
     scn = json.loads((folder(name) / f"{name}.json").read_text(encoding="utf8"))
     lp = folder(name) / f"{name}_log.jsonl"
     ok, reason, line = verify_log_ex(lp)
-    log, scn["rechecks"], scn["meter_health_log"] = [], {}, []  # verdict entries first (one per silent group), then
-    # kind "recheck" entries, then kind "meter_health" entries (T28)
+    log, scn["rechecks"], scn["meter_health_log"], scn["hook_log"] = [], {}, [], {}  # verdict entries (one per silent
+    # group), kind "recheck" entries, kind "meter_health" entries (T28), and runtime-hook flags by kind (never verdicts)
+    hook_kinds = runtime_hooks.entry_kinds()
     for x in (lp.read_bytes().decode("utf8", errors="replace").splitlines() if lp.exists() else []):
         try:
             e = json.loads(x)
@@ -75,6 +78,8 @@ def load(name):
             scn["rechecks"][e.get("group")] = e
         elif isinstance(e, dict) and e.get("kind") == "meter_health":
             scn["meter_health_log"].append(e)
+        elif isinstance(e, dict) and e.get("kind") in hook_kinds:
+            scn["hook_log"].setdefault(e["kind"], []).append(e)
         else:
             log.append(e["hash"] if isinstance(e, dict) and isinstance(e.get("hash"), str) else None)
     if len(log) != len(scn["groups"]):
@@ -102,15 +107,16 @@ def policy_cfg():
 
 
 def _routed(g, marked=frozenset()):
-    """Initial route under the console profile (shahid.policy). The record is the stored verdict record plus the
-    unrounded evidence of the decided lead; nothing here reads a label."""
-    from shahid import policy
+    """Initial route under the console profile (shahid.policy), then the runtime hooks (shahid.runtime_hooks.reroute,
+    as for the logged route). The record is the stored verdict record plus the unrounded evidence of the decided
+    lead; nothing here reads a label."""
+    from shahid import policy, runtime_hooks
     ev = g["leads"][g["decided_lead"]]
     rec = {**g["record"], "evidence_raw": {k: ev[k] for k in ("R", "M", "sd_O", "sd_C")}}
     from shahid import demo_day
     rec = demo_day.mark_integrity(rec, marked, g["meters"])  # same rule as the logged route; A1-integrity, a person only (I5)
     table = policy.load_table(ROOT / "configs" / "escalation.yaml")
-    return g["escalation"], rec, policy.route(rec, table, policy_cfg())
+    return g["escalation"], rec, runtime_hooks.reroute(rec, policy.route(rec, table, policy_cfg()))
 
 
 WITHHELD = {"U-witness-unsupported": "UNSUPPORTED", "U-upstream": "UPSTREAM"}  # routes that give no verdict (T27, T29)
@@ -173,8 +179,8 @@ def trust_flag(g, c, action):
 def explanation(g):
     """The verdict explanation, built from the verdict record and its route (templates only, I6); it names the
     policy version and carries the guard and re-check sentences, so it never contradicts the route."""
-    from shahid import explain
-    return explain.explain_policy(g["policy_rec"], g["route"])
+    from shahid import explain, runtime_hooks
+    return runtime_hooks.explain(g["policy_rec"], g["route"], explain.explain_policy(g["policy_rec"], g["route"]))
 
 
 def time_of(scn, i):
@@ -293,10 +299,12 @@ def health_items(scn, c):
 
 
 def queues(scn, c, oplog_entries):
-    """The three queues, never merged, plus the audit sample and the supervisor lane. Decided items only."""
+    """The three queues, never merged, plus the audit sample and the supervisor lane. Decided items only. The
+    optional lanes: PLANNED (groups a runtime hook routed to queue "planned") and FLAGS (runtime-hook flags)."""
+    from shahid import runtime_hooks
     last = acted(oplog_entries)
     done = {h for h, a in last.items() if a in ("APPROVED", "OVERRIDDEN", "ESCALATED")}
-    q = {k: [] for k in (*QUEUE_ORDER, *LANES)}
+    q = {k: [] for k in (*QUEUE_ORDER, *LANES, *OPTIONAL_LANES)}
     for g in visible(scn, c):
         if status(g, c) != "decided":
             continue
@@ -311,6 +319,7 @@ def queues(scn, c, oplog_entries):
         if cs["state"] != "closed":  # a re-check that closed the item takes it out of every queue
             q[cs["lane"]].append(g)
     q["METER_HEALTH"] = health_items(scn, c)
+    q["FLAGS"] = runtime_hooks.ui_items(scn, c)
     return q
 
 
@@ -457,7 +466,8 @@ def shift_report(name, scn, c, log):
              "## Decisions", "", "| Decided | Onset | Meters | Verdict | Comms strength | Handled by | Rule |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {fmt_hm(g['decided_i'])} | {fmt_hm(g['onset'])} | {fmt_int(g['n_meters'])} | {SHORT[shown(g)] if withheld(g) else g['verdict']} | "
               f"{'—' if withheld(g) else fmt_p(g['posterior_comms'])} | {g['escalation']['handled_by']} | {g['escalation']['rule']} |" for g in dec]
-    lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, *LANES)]
+    lines += ["", "## Open at hand-over", ""] + [f"- {k}: {fmt_int(len(q[k]))}" for k in (*QUEUE_ORDER, *LANES, *OPTIONAL_LANES)
+                                                         if k not in OPTIONAL_LANES or q[k]]
     lines += ["", "## Operator actions", "", "| Time (UTC) | Action | User | Item onset | Seconds | Reason |", "|---|---|---|---|---|---|"]
     for e in log:
         g = by_hash.get(e["item"])

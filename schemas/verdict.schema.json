@@ -51,7 +51,7 @@
         "policy_version": {"const": "v1.2"},
         "profile": {"type": "string"},
         "urgency": {"enum": ["immediate", "provisional", "deferred"]},
-        "queue": {"enum": ["outage", "comms", "uncertain", "provisional", "integrity"]},
+        "queue": {"enum": ["outage", "comms", "uncertain", "provisional", "integrity", "planned"]},
         "fits_neither": {"type": "boolean"},
         "reason": {"type": ["string", "null"]},
         "evidence_precision": {"enum": ["raw", "rounded", null]},

@@ -12,7 +12,8 @@ Only the observed and context tables reach the detector (cp5_compare.inputs_of).
   results/demo/<scenario>_log.jsonl   hash-chained decision log, same format as shahid.explain.demo: one entry
                                       per silent group, then one kind "recheck" entry per re-check that closed
                                       or escalated by the end of the replayed day, then one kind "meter_health"
-                                      entry per finding of the weekly meter-health review (T28)
+                                      entry per finding of the weekly meter-health review (T28); a runtime hook
+                                      (shahid.runtime_hooks) may chain flags of its own kinds after those
 Simulation outcomes for the evaluation view are written separately by shahid.demo_eval.
 SIMULATED. Not real-time: the day is computed offline and replayed.
 """
@@ -24,7 +25,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from shahid import detect, explain, p12_meter_health, policy, scenario, witness
+from shahid import detect, explain, p12_meter_health, policy, runtime_hooks, scenario, witness
 from shahid.cp5_compare import inputs_of
 from shahid.stamp import git_commit, stamp, write_json
 from shahid.world import grid_meta
@@ -53,6 +54,8 @@ def scenario_cfg(name, path=CFG, extra_events=()):
         over["inject"] = [at(x) for x in s["inject"]]
     if s.get("witness_fault"):  # faulty transformer meter, observed series only (T29); a list, applied in order
         over["witness_fault"] = [at(x) for x in s["witness_fault"]]
+    if s.get("runtime"):  # runtime-hook config (shahid.runtime_hooks), read by hooks only, never by the detector
+        over["runtime"] = s["runtime"]
     cfg = scenario.merge(yaml.safe_load(open("configs/defaults.yaml", encoding="utf8")), over)
     return cfg, s["description"], day0
 
@@ -154,13 +157,15 @@ def health_entry(f, at):
             "class": f["route"]["class"], "at": at, "route": f["route"], "explanation": f["explanation"]}
 
 
-def replay(inputs, params, day0, version="bayes"):
+def replay(inputs, params, day0, version="bayes", ctx=None):
     """Evidence, verdict, explanation and escalation for every silent group with onset on or after
-    row day0, plus the per-interval trace. inputs: observed + context tables only."""
+    row day0, plus the per-interval trace. inputs: observed + context tables only. ctx: runtime-hook context
+    (shahid.runtime_hooks.context); without hooks or a trigger nothing changes."""
     p = {**detect.DEFAULTS, **params}
     index, meters, E, A, T = detect.arrays(inputs)
     mh = meter_health(E, meters, day0)
     marked = integrity_marked(mh["findings"])
+    flags = runtime_hooks.day_flags(E, A, T, meters, inputs, day0, ctx)
     table = [g for g in detect.evidence_table(inputs, p) if g["t0"] >= day0]
     verdicts = detect.decide_table(table, "bayes", p)
     prior = np.log(p["prior_comms"] / (1 - p["prior_comms"]))
@@ -179,8 +184,9 @@ def replay(inputs, params, day0, version="bayes"):
         rec = mark_integrity(explain.routed_record(row, version), marked, g["meters"])
         # witness check (protocol 11 addendum F, T29): before the route, on series that run through the decision row
         rec["witness"] = witness.check(T[w], reporting, row["gap0"], p["gap_sd"], g["t0"] - day0, int(row.latency_intervals), wcfg)
-        rule = explain.policy_route(rec)  # policy v1.2 under the console profile, not the version 1 table
-        text = explain.explain_policy(rec, rule)
+        rec = runtime_hooks.record(rec, g, ctx)
+        rule = runtime_hooks.reroute(rec, explain.policy_route(rec))  # policy v1.2 under the console profile, not the version 1 table
+        text = runtime_hooks.explain(rec, rule, explain.explain_policy(rec, rule))
         log.append((rec, text, rule))
         idx = [meters.index(m) for m in g["meters"]]
         groups.append({"onset": str(g["onset"]), "t0": int(g["t0"]), "n_meters": g["n_meters"],
@@ -199,14 +205,17 @@ def replay(inputs, params, day0, version="bayes"):
     rel = np.where(np.isfinite(A[w]), A[w] - day0, -1).astype(int)  # arrival interval within the day, -1 never
     V = inputs["readings"].pivot_table(index="interval_start", columns="meter_id", values="voltage_v")
     V = V.reindex(index=index[w], columns=meters)
-    return {"trace": trace, "groups": groups, "n_meters": len(meters),
+    res = {"trace": trace, "groups": groups, "n_meters": len(meters),
             "gap_baseline_kwh": gap0, "gap_sd_kwh": float(p["gap_sd"]),
             "arrival": rel.tolist(),
             "energy": [[round(float(x), 4) if a >= 0 else None for x, a in zip(er, ar)]  # delivered E, None if never
                        for er, ar in zip(E[w], rel)],
             "voltage_v": [[None if np.isnan(x) else round(float(x), 1) for x in r] for r in V.to_numpy()],
             "prev_day_kwh": np.round(np.nansum(E[day0 - 96:day0], 0), 3).tolist(),
-            "meter_health": mh}, log
+            "meter_health": mh}
+    if flags:
+        res["runtime_flags"] = flags
+    return res, log
 
 
 def finite(o):
@@ -223,14 +232,16 @@ def run(name):
     write_day(name, cfg, desc, day0, OUT, f"python -m shahid.demo_day {name}")
 
 
-def write_day(name, cfg, desc, day0, out, command, extra=None):
+def write_day(name, cfg, desc, day0, out, command, extra=None, outbox=None, runtime=None):
     """Simulate one scenario config, replay it and write <out>/<name>.json and <out>/<name>_log.jsonl.
     extra: more top-level keys of the stored replay (shahid.live: the injection as the presenter entered it; the
-    detector never sees it). Returns the path of the stored replay."""
+    detector never sees it). outbox, runtime: the runtime-hook trigger (shahid.runtime_hooks.context; defaults:
+    env SHAHID_OUTBOX, cfg["runtime"]). Returns the path of the stored replay."""
     out = Path(out)
+    ctx = runtime_hooks.context(cfg, day0, out, outbox, runtime)
     sim = scenario.simulate(cfg)
     inputs = inputs_of(sim)  # the detector sees observed + context only
-    res, log = replay(inputs, frozen_params(), day0, f"bayes@{git_commit()}")
+    res, log = replay(inputs, frozen_params(), day0, f"bayes@{git_commit()}", ctx=ctx)
     topo = grid_meta(cfg["world"]["grid"])  # network topology (feeder membership), as an operator holds it
     feeder = [-1] * topo["n_meters"]
     for k, f in enumerate(topo["feeders"]):
@@ -250,14 +261,18 @@ def write_day(name, cfg, desc, day0, out, command, extra=None):
     at = str(pd.Timestamp(res["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * res["meter_health"]["at_interval"]))
     for f in res["meter_health"]["findings"]:  # first: known before any group forms; never an outbox write or a route change
         explain.append_entry(lp, health_entry(f, at))
+    for fl in res.get("runtime_flags", []):  # runtime-hook flags, each of its hook's own kind: a flag, never a verdict
+        explain.append_entry(lp, fl)
     for rec, text, rule in log:
-        explain.append_log(lp, rec, text, rule)
+        h = explain.append_log(lp, rec, text, rule)
+        runtime_hooks.sink("verdict", rec, rule, text, h, ctx)
     doc = json.loads((out / f"{name}.json").read_text(encoding="utf8"))
     for i, r in recheck_outcomes(doc, policy.load_config(profile=explain.DEMO_PROFILE)).items():
         g = doc["groups"][i]
-        explain.append_entry(lp, {"kind": "recheck", "group": i, "onset": g["onset"], "state": r["state"],
-                                  "rule": r["rule"], "at": r["at"], "result": r,
-                                  "explanation": explain.explain_recheck(g["record"], r)})
+        text = explain.explain_recheck(g["record"], r)
+        e = explain.append_entry(lp, {"kind": "recheck", "group": i, "onset": g["onset"], "state": r["state"],
+                                      "rule": r["rule"], "at": r["at"], "result": r, "explanation": text})
+        runtime_hooks.sink("recheck", g["record"], r, text, e["hash"], ctx)
     mh = doc["meter_health"]
     print(name, "groups:", len(res["groups"]), "meter-health findings:", len(mh["findings"]), "log valid:", explain.verify_log(lp), flush=True)
     return out / f"{name}.json"
