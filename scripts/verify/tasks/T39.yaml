@@ -1,0 +1,20 @@
+id: T39
+title: "EXPORT-POLISH: the export keeps the CP10 candidates list and tells judges that dated records name left-out planning files; live files stop naming internal files"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m pytest -q tests/test_export.py
+  - "bash scripts/export_submission.sh --dry-run 2>/dev/null | grep -qx docs/process/phase2_candidates.md"
+  - "! bash scripts/export_submission.sh --dry-run 2>/dev/null | grep -q 'docs/process/SESSION_LOG.md'"
+  - grep -q "Registered protocols and dated records keep their original text" scripts/export_submission.sh
+  - "! grep -n 'ledger_pending' video/QUEUE.md video/build.py"
+  - "! grep -n 'PHASE2_STATUS' pyproject.toml"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ results/ docs/CLAIMS_LEDGER.md proposal/ report/ docs/process/protocols/
+allowed_paths:
+  - scripts/export_submission.sh
+  - scripts/verify/tasks/T39.yaml
+  - tests/test_export.py
+  - video/QUEUE.md
+  - video/build.py
+  - pyproject.toml

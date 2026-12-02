@@ -40,7 +40,7 @@ Notes on the steps:
   fallback; copy it to `video/build/shahid_console_fallback.mp4`. (b) Play the finished short cut. Neither
   needs another run. A narrated fallback of the live script (`pitch/demo_script.md`) would need a new capture
   step: not written, ask first.
-- After the numbers change (restamp), re-read 9.8, 4.3 and the cost figures: see `docs/process/ledger_pending/T10.md`,
+- After the numbers change (restamp), re-read 9.8, 4.3 and the cost figures against their ledger rows (`video/STORYBOARD.md` traces each number),
   then repeat steps 1 to 5 (the voice and the scenes carry the numbers).
 
 ## What the open decisions change
@@ -54,4 +54,4 @@ Notes on the steps:
   summary cut 4:51 (estimated before the v1.2 beats; the build prints the real length). If the organisers allow less, trim `cuts.py` SHORT (drop whole beats, then shorten sentences) and rerun steps 1-4;
   if they cap the file size, lower the encode quality in `assemble()` (`-crf 18`) and `burn()`, or raise it for
   quality, then re-run `assemble` or `subtitles` only (steps 4 or 6). Record the final length and size in
-  `docs/process/ledger_pending/T10.md` or the status file once measured.
+  `video/README.md` once measured.
