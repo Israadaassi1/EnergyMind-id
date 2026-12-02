@@ -27,15 +27,7 @@ class SIdeaShort(Timed):
         witness.next_to(tr, DOWN, buff=0.35)
         halo = Circle(0.5, color=COMMS, stroke_width=2).move_to(witness)
         cap = self.caption("the transformer meter: the witness")
-        dots = VGroup(*[Dot(radius=0.04, color=TEXT).set_opacity(0.7) for _ in range(60)])
-        for j, d in enumerate(dots):
-            d.f, d.a = lines[2][j % 5], (j * 0.137) % 1
-
-        def flow(grp, dt):
-            for d in grp:
-                d.a = (d.a + dt * 0.35) % 1
-                d.move_to(d.f.point_from_proportion(d.a))
-        dots.add_updater(flow)
+        dots = flow_dots(self, lines[2])  # phase from the scene clock: seamless across beat renders
         self.add(tr, lines, meters, dots)
         self.play(FadeIn(cap, shift=DOWN * 0.2), run_time=0.8)
         self.play(GrowFromCenter(witness), run_time=1.0, rate_func=ease_out_cubic)

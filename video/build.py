@@ -6,7 +6,10 @@
 Run from the repository root with the video environment. Needs: ffmpeg on PATH (or the winget link), the project
 environment .venv (console and checks), the video environment video/.venv (Manim CE, Kokoro, Playwright).
 Cuts are defined in video/cuts.py; the summary cut works in build/, any other cut in build/<cut>/.
-Steps can be run alone: python video/build.py [--cut NAME] voice cards scenes console assemble
+Steps can be run alone: python video/build.py [--cut NAME] [--quality 1080p|720p] voice cards scenes console assemble
+Scenes render one Manim process per narration beat (scenes/style.py Timed, scenes/beats.py), each under the watcher
+of video/measure_beats.py, and the beat clips are joined end to end (step `join`, part of `scenes`).
+`fallback` records the silent console capture on its own (no voice, no scenes).
 """
 import io
 import json
@@ -26,15 +29,21 @@ REPO = VIDEO.parent
 BUILD = VIDEO / "build"
 FONTS = BUILD / "fonts"
 PROJECT_PY = Path(os.environ.get("SHAHID_PY") or REPO / ".venv" / "Scripts" / "python.exe")  # project env (checks)
-VIDEO_PY = Path(sys.executable)
+VIDEO_PY = Path(os.environ.get("SHAHID_VIDEO_PY") or sys.executable)  # runs Manim; measure_beats.py sets it too
 sys.path.insert(0, str(VIDEO))
+sys.path.insert(1, str(VIDEO / "scenes"))
 
+import beats as bt  # noqa: E402  (scenes/beats.py: frame marks, the guard; no Manim import)
 from cuts import CUTS  # noqa: E402
 
 LEAD, GAP, TAIL = 0.3, 0.35, 0.5   # s of silence: before a beat, between sentences, after a beat
 XFADE = 0.4                        # s crossfade between scenes
 FPS = 30
-CUT, OUT, ORDER = None, None, None  # set by use_cut()
+CUT, OUT, ORDER, CUT_NAME = None, None, None, None  # set by use_cut()
+# --quality: Manim render size and the size of the assembled cut; the frame rate is FPS for every quality
+QUALITIES = {"1080p": (1920, 1080, "h"), "720p": (1280, 720, "m"), "480p": (854, 480, "l"), "240p": (426, 240, "l")}
+QUALITY = "1080p"
+CONSOLE_WPS = 2.5  # words per second: pace of the console steps when no voice was recorded (fallback only)
 PORT = 8599
 # Page loaded: no "Running load_..." spinner, no skeleton placeholder, content present. The "Present" toggle shows while
 # load_scenario still runs. Copied from video/console_walk.py settle() (not imported: that file sets up the whole walk).
@@ -49,13 +58,30 @@ FONT_ZIPS = {"Inter": ("https://github.com/rsms/inter/releases/download/v4.1/Int
 
 def use_cut(name):
     """Select a cut of video/cuts.py: its narration, scenes and console script, and its working folder."""
-    global CUT, OUT, ORDER
-    CUT, OUT = CUTS[name], BUILD if name == "summary" else BUILD / name
+    global CUT, OUT, ORDER, CUT_NAME
+    CUT, OUT, CUT_NAME = CUTS[name], BUILD if name == "summary" else BUILD / name, name
     ORDER = list(CUT["narration"])  # scene order; S04Console is the live capture
     OUT.mkdir(parents=True, exist_ok=True)
 
 
 use_cut("summary")
+
+
+def set_quality(name):
+    """Full HD (default), 720p, or the preview sizes 480p and 240p: changes the render and output size only."""
+    global QUALITY
+    if name not in QUALITIES:
+        sys.exit(f"--quality must be one of {', '.join(QUALITIES)}")
+    QUALITY = name
+
+
+def size():
+    return QUALITIES[QUALITY][:2]
+
+
+def out_name():
+    """File name of the assembled cut: the cut's name, with the quality appended when it is not full HD."""
+    return CUT["name"] + ("" if QUALITY == "1080p" else f"_{QUALITY}")
 
 
 def ffmpeg():
@@ -68,6 +94,21 @@ def ffmpeg():
 def run(cmd, **kw):
     print("  $", " ".join(str(c) for c in cmd)[:160])
     return subprocess.run([str(c) for c in cmd], check=True, **kw)
+
+
+def ffprobe():
+    exe = Path(ffmpeg())
+    near = exe.with_name("ffprobe" + exe.suffix)
+    return str(near) if near.exists() else shutil.which("ffprobe") or sys.exit("ffprobe not found (it ships with ffmpeg)")
+
+
+def probe(path):
+    """Frame count (packets of the video stream) and the stream parameters that must match for a stream copy."""
+    out = subprocess.run([ffprobe(), "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                          "stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,time_base,nb_read_packets",
+                          "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
+    st = json.loads(out)["streams"][0]
+    return int(st.pop("nb_read_packets")), st
 
 
 def probe_seconds(path):
@@ -178,25 +219,167 @@ def cards():
         sys.exit("[cards] a check failed: the narration says every check passes; fix that line first")
 
 
-# ---- 4. Manim scenes ----------------------------------------------------------------------------------------
-def scenes(quality="h"):
-    res = {"h": "1920,1080", "l": "854,480"}[quality]
-    env = {**os.environ, "SHAHID_DURATIONS": str(OUT / "durations.json")}
-    for scene, mod in CUT["files"].items():
-        print(f"[scenes] {scene}")
-        p = subprocess.run([str(c) for c in [VIDEO_PY, "-m", "manim", f"-q{quality}", "-r", res, "--fps", FPS, "--media_dir", OUT / "media",
-                            "--disable_caching", "--progress_bar", "none", "-v", "WARNING", "-o", scene, f"{mod}.py", scene]],
-                           cwd=VIDEO / "scenes", capture_output=True, text=True, env=env)
-        print(p.stdout[-400:], p.stderr[-2000:] if p.returncode else "")
-        if p.returncode or "OVERRUN" in p.stdout:
-            sys.exit(f"[scenes] {scene} failed or overran its narration")
+# ---- 4. Manim scenes, one process per beat ------------------------------------------------------------------
+# A long scene cannot render in one Manim process: its native memory grows for as long as it draws (audit I-01,
+# SESSION_LOG 2 Dec). Each beat renders in its own process (scenes/style.py Timed with SHAHID_BEAT=k: the earlier
+# beats replay without drawing, the clock is set to beat k's first frame), and the clips are joined end to end.
+def scene_dir():
+    """Beat clips and joined scenes, one folder per quality, so a preview never stands in for a full render."""
+    return OUT / "scenes" / QUALITY
+
+
+def media_dir():
+    return OUT / "media" / QUALITY
+
+
+def clip_path(scene, k):
+    return scene_dir() / f"{scene}_b{k:02d}.mp4"
+
+
+def beat_jobs():
+    """(scene, module, beat) for every Manim beat of the cut in narration order: one render process each."""
+    return [(s, CUT["files"][s], k) for s in ORDER if s in CUT["files"] for k in range(len(CUT["narration"][s]))]
+
+
+def beat_lengths(scene):
+    """The beat lengths the scene renders with: the voice step's durations.json, else the scene's DEFAULT (as
+    style.Timed reads them). SystemExit if their number differs from the narration's beats."""
+    f = OUT / "durations.json"
+    b = json.loads(f.read_text()).get(scene) if f.exists() else None
+    if b is None:
+        import ast
+        src = (VIDEO / "scenes" / f"{CUT['files'][scene]}.py").read_text(encoding="utf8")
+        cls = next(n for n in ast.parse(src).body if isinstance(n, ast.ClassDef) and n.name == scene)
+        b = next(ast.literal_eval(a.value) for a in cls.body if isinstance(a, ast.Assign)
+                 and any(getattr(t, "id", "") == "DEFAULT" for t in a.targets))
+    if len(b) != len(CUT["narration"][scene]):
+        sys.exit(f"[scenes] {scene}: {len(b)} beat lengths for {len(CUT['narration'][scene])} narration beats; rerun voice")
+    return b
+
+
+def manim_cmd(scene, mod, k):
+    w, h, q = QUALITIES[QUALITY]
+    return [VIDEO_PY, "-m", "manim", f"-q{q}", "-r", f"{w},{h}", "--fps", FPS, "--media_dir", media_dir(),
+            "--disable_caching", "--progress_bar", "none", "-v", "WARNING", "-o", clip_path(scene, k).stem,
+            f"{mod}.py", scene]
+
+
+def beat_env(k):
+    return {**os.environ, "SHAHID_DURATIONS": str(OUT / "durations.json"), bt.ENV: str(k)}
+
+
+def check_beat(scene, k, out):
+    """The guard, per beat: a line OVERRUN in the beat's output stops the build (the voice would drift)."""
+    bad = [l for l in out.splitlines() if l.startswith("OVERRUN")]
+    if bad:
+        sys.exit(f"[scenes] {scene} beat {k} overran its narration: {bad[0]}")
+
+
+def clean_texts():
+    """Delete empty cached SVGs left by an interrupted render: the next run fails on them with ParseError."""
+    for d in (OUT / "media").rglob("texts"):
+        for f in d.glob("*.svg"):
+            if f.stat().st_size == 0:
+                f.unlink()
+
+
+def render_beat(scene, mod, k, record, floor_gb=None):
+    """Render one beat in its own Manim process under the watcher; move the clip to clip_path(); record it."""
+    import measure_beats
+    clean_texts()
+    clip = clip_path(scene, k)
+    clip.parent.mkdir(parents=True, exist_ok=True)
+    clip.unlink(missing_ok=True)
+    print(f"[scenes] {scene} beat {k} ({QUALITY})", flush=True)
+    r = measure_beats.run_watched(manim_cmd(scene, mod, k), env=beat_env(k), cwd=VIDEO / "scenes", floor_gb=floor_gb)
+    out = r.pop("output")
+    rec = {"cut": CUT_NAME, "scene": scene, "beat": k, "quality": QUALITY, **r}
+    if r["aborted"] or r["returncode"]:
+        clean_texts()
+        record(rec)
+        print(out[-2000:])
+        sys.exit(f"[scenes] {scene} beat {k}: {r['aborted'] or 'Manim failed, exit %s' % r['returncode']}")
+    made = sorted((media_dir() / "videos" / mod).rglob(clip.name))
+    if not made:
+        record(rec)
+        sys.exit(f"[scenes] {scene} beat {k}: Manim wrote no {clip.name}")
+    shutil.move(str(made[0]), clip)
+    for part in (media_dir() / "videos" / mod).rglob(f"partial_movie_files/{scene}"):
+        shutil.rmtree(part, ignore_errors=True)  # the clip is written; the pieces only fill C:
+    n, _ = probe(clip)
+    plan = bt.frames(beat_lengths(scene), FPS)[k]
+    rec.update(frames=n, planned_frames=plan, render_fps=round(n / max(r["wall_s"], 1e-9), 2),
+               notes=[l for l in out.splitlines() if l.startswith(("OVERRUN", "FRAMES"))])
+    record(rec)
+    check_beat(scene, k, out)
+
+
+def render_beats(jobs, floor_gb=None):
+    """Render each (scene, module, beat) job in turn; every beat's record goes to beat_memory.json at once."""
+    import measure_beats
+    log = OUT / "beat_memory.json"
+    for scene, mod, k in jobs:
+        render_beat(scene, mod, k, lambda rec: measure_beats.append_record(log, rec), floor_gb)
+
+
+def concat_list(clips):
+    """ffmpeg concat-demuxer list, one clip per line, in beat order."""
+    return "".join(f"file '{Path(c).as_posix()}'\n" for c in clips)
+
+
+def join_plan(counts, plan, params):
+    """How to join a scene's beat clips: 'copy' (concat demuxer, stream copy) when every clip has its planned
+    frame count and all share the stream parameters; else 'trim' (re-encoded, each clip cut or padded to plan).
+    SystemExit when a clip is off its plan by more than the guard allows."""
+    slack = int(bt.LATE * FPS) + 1
+    for k, (n, want) in enumerate(zip(counts, plan)):
+        if abs(n - want) > slack:
+            sys.exit(f"[join] beat {k}: {n} frames, planned {want}")
+    same = all(p == params[0] for p in params)
+    return "copy" if same and list(counts) == list(plan) else "trim"
+
+
+def join(scene=None):
+    """Join every scene's beat clips (or one scene's) into scene_dir()/<scene>.mp4, with no gap and no crossfade
+    inside a scene; the frame count must equal the scene's planned total."""
+    for s in [scene] if scene else [s for s in ORDER if s in CUT["files"]]:
+        plan = bt.frames(beat_lengths(s), FPS)
+        clips = [clip_path(s, k) for k in range(len(plan))]
+        missing = [c.name for c in clips if not c.exists()]
+        if missing:
+            sys.exit(f"[join] {s}: missing beat clips {', '.join(missing)}: run the scenes step")
+        info = [probe(c) for c in clips]
+        how = join_plan([n for n, _ in info], plan, [p for _, p in info])
+        dst = scene_dir() / f"{s}.mp4"
+        if how == "copy":
+            lst = scene_dir() / f"{s}_concat.txt"
+            lst.write_text(concat_list(clips), encoding="utf8")
+            run([ffmpeg(), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", dst])
+        else:
+            inputs, parts = [], []
+            for i, (c, n) in enumerate(zip(clips, plan)):
+                inputs += ["-i", c]
+                parts.append(f"[{i}:v]tpad=stop_mode=clone:stop=4,trim=end_frame={n},setpts=PTS-STARTPTS[v{i}]")
+            fc = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=0[v]"
+            run([ffmpeg(), "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-c:v", "libx264",
+                 "-crf", "16", "-pix_fmt", "yuv420p", "-r", FPS, dst])
+        n, _ = probe(dst)
+        if n != sum(plan):
+            sys.exit(f"[join] {s}: {n} frames, planned {sum(plan)}")
+        print(f"[join] {s}: {len(clips)} beats, {n} frames, {probe_seconds(dst):.3f} s ({how})")
+
+
+def scenes():
+    """Every beat of every Manim scene of the cut in its own process, then the join."""
+    render_beats(beat_jobs())
+    join()
 
 
 def scene_video(scene):
-    if scene == "S04Console":
-        return OUT / "console.mp4"
-    found = sorted((OUT / "media" / "videos" / CUT["files"][scene]).rglob(f"{scene}.mp4"))
-    return next((f for f in found if "1080p" in str(f)), found[0])  # a preview render may sit beside it
+    v = OUT / "console.mp4" if scene == "S04Console" else scene_dir() / f"{scene}.mp4"
+    if not v.exists():
+        sys.exit(f"[assemble] {v} is missing: run the {'console' if scene == 'S04Console' else 'scenes'} step")
+    return v
 
 
 # ---- 5. console capture ----------------------------------------------------------------------------------------
@@ -223,13 +406,38 @@ def uncertain_row(now, onset):
     return rows.index(onset)
 
 
-def console():
+def console_beats():
+    """S04Console beat lengths: from the voice step when it ran, else paced from the narration's words."""
+    f = OUT / "durations.json"
+    d = json.loads(f.read_text()) if f.exists() else {}
+    if "S04Console" in d:
+        return d["S04Console"]
+    return [round(LEAD + len(t.split()) / CONSOLE_WPS + TAIL, 3) for t in CUT["narration"]["S04Console"]]
+
+
+def fallback():
+    """Silent console capture on its own (no voice, no Manim scenes): the console step's walk, chips and captions,
+    paced by console_beats(), in build/fallback/ (summary) or build/<cut>/fallback/, copied to
+    build/shahid_console_fallback_<cut>.mp4. Needs the fonts, the project environment (Streamlit) and Playwright."""
+    if "S04Console" not in CUT["narration"]:
+        sys.exit("[fallback] this cut has no console part: use --cut short or the summary cut")
+    fonts()
+    work = OUT / "fallback"
+    work.mkdir(parents=True, exist_ok=True)
+    console(console_beats(), work)
+    dst = BUILD / f"shahid_console_fallback_{CUT_NAME}.mp4"
+    shutil.copyfile(work / "console.mp4", dst)
+    print(f"[fallback] {dst} {probe_seconds(dst):.1f} s, no sound")
+
+
+def console(beats=None, work=None):
     from playwright.sync_api import sync_playwright
-    beats = json.loads((OUT / "durations.json").read_text())["S04Console"]
+    beats = beats or json.loads((OUT / "durations.json").read_text())["S04Console"]
+    work = work or OUT
     srv = subprocess.Popen([PROJECT_PY, "-m", "streamlit", "run", "ui/app.py", "--server.headless", "true",
                             "--server.port", str(PORT), "--browser.gatherUsageStats", "false"], cwd=REPO,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    raw = OUT / "console_raw"
+    raw = work / "console_raw"
     shutil.rmtree(raw, ignore_errors=True)
     try:
         for _ in range(60):
@@ -377,9 +585,10 @@ def console():
     if not any(e["action"] == "APPROVED" and e["fast"] for e in log):
         sys.exit("[console] the approval was not flagged as fast: the narration and the caption say it is; retake")
     start = marks[0] - t_open
-    run([ffmpeg(), "-y", "-ss", f"{start:.3f}", "-i", video, "-t", f"{sum(beats):.3f}", "-vf",
-         f"fps={FPS},scale=1920:1080,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "16", OUT / "console_body.mp4"])
-    overlay_console(sum(beats), flag["at"] - marks[0])
+    length = max(sum(beats), marks[-1] - marks[0])  # a step that outran its beat is kept whole (assemble trims)
+    run([ffmpeg(), "-y", "-ss", f"{start:.3f}", "-i", video, "-t", f"{length:.3f}", "-vf",
+         f"fps={FPS},scale=1920:1080,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "16", work / "console_body.mp4"])
+    overlay_console(length, flag["at"] - marks[0], work)
 
 
 def fast_seconds():
@@ -388,13 +597,14 @@ def fast_seconds():
     return f"{v:g}"
 
 
-def overlay_console(duration, flag_at):
+def overlay_console(duration, flag_at, work=None):
     """SIMULATED and CONSTRUCTED DEMONSTRATION DAY chips on the empty part of the top bar, the section
     lower-third for its first 2.8 s, and the fast-approval caption from `flag_at` (s) to the end, drawn with
     Pillow in the scene palette."""
     from PIL import Image, ImageDraw, ImageFont
     semi = ImageFont.truetype(str(FONTS / "Inter-SemiBold.ttf"), 14)
     reg = ImageFont.truetype(str(FONTS / "Inter-Regular.ttf"), 26)
+    work = work or OUT
 
     def chips():
         im = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
@@ -424,20 +634,27 @@ def overlay_console(duration, flag_at):
         d.rounded_rectangle([x - 24, y - 14, x + w + 24, y + 46], 12, fill=(17, 26, 46, 245), outline=(245, 158, 11, 255), width=2)
         d.text((x, y), s, font=reg, fill=(226, 232, 240, 255))
         return im
-    chips().save(OUT / "ov_chips.png")
-    lower().save(OUT / "ov_lower.png")
-    caption().save(OUT / "ov_fast.png")
+    chips().save(work / "ov_chips.png")
+    lower().save(work / "ov_lower.png")
+    caption().save(work / "ov_fast.png")
     a = f"{flag_at:.2f}"
-    run([ffmpeg(), "-y", "-i", OUT / "console_body.mp4", "-i", OUT / "ov_chips.png", "-loop", "1", "-t", "3.2",
-         "-i", OUT / "ov_lower.png", "-loop", "1", "-t", f"{duration:.3f}", "-i", OUT / "ov_fast.png", "-filter_complex",
+    run([ffmpeg(), "-y", "-i", work / "console_body.mp4", "-i", work / "ov_chips.png", "-loop", "1", "-t", "3.2",
+         "-i", work / "ov_lower.png", "-loop", "1", "-t", f"{duration:.3f}", "-i", work / "ov_fast.png", "-filter_complex",
          "[2:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st=2.4:d=0.4:alpha=1[lt];"
          f"[3:v]format=rgba,fade=t=in:st={a}:d=0.3:alpha=1[fc];"
          "[0:v][1:v]overlay=0:0[a];[a][lt]overlay=0:0:eof_action=pass[b];"
          f"[b][fc]overlay=0:0:enable='gte(t,{a})',format=yuv420p[v]",
-         "-map", "[v]", "-t", f"{duration:.3f}", "-c:v", "libx264", "-crf", "16", OUT / "console.mp4"])
+         "-map", "[v]", "-t", f"{duration:.3f}", "-c:v", "libx264", "-crf", "16", work / "console.mp4"])
 
 
 # ---- 6. assembly, loudness, subtitles ---------------------------------------------------------------------------
+def segment_filter(D):
+    """Video and audio of one scene segment, D s long, at the chosen quality's size."""
+    w, h = size()
+    return (f"[0:v]fps={FPS},scale={w}:{h},tpad=stop_mode=clone:stop_duration=3,trim=duration={D:.3f},setpts=PTS-STARTPTS,format=yuv420p[v];"
+            f"[1:a]aresample=48000,apad,atrim=duration={D:.3f},asetpts=PTS-STARTPTS[a]")
+
+
 def assemble():
     if pending():
         sys.exit(f"[assemble] numbers still pending (set them in narration.py after the freeze): {', '.join(pending())}")
@@ -449,9 +666,7 @@ def assemble():
     for s in ORDER:
         D = sum(durs[s])
         lens.append(D)
-        run([ffmpeg(), "-y", "-i", scene_video(s), "-i", OUT / "audio" / f"{s}.wav", "-filter_complex",
-             f"[0:v]fps={FPS},scale=1920:1080,tpad=stop_mode=clone:stop_duration=3,trim=duration={D:.3f},setpts=PTS-STARTPTS,format=yuv420p[v];"
-             f"[1:a]aresample=48000,apad,atrim=duration={D:.3f},asetpts=PTS-STARTPTS[a]",
+        run([ffmpeg(), "-y", "-i", scene_video(s), "-i", OUT / "audio" / f"{s}.wav", "-filter_complex", segment_filter(D),
              "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16", "-c:a", "pcm_s16le", seg / f"{s}.mkv"])
     # crossfade chain
     inputs, fv, fa, off = [], [], [], 0.0
@@ -473,7 +688,7 @@ def assemble():
     j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
     ln = (f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
           f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
-    out = BUILD / f"{CUT['name']}.mp4"
+    out = BUILD / f"{out_name()}.mp4"
     run([ffmpeg(), "-y", "-i", mix, "-af", f"{ln},aresample=48000", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
          "-pix_fmt", "yuv420p", "-r", FPS, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
     srt(cues, lens)
@@ -483,7 +698,7 @@ def assemble():
 
 def burn():
     """Subtitles burned in: Inter on a translucent box at the bottom (ASS sizes are on a 288-line canvas)."""
-    n = CUT["name"]
+    n = out_name()
     run([ffmpeg(), "-y", "-i", f"{n}.mp4", "-vf",
          f"subtitles={n}.srt:fontsdir=fonts:force_style='FontName=Inter,FontSize=11,PrimaryColour=&H00F0E8E2,"
          "BackColour=&H3820120B,OutlineColour=&H3820120B,BorderStyle=4,Outline=2,Shadow=0,MarginV=6'",
@@ -520,7 +735,7 @@ def srt(cues, lens):
                 rows.append((start + t, start + t + d, wrap(p_)))
                 t += d
         start += lens[i] - XFADE
-    (BUILD / f"{CUT['name']}.srt").write_text(
+    (BUILD / f"{out_name()}.srt").write_text(
         "\n".join(f"{k}\n{ts(a)} --> {ts(b)}\n{t}\n" for k, (a, b, t) in enumerate(rows, 1)), encoding="utf8")
 
 
@@ -529,10 +744,10 @@ def media():
     loop of the centrepiece (R against M, then the verdict; 960 px, at most 4 MB) and a poster frame."""
     dst = REPO / "docs" / "media"
     dst.mkdir(parents=True, exist_ok=True)
-    n = CUT["name"]
+    n, src_n = CUT["name"], out_name()
     for crf in range(18, 40, 2):  # the lowest CRF (best quality) that fits
         out = dst / f"{n}.mp4"
-        run([ffmpeg(), "-y", "-i", BUILD / f"{n}_subtitled.mp4", "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264",
+        run([ffmpeg(), "-y", "-i", BUILD / f"{src_n}_subtitled.mp4", "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264",
              "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", out])
         if out.stat().st_size <= 10e6:
             break
@@ -541,7 +756,7 @@ def media():
     b = durs["S03Idea"]
     a0, a1 = idea + b[0], idea + sum(b)                     # from the M and R bars to the verdict
     speed = (a1 - a0) / 10.0                                # about 10 s of loop
-    src = BUILD / f"{n}.mp4"                                # without subtitles
+    src = BUILD / f"{src_n}.mp4"                            # without subtitles
     vf = f"setpts=PTS/{speed:.3f},fps=12,scale=960:-1:flags=lanczos"
     run([ffmpeg(), "-y", "-ss", f"{a0:.2f}", "-to", f"{a1:.2f}", "-i", src, "-filter_complex",
          f"[0:v]{vf},split[x][y];[x]palettegen=max_colors=96:stats_mode=diff[p];[y][p]paletteuse=dither=none", "-loop", "0",
@@ -556,7 +771,9 @@ def media():
 
 
 STEPS = {"fonts": fonts, "voice": voice, "cards": cards, "scenes": scenes, "console": console, "assemble": assemble,
-         "preview": lambda: scenes("l"), "subtitles": burn, "media": media}  # preview: low-resolution scenes only, not part of the default run
+         "preview": lambda: (set_quality("480p"), scenes()), "join": join, "subtitles": burn, "media": media,
+         "fallback": fallback}  # not in the default run: preview (low-resolution scenes), join (inside scenes),
+#                                 subtitles, media (explainer only), fallback (the silent console capture alone)
 
 if __name__ == "__main__":
     BUILD.mkdir(exist_ok=True)
@@ -565,7 +782,11 @@ if __name__ == "__main__":
         i = args.index("--cut")
         use_cut(args[i + 1])
         del args[i:i + 2]
-    default = [s for s in STEPS if s not in ("preview", "subtitles", "media")]
+    if "--quality" in args:
+        i = args.index("--quality")
+        set_quality(args[i + 1])
+        del args[i:i + 2]
+    default = [s for s in STEPS if s not in ("preview", "join", "subtitles", "media", "fallback")]
     if CUT is not CUTS["summary"]:
         default.remove("cards")  # the work-process cards appear in the summary cut only
     if "S04Console" not in CUT["narration"]:

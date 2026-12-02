@@ -7,8 +7,11 @@ from pathlib import Path
 import manimpango
 import numpy as np
 from manim import *
+from manim.utils.exceptions import EndSceneEarlyException
 from manim.utils.rate_functions import ease_out_cubic
 from scipy import stats
+
+import beats as bt
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -48,24 +51,65 @@ def tag(s="SIMULATED", color=UNCERTAIN):
 
 class Timed(Scene):
     """A scene in beats. Each beat lasts as long as its narration clip (video/build/durations.json,
-    written by build.py); without it, the storyboard targets in DEFAULT are used."""
+    written by build.py); without it, the storyboard targets in DEFAULT are used.
+
+    Every beat ends on a fixed frame mark (beats.marks). With SHAHID_BEAT=k the process draws beat k only: the
+    beats before it replay through Manim's skip path (no frame written; every animation ends in its final state
+    and updaters advance, so the picture at the cut is the one a single long render shows), the clock is set
+    explicitly to beat k's first frame, beat k is drawn, and the scene stops. build.py joins the beat clips."""
     DEFAULT = []
     SECTION = ""
 
     def setup(self):
         f = Path(os.environ.get("SHAHID_DURATIONS", BUILD / "durations.json"))  # a cut sets its own
         d = json.loads(f.read_text()).get(type(self).__name__) if f.exists() else None
-        self.beats, self.k, self.t0 = d or self.DEFAULT, 0, 0.0
+        self.beats, self.k = d or self.DEFAULT, 0
+        self.marks = bt.marks(self.beats, config.frame_rate)
+        self.only = bt.selected(len(self.beats))
+        if self.only:  # beat k > 0: replay the earlier beats without drawing them
+            self.drawing(False)
+
+    def drawing(self, on):
+        """Draw frames (True) or replay without writing any (False). play() resets skip_animations from
+        _original_skipping_status on every call, so both are set."""
+        self.renderer._original_skipping_status = self.renderer.skip_animations = not on
+
+    def frame(self):
+        """Frames written so far, counted from the scene start (the clock advances one frame per frame written)."""
+        return int(round(self.time * config.frame_rate))
+
+    def animated(self):
+        """Whether a wait now redraws every frame, by Manim's own rule (Scene.should_update_mobjects)."""
+        return bool(self.always_update_mobjects or self.updaters or
+                    any(m.has_time_based_updater() for m in self.get_mobject_family_members()))
 
     def hold(self):
-        """End the current beat: wait out whatever is left of its duration."""
-        end = self.t0 + self.beats[self.k]
-        left = end - self.time
-        if left < -0.05:  # build.py fails on this line: the voice would drift from the picture
-            print(f"OVERRUN {type(self).__name__} beat {self.k}: {-left:.2f} s")
-        if left >= 1 / config.frame_rate:
-            self.wait(left)
-        self.t0, self.k = max(end, self.time), self.k + 1
+        """End the current beat: wait out what is left of it, to its end frame exactly."""
+        fps, name = config.frame_rate, type(self).__name__
+        end = self.marks[self.k + 1]
+        over = bt.late(self.time, end / fps)
+        if over:  # build.py fails on this line: the voice would drift from the picture
+            print(f"OVERRUN {name} beat {self.k}: {over:.2f} s")
+        if self.renderer.skip_animations:  # replay: no frames, only the clock
+            self.renderer.time = end / fps
+        else:
+            need = end - self.frame()
+            if need > 0:
+                frozen = not self.animated()
+                self.wait(bt.pad_seconds(need, fps, frozen), frozen_frame=frozen)
+            if self.frame() != end:  # within the guard (a frame or so late): build.py trims the clip to plan
+                print(f"FRAMES {name} beat {self.k}: ends at frame {self.frame()}, planned {end}")
+        self.k += 1
+        if self.only is not None and self.k == self.only:  # the beat to draw starts here, on its frame mark
+            self.renderer.time = self.marks[self.k] / fps
+            self.drawing(True)
+        elif self.only is not None and self.k == self.only + 1:
+            raise EndSceneEarlyException()  # Manim ends the scene normally and writes the clip
+
+    def tear_down(self):
+        want = len(self.beats) if self.only is None else self.only + 1
+        if self.k != want:  # the scene's hold() calls do not match its narration beats
+            raise RuntimeError(f"{type(self).__name__}: {self.k} beats played, {want} expected")
 
     def caption(self, s, color=MUTED):
         return T(s, 24, color).to_corner(UL, buff=MARGIN)
@@ -98,6 +142,23 @@ def network():
                        .move_to([-4.6 + 0.42 * (i + 0.5), y, 0]))
     link = Line(tr.get_right(), [-5.25, 0, 0], color=LINE, stroke_width=3)
     return tr, VGroup(link, bus, feeders), meters
+
+
+def flow_dots(scene, feeders, n=60, speed=0.35):
+    """Energy dots running down the feeders, silent ones included. The phase is read from the scene clock
+    (frames written so far), not summed from dt, so a beat drawn in its own process starts with every dot exactly
+    where the previous beat left it. The updater keeps its dt argument: a time-based updater keeps waits animated."""
+    dots = VGroup(*[Dot(radius=0.04, color=TEXT).set_opacity(0.7) for _ in range(n)])
+    for j, d in enumerate(dots):
+        d.f, d.a0 = feeders[j % 5], (j * 0.137) % 1
+    t_add = scene.time
+
+    def flow(grp, dt):
+        t = scene.time - t_add
+        for d in grp:
+            d.move_to(d.f.point_from_proportion((d.a0 + speed * t) % 1))
+    dots.add_updater(flow)
+    return dots
 
 
 SILENT = slice(12, 46)  # feeders 2, 3, 4: 12 + 12 + 10 = 34 meters
