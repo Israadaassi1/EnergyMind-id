@@ -743,3 +743,12 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    manim process stays short, with a seamless join (no crossfade inside a scene) and the dot phase carried over; or
    (b) the same at 720p to halve the render time; or (c) ship the explainer and the console capture as the demo video.
 2. Team lead: push the tag `phase2-numbers`; membership proof by Mon 7 Dec; rehearsal 1 on Sat 5 Dec.
+
+## Wed 2 Dec 2026 (night): feature work re-opened (team lead)
+- **Team-lead decisions (2 Dec):** the report and the video wait until the end. Implement T40 live injection (first), T41
+  three-node collective demo, T42 console outbox tickets, T43 wrong-value data rules and the planned-work mask (H2), T44 the
+  drift monitor at runtime; not T45 (Ed25519). The orchestrator implements them one by one, each in its own worktree with a
+  full run_all before the merge. No new measured rates: the features ship built and tested.
+- **T40 design facts measured:** one demo day costs 43 s in a cold process (grid CSV load about 8 s, numba compile about
+  7 s) and about 4 s warm in the same process (grid_meta 3.1 s of it), so a console that keeps its process warm can
+  recompute an injected day on demand. The core simulation code stays unchanged.
