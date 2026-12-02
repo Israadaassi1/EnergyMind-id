@@ -783,7 +783,7 @@ def tradeoff():
     """Copy the stored curves as they are. `selected` is the stored flag (False everywhere: the curves were not a
     selection, P11-07 and P11-17); `is_default` marks the shipped profile (re-check 8 h, watch 1 h). Nulls stay null."""
     src = json.load(open(P11_EVAL))["families"]
-    out = {"label": LABEL, "source": str(P11_EVAL), "protocol": PROTOCOL,
+    out = {"label": LABEL, "source": P11_EVAL.as_posix(), "protocol": PROTOCOL,  # same text on every OS (CIFIX)
            "note": "development-only re-tabulation of stored curves; no new statistic, nothing filled where the "
                    "store is null; rural2 is a spent grid; small outages of rural2 feeder events: none (n = 0)",
            "families": {}}
@@ -798,7 +798,7 @@ def tradeoff():
 def main(argv):
     if argv[:1] == ["tradeoff"]:
         OUT.mkdir(parents=True, exist_ok=True)
-        write_json(OUT / "tradeoff.json", {"stamp": stamp({"protocol": PROTOCOL, "source": str(P11_EVAL),
+        write_json(OUT / "tradeoff.json", {"stamp": stamp({"protocol": PROTOCOL, "source": P11_EVAL.as_posix(),
                    "families": TRADEOFF_FAMILIES}, "python -m shahid.p14_tables tradeoff"), **tradeoff()})
         print("wrote results/p14/tradeoff.json")
         sys.exit(0)

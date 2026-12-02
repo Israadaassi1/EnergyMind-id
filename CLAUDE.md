@@ -38,7 +38,8 @@ below; moved from `shahid-tsyp14-main/` on 25 Nov). Everything is SIMULATED on S
 ## Commands (run in PROJ with the project venv)
 ```
 export SHAHID_PY="$PWD/.venv/Scripts/python.exe" PYTHONIOENCODING=utf8 SHAHID_WORKERS=4
-$SHAHID_PY -m pytest -q                      # 501 tests (1 Dec), about 6-15 min
+export SHAHID_REFERENCE_MACHINE=1            # this laptop only: also checks the golden power-flow digests
+$SHAHID_PY -m pytest -q                      # 530 tests (2 Dec), about 6-20 min
 $SHAHID_PY -m shahid.check_numbers           # LEVELs 1-3 must be 0 unmatched
 $SHAHID_PY -m shahid.check_tables            # exit 0
 $SHAHID_PY -m shahid.demo                    # 30 s, deterministic

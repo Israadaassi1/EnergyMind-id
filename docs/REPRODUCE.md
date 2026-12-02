@@ -39,10 +39,17 @@ is cited. The environment variable `SHAHID_WORKERS` caps parallelism (default 4)
 | cp5_compare + detector_params, CP6 nominal cell, cp7_heldout, leak_audit | identical | `results/repro_check_long.json` (AU-08) |
 | every stage, end to end (`--all`), main working copy with its existing environment | 163 of 178 files identical; all 15 differences non-scientific and explained (fixed since) | `results/repro_check_all.json`, ledger CP11-REPRO |
 | every stage in a fresh clone (`--all`, own venv from `requirements.lock`, same laptop) | 177 of 178 files identical; the one difference, `cp10.json`, only lacked rows for families added later | `results/repro_check_fresh_clone.json`, ledger CP11-REPRO2 |
-| Linux | NOT RUN: the workflow `.github/workflows/tests.yml` (ubuntu-latest and windows-latest, Python 3.11) has not produced a result yet; the full reproduction (`--all`) was not run on Linux | none |
+| Linux and a second Windows machine | the workflow `.github/workflows/tests.yml` (ubuntu-latest and windows-latest, Python 3.11) ran on every push of `phase2` since 29 Nov: every test passed except those that compared power-flow digests recorded on the reference laptop and one result file that stored a Windows path; both fixed on 2 Dec (task CIFIX), a green run waits for the next push. The full reproduction (`--all`) was not run on Linux | GitHub Actions runs of `phase2` |
 
 All verified runs were on Windows 11 with Python 3.11.7; macOS is NOT RUN. Commit hashes in the ledger,
 result stamps and documents refer to this repository's history.
+
+**Bit identity holds on one machine, not across machines.** Reruns on the reference laptop are bit-identical
+(above). The AC power flow is compiled code, and on another CPU or build its floats can differ in the last bits,
+so a hash of raw power-flow output differs there although nothing changed. `tests/test_inject.py` therefore
+checks on every machine that the fault-injection hook, when off, changes no byte, and compares the golden digests
+recorded at the base commit only where `SHAHID_REFERENCE_MACHINE=1` is set (the reference laptop). Whether every
+stored result reproduces value for value on another machine has not been run.
 
 ## Restamping the results at a Phase 2 commit (task T04)
 
