@@ -4,8 +4,9 @@ Status: design document, drafted 25 Nov 2026 (T07 step 1). Everything is SIMULAT
 utility data exists and no multi-node network was ever deployed. What was measured is limited to
 protocol 08 (two nodes, ledger P2D-10) and protocol 13 (simulated poisoned peers, development data only,
 P13-01 to P13-05). The bulletin schema and its signing are built as files (`schemas/bulletin.schema.json`,
-`shahid/bulletin.py`, `tests/test_bulletin.py`), with no transport and no coordinator. The remainder is a
-PROPOSED design and is labelled so.
+`shahid/bulletin.py`, `tests/test_bulletin.py`). Since 2 Dec 2026 (T41) a coordinator and three simulated nodes
+exchange them through a shared folder (`shahid/collective.py`, console view Collective, `tests/test_collective.py`): a
+demonstration on files, not a network and not a measurement. The remainder is a PROPOSED design and is labelled so.
 
 ## 1. What a node shares, what stays local, and why
 
@@ -67,7 +68,8 @@ Bulletins are first validated: schema, ranges of section 2, finite numbers. What
 (`shahid/p13_poisoning.py`, frozen) does today: `aggregate()` drops an invalid peer silently (no log, no
 exclusion record), and with fewer than three valid peers the trim rule returns the coordinate-wise median of
 those peers; there is no fallback to the node's own fit in that code. The design intent is stronger: log
-the exclusion and fall back to the local fit when fewer than three valid peers remain. That is PROPOSED and
+the exclusion and fall back to the local fit when fewer than three valid peers remain. The three-node exchange of
+`shahid/collective.py` (T41) does exactly that, in new code beside the frozen study; in the protocol 13 study it stays PROPOSED and
 not built, because the P13 numbers are frozen. Signature checking (`shahid.bulletin.verify`) is a separate
 step before aggregation and is not part of the P13 runs. Shared parameters never replace local
 calibration: the node keeps checking its own coverage on its own fault-free days.

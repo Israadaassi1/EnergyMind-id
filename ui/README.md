@@ -61,7 +61,12 @@ results.
 - Top bar: grid and detector chips, scenario, replay window, speed and clock, the amber `LINK: SIMULATED REPLAY` chip,
   chain state, jump-search (meter id such as `m042`, group number or `hh:mm`) and the presentation
   toggle. "SIMULATED DATA — Phase 1/2 prototype, not a deployed system." stays visible.
-- Icon rail: Situation, Queues, Network, Trace, Audit, Trust, and Evaluation (only with its toggle).
+- Icon rail: Situation, Queues, Network, Trace, Audit, Trust, Collective, and Evaluation (only with its toggle).
+- Collective (T41): one exchange of the sharing protocol between three simulated nodes (`shahid.collective`): the
+  bulletins the coordinator accepted or excluded and why, whether the median was published, what each node took
+  tighten-only (coordinates widened, none narrowed) and the hash-chained exchange log. Four exchanges: all honest,
+  a member with a valid key sending narrowed parameters, a bulletin altered after signing, a bulletin carrying a
+  meter id. Files go to `ui/collective/` (git-ignored). A demonstration, never a measurement.
 - Situation, the landing view:
   - six KPI tiles: queue counts, abstention share, median decision latency with its IQR, and meters
     reporting. Deltas compare with one hour earlier (A-UI-DELTA);

@@ -1,6 +1,6 @@
 """The sharing bulletin as a closed message: build from a protocol-13 vector, sign (HMAC), verify. SIMULATED.
 
-Schema: schemas/bulletin.schema.json. Design: docs/SHARING_PROTOCOL.md. No transport, no coordinator.
+Schema: schemas/bulletin.schema.json. Design: docs/SHARING_PROTOCOL.md. File transport and coordinator: shahid.collective.
 `python -m shahid.bulletin example` prints one example bulletin (deterministic).
 """
 import hashlib

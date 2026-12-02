@@ -262,7 +262,9 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 **The bulletin as built.** The shared message is a closed JSON schema (`schemas/bulletin.schema.json`); a test shows
 that a meter id, a reading or a customer field is rejected, and the prototype signs it with HMAC-SHA256
-(`shahid/bulletin.py`; per-node Ed25519 keys PROPOSED). There is no transport and no coordinator.
+(`shahid/bulletin.py`; per-node Ed25519 keys PROPOSED). Three simulated nodes exchange such bulletins through a shared
+folder with a coordinator that logs every exclusion and nodes that accept tighten-only (`shahid/collective.py`, T41): a
+demonstration on files, not a network transport.
 
 **What the proof of concept measured** (protocol 08, P2D-10). A new site that receives another site's shape parameters gains almost nothing: with one day of its own data, coverage of the nominal central interval was 0.978 when fitted locally and 0.96 with shared parameters, against 0.964 for a full-year local fit; no condition with at most 4 days of local data reached the usable band (at 28 days the shared parameters reached it on rural3 while the local fit did not), and shared parameters gave more fault-free outage verdicts (9 against 4). **Design insight:** local calibration is fast, so collective defence should not rest on sharing noise parameters. It rests on what did transfer — frozen thresholds that kept the false-outage rate at 0.0 on unseen grids (P2C-01) — and, as PROPOSED next steps, on anonymous failure signatures and operator-confirmed outcomes.
 

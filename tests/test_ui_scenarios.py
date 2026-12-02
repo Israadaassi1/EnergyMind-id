@@ -16,7 +16,7 @@ sys.path.insert(0, str(UI))
 import oplog  # noqa: E402
 import state  # noqa: E402
 
-VIEWS = ["Situation", "Queues", "Network", "Trace", "Audit", "Trust"]
+VIEWS = ["Situation", "Queues", "Network", "Trace", "Audit", "Trust", "Collective"]
 NAMES = [n for n in state.scenarios() if n != state.LIVE_NAME]  # stored days; a live injection: tests/test_live.py
 
 
