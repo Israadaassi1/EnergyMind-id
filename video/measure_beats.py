@@ -80,9 +80,9 @@ def slope(samples, skip=2.0):
     return round(sum((t - mt) * (m - mm) for t, m in pts) / var, 2) if var else None
 
 
-def run_watched(cmd, *, env=None, cwd=None, floor_gb=None, interval=INTERVAL, drive=DRIVE):
+def run_watched(cmd, *, env=None, cwd=None, floor_gb=None, interval=INTERVAL, drive=DRIVE, max_wall_s=None):
     """Run `cmd`, sampling memory and the drive's free space every `interval` s. The process (tree) is stopped
-    when free space falls under `floor_gb`. Returns the record, with the merged stdout and stderr as `output`."""
+    when free space falls under `floor_gb`, or after `max_wall_s` s when given. Returns the record, with the merged stdout and stderr as `output`."""
     floor_gb = FLOOR_GB if floor_gb is None else floor_gb
     try:
         import psutil
@@ -116,6 +116,10 @@ def run_watched(cmd, *, env=None, cwd=None, floor_gb=None, interval=INTERVAL, dr
             aborted = f"free space fell to {f:.1f} GB, under the {floor_gb:g} GB floor: stopped"
             _kill_tree(p.pid, psutil)
             break
+        if max_wall_s and t > max_wall_s:
+            aborted = f"wall-time limit of {max_wall_s:g} s reached: stopped"
+            _kill_tree(p.pid, psutil)
+            break
         time.sleep(interval)
     p.wait()
     reader.join(timeout=10)
@@ -145,6 +149,7 @@ def main():
     ap.add_argument("--beat", type=int, nargs="+", help="only these beats (with --scene)")
     ap.add_argument("--no-join", action="store_true", help="render only; join later with build.py join")
     ap.add_argument("--floor-gb", type=float, default=FLOOR_GB)
+    ap.add_argument("--max-wall", type=float, help="stop a beat after this many seconds (probes)")
     ap.add_argument("--video-py", default=os.environ.get("SHAHID_VIDEO_PY") or str(VIDEO / ".venv/Scripts/python.exe"))
     a = ap.parse_args()
     if not Path(a.video_py).exists():
@@ -160,7 +165,7 @@ def main():
     log = build.OUT / "beat_memory.json"
     before = len(json.loads(log.read_text(encoding="utf8"))["runs"]) if log.exists() else 0
     try:
-        build.render_beats(jobs, floor_gb=a.floor_gb)
+        build.render_beats(jobs, floor_gb=a.floor_gb, max_wall_s=a.max_wall)
     finally:
         runs = json.loads(log.read_text(encoding="utf8"))["runs"][before:] if log.exists() else []
         for r in runs:

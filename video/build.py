@@ -283,7 +283,7 @@ def clean_texts():
                 f.unlink()
 
 
-def render_beat(scene, mod, k, record, floor_gb=None):
+def render_beat(scene, mod, k, record, floor_gb=None, max_wall_s=None):
     """Render one beat in its own Manim process under the watcher; move the clip to clip_path(); record it."""
     import measure_beats
     clean_texts()
@@ -291,7 +291,8 @@ def render_beat(scene, mod, k, record, floor_gb=None):
     clip.parent.mkdir(parents=True, exist_ok=True)
     clip.unlink(missing_ok=True)
     print(f"[scenes] {scene} beat {k} ({QUALITY})", flush=True)
-    r = measure_beats.run_watched(manim_cmd(scene, mod, k), env=beat_env(k), cwd=VIDEO / "scenes", floor_gb=floor_gb)
+    r = measure_beats.run_watched(manim_cmd(scene, mod, k), env=beat_env(k), cwd=VIDEO / "scenes", floor_gb=floor_gb,
+                                  max_wall_s=max_wall_s)
     out = r.pop("output")
     rec = {"cut": CUT_NAME, "scene": scene, "beat": k, "quality": QUALITY, **r}
     if r["aborted"] or r["returncode"]:
@@ -314,12 +315,12 @@ def render_beat(scene, mod, k, record, floor_gb=None):
     check_beat(scene, k, out)
 
 
-def render_beats(jobs, floor_gb=None):
+def render_beats(jobs, floor_gb=None, max_wall_s=None):
     """Render each (scene, module, beat) job in turn; every beat's record goes to beat_memory.json at once."""
     import measure_beats
     log = OUT / "beat_memory.json"
     for scene, mod, k in jobs:
-        render_beat(scene, mod, k, lambda rec: measure_beats.append_record(log, rec), floor_gb)
+        render_beat(scene, mod, k, lambda rec: measure_beats.append_record(log, rec), floor_gb, max_wall_s)
 
 
 def concat_list(clips):
