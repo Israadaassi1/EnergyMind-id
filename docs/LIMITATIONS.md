@@ -128,3 +128,14 @@ Read these before any number in this repository.
     and a readability proxy (Flesch reading ease) over the replayed demo logs (P15-01 to P15-03, SIMULATED, development-only). None
     of these measures usefulness or trust, and the reading-ease score was built for English prose, not for texts
     dense with numbers and units.
+33. **Not every detector parameter is fitted, and one is fitted on more than the training weeks** (detector v1
+    is frozen, I1; disclosed 2 Dec 2026 after a gap audit). (a) `t_df` and `prior_comms` in
+    `results/detector_params.json` are set by hand in `shahid/detect.py` (`DEFAULTS`), not fitted or selected.
+    (b) The spread multipliers are the one-sigma quantile of a normal distribution (`shahid/detect.py:246`) used
+    under a Student-t likelihood. (c) `gap_acf1`, the lag-1 autocorrelation of the gap, is computed from the
+    first training row onwards (`shahid/detect.py:212-220`), so it also uses the validation and test weeks of the
+    fault-free data, whereas `gap_sd` uses training rows only; the protocol text "training weeks only"
+    (`docs/eval_protocol.md`) therefore does not hold for this one parameter. A read-only re-fit on training rows
+    only gives a slightly different value; no ledger row records it, so no number is quoted, and every number in
+    this repository comes from the frozen value. None of the three is repaired: a change would be a new artefact
+    with its own protocol (`models/cards/detector_v1.md`).
