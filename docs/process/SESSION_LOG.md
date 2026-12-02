@@ -723,3 +723,23 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    (T40: `video/requirements.lock`, `video/README.md` versions) and re-render the short cut through the detached
    queue. Otherwise split long scenes into one Scene per beat. Tell the team lead the same day if G4's video is at risk.
 3. Team lead: push the tag `phase2-numbers`; membership proof by Mon 7 Dec; rehearsal 1 on Sat 5 Dec.
+
+## Wed 2 Dec 2026 (evening): T39 merged; the render leak is not the pinned stack
+- **T39 merged** (`a0aff9d`) after a full run_all PASS on `dc0874d` (V1 503 passed, 3 skipped, 2 xfailed; V2-V10 exit 0).
+  Spot-check: `export_submission.sh --build` exit 0, 775 files, both READ_ME_FIRST lines, the candidates list exported.
+- **Render memory growth, environment A/B** (scratch venvs outside the repository; probe = an exact copy of `SIdeaShort`
+  at 240p, private-memory slope after 30 s): locked stack (manim 0.22.1, av 18.1.1, pycairo 1.29.2, numpy 2.4.6) 17.4 MB/s;
+  manim 0.21.0 17.8; manim 0.19.0 with av 13.1.0 15.0; the locked stack with pycairo 1.26.1 (cairo 1.18.0) 15.6; manim
+  0.18.1 with numpy 1.26.4 and pycairo 1.26.1 (ffmpeg pipe, no av) 13.8 before it stopped on an API difference. No
+  version is flat, so pinning another version does not fix it.
+- **Where it is not:** the scene's mobject count stays constant through beat a (189 family members, 8,120 points);
+  manim's Camera drawing the same network and tag in a bare loop stays flat (1,298 MB over 120 s); a pure pycairo loop
+  stays flat; trivial scenes stay flat. The growth needs the Scene render loop with this scene's content.
+- **Consequence:** a long scene cannot finish in one process at full HD. `manim -n` chunking does not help as is:
+  skipped animations do not advance `renderer.time`, which `Timed.hold` reads.
+
+**Next actions:**
+1. Team lead decides the video route (G4 Must at risk): (a) split each long scene into beat-sized scenes so every
+   manim process stays short, with a seamless join (no crossfade inside a scene) and the dot phase carried over; or
+   (b) the same at 720p to halve the render time; or (c) ship the explainer and the console capture as the demo video.
+2. Team lead: push the tag `phase2-numbers`; membership proof by Mon 7 Dec; rehearsal 1 on Sat 5 Dec.
