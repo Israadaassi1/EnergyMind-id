@@ -1,0 +1,20 @@
+id: DOCS0
+title: "DOCS0: gap audit 2 Dec P0 documents. I-05/I-07 disclosures (LIMITATIONS item 33, detector_v1 card, METHOD: t_df and prior_comms set by hand, normal quantile under a Student-t, gap_acf1 over more than the training weeks, no number quoted); I-13 README no longer promises the demo video; READ_ME_FIRST quotes no coverage totals; I-14 dated status section"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.models verify
+  - grep -q "^33\. \*\*Not every detector parameter is fitted" docs/LIMITATIONS.md
+  - grep -q "Set by hand, not fitted" models/cards/detector_v1.md
+  - "! grep -n 'shown in the demo video' README.md"
+  - "! grep -nE 'Of [0-9]+ rows' READ_ME_FIRST.md"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ results/ tests/ docs/CLAIMS_LEDGER.md proposal/ report/ docs/process/protocols/ docs/eval_protocol.md
+allowed_paths:
+  - README.md
+  - READ_ME_FIRST.md
+  - docs/LIMITATIONS.md
+  - docs/METHOD.md
+  - docs/PHASE2_STATUS.md
+  - models/cards/detector_v1.md
+  - scripts/verify/tasks/DOCS0.yaml
