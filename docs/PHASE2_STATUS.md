@@ -1,5 +1,19 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Wed 2 Dec 2026, afternoon (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+Every result named in this file is SIMULATED on SimBench.
+
+| Task | State | Where |
+|---|---|---|
+| Sentinel on `d8efb92` | full `run_all.sh baseline` PASS: V1 503 passed, 3 skipped, 2 xfailed; V2-V10 exit 0 | `phase2` |
+| G4 ledger provenance | corrected (team lead, 2 Dec): 24 config-hash cells and 2 commit cells now show their files' stamps; only those cells changed; dated note in the ledger; V2, V3 PASS | `phase2` `488a8c3` |
+| Tag `phase2-numbers` | created locally on `a7da254` (team lead, 2 Dec); not pushed (I8: the team lead pushes) | local |
+| `%TEMP%` cleanup | done (team lead, 2 Dec): three old session scratchpads and the T17/walk/figure/G3-delta copies; C: free 6.4 -> 15.6 GB | — |
+| T39 export polish (G5 item) | on branch: the export keeps `docs/process/phase2_candidates.md` (cited by protocol 01, CP10 and RESULTS.md) and its READ_ME_FIRST says that protocols and dated records name left-out planning files; QUEUE.md, a build.py comment and pyproject.toml stop naming internal files; fast checks V2, V3, V7, V10 PASS; full run_all running | `p2/T39` |
+| WP-10 video | **blocked**: the Manim scenes step grows the render process's native memory by about 20 MB/s for as long as it draws (scales with the drawn content; released at exit), so `SIdeaShort` never finishes and C: falls with it; no scene render has ever finished in the pinned video environment. Next: an environment A/B (locked stack against an older Manim), else one Scene per beat. Decision (team lead, 2 Dec): render the short cut, then the summary cut; the summary is the submitted demo video | `video/`, `docs/process/SESSION_LOG.md` 2 Dec |
+
 ## Status at Tue 1 Dec 2026, night (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.

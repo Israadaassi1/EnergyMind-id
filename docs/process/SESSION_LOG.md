@@ -687,3 +687,39 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    membership proof by Mon 7 Dec.
 2. After the cleanup: `video/build.py --cut short scenes`, then `console`, then `assemble` (video/QUEUE.md), one at a
    time, with a disk watcher.
+
+## Wed 2 Dec 2026: provenance cells corrected, tag created, the video render blocked by a memory leak
+- **Resume check.** `origin/phase2` equals `phase2` (the team lead pushed). Full `run_all.sh baseline` on `d8efb92`: PASS
+  (V1 503 passed, 3 skipped, 2 xfailed; V2-V10 exit 0). Every task of the 29 Nov plan stays merged.
+- **Team-lead decisions (2 Dec):** (1) delete the old `%TEMP%` copies: done, C: free 6.4 -> 15.6 GB; (2) create
+  `phase2-numbers` on `a7da254` locally: done, not pushed; (3) correct the 26 provenance cells: done in `488a8c3`
+  (commit cells by `shahid.ledger_commits --write --allow-flags`; config-hash cells by a scratch script using the
+  tool's own cell swap; a cell-by-cell diff shows only those 26 cells changed; EXP-01, EXP-02 and P2C-06 left as they
+  are, since they cite nested stamps correctly; dated note before the CP6 appendix; V2, V3 PASS); (4) video: render the
+  short cut, then the summary cut; the summary cut is the submitted demo video.
+- **T39 export polish** (the G5 item of 1 Dec): branch `p2/T39` (`dc0874d`). A plain-text scan of the exported files
+  found few mentions of left-out paths: registered protocols, checkpoints and the restamp record (left as written), the
+  CP10 candidates list (now kept in the export), `video/QUEUE.md`, a `video/build.py` comment and `pyproject.toml`
+  (reworded). `configs/business.yaml` keeps its mention of `docs/phase2/`, since editing it would change the config hash
+  the BIZ rows cite. The export's READ_ME_FIRST gains one line saying that protocols and dated records name left-out
+  planning files.
+- **Video, short cut, scenes step: not rendered.**
+  - The scheduled-task wrapper died twice with 0xC000013A (once just after Modern Standby). The queue now runs detached
+    in its own hidden console (`Start-Process` of bash) and holds the system awake itself.
+  - An empty cached SVG under `video/build/short/media/texts/` (left by an interrupted run) made the next run fail with
+    `ParseError: no element found`. Clear empty SVGs after any interrupted render.
+  - **Measured leak:** the Manim process's private memory grows by about 20 MB/s for as long as `SIdeaShort` draws, at
+    240p and at 480p alike; frames slow down as it grows. C: free falls with it and recovers when the process ends. The
+    full-HD run fell from 15.45 to 2.78 GB in 22 minutes (the watcher stopped it at 3 GB) without finishing the scene.
+  - Removing the network roughly halves the slope. Removing the lower third, the flow dots, the tag, the caption, the
+    witness or the halo one at a time leaves it near 17-20 MB/s. Trivial Manim scenes and a pure pycairo drawing loop
+    show no growth. `tracemalloc` shows no matching growth on the Python heap, so the memory is native.
+  - No Manim scene render has ever finished in the pinned video environment (manim 0.22.1, av 18.1.1, pycairo 1.29.2,
+    numpy 2.4.6): the 88 s explainer in `docs/media/` predates it.
+
+**Next actions:**
+1. T39 full run_all, then merge.
+2. Video: an environment A/B in a scratch venv (the locked scene stack against an older Manim). If one is flat, pin it
+   (T40: `video/requirements.lock`, `video/README.md` versions) and re-render the short cut through the detached
+   queue. Otherwise split long scenes into one Scene per beat. Tell the team lead the same day if G4's video is at risk.
+3. Team lead: push the tag `phase2-numbers`; membership proof by Mon 7 Dec; rehearsal 1 on Sat 5 Dec.
