@@ -62,7 +62,8 @@ Every result is **SIMULATED** on public German benchmark networks (SimBench) wit
 is no utility data, no Tunisian data and no hardware, and nothing runs in real time.
 
 Implemented: simulator, detector with abstention, baselines, explanations, hash-chained logs, escalation
-table and a replay console ([ui/README.md](ui/README.md)) that no operator has used yet. Proposed: shared
+table and a replay console ([ui/README.md](ui/README.md)) that no operator has used yet; the console can also inject a
+simulated outage or communication failure and recompute the day on demand (not real-time data). Proposed: shared
 learning beyond a proof of concept. The meter-count gate and the 8-hour re-check are executed by policy v1.2 (`shahid/policy.py`, [docs/policy_v1_2.md](docs/policy_v1_2.md)) and shown in the console, which runs profile v1_2m (development-only); no operator has tested them. The console score is an evidence strength, not a frequency; shared parameters are accepted tighten-only (P13-06 to P13-09), designed after the poisoning result.
 
 ## Limitations

@@ -34,14 +34,16 @@ MONITOR = "configs/p12_monitor.yaml"
 OUT = Path("results/demo")
 
 
-def scenario_cfg(name, path=CFG):
-    """Scenario config: defaults + demo world + events placed on the last (replayed) day."""
+def scenario_cfg(name, path=CFG, extra_events=()):
+    """Scenario config: defaults + demo world + events placed on the last (replayed) day.
+    extra_events: more events in the scenario's own form (hour on the replayed day), appended after its events
+    (shahid.live: events injected from the console)."""
     d = yaml.safe_load(open(path, encoding="utf8"))
     s = d["scenarios"][name]
     world = {**d["world"], **s.get("world", {})}
     day0 = (world["days"] - 1) * 96
     events = []
-    for ev in s["events"]:
+    for ev in [*s["events"], *extra_events]:
         e = {k: v for k, v in ev.items() if k != "hour"}
         e["start_step"] = day0 + round(ev["hour"] * 4)  # hours on the 15-minute grid (6.25 = 06:15)
         events.append(e)
@@ -218,38 +220,47 @@ def finite(o):
 
 def run(name):
     cfg, desc, day0 = scenario_cfg(name)
+    write_day(name, cfg, desc, day0, OUT, f"python -m shahid.demo_day {name}")
+
+
+def write_day(name, cfg, desc, day0, out, command, extra=None):
+    """Simulate one scenario config, replay it and write <out>/<name>.json and <out>/<name>_log.jsonl.
+    extra: more top-level keys of the stored replay (shahid.live: the injection as the presenter entered it; the
+    detector never sees it). Returns the path of the stored replay."""
+    out = Path(out)
     sim = scenario.simulate(cfg)
     inputs = inputs_of(sim)  # the detector sees observed + context only
-    out, log = replay(inputs, frozen_params(), day0, f"bayes@{git_commit()}")
+    res, log = replay(inputs, frozen_params(), day0, f"bayes@{git_commit()}")
     topo = grid_meta(cfg["world"]["grid"])  # network topology (feeder membership), as an operator holds it
     feeder = [-1] * topo["n_meters"]
     for k, f in enumerate(topo["feeders"]):
         for m in topo["zones"][f]:
             feeder[m] = k
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     meta = {"scenario": name, "description": desc, "grid": cfg["world"]["grid"],
             "pv_kw": inputs["meters"].pv_kw.round(3).tolist(),
             "concentrator_id": inputs["meters"].concentrator_id.tolist(), "feeder": feeder,
             "meter_id": inputs["meters"].meter_id.tolist(),
             "zones": inputs["zones"].groupby("zone_id").meter_id.apply(list).to_dict()}
-    write_json(OUT / f"{name}.json", {"stamp": stamp(cfg, f"python -m shahid.demo_day {name}"),
+    write_json(out / f"{name}.json", {"stamp": stamp(cfg, command),
                                       "note": "SIMULATED replay; frozen detector; not real-time",
-                                      **finite({**meta, **out})})
-    lp = OUT / f"{name}_log.jsonl"
+                                      **finite({**meta, **res, **(extra or {})})})
+    lp = out / f"{name}_log.jsonl"
     lp.unlink(missing_ok=True)
-    at = str(pd.Timestamp(out["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * out["meter_health"]["at_interval"]))
-    for f in out["meter_health"]["findings"]:  # first: known before any group forms; never an outbox write or a route change
+    at = str(pd.Timestamp(res["trace"][0]["interval_start"]) + pd.Timedelta(minutes=15 * res["meter_health"]["at_interval"]))
+    for f in res["meter_health"]["findings"]:  # first: known before any group forms; never an outbox write or a route change
         explain.append_entry(lp, health_entry(f, at))
     for rec, text, rule in log:
         explain.append_log(lp, rec, text, rule)
-    doc = json.loads((OUT / f"{name}.json").read_text(encoding="utf8"))
+    doc = json.loads((out / f"{name}.json").read_text(encoding="utf8"))
     for i, r in recheck_outcomes(doc, policy.load_config(profile=explain.DEMO_PROFILE)).items():
         g = doc["groups"][i]
         explain.append_entry(lp, {"kind": "recheck", "group": i, "onset": g["onset"], "state": r["state"],
                                   "rule": r["rule"], "at": r["at"], "result": r,
                                   "explanation": explain.explain_recheck(g["record"], r)})
     mh = doc["meter_health"]
-    print(name, "groups:", len(out["groups"]), "meter-health findings:", len(mh["findings"]), "log valid:", explain.verify_log(lp), flush=True)
+    print(name, "groups:", len(res["groups"]), "meter-health findings:", len(mh["findings"]), "log valid:", explain.verify_log(lp), flush=True)
+    return out / f"{name}.json"
 
 
 def main(names):

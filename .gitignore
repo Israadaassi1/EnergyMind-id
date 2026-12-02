@@ -27,6 +27,7 @@ proposal/buildmode.tex
 *.toc
 *.xdv
 ui/operator_log.jsonl
+ui/live/
 ui/operator_log.jsonl.anchor
 ui/operator_log.*.archive.jsonl
 ui/operator_log.*.archive.jsonl.anchor
