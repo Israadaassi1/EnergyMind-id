@@ -25,7 +25,7 @@ Read these before any number in this repository.
 8. **Meter, communication and unmetered-energy parameters are assumptions**, not taken from any
    standard or utility. See `docs/ASSUMPTIONS.md`.
 9. **The escalation table (G3) has not been validated with operators.** The knowledge-sharing
-   design (G4) is a proposal with a measured proof of concept (P2D-10, P13-01 to P13-05; P13-06 to P13-09 development-only, post-hoc); the bulletin is a signed schema (T32) with no transport and no coordinator.
+   design (G4) is a proposal with a measured proof of concept (P2D-10, P13-01 to P13-05; P13-06 to P13-09 development-only, post-hoc); the bulletin is a signed schema (T32); three simulated nodes exchange it through a shared folder with a coordinator (T41), a demonstration on files, not a network.
 10. **Silent groups are formed by common onset.** Two simultaneous events in different zones are
     judged as one merged group (measured in the sensitivity runs).
 11. **Small silent groups are often undecidable.** When the expected energy of the silent

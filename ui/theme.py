@@ -29,7 +29,8 @@ GLYPH = {"OUTAGE": "power_off", "UNCERTAIN": "help", "COMMS_FAILURE": "signal_wi
          "UNSUPPORTED": "block", "UPSTREAM": "electric_bolt"}  # Material Symbols names
 BANNER = "SIMULATED DATA — Phase 1/2 prototype, not a deployed system."
 VIEWS = {"Situation": ":material/dashboard:", "Queues": ":material/inbox:", "Network": ":material/hub:",
-         "Trace": ":material/show_chart:", "Audit": ":material/receipt_long:", "Trust": ":material/shield_person:"}
+         "Trace": ":material/show_chart:", "Audit": ":material/receipt_long:", "Trust": ":material/shield_person:",
+         "Collective": ":material/share:"}
 
 # Delta direction per KPI tile: "inverse" = an increase is bad (shown red), "normal" = an increase is
 # good (green). Comparator for every delta: the same replay one hour (4 intervals) earlier.

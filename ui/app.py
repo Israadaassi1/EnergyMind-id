@@ -19,7 +19,7 @@ for p in (ROOT, ROOT / "ui"):
 
 import oplog  # noqa: E402
 import state  # noqa: E402
-from panels import audit, detail, network, queues, situation, trace, trust  # noqa: E402
+from panels import audit, collective, detail, network, queues, situation, trace, trust  # noqa: E402
 from theme import BANNER, CSS, VIEWS, chip, fmt_hm, fmt_int, fmt_num  # noqa: E402
 
 OPLOG = Path(os.environ.get("SHAHID_OPLOG") or ROOT / "ui" / "operator_log.jsonl")  # the variable is for tests
@@ -317,6 +317,8 @@ with main:
         audit.render(ctx)
     elif view == "Trust":
         trust.render(ctx)
+    elif view == "Collective":
+        collective.render(ctx)
 
 
 @st.fragment(run_every=speed if playing else None)

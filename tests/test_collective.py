@@ -98,3 +98,24 @@ def test_runs_write_only_under_the_chosen_folder_and_the_default_is_ignored(runs
     assert C.OUT == ROOT / "ui" / "collective" and "ui/collective/" in (ROOT / ".gitignore").read_text(encoding="utf8")
     with pytest.raises(ValueError):
         C.run("no_such_run", out=out)
+
+
+def test_console_collective_view_runs_an_exchange(tmp_path, monkeypatch):
+    pytest.importorskip("streamlit")
+    import sys
+    from streamlit.testing.v1 import AppTest
+    sys.path.insert(0, str(ROOT / "ui"))
+    monkeypatch.setenv("SHAHID_OPLOG", str(tmp_path / "operator_log.jsonl"))
+    monkeypatch.setattr(C, "OUT", tmp_path / "collective")
+    at = AppTest.from_file(str(ROOT / "ui" / "app.py"), default_timeout=120)
+    at.session_state["view"] = "Collective"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    at.session_state["coll_run"] = "poisoned"
+    at.run()
+    next(b for b in at.button if b.label == "Run exchange").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    s = at.session_state["coll_summary"]
+    assert s["run"] == "poisoned" and all(r["narrowed"] == 0 for r in s["receipts"])
+    assert (tmp_path / "collective" / "poisoned" / "exchange_log.jsonl").exists()
+    assert any("Median of" in x.value for x in at.success)

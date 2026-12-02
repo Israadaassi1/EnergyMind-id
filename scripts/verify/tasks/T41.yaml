@@ -1,0 +1,28 @@
+id: T41
+title: "COLLECTIVE: three simulated nodes exchange signed bulletins through a shared folder; a coordinator checks schema and signature, logs every exclusion, publishes the median of at least three, else every node keeps its local fit; tighten-only receipt; console view Collective"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_collective.py tests/test_bulletin.py tests/test_sharing.py
+  - $PY -m shahid.check_numbers
+  - grep -qx "ui/collective/" .gitignore
+  - "! git ls-files --error-unmatch ui/collective 2>/dev/null"
+  - "! grep -n 'three-node demo' READ_ME_FIRST.md"
+  - git diff --quiet "$BASE" HEAD -- results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/ shahid/p13_poisoning.py shahid/sharing.py schemas/
+allowed_paths:
+  - shahid/collective.py
+  - shahid/bulletin.py
+  - ui/panels/collective.py
+  - ui/app.py
+  - ui/theme.py
+  - ui/README.md
+  - tests/test_collective.py
+  - tests/test_ui_scenarios.py
+  - .gitignore
+  - READ_ME_FIRST.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/SHARING_PROTOCOL.md
+  - docs/EXTENDED_REPORT.md
+  - docs/LIMITATIONS.md
+  - docs/INTEGRATION.md
+  - scripts/verify/tasks/T41.yaml
