@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "SHAHID: decides whether silent smart meters lost power or only their data (SIMULATED on SimBench). IEEE TSYP14 EnergyMind Tunisia."
 readme = "README.md"
 license = { file = "LICENSE" }
-# Python 3.13 is not supported: the console crashes there (docs/PHASE2_STATUS.md finding 4).
+# Python 3.13 is not supported: the console crashes there at start-up (found in the Phase 2 audit).
 requires-python = ">=3.11,<3.12"
 # Dependencies are pinned in requirements.lock (pipeline, tests) and requirements-ui.lock (console), not here.
 

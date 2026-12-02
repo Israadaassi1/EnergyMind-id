@@ -27,7 +27,8 @@ def test_dry_run_lists_judge_material_and_leaves_internal_out():
     assert not [f for f in files if f.startswith(("docs/phase2/", ".claude/", "docs/PHASE2_"))]
     kept = ("docs/process/protocols/", "docs/process/LOST_HISTORY.md", "docs/process/findings/",
             "docs/process/decisions/", "docs/process/checkpoints/", "docs/process/people_study/",
-            "docs/process/business_sources.md", "docs/process/reviews/T04_compare.md")
+            "docs/process/business_sources.md", "docs/process/phase2_candidates.md",
+            "docs/process/reviews/T04_compare.md")
     assert not [f for f in files if f.startswith("docs/process/") and not f.startswith(kept)]
     for internal in ("docs/process/SESSION_LOG.md", "docs/process/reviews/G3.md", "docs/process/briefs/T17.md"):
         assert internal not in files, internal

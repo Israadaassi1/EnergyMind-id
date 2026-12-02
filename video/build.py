@@ -97,7 +97,7 @@ def sentences(text):
     return [s for s in re.split(r"(?<=[.?!])\s+", text.strip()) if s]
 
 
-PENDING = re.compile(r"\[\[NUM:(\w+)\]\]")  # a number that arrives at the numbers freeze (ledger_pending/T10.md)
+PENDING = re.compile(r"\[\[NUM:(\w+)\]\]")  # a number that arrives at the numbers freeze (filled from its ledger row)
 
 
 def pending():

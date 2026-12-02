@@ -13,8 +13,10 @@
 # Whitelist: code, tests, configs, results, dataset, models, README, READ_ME_FIRST, LICENSE, report and pitch
 # sources, schemas, public docs, protocols.
 # Left out: docs/phase2/, docs/process/ (except the scientific records judge documents cite: protocols/,
-# LOST_HISTORY.md, findings/, decisions/, checkpoints/, people_study/, business_sources.md and the restamp record
-# reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md, the two strategy PDFs at the root.
+# LOST_HISTORY.md, findings/, decisions/, checkpoints/, people_study/, business_sources.md, the CP10 candidates list
+# phase2_candidates.md and the restamp record reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md, the
+# two strategy PDFs at the root. Dated records and protocols may still name a left-out planning file in plain text;
+# the export's READ_ME_FIRST says so (step 3).
 set -u
 usage() { echo "usage: $0 --dry-run [--excluded] | --build <dir>" >&2; exit 2; }
 MODE="${1:-}"
@@ -39,7 +41,7 @@ DENY=(
 # re-allowed inside a denied prefix
 KEEP=( docs/process/protocols/ docs/process/LOST_HISTORY.md docs/process/findings/ docs/process/decisions/
        docs/process/checkpoints/ docs/process/people_study/ docs/process/business_sources.md
-       docs/process/reviews/T04_compare.md )
+       docs/process/phase2_candidates.md docs/process/reviews/T04_compare.md )
 
 starts() { case "$1" in "$2"*) return 0 ;; esac; return 1; }
 inc=(); exc=()
@@ -83,7 +85,7 @@ PY="${SHAHID_PY:-${QUICKSTART_PY:-python}}"
 is_left_out() { local p="$1" e; for e in "${exc[@]}"; do [ "$e" = "$p" ] && return 0; case "$e" in "$p"/*) [ ! -e "$p" ] && return 0 ;; esac; done; return 1; }
 
 # 1. drop the rows of docs/README.md whose link points to a left-out file or folder
-awk '/^\| \[/ && (/\]\(phase2\// || /\]\(PHASE2_/ || /\]\(process\// && !/\]\(process\/(protocols\/|LOST_HISTORY|findings\/|decisions\/|checkpoints\/|people_study\/|business_sources)/)  {next} {print}' docs/README.md > docs/README.md.new \
+awk '/^\| \[/ && (/\]\(phase2\// || /\]\(PHASE2_/ || /\]\(process\// && !/\]\(process\/(protocols\/|LOST_HISTORY|findings\/|decisions\/|checkpoints\/|people_study\/|business_sources|phase2_candidates)/)  {next} {print}' docs/README.md > docs/README.md.new \
   && mv docs/README.md.new docs/README.md
 
 # 2. LEVEL 4 baseline: every cited commit (none resolves in a one-commit repository), generated
@@ -93,8 +95,9 @@ hs = sorted(set(commits.ledger_hashes()) | set(commits.stamp_hashes()))
 open('scripts/verify/level4_baseline.txt', 'w', encoding='utf8', newline='\n').write('\n'.join(hs) + '\n')
 print('baseline:', len(hs), 'cited commits')" || { echo "baseline generation failed" >&2; exit 1; }
 
-# 3. one line in READ_ME_FIRST.md
+# 3. two lines in READ_ME_FIRST.md
 printf '\n> Cited commits (ledger rows, result stamps) resolve only in the development repository, which the team can show on request; here `check_numbers` LEVEL 4 uses `scripts/verify/level4_baseline.txt`.\n' >> READ_ME_FIRST.md
+printf '\n> Registered protocols and dated records keep their original text, so a few of them name internal planning files (under `docs/phase2/` or `docs/process/`) that this export leaves out; those stay in the development repository and can be shown on request.\n' >> READ_ME_FIRST.md
 
 # 4. markdown links in the export that point to a path that exists in the source but not here
 bad=0
