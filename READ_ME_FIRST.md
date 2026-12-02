@@ -47,7 +47,9 @@ In the console, open the scenario `feeder_outage_morning`.
 
 [docs/BRIEF_COVERAGE.md](docs/BRIEF_COVERAGE.md) lists every goal item (A1.1 to A4.6) with the command, console step or
 file key that checks it, its ledger rows and a status: BUILT, BUILT-STUDY, PARTIAL, DESIGN-ONLY or CUT. Of 29 rows, 17 are
-BUILT, 6 BUILT-STUDY, 5 PARTIAL and 1 DESIGN-ONLY. Cut: the people study of the explanations, live mode and a three-node demo.
+BUILT, 6 BUILT-STUDY, 5 PARTIAL and 1 DESIGN-ONLY. Cut: the people study of the explanations and a three-node demo.
+The console can also inject a simulated outage or communication failure and recompute the day on demand
+(Live injection, [ui/README.md](ui/README.md)): a demonstration of the same pipeline, not real-time data.
 The all-paths day is constructed: it shows that each path fires, never a rate. All SIMULATED.
 
 ## What was measured
