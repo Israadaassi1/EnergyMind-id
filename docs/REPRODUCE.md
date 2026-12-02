@@ -48,7 +48,9 @@ result stamps and documents refer to this repository's history.
 (above). The AC power flow is compiled code, and on another CPU or build its floats can differ in the last bits,
 so a hash of raw power-flow output differs there although nothing changed. `tests/test_inject.py` therefore
 checks on every machine that the fault-injection hook, when off, changes no byte, and compares the golden digests
-recorded at the base commit only where `SHAHID_REFERENCE_MACHINE=1` is set (the reference laptop). Whether every
+recorded at the base commit only where `SHAHID_REFERENCE_MACHINE=1` is set (the reference laptop). For the same
+reason `tests/test_live.py` compares a live-injected day with the stored replay exactly in every verdict, route and
+text, its floats to a relative tolerance on every machine, and bit for bit only on the reference laptop. Whether every
 stored result reproduces value for value on another machine has not been run.
 
 ## Restamping the results at a Phase 2 commit (task T04)

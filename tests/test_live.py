@@ -2,6 +2,8 @@
 the output stays out of results/, and the console injects, opens and labels the day without an exception.
 SIMULATED; a live day is a demonstration, never a measurement."""
 import json
+import math
+import os
 import sys
 from pathlib import Path
 
@@ -44,13 +46,42 @@ def live_day(tmp_path_factory):
     return json.loads(Path(path).read_text(encoding="utf8")), out, seen
 
 
-def test_injected_day_equals_the_stored_replay_of_the_same_event(live_day):
-    doc, _, _ = live_day
+def _same(a, b, path="", exact=False):
+    """Equal structure, keys, strings, ints and booleans; floats equal to the last bits only if `exact`. The AC power
+    flow is compiled code whose floats differ in the last bits on another CPU or OS (CIFIX, 2 Dec), so elsewhere a
+    float may differ by a relative 1e-9 at most; every verdict, route and text must still match exactly."""
+    if isinstance(a, float) or isinstance(b, float):
+        assert not isinstance(a, bool) and not isinstance(b, bool), path
+        assert (a == b) if exact else math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12), (path, a, b)
+    elif isinstance(a, dict):
+        assert isinstance(b, dict) and set(a) == set(b), path
+        for k in a:
+            _same(a[k], b[k], f"{path}.{k}", exact)
+    elif isinstance(a, list):
+        assert isinstance(b, list) and len(a) == len(b), path
+        for i, (x, y) in enumerate(zip(a, b)):
+            _same(x, y, f"{path}[{i}]", exact)
+    else:
+        assert type(a) is type(b) and a == b, (path, a, b)
+
+
+def _compare_with_stored(doc, exact):
     stored = json.loads((ROOT / "results" / "demo" / "feeder_outage.json").read_text(encoding="utf8"))
     skip = {"stamp", "scenario", "description", "live"}
     assert set(doc) - skip == set(stored) - skip
     for k in set(doc) - skip:
-        assert _strip(doc[k]) == _strip(stored[k]), k
+        _same(_strip(doc[k]), _strip(stored[k]), k, exact)
+
+
+def test_injected_day_equals_the_stored_replay_of_the_same_event(live_day):
+    _compare_with_stored(live_day[0], exact=False)
+
+
+@pytest.mark.skipif(os.environ.get("SHAHID_REFERENCE_MACHINE") != "1",
+                    reason="bit-identical power-flow floats hold on the reference machine only "
+                           "(set SHAHID_REFERENCE_MACHINE=1 there); floats differ in the last bits elsewhere")
+def test_injected_day_is_bit_identical_to_the_stored_replay_on_the_reference_machine(live_day):
+    _compare_with_stored(live_day[0], exact=True)
 
 
 def test_detector_sees_observed_and_context_tables_only(live_day):
