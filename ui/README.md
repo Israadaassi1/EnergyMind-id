@@ -110,6 +110,29 @@ results.
 - Session: operator name; Reset session moves `ui/operator_log.jsonl` (not tracked) to a dated archive, and the
   new session's first entry records the archived log's head hash. Nothing is deleted.
 - Evaluation toggle (decision 0007) and About.
+- Live injection (T40): see below.
 - Export shift report: the replayed day, open queues, operator actions and chain head hash, in Markdown.
 
 Presentation mode (top bar) is a recording aid: it enlarges type and disables the evaluation toggle.
+
+## Live injection (T40)
+
+The sidebar expander "Live injection" recomputes one simulated day on demand. Pick a base day (default `calm`),
+an event (outage of a feeder, a data concentrator that fails, or one meter that stops sending data), its start
+on the 15-minute grid and its duration, then press "Inject and decide"; "Add" collects up to four events for
+one day. `shahid.live` appends the events to the base scenario and runs exactly the pipeline of
+`shahid.demo_day`: simulate, observe, frozen detector, policy v1.2 (profile v1_2m), template explanation,
+hash-chained log. The console then opens the new day as scenario `live`, at the decision time of the first
+event, under a LIVE INJECTION · SIMULATED banner.
+
+- The detector reads only the simulated meter and transformer readings; the injection is stored beside the
+  replay, for the banner and the sidebar list only (`tests/test_live.py`).
+- Injecting the event of `feeder_outage` into `calm` reproduces the stored `feeder_outage` replay value for
+  value (`tests/test_live.py`): live mode runs the measured pipeline, not a copy of it.
+- Output goes to `ui/live/` (git-ignored), never `results/`. A live day reports no rate and adds no ledger row:
+  it is a demonstration. It is not real-time data either: "live" means computed now from an injected
+  simulated event.
+- The first injection after the console starts loads the simulator and takes longer; later ones take a few
+  seconds. Without `cache/` (a fresh clone) the first one also builds the simulated world.
+- The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
+  (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).

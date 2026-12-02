@@ -16,6 +16,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "results" / "demo"
+LIVE = ROOT / "ui" / "live"   # shahid.live writes the injected day here (git-ignored); never results/ (I7)
+LIVE_NAME = "live"
 K, L_MAX, INTERVALS = 2, 4, 96
 AUDIT_SHARE = 0.2      # DESIGN CHOICE (A-UI-AUDIT): share of automatic closures sent to audit (T34: re-check and watch closures too)
 QUEUE_ORDER = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
@@ -36,17 +38,31 @@ def missing_files():
     return miss
 
 
+def folder(name):
+    """Where a scenario's replay lives: the stored days in results/demo, the injected day in ui/live (T40)."""
+    return LIVE if name == LIVE_NAME else DEMO
+
+
+def version(name):
+    """Modification time of the scenario's replay: the console's cache key, so a new injection is read anew."""
+    p = folder(name) / f"{name}.json"
+    return p.stat().st_mtime_ns if p.exists() else None
+
+
 def scenarios():
     d = yaml.safe_load(open(ROOT / "configs" / "demo_scenarios.yaml", encoding="utf8"))
-    return {k: v["description"] for k, v in d["scenarios"].items() if (DEMO / f"{k}.json").exists()}
+    out = {k: v["description"] for k, v in d["scenarios"].items() if (DEMO / f"{k}.json").exists()}
+    if (LIVE / f"{LIVE_NAME}.json").exists():
+        out[LIVE_NAME] = "Live injection (SIMULATED): the last day recomputed with injected events"
+    return out
 
 
 def load(name):
     """Scenario with its decision log verified on load: scn['log_check'] = (ok, reason, line). A short or
     unreadable log never raises; its groups get a placeholder hash and the check says what is wrong."""
     from shahid.explain import verify_log_ex
-    scn = json.loads((DEMO / f"{name}.json").read_text(encoding="utf8"))
-    lp = DEMO / f"{name}_log.jsonl"
+    scn = json.loads((folder(name) / f"{name}.json").read_text(encoding="utf8"))
+    lp = folder(name) / f"{name}_log.jsonl"
     ok, reason, line = verify_log_ex(lp)
     log, scn["rechecks"], scn["meter_health_log"] = [], {}, []  # verdict entries first (one per silent group), then
     # kind "recheck" entries, then kind "meter_health" entries (T28)
@@ -310,10 +326,23 @@ def tally(scn, c):
 
 # ---- console redesign (phase2-dashboard-v2): everything below is derived from the replay files ---------------
 def spec(name):
-    """Scenario entry of configs/demo_scenarios.yaml: description, shows, default_cursor."""
+    """Scenario entry of configs/demo_scenarios.yaml: description, shows, default_cursor. The live day keeps its
+    own entry in its replay file (key "live", written by shahid.live)."""
+    if name == LIVE_NAME:
+        return _live_spec(version(name))
     d = yaml.safe_load(open(ROOT / "configs" / "demo_scenarios.yaml", encoding="utf8"))["scenarios"][name]
     return {"description": d["description"], "shows": d.get("shows", []),
             "default_cursor": int(d.get("default_cursor", 40))}
+
+
+@functools.lru_cache(4)
+def _live_spec(_version):
+    """The live day's entry, read once per written file (_version: its modification time)."""
+    doc = json.loads((LIVE / f"{LIVE_NAME}.json").read_text(encoding="utf8"))
+    lv = doc.get("live", {})
+    return {"description": doc.get("description", ""), "shows": lv.get("shows", []),
+            "default_cursor": int(lv.get("default_cursor", 40)), "injected": lv.get("injected", []),
+            "base": lv.get("base")}
 
 
 def feeder_of(scn, g):

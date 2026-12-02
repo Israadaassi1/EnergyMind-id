@@ -1,0 +1,25 @@
+id: T40
+title: "LIVE-INJECTION: the console injects a simulated outage or communication failure into a replay day and recomputes it with the stored pipeline (shahid.live, ui/live/, never results/)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_live.py
+  - $PY -m shahid.check_numbers
+  - grep -qx "ui/live/" .gitignore
+  - "! git ls-files --error-unmatch ui/live 2>/dev/null"
+  - grep -q "def write_day" shahid/demo_day.py
+  - git diff --quiet "$BASE" HEAD -- results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/ shahid/detect.py shahid/policy.py shahid/explain.py
+allowed_paths:
+  - shahid/live.py
+  - shahid/demo_day.py
+  - ui/app.py
+  - ui/state.py
+  - ui/README.md
+  - tests/test_live.py
+  - tests/test_ui_scenarios.py
+  - .gitignore
+  - README.md
+  - READ_ME_FIRST.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/process/guide/g6_limits.tex
+  - scripts/verify/tasks/T40.yaml

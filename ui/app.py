@@ -31,13 +31,20 @@ ss = st.session_state
 ss.setdefault("sel", None)
 ss.setdefault("opened_at", None)
 ss.setdefault("act_error", None)
+ss.setdefault("live_events", [])
+ss.setdefault("live_error", None)
 if "view" not in ss:
     ss.view = st.query_params.get("view", "Situation")
 
 
 @st.cache_data(max_entries=16)
-def load_scenario(name):
+def _load_scenario(name, version):
     return state.load(name)
+
+
+def load_scenario(name):
+    """The replay of a scenario, cached per written file: a new live injection is read anew (T40)."""
+    return _load_scenario(name, state.version(name))
 
 
 @st.cache_resource
@@ -82,6 +89,55 @@ def jump():
         ss.cursor = min(c, state.INTERVALS - 1)
     if g is not None:
         select(g)
+
+
+LIVE_KINDS = {"Outage of a feeder": "outage", "Data concentrator fails": "concentrator", "One meter stops": "meter"}
+
+
+def live_event():
+    """The event of the injection form, in the form shahid.live.validate reads."""
+    kind = LIVE_KINDS[ss.live_kind]
+    n = int(ss[f"live_target_{kind}"])
+    ev = {"type": "outage" if kind == "outage" else "comms_failure", "hour": ss.live_time / 4,
+          "duration_steps": int(ss.live_dur)}
+    ev.update({"outage": {"feeder": n}, "concentrator": {"concentrator": n}, "meter": {"meters": [n]}}[kind])
+    return ev
+
+
+def live_text(ev):
+    what = (f"outage of feeder {ev['feeder']}" if ev["type"] == "outage" else
+            f"data concentrator {ev['concentrator']} fails" if "concentrator" in ev else f"meter {ev['meters'][0]} stops")
+    return f"{fmt_hm(int(ev['hour'] * 4))} {what}, {fmt_int(ev['duration_steps'] * 15)} min"
+
+
+def live_add():
+    ss.live_error = None
+    if len(ss.live_events) >= 4:
+        ss.live_error = "At most 4 injected events per day."
+        return
+    ss.live_events = ss.live_events + [live_event()]
+
+
+def live_clear():
+    ss.live_events, ss.live_error = [], None
+
+
+def live_inject():
+    """Recompute the base day with the injected events (shahid.live: the stored pipeline, SIMULATED), then open it.
+    Runs in the callback, before the widgets of the next run exist, so the bound scenario and cursor can be set."""
+    from shahid import live as live_mod  # imported on first use: it loads the simulator
+    events = ss.live_events or [live_event()]
+    try:
+        with st.spinner("Recomputing the simulated day with the injected events: a few seconds once warm, "
+                        "the first run after start takes longer"):
+            live_mod.run(ss.live_base, events, out=state.LIVE)
+    except (ValueError, OSError) as err:
+        ss.live_error = str(err)
+        return
+    ss.live_error, ss.live_events = None, list(events)
+    ss.scenario = state.LIVE_NAME
+    ss.cursor = state.spec(state.LIVE_NAME)["default_cursor"]
+    ss.sel = None
 
 
 def act(g, action, reason_key, replacement_key=None):
@@ -151,6 +207,27 @@ ctx = {"name": name, "scn": scn, "c": c, "log": log, "thr": state.thresholds(),
        "presentation": ss.get("presentation", False)}
 
 with st.sidebar:
+    with st.expander("Live injection", icon=":material/bolt:", expanded=name == state.LIVE_NAME):
+        st.caption("SIMULATED. Injects events into the last simulated day and recomputes it with the frozen detector "
+                   "and the same policy; not real-time data, and nothing is measured.")
+        bases = [k for k in names if k != state.LIVE_NAME]
+        st.selectbox("Base day", bases, index=bases.index("calm") if "calm" in bases else 0, key="live_base")
+        st.radio("Event", list(LIVE_KINDS), key="live_kind")
+        n_max = (len(scn["meter_id"]) if LIVE_KINDS[ss.live_kind] == "meter" else max(scn["feeder"]) + 1) - 1
+        st.number_input("Feeder, concentrator or meter", min_value=0, max_value=n_max, value=min(3, n_max), step=1,
+                        key=f"live_target_{LIVE_KINDS[ss.live_kind]}")
+        st.select_slider("Start", list(range(96)), value=40, format_func=fmt_hm, key="live_time")
+        st.select_slider("Duration", list(range(1, 17)), value=8, format_func=lambda n: f"{fmt_int(n * 15)} min",
+                         key="live_dur")
+        with st.container(horizontal=True, gap="small"):
+            st.button("Add", icon=":material/add:", on_click=live_add, help="Add this event to the day (up to 4)")
+            st.button("Inject and decide", icon=":material/bolt:", type="primary", on_click=live_inject,
+                      help="Recompute the day with the added events, or with this one event if none was added")
+            st.button("Clear", icon=":material/clear_all:", on_click=live_clear)
+        if ss.live_events:
+            st.html('<ul class="shows">' + "".join(f"<li>{live_text(e)}</li>" for e in ss.live_events) + "</ul>")
+        if ss.live_error:
+            st.error(ss.live_error, icon=":material/error:")
     st.download_button("Export shift report", state.shift_report(name, scn, c, log), file_name=f"shift_report_{name}.md",
                        mime="text/markdown", icon=":material/download:", type="primary", width="stretch")
 
@@ -194,6 +271,10 @@ if not ok_chain:
              + ("" if bad_line is None else f" (line {fmt_int(bad_line)})")
              + ". Readable entries are still shown; do not rely on this log. Reset session archives it.",
              icon=":material/gpp_bad:")
+if name == state.LIVE_NAME:
+    st.warning("LIVE INJECTION · SIMULATED — the day was recomputed just now with the events entered in the sidebar; "
+               "the detector sees only the simulated meter and transformer readings, never the injection itself. "
+               "Not real-time data and not a measurement.", icon=":material/bolt:")
 if not scn["log_check"][0]:
     st.warning(f"Decision log of this scenario does not verify: {scn['log_check'][1]}. The replay is shown, "
                "but its chain of evidence is not intact.", icon=":material/gpp_maybe:")

@@ -65,7 +65,7 @@ usefulness. The tighten-only guard widens intervals; it does not guarantee fewer
 | A4.4 Tighten-only in code | `python -m pytest -q tests/test_sharing.py`; `results/p13/tighten.json`. Used by the poisoning study, not by the console. It widens intervals; it does not promise fewer outage verdicts | P13-06 to P13-09 | BUILT-STUDY |
 | A4.5 Robust aggregation, its limit, parameter sharing | `results/p13/poisoning.json`, keys `breaking_f` and `h13`; report table `tab:poison`; `results/p8/shared.json` | P13-01 to P13-05, P2D-10 | BUILT-STUDY |
 | A4.6 Signing, coordinator, multi-node | `python -m shahid.bulletin example` (HMAC signature); `docs/SHARING_PROTOCOL.md`. The coordinator, Ed25519 keys and a three-node demo are DESIGN-ONLY or CUT | none | PARTIAL |
-| All: one pipeline, one table, one log | `python -m shahid.demo`, then the console `all_paths` day, then the Audit view (READ_ME_FIRST path). Live mode is CUT; nothing runs in real time | EXP-04, C9-01 | BUILT (replay) |
+| All: one pipeline, one table, one log | `python -m shahid.demo`, then the console `all_paths` day, then the Audit view (READ_ME_FIRST path). Live injection: the console recomputes a simulated day with an injected event on demand (`tests/test_live.py`), the stored pipeline unchanged; nothing runs in real time | EXP-04, C9-01 | BUILT (replay) |
 
 Status changes since the 29 Nov plan: to BUILT: A1.1, A1.4, A1.5, A1.8, A2.1 to A2.4, A3.1, A3.2, A3.4 to A3.6, A3.8 and the
 all-items row; A1.6 and A1.7 from NOT BUILT to PARTIAL; A2.6 from CUT to BUILT-STUDY (only the people study stays CUT);
