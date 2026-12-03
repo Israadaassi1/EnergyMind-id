@@ -12,7 +12,7 @@ EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
          "PROVISIONAL": "No provisional item is waiting for its re-check.",
          "SUPERVISOR": "Nothing has been escalated to a supervisor in this session.",
          "METER_HEALTH": "The weekly meter-health review found nothing at this replay time.",
-         "AUDIT": "No automatic closure fell into the random audit sample."}
+         "AUDIT": "No automatic closure fell into the random audit sample."}  # PLANNED and FLAGS show only when non-empty
 
 
 def _status(scn, g, c):
@@ -50,7 +50,7 @@ def render(ctx):
     scn, c = ctx["scn"], ctx["c"]
     q = state.queues(scn, c, ctx["log"])
     decided = sum(state.status(g, c) == "decided" for g in scn["groups"])
-    keys = (*state.QUEUE_ORDER, *state.LANES)
+    keys = (*state.QUEUE_ORDER, *state.LANES, *(k for k in state.OPTIONAL_LANES if q[k]))  # runtime-hook lanes
     picked = ctx.get("selected")
     st.caption(state.POLICY_LABEL)
     tabs = st.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
@@ -69,6 +69,12 @@ def render(ctx):
                 st.caption("Weekly meter-health review (protocol 12, rules R1 replay and R2 frozen; M1/M2 need a longer history "
                            "than this 15-day demo world holds). Read-only: it proposes, it never dispatches a crew, "
                            "disconnects or bills a customer. A replay finding (H5) is for the integrity investigator only.")
+            if key == "PLANNED":
+                st.caption("Groups a runtime rule sent to a person as announced planned work: inform the operator only. "
+                           "Nothing is dispatched and nothing is closed automatically.")
+            if key == "FLAGS":
+                st.caption("Flags raised by a runtime check. A flag is never a verdict and never changes a route: "
+                           "a person reads it and decides.")
             if not q[key]:
                 with st.container(key=f"card_empty_{key}"):
                     st.markdown(f":material/inbox: **{EMPTY[key]}**")
@@ -79,6 +85,10 @@ def render(ctx):
             if key == "METER_HEALTH":
                 st.dataframe(pd.DataFrame([{"meter": f["meter"], "week": f["week"], "rule": f["rule"], "class": f["class"],
                                             "who decides": f["who"], "status": f["status"], "explanation": f["text"]}
+                                           for f in q[key]]), hide_index=True, key=f"q_{key}_{ctx['name']}")
+                continue
+            if key == "FLAGS":
+                st.dataframe(pd.DataFrame([{"kind": f["kind"], "meters": ", ".join(f["meters"]), "text": f["text"]}
                                            for f in q[key]]), hide_index=True, key=f"q_{key}_{ctx['name']}")
                 continue
             sel = st.dataframe(rows(q[key], c, scn), hide_index=True, column_config=COLUMNS,

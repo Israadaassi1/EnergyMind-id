@@ -20,11 +20,12 @@ SHORT = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms f
          "UNSUPPORTED": "Unsupported", "UPSTREAM": "Upstream item"}
 TABS = {"OUTAGE": "Outages awaiting approval", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms unconfirmed",
         "PROVISIONAL": "Provisional (re-check pending)", "AUDIT": "Audit sample", "SUPERVISOR": "Escalated to supervisor",
-        "METER_HEALTH": "Meter health"}
+        "METER_HEALTH": "Meter health", "PLANNED": "Planned work (inform only)", "FLAGS": "Runtime flags"}
 LABELS = TABS
 ICONS = {"OUTAGE": ":material/power_off:", "UNCERTAIN": ":material/help:",
          "COMMS_FAILURE": ":material/signal_wifi_off:", "PROVISIONAL": ":material/hourglass_top:", "AUDIT": ":material/fact_check:",
-         "SUPERVISOR": ":material/supervisor_account:", "METER_HEALTH": ":material/electric_meter:"}
+         "SUPERVISOR": ":material/supervisor_account:", "METER_HEALTH": ":material/electric_meter:",
+         "PLANNED": ":material/event_note:", "FLAGS": ":material/flag:"}
 GLYPH = {"OUTAGE": "power_off", "UNCERTAIN": "help", "COMMS_FAILURE": "signal_wifi_off",
          "UNSUPPORTED": "block", "UPSTREAM": "electric_bolt"}  # Material Symbols names
 BANNER = "SIMULATED DATA — Phase 1/2 prototype, not a deployed system."

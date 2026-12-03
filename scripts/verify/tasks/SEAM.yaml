@@ -1,0 +1,23 @@
+id: SEAM
+title: "SEAM: thin runtime-hook registry (shahid/runtime_hooks.py) for the outbox, consistency and drift tracks; no behaviour change without a hook module or a trigger; optional console lanes PLANNED and FLAGS"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_runtime_hooks.py tests/test_schemas.py tests/test_policy.py
+  - $PY -m shahid.check_numbers
+  - grep -qx "ui/outbox/" .gitignore
+  - test -z "$(ls shahid/hooks | grep -v '^__init__.py$' | grep -v '^__pycache__$')"
+  - git diff --quiet "$BASE" HEAD -- results/ docs/CLAIMS_LEDGER.md proposal/ report/ shahid/detect.py shahid/policy.py shahid/explain.py shahid/live.py shahid/witness.py shahid/outbox.py shahid/p12_meter_health.py configs/escalation.yaml configs/policy_v1_2.yaml configs/demo_scenarios.yaml
+allowed_paths:
+  - shahid/runtime_hooks.py
+  - shahid/hooks/__init__.py
+  - shahid/demo_day.py
+  - ui/state.py
+  - ui/panels/queues.py
+  - ui/theme.py
+  - schemas/verdict.schema.json
+  - configs/runtime_routes.yaml
+  - .gitignore
+  - tests/test_runtime_hooks.py
+  - scripts/verify/tasks/SEAM.yaml
+  - ui/README.md
