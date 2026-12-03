@@ -28,4 +28,8 @@ def test_tradeoff_is_deterministic_and_matches_the_committed_file():
     a, b = p14.tradeoff(), p14.tradeoff()
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
     stored = json.load(open("results/p14/tradeoff.json"))
+    # The committed file was written on Windows before the generator wrote POSIX paths (CIFIX, 2 Dec): its "source"
+    # carries backslashes. The path is the same file; compare it separator-free, every other value exactly.
+    stored["source"] = stored["source"].replace(chr(92), "/")
+    assert a["source"] == "results/p11/policy_eval.json"
     assert strip({k: v for k, v in stored.items() if k != "stamp"}) == strip(json.loads(json.dumps(a)))

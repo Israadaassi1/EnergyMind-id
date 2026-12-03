@@ -1,0 +1,18 @@
+id: CIFIX
+title: "CI-FIX: tests that held only on the reference laptop. test_inject checks run-to-run byte identity on every machine and the golden power-flow digests only where SHAHID_REFERENCE_MACHINE=1; p14_tables writes POSIX paths and the tradeoff test compares the stored Windows path separator-free; test_live compares floats to a relative 1e-9 everywhere and bit for bit only where SHAHID_REFERENCE_MACHINE=1"
+kind: none
+results: []
+dod:
+  - SHAHID_REFERENCE_MACHINE=1 $PY -m pytest -q -p no:cacheprovider tests/test_inject.py tests/test_p14.py tests/test_live.py
+  - env -u SHAHID_REFERENCE_MACHINE $PY -m pytest -q -p no:cacheprovider tests/test_inject.py tests/test_p14.py tests/test_live.py
+  - $PY -m shahid.check_numbers
+  - "! grep -n 'str(P11_EVAL)' shahid/p14_tables.py"
+  - git diff --quiet "$BASE" HEAD -- results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - tests/test_inject.py
+  - tests/test_p14.py
+  - tests/test_live.py
+  - shahid/p14_tables.py
+  - docs/REPRODUCE.md
+  - CLAUDE.md
+  - scripts/verify/tasks/CIFIX.yaml
