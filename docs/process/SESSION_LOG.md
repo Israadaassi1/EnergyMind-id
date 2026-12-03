@@ -874,3 +874,14 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   the T41 three-node exchange on a shared folder and say no network transport exists. The changes table now names the
   simulated days recomputed with an injected event (T42 live) and says the promised failure signatures are proposed,
   not built. No number added; final PDFs not built.
+- **MINORS merged** (full run_all PASS on db4d39e, 679 passed; documents follow-up V2, V3, V7, V9, V10 PASS). Taken on
+  after the run report had left these review minors to the team lead; one local merge, easy to revert.
+  - T44 look-ahead fixed: `t44_drift.known_by` drops readings delivered after 00:00 of the replayed day; a test
+    changes a late reading to an impossible value and the flags stay the same. The test world's results hold (the
+    halved meter named, the drifting one not).
+  - Hook-route guard narrowed: keys limited to rule, action, handled_by, urgency, queue, reason; urgency from the
+    schema; a word list (dispatch, disconnect, cut off, switch off, automatic closure). The text check still matches
+    words only ("send a crew" would pass it); the structure is what holds.
+  - Not fixed (needs a restamp, I7): `demo_day.meter_health` reads late readings of the reviewed week. A read-only
+    rerun of every committed scenario left those readings out and gave the same findings; LIMITATIONS 17 and
+    A-MH-REVIEW say so, with no number.
