@@ -1,0 +1,20 @@
+id: REPORT
+title: "REPORT: report and deck wording after T41 and T42 (audit I-09: the three-node file exchange and coordinator exist, no network transport; I-15: the changes table names live-injected days and the unbuilt failure signatures); no number added"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - "! grep -rn 'no transport, no coordinator' report/sections/"
+  - "! grep -rn 'no transport and no coordinator' report/sections/ pitch/deck.md"
+  - "! grep -n 'only replayed scenarios exist' report/sections/10_changes.tex"
+  - "! grep -n 'logging the drop and falling back to the local fit is proposed' report/sections/06_collective.tex"
+  - grep -q 'failure signatures of the promise are proposed, not built' report/sections/10_changes.tex
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ results/ tests/ docs/CLAIMS_LEDGER.md proposal/ docs/process/protocols/ docs/eval_protocol.md
+allowed_paths:
+  - report/sections/01_scope.tex
+  - report/sections/04_workflow.tex
+  - report/sections/06_collective.tex
+  - report/sections/08b_noosphere.tex
+  - report/sections/10_changes.tex
+  - pitch/deck.md
+  - scripts/verify/tasks/REPORT.yaml
