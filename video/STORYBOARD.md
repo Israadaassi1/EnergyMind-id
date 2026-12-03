@@ -383,7 +383,8 @@ Sizes at 1080p: titles 34–48, body 24–30, labels 22, footnotes and source li
 **Motion** (Manim Community conventions for timing and animation groups): `smooth` for most
 moves, `ease_out_cubic` for entrances, `linear` only for the constant energy flow; `run_time` 0.5–2 s;
 reveals in `LaggedStart` with `lag_ratio` 0.02–0.3; `ValueTracker` + `always_redraw` for bars, curves,
-markers and the needle, updaters cleared when a beat ends; `ReplacementTransform` between states of one
+markers and the needle, and `LiveText` (glyphs built once, no new Text per frame) for numbers and labels that
+change every frame; updaters cleared when a beat ends; `ReplacementTransform` between states of one
 idea, `TransformFromCopy` when the source stays visible. Each beat's animation fills part of its narration
 and `hold()` waits out the rest.
 
