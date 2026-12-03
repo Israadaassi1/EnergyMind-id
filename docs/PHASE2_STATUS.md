@@ -16,7 +16,7 @@ Every result named in this file is SIMULATED on SimBench. Nothing below is pushe
 | Phase 3 independent review | done over `9782425..phase2`: one blocker (a planned-work route could replace a communication verdict's re-check, I5) and one major (hooks editing arguments in place passed the guards), both fixed in SEAMFIX, merged (`2f99cc5`) after a full run_all PASS; open minors listed in `results/local/parallel/RUN_REPORT.md` | `phase2` |
 | FOLLOWUP (review minors) | merged (`8883fa5`) after a full run_all PASS: the verdict schema now accepts the `witness` and `integrity_violation` keys of every stored replay record (all 142 failed it before; a new test validates them); runtime stamped; REPRODUCE tradeoff note | `phase2` |
 | Short-cut render | **stopped** 16:44 at the 6 GB floor in the 240p scene step (`SIdeaShort` beat 1 chunk 0 drew 0 frames, peak 3.3 GB). The page file is allocated at 8.7 GB until a reboot, so C: shows 6.0 GB free. The console take overran every beat at the task's below-normal priority and fitted at normal priority. Needs: a reboot or 2 GB or more freed, then the task at normal priority (team lead) | main checkout `video/build/` |
-| T46 read-only refit check (I-06) | not started (P2): no free slot before the numbers freeze | — |
+| T46 read-only refit check (I-06) | merged in the evening after a full run_all PASS: `python -m shahid.refit_check` refits detector v1 into `results/local/refit/` and equals the stored fitted values exactly on the reference laptop; thresholds not re-selected | `phase2` |
 | CI | not run: nothing pushed since `d8efb92`; the CIFIX change is what should turn it green | origin |
 
 ## Status at Wed 2 Dec 2026, night (dated update; the sections below stay as written)

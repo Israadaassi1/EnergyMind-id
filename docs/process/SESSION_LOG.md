@@ -865,3 +865,7 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   console captions and two `shortcut:` docstrings name the T44 runtime flag. No stored day, result or number changed.
 - Still open from the review (for the team lead): the T44 look-ahead inherited from `demo_day.meter_health`, the log
   order of flags, and the dispatch check that matches only the word.
+- **T46 merged** (audit I-06, full run_all PASS): `python -m shahid.refit_check` reruns cp5_compare's fit (same baseline
+  world and training rows) into `results/local/refit/` and compares it with `results/detector_params.json`; on the
+  reference laptop the refit equals the stored fitted values exactly. It never writes a stamped file and does not
+  re-select thresholds. Detector card and REPRODUCE name it.
