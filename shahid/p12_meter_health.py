@@ -219,7 +219,8 @@ def replay_findings(E, ids, mcfg, week, days=7):
     last `days` days of the delivered readings E (T x N); records as week_findings, routed and explained from
     configs/p12_monitor.yaml. Reads nothing but E; no threshold is selected or changed (I3).
     shortcut: M1/M2 standardise each meter on its own training weeks, which results/p12 does not store and the
-    15-day demo world cannot hold; upgrade when a world of at least 4 weeks is replayed."""
+    15-day demo world cannot hold. At replay time they run as a flag only (shahid/hooks/t44_drift.py, T44) on a world
+    holding t44_drift.min_weeks of history; findings here stay R1/R2."""
     D = len(E) // DAY
     r1 = r1_days(E, mcfg["rules"]["r1"])[max(0, D - days):D].any(0)
     r2 = r2_days(E, mcfg["rules"]["r2"])[max(0, D - days):D].any(0)

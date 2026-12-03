@@ -32,6 +32,14 @@
         "gap_baseline_kwh": {"type": ["number", "null"]}
       }
     },
+    "witness": {
+      "type": "object",
+      "description": "transformer-meter witness check of protocol 11 addendum F (shahid/witness.py, demo_day.replay): status, the reason text (null when ok) and the numbers the reason quotes",
+      "required": ["status", "reason"],
+      "properties": {"status": {"enum": ["ok", "silent_with_meters", "missing", "frozen", "implausible"]}, "reason": {"type": ["string", "null"]}},
+      "additionalProperties": {"type": ["number", "integer"]}
+    },
+    "integrity_violation": {"const": true, "description": "set by demo_day when a meter of the group carries an integrity finding (policy rule A1-integrity)"},
     "planned_work": {
       "type": "object",
       "description": "added by the runtime hook shahid/hooks/t43_consistency.py when announced planned work covers every meter of the group (opt-in runtime config; no committed day carries it)",

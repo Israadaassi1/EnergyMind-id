@@ -67,14 +67,16 @@ def render(ctx):
                            "hand-over: it does not dispatch a crew or contact a customer.")
             if key == "METER_HEALTH":
                 st.caption("Weekly meter-health review (protocol 12, rules R1 replay and R2 frozen; M1/M2 need a longer history "
-                           "than this 15-day demo world holds). Read-only: it proposes, it never dispatches a crew, "
+                           "than this 15-day demo world holds; on a longer world they appear as runtime flags, never as "
+                           "findings). Read-only: it proposes, it never dispatches a crew, "
                            "disconnects or bills a customer. A replay finding (H5) is for the integrity investigator only.")
             if key == "PLANNED":
                 st.caption("Groups a runtime rule sent to a person as announced planned work: inform the operator only. "
                            "Nothing is dispatched and nothing is closed automatically.")
             if key == "FLAGS":
                 st.caption("Flags raised by a runtime check. A flag is never a verdict and never changes a route: "
-                           "a person reads it and decides.")
+                           "a person reads it and decides. A drift flag (protocol 12 M1/M2) is a prompt to look: drift "
+                           "was measured not detectable (P12-03, P12-05).")
             if not q[key]:
                 with st.container(key=f"card_empty_{key}"):
                     st.markdown(f":material/inbox: **{EMPTY[key]}**")

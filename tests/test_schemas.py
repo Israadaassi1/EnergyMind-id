@@ -65,6 +65,19 @@ def test_stored_demo_records_validate():
         route.validate(e["escalation"])
 
 
+
+def test_stored_replay_days_validate():
+    """Every record and route of the replayed console days (results/demo, what the console and the outbox read)."""
+    v, route = validator("verdict"), validator("verdict", "route")
+    days = [d for d in (json.loads(f.read_text(encoding="utf8")) for f in sorted(Path("results/demo").glob("*.json")))
+            if "groups" in d]
+    assert days and any("witness" in g["record"] for d in days for g in d["groups"])
+    for d in days:
+        for g in d["groups"]:
+            v.validate({**g["record"], "route": g["escalation"]})
+            route.validate(g["escalation"])
+
+
 def row(cause, p_comms, n, R=0.05, M=3.0, sd_O=0.13, sd_C=0.74):
     return {"onset": "2016-06-09 10:00:00", "decided_at": "2016-06-09 10:30:00", "latency_intervals": 2,
             "method": "bayes", "n_meters": n, "meters": [f"m{i:03d}" for i in range(n)], "n_intervals": 2,

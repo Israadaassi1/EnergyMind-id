@@ -132,7 +132,8 @@ def meter_health(E, ids, day0):
     DESIGN CHOICE (A-MH-REVIEW): the review of the previous week, available from 00:00 of the replayed day (at_interval 0):
     it reads the 7 full days before the replayed day (rows day0 - 7*96 .. day0), so its findings are known before any group
     of the day forms and a static route is correct. They are stored here and chained in the log as kind "meter_health".
-    shortcut: M1 and M2 need per-meter training weeks the 15-day demo world cannot hold (see replay_findings)."""
+    shortcut: M1 and M2 need per-meter training weeks the 15-day demo world cannot hold (see replay_findings); on a
+    longer world they run at replay time as a flag only (shahid/hooks/t44_drift.py, T44), never as a finding."""
     mcfg = yaml.safe_load(open(MONITOR, encoding="utf8"))
     fs = p12_meter_health.replay_findings(E[:day0], ids, mcfg, day0 // 96 // 7 - 1)
     for f in fs:
@@ -253,7 +254,9 @@ def write_day(name, cfg, desc, day0, out, command, extra=None, outbox=None, runt
             "concentrator_id": inputs["meters"].concentrator_id.tolist(), "feeder": feeder,
             "meter_id": inputs["meters"].meter_id.tolist(),
             "zones": inputs["zones"].groupby("zone_id").meter_id.apply(list).to_dict()}
-    write_json(out / f"{name}.json", {"stamp": stamp(cfg, command),
+    scfg = {**cfg, "runtime": ctx["runtime"]} if ctx["runtime"] and "runtime" not in cfg else cfg  # a runtime given
+    # as an argument is part of the day's configuration (rebuildable from its stamp); without one nothing changes
+    write_json(out / f"{name}.json", {"stamp": stamp(scfg, command),
                                       "note": "SIMULATED replay; frozen detector; not real-time",
                                       **finite({**meta, **res, **(extra or {})})})
     lp = out / f"{name}_log.jsonl"

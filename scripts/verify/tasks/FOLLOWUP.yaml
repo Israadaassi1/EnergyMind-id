@@ -1,0 +1,17 @@
+id: FOLLOWUP
+title: "FOLLOWUP: open minors of the Phase 3 review and the held patch requests. The verdict schema accepts the witness and integrity_violation keys every replayed record carries (all 142 stored records failed it; the schema test read only the old demo log, now it also validates results/demo); a runtime config given as an argument is in the day's stamp; REPRODUCE says tradeoff.json changes its path bytes on the next rerun; console captions and two shortcut docstrings name the T44 runtime flag. No stored day or result changes; no number added"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_schemas.py tests/test_t44_drift.py tests/test_runtime_hooks.py tests/test_ui_meter_health.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py shahid/explain.py results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - schemas/verdict.schema.json
+  - shahid/demo_day.py
+  - shahid/p12_meter_health.py
+  - ui/panels/queues.py
+  - docs/REPRODUCE.md
+  - tests/test_schemas.py
+  - tests/test_t44_drift.py
+  - scripts/verify/tasks/FOLLOWUP.yaml

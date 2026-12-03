@@ -53,6 +53,11 @@ reason `tests/test_live.py` compares a live-injected day with the stored replay 
 text, its floats to a relative tolerance on every machine, and bit for bit only on the reference laptop. Whether every
 stored result reproduces value for value on another machine has not been run.
 
+**One stamped file changes its bytes on the next rerun.** `results/p14/tradeoff.json` was generated on Windows and stores
+its source path with backslashes; `shahid/p14_tables.py` now writes POSIX paths (so CI on Linux gives the same
+text), so regenerating the file changes that path, and with it the stamp's configuration, but no value. Its
+numbers are unchanged; the committed file stays as stamped until the next restamp (I7).
+
 ## Restamping the results at a Phase 2 commit (task T04)
 
 The stamps of the Phase 1 results cite commits that no longer exist (`docs/process/LOST_HISTORY.md`). The restamp reruns the Phase 1 code at a Phase 2 commit so every regenerable result cites a commit that exists. It shows that the results reproduce from this repository; it does not prove the Phase 1 run order. Everything is SIMULATED.
