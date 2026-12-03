@@ -250,6 +250,7 @@ def test_outbox_under_results_or_the_day_folder_is_refused(tmp_path, monkeypatch
     assert ctx["outbox"] == (tmp_path / "ob").resolve() and ctx["runtime"] == {"a": 1} and RH.triggered(ctx)
     monkeypatch.delenv("SHAHID_OUTBOX")
     assert not RH.triggered(RH.context({}, 0, out))
+    assert not RH.triggered(RH.context({}, 0, out, outbox=tmp_path / "ob2"))  # an outbox alone: sink only
 
 
 # (d) a fake hook end to end ----------------------------------------------------------------------------------------

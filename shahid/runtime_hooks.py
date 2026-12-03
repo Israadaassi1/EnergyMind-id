@@ -9,8 +9,8 @@ A hook module (shahid/hooks/<name>.py, listed in HOOK_MODULES) exports a plain d
   ui_items(scn, c) -> list of lane items      the console's FLAGS lane (default: the hook's logged flags)
   kinds: tuple of log-entry kinds its flags carry;  lanes: optional console lanes it fills ("PLANNED", "FLAGS")
 With no hook module present every function here is the identity or a no-op, so every stored output is unchanged.
-record, day and sink run only when the day has a trigger (an outbox folder or a runtime config, `context`); route,
-explain and ui_items also run in the console, which has no ctx: they must read only what `record` wrote on the
+record and day run only when the day has a runtime config (`context`), sink only when it has an outbox folder, so
+an outbox alone never changes a stored day (I7); route, explain and ui_items also run in the console, which has no ctx: they must read only what `record` wrote on the
 record. The seam enforces the guards; nothing here reads a label, and the frozen detector never sees a hook (I3).
 SIMULATED. I5: a hook route is handled by a person; nothing here dispatches a crew or acts on a customer.
 """
@@ -91,7 +91,8 @@ def context(cfg, day0, out, outbox=None, runtime=None):
 
 
 def triggered(ctx):
-    return bool(ctx) and (ctx.get("outbox") is not None or bool(ctx.get("runtime")))
+    """record and day hooks run only on a runtime config; an outbox alone triggers only the sink."""
+    return bool(ctx) and bool(ctx.get("runtime"))
 
 
 def record(rec, group, ctx):
