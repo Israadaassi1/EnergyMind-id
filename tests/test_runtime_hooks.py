@@ -179,8 +179,9 @@ def test_reroute_never_replaces_integrity_or_withheld_routes(monkeypatch):
     for rid in ("A1-integrity", "U-witness-unsupported", "U-upstream"):
         r = {**BASE, "rule": rid, "handled_by": "HUMAN", "verdict_withheld": rid.startswith("U-")}
         assert RH.reroute({}, r) is r
-    new = RH.reroute({}, BASE)
+    new = RH.reroute({}, {**BASE, "reason": "small silent group: watched"})
     assert new["rule"] == "P-planned-work" and new["replaces"] == "R3" and new["recheck"] is None
+    assert new["reason"] is None and "verdict_withheld" not in new
     assert new["policy_version"] == "v1.2" and new["handled_by"] == "HUMAN" and new["queue"] == "planned"
 
 

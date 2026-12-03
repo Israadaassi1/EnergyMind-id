@@ -126,8 +126,9 @@ def protected(route):
 
 def reroute(rec, route):
     """The route after every route hook. A1-integrity and the U- routes (no verdict) are never replaced. A hook route
-    keeps policy_version and profile of the route it replaces, names it in `replaces`, has no re-check and gives the
-    verdict (no verdict_withheld); it must be handled by a person and never mention a dispatch."""
+    keeps policy_version and profile of the route it replaces, names it in `replaces`, has no re-check, carries only
+    its own reason (None unless the hook gives one) and gives the verdict (no verdict_withheld); it must be handled by
+    a person and never mention a dispatch."""
     for name, f in _calls("route"):
         if protected(route):
             return route
@@ -136,7 +137,7 @@ def reroute(rec, route):
             continue
         _check_route(new)
         merged = {k: v for k, v in route.items() if k != "verdict_withheld"}
-        route = {**merged, **new, "recheck": None, "replaces": route.get("rule")}
+        route = {**merged, "reason": None, **new, "recheck": None, "replaces": route.get("rule")}
     return route
 
 
