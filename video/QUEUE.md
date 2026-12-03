@@ -1,6 +1,6 @@
 # Video: heavy steps for the compute queue
 
-Internal build runbook, not a judge-facing document. No time or memory figure is quoted here: every chunk
+Internal build runbook, not a judge-facing document. Everything the video shows is SIMULATED on SimBench. No time or memory figure is quoted here: every chunk
 writes its own record to `build/<cut>/beat_memory.json` (the summary cut: `build/beat_memory.json`), and
 the build prints the real lengths.
 
