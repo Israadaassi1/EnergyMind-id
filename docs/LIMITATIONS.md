@@ -62,7 +62,11 @@ Read these before any number in this repository.
     delivery counts as missing), so its false-flag rate there is unmeasured; every flag says drift was measured
     not detectable (P12-03, P12-05). On the test world of `tests/test_t44_drift.py` it flags many meters
     that carry no fault, a drifting meter is not among the meters it names, and only a large meter that halves its
-    readings is named: a flag is a prompt to look, not a finding.
+    readings is named: a flag is a prompt to look, not a finding. The weekly R1/R2 review of the replay
+    (`demo_day.meter_health`, A-MH-REVIEW) reads every reading of the week before the replayed day, including
+    readings delivered after 00:00, and its findings are shown from 00:00: a look-ahead the stored days keep
+    until a restamp (I7). A read-only rerun of every committed scenario (3 Dec) found a few such readings in
+    each reviewed week and the same findings without them; on another world it could differ.
 18. **Both grids are the same size class**: about 100 customers on a 0.63 MVA transformer. Transfer
     to much larger or smaller LV networks is untested.
 19. **One simulated world per grid.** All episodes on a grid share one customer-diversity draw. We

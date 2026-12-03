@@ -13,5 +13,6 @@ allowed_paths:
   - tests/test_t44_drift.py
   - configs/runtime_routes.yaml
   - docs/LIMITATIONS.md
+  - docs/ASSUMPTIONS.md
   - ui/README.md
   - scripts/verify/tasks/MINORS.yaml
