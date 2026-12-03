@@ -110,7 +110,11 @@ def install(monkeypatch, hook):
 
 
 # (a) no behaviour change -------------------------------------------------------------------------------------------
-def test_no_hook_module_is_present_on_this_branch():
+def test_registry_loads_exactly_the_listed_hook_files_and_is_the_identity_without_them(monkeypatch):
+    # Track modules (T42-T44) may exist; each file under shahid/hooks/ must be listed, and only listed files load.
+    files = {f"shahid.hooks.{f.stem}" for f in (ROOT / "shahid" / "hooks").glob("*.py") if f.stem != "__init__"}
+    assert files <= set(RH.HOOK_MODULES) and {n for n, _ in RH.hooks()} == files
+    monkeypatch.setattr(RH, "HOOK_MODULES", ())
     assert RH.hooks() == () and RH.entry_kinds() == set()
     assert RH.reroute({}, {"rule": "R1"}) == {"rule": "R1"} and RH.explain({}, {}, "t") == "t"
 
