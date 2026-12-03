@@ -47,7 +47,7 @@ screen settles.
   the chain chip shows red before the tamper test, or the clock reaches 0:30 with the 38-meter group not selected.
 - **The sentence Voice says, word for word:** "Switching to the recording of the same demo."
 - **The file Driver opens:** `video/build/shahid_console_fallback.mp4`, tab 3. It is the silent recording of the
-  console walk (copy of `console.mp4`, built by `video/build.py --cut short console`; see `video/QUEUE.md`), with its
+  console walk, built by `video/build.py --cut short fallback` (its own step: no voice, no scenes; see `video/QUEUE.md`), with its
   own SIMULATED chips. If that file is missing, play `video/build/shahid_demo_short.mp4`.
 - **Action:** press play at the beat that matches the clock. Voice keeps reading the beats of the table over the
   silent video. Do not retry live. Never return to the console: finish the demo on the video, then go to slide 7.

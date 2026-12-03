@@ -56,6 +56,12 @@ Read these before any number in this repository.
     the console holds the item for a re-check and escalation after 8 h, and opens no ticket on its own.
 17. **Goal 1 is only partly covered.** Biased, drifting or noisy single meters are not detected
     (`docs/process/findings/08_single_meter.md`). The method diagnoses silent groups, not faulty meters.
+    Protocol 12's M1/M2 can run at replay time as a flag only (T44, `shahid/hooks/t44_drift.py`),
+    with the thresholds frozen in `results/p12/dev.json` and a calibration on as few as two training
+    weeks of the replayed history, so its false-flag rate there is unmeasured; every flag says drift was measured
+    not detectable (P12-03, P12-05). On the test world of `tests/test_t44_drift.py` it flags many meters
+    that carry no fault, a drifting meter is not among the meters it names, and only a large meter that halves its
+    readings is named: a flag is a prompt to look, not a finding.
 18. **Both grids are the same size class**: about 100 customers on a 0.63 MVA transformer. Transfer
     to much larger or smaller LV networks is untested.
 19. **One simulated world per grid.** All episodes on a grid share one customer-diversity draw. We
@@ -139,3 +145,10 @@ Read these before any number in this repository.
     only gives a slightly different value; no ledger row records it, so no number is quoted, and every number in
     this repository comes from the frozen value. None of the three is repaired: a change would be a new artefact
     with its own protocol (`models/cards/detector_v1.md`).
+34. **The value-consistency rules (T43) are built and tested, but no detection or false-flag rate is
+    measured.** Rule V2 assumes no unmetered generation and no storage discharging behind the transformer: the
+    data-contract balance has a storage term, the context files carry no storage information, and the demo grid
+    has none, so on a grid with storage V2 could flag a correct day. A rule on energy above a connection rating is
+    not checkable (the context files hold no rating) and a register-going-backwards rule is not checkable (the
+    readings carry interval energy only, no cumulative register); both always abstain
+    (`shahid/hooks/t43_consistency.py`).
