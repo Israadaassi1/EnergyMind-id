@@ -1,0 +1,13 @@
+id: T44
+title: "DRIFT-RUNTIME (audit RM-A16, B-G1.3): protocol 12's drift rules M1/M2 on the runtime path as a FLAG (shahid/hooks/t44_drift.py, kind drift_flag, FLAGS lane), triggered by runtime drift_monitor; frozen thresholds read from results/p12/dev.json, no refit; every flag discloses that drift was measured not detectable (P12-03, P12-05); no verdict, route or integrity marking changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_t44_drift.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/
+  - git diff --quiet "$BASE" HEAD -- shahid/p12_meter_health.py shahid/runtime_hooks.py shahid/demo_day.py ui/
+allowed_paths:
+  - shahid/hooks/t44_drift.py
+  - tests/test_t44_drift.py
+  - scripts/verify/tasks/T44.yaml
