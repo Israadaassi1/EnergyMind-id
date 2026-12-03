@@ -41,18 +41,19 @@ changes only the render size of the scenes and the size of the assembled cut (th
 same; a cut that is not Full HD is written as `<name>_720p.mp4`); `--chunk-frames N`, the frames one
 Manim process draws.
 
-## Rendering in chunks (audit I-01)
+## Rendering in chunks
 
 A Manim scene's native memory grows for as long as it draws, on every Manim stack tried, and is released
-only when the process ends; free space on C: falls with it (`docs/process/SESSION_LOG.md`, 2 Dec). One
-process per narration beat is still too long for some beats: a single beat of `SIdeaShort` reached the
-free-space floor at `240p` (`build/short/beat_memory.json`). So no process draws more than a fixed number
-of frames:
+only when the process ends; free space on C: falls with it (measured on this laptop, 2 Dec). One process
+per narration beat is still too long for some beats: a single beat of `SIdeaShort` reached the free-space
+floor at `240p` ([QUEUE.md](QUEUE.md), "Known risk"). So no process draws more than a fixed number of
+frames:
 
 - Each Manim process draws at most `--chunk-frames` frames of one beat (`build.py` `CHUNK`), starting at
   a play boundary. Everything before it replays through Manim's skip path: no frame is written, every
   animation ends in its final state, so the picture at the cut is the one a single long render would show
-  (the replay itself does not grow memory). This is not `manim -n`: the scene keeps its own frame counter
+  (in a diagnostic run the replay held its own memory level while it replayed; the watcher's figure for
+  that run was higher, not yet explained). This is not `manim -n`: the scene keeps its own frame counter
   by Manim's frame rule and sets the clock from it after every play, drawn or replayed, so every process
   has the same clock. The flow dots and the section title read their phase from that clock.
 - A beat's closing wait is issued in pieces, so a chunk can end inside it. Every beat ends on a fixed

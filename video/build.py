@@ -221,9 +221,9 @@ def cards():
 
 
 # ---- 4. Manim scenes, in chunks of at most CHUNK frames per process ---------------------------------------------
-# A long scene cannot render in one Manim process: its native memory grows for as long as it draws (audit I-01,
-# SESSION_LOG 2 Dec), and one process per beat is not enough either (a single beat of SIdeaShort reached the
-# free-space floor at 240p: video/build/short/beat_memory.json). Each process draws at most CHUNK frames of one
+# A long scene cannot render in one Manim process: its native memory grows for as long as it draws (measured
+# 2 Dec), and one process per beat is not enough either (a single beat of SIdeaShort reached the free-space
+# floor at 240p: video/QUEUE.md, "Known risk"). Each process draws at most CHUNK frames of one
 # beat (scenes/style.py Timed, scenes/beats.py): it replays what comes before without drawing, keeps the same
 # frame clock as every other process, stops at a play boundary and writes where; the next process starts there.
 # The chunk clips are joined end to end, with no crossfade inside a scene.

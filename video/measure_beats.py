@@ -1,7 +1,7 @@
-"""Render the beats of a cut in chunks, one Manim process at a time, under a memory and disk watcher (audit I-01).
+"""Render the beats of a cut in chunks, one Manim process at a time, under a memory and disk watcher.
 
 A Manim render's native memory grows for as long as a long scene draws, and free space on C: falls with it
-(SESSION_LOG, 2 Dec); a whole beat in one process is still too long for some beats. Every process therefore draws
+(measured 2 Dec); a whole beat in one process is still too long for some beats. Every process therefore draws
 at most a budget of frames of one beat (build.py CHUNK, --chunk-frames; scenes/style.py Timed). This script is
 the evidence and the safety net: it samples each chunk process, with its children, every half second (private
 bytes and resident set, psutil), watches the free space of the system drive, stops the chunk if that falls under
