@@ -1,0 +1,15 @@
+id: T46
+title: "T46 (audit I-06): read-only refit of detector v1 (shahid/refit_check.py): the fit of cp5_compare on the same baseline world and training rows, written to results/local/refit/ only, compared with results/detector_params.json (exact and within a relative tolerance); refuses results/ outside results/local/; thresholds not re-selected; detector card and REPRODUCE name it. No stamped file written, no number added"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_refit_check.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.models verify
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/cp5_compare.py results/ configs/ docs/CLAIMS_LEDGER.md models/MANIFEST.yaml proposal/ report/
+allowed_paths:
+  - shahid/refit_check.py
+  - tests/test_refit_check.py
+  - models/cards/detector_v1.md
+  - docs/REPRODUCE.md
+  - scripts/verify/tasks/T46.yaml

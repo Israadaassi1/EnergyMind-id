@@ -10,6 +10,7 @@ Each stage is a Python entry point that writes a stamped JSON (commit, config ha
 | Generator checks and fault-free dataset | `python -m shahid.cp3_checks` | 5 min |
 | Expected-load study | `python -m shahid.cp4_expected_load` | 15 min |
 | Gap analysis, detector comparison | `python -m shahid.cp5_gap`, `python -m shahid.cp5_compare` | 10 min (cp5_compare measured 518 s, AU-08) |
+| Read-only refit of detector v1 (no stamped file written) | `python -m shahid.refit_check` | one baseline simulation; writes `results/local/refit/` only |
 | Detectability and robustness | `python -m shahid.cp6_sweep`, `python -m shahid.cp6_summary` | 2–3 h |
 | Held-out evaluation, leak audit | `python -m shahid.cp7_heldout`, `python -m shahid.leak_audit` | 17 min (measured 906 + 88 s, AU-08) |
 | Single-meter faults | `python -m shahid.cp8_single_meter` | 5 min |

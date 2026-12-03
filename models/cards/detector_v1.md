@@ -32,6 +32,14 @@ Not every parameter in the file is fitted:
 
 All three are frozen quirks of v1, kept as they are (`docs/LIMITATIONS.md` item 33).
 
+**Refit without overwriting (audit I-06).** The fit command above rewrites this file and re-selects the thresholds.
+`python -m shahid.refit_check` reruns only its fit (the same baseline world and training rows, through
+`shahid.detect.fit`) into `results/local/refit/`, compares the result with the `fitted` block of this file, and exits
+0 when they agree: exactly on the reference laptop, to a relative tolerance on another machine. It refuses to
+write under `results/` outside `results/local/`. It does not re-select the thresholds, and agreement on the hand-set
+values shows only that they are stored, not that they were fitted. On the reference laptop the refit at `phase2`
+(3 Dec 2026) equals the stored values exactly (SIMULATED).
+
 ## Status and intended use
 Status: frozen v1 (shipped).
 
