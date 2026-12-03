@@ -578,16 +578,21 @@ def console(beats=None, work=None):
                 pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
                 pg.wait_for_function(LOADED_JS, timeout=120000)
                 pg.wait_for_timeout(2500)
-                sw = pg.get_by_label("Present", exact=True)
+                # st.toggle in Streamlit 1.65: a react-aria switch, its hidden input has role "switch" and the label
+                sw = pg.get_by_role("switch", name="Present", exact=True)
+                try:
+                    sw.wait_for(state="attached", timeout=10000)
+                except PlaywrightTimeout:
+                    sys.exit(f"[console] no Present switch found ({name})")
                 for _ in range(2):
-                    if sw.is_checked():
+                    if sw.is_checked(timeout=5000):
                         break
                     pg.get_by_text("Present", exact=True).click()
                     try:
                         expect(sw).to_be_checked(timeout=10000)
                     except AssertionError:
                         pass
-                if not sw.is_checked():
+                if not sw.is_checked(timeout=5000):
                     sys.exit(f"[console] the Present toggle did not switch on ({name})")
                 pg.wait_for_function(LOADED_JS, timeout=120000)
 
@@ -631,6 +636,7 @@ def console(beats=None, work=None):
                     grid.wait_for(timeout=15000)
                 except PlaywrightTimeout:
                     sys.exit(f"[console] no visible grid for the {queue} queue")
+                grid.scroll_into_view_if_needed()  # the mouse clicks viewport points: an earlier click may have scrolled
                 y = grid.bounding_box()["y"] + GRID_ROW_PX * (k + 1.5)
                 glide(GRID_X, y); pg.wait_for_timeout(200); pg.mouse.click(GRID_X, y)
                 card = pg.locator('[class*="st-key-card_hero_"]').filter(has_text=f"· {onset}").filter(visible=True)
