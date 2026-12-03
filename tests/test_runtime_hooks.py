@@ -231,6 +231,9 @@ def test_a_day_hook_cannot_write_the_readings(monkeypatch):
     ({"handled_by": "AUTOMATED"}, "HUMAN"), ({"handled_by": "WATCH"}, "HUMAN"),
     ({"action": "Dispatch a crew to the feeder"}, "dispatch"), ({"note": "auto-DISPATCH"}, "dispatch"),
     ({"queue": "nowhere"}, "queue"), ({"action": None}, "action"),
+    ({"action": "Disconnect the customer"}, "disconnect"), ({"action": "Cut off the supply"}, "cut off"),
+    ({"crew": True}, "unknown keys"), ({"auto_close": True}, "auto_close"), ({"close_after_h": 8}, "unknown keys"),
+    ({"urgency": "now"}, "urgency"), ({"urgency": None}, "urgency"), ({"reason": 3}, "reason"),
 ])
 def test_reroute_refuses_a_hook_route_a_person_does_not_handle(monkeypatch, bad, err):
     install(monkeypatch, {"route": lambda rec, route: {**RH.load_runtime_route("P-planned-work"), **bad}})

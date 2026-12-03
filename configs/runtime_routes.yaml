@@ -1,7 +1,9 @@
 # Runtime routes (SIMULATED). Read only by the runtime hooks (shahid.runtime_hooks.load_runtime_route), never by the
 # frozen detector (shahid/detect.py) or by shahid.policy. configs/escalation.yaml stays the authority table for
 # R1-R5; a rule here can only send a group to a person (handled_by HUMAN, I5): it never dispatches a crew, never
-# acts on a customer and never closes a case automatically. The seam refuses any other rule.
+# acts on a customer and never closes a case automatically. The seam refuses any other rule: one handled by anyone
+# but HUMAN, with a key outside rule/action/handled_by/urgency/queue/reason, an urgency outside the schema's, or a
+# text that names a dispatch, a disconnection or an automatic closure (shahid.runtime_hooks._check_route).
 rules:
   P-planned-work:
     handled_by: HUMAN

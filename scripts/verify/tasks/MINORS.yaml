@@ -1,0 +1,17 @@
+id: MINORS
+title: "MINORS: the two review minors left open after FOLLOWUP: the T44 drift flag reads only readings that arrived by 00:00 of the replayed day (no look-ahead; its at_interval 0 and log position are then true), and the hook-route guard checks a closed key set, the schema's urgencies and a list of forbidden acts instead of one word; no stored day, result or number changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_runtime_hooks.py tests/test_t44_drift.py tests/test_t43_consistency.py tests/test_t42_outbox.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/ docs/CLAIMS_LEDGER.md proposal/ shahid/demo_day.py shahid/policy.py configs/escalation.yaml
+allowed_paths:
+  - shahid/runtime_hooks.py
+  - shahid/hooks/t44_drift.py
+  - tests/test_runtime_hooks.py
+  - tests/test_t44_drift.py
+  - configs/runtime_routes.yaml
+  - docs/LIMITATIONS.md
+  - ui/README.md
+  - scripts/verify/tasks/MINORS.yaml
