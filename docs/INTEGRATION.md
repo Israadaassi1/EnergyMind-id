@@ -46,6 +46,8 @@ A system polls the folder, validates each file against `ticket.schema.json`, cre
 from `kind`, `meters`, `explanation` and `action`, and archives the file. SHAHID opens no connection, so
 there is no network client to secure and no acknowledgement to wait for.
 
+At replay time the tickets are written by a runtime hook (`shahid/hooks/t42_outbox.py`) only when an outbox folder is given (`demo_day.write_day(..., outbox=...)` or `SHAHID_OUTBOX`; a folder under `results/` or under the day's own folder is refused). Each routed verdict and each escalated re-check gives one ticket with the logged explanation, the hash of its decision-log entry (`log_entry_hash`) and the entry kind; the id is stable across commits and a ticket is never overwritten. A withheld verdict, a watch and a runtime flag give no ticket (`tests/test_t42_outbox.py`).
+
 ## What stays human
 
 SHAHID never dispatches a crew and never disconnects a customer; neither is a ticket kind. Every outage and

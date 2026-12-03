@@ -1,0 +1,20 @@
+id: DOCS1
+title: "DOCS1: documents follow T42 (runtime outbox tickets), T43 (value-consistency flags, planned-work route) and T44 (runtime drift flag), and the video fallback command; LIMITATIONS item 34 (T43 rules: no rate, V2 assumptions, V3/V4 not checkable) and item 17 addition (T44); no number added"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - grep -q "^34\. \*\*The value-consistency rules (T43)" docs/LIMITATIONS.md
+  - "! grep -n 'exercised by tests only' docs/BRIEF_COVERAGE.md"
+  - "! grep -n 'none committed yet' ui/README.md"
+  - "! grep -n 'cut short console' pitch/demo_script.md"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/*.py ui/panels/ configs/ results/ tests/ docs/CLAIMS_LEDGER.md proposal/ report/ docs/process/protocols/ docs/eval_protocol.md
+allowed_paths:
+  - docs/BRIEF_COVERAGE.md
+  - docs/ACTION_CATALOGUE.md
+  - docs/LIMITATIONS.md
+  - docs/INTEGRATION.md
+  - docs/process/guide/g3_product.tex
+  - ui/README.md
+  - pitch/demo_script.md
+  - scripts/verify/tasks/DOCS1.yaml
