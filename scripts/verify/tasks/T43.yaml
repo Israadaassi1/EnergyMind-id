@@ -1,0 +1,12 @@
+id: T43
+title: "T43: runtime hook for value-consistency flags (audit D-VIII-corr: V1 negative energy without PV, V2 customer sum above transformer; V3 rating and V4 register not checkable) and the planned-work mask to rule P-planned-work (RM-K24, H2); opt-in, built and tested, no rate"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_t43_consistency.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - shahid/hooks/t43_consistency.py
+  - tests/test_t43_consistency.py
+  - scripts/verify/tasks/T43.yaml
