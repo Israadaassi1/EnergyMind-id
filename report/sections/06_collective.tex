@@ -31,7 +31,7 @@ false-outage rate at 0.0 on two unseen grids (P2C-01).
 identity, and only if a measured or argued benefit exists. Verdicts and crew decisions stay local: authority stays
 with the local human operator.
 
-\textbf{Bulletin schema (built as files; no transport, no coordinator).} A bulletin is a small JSON object,
+\textbf{Bulletin schema and a three-node exchange (built as files; no network transport).} A bulletin is a small JSON object,
 \texttt{shahid-bulletin/1}, defined by a closed schema (\texttt{schemas/bulletin.schema.json}: no field beyond those
 listed is accepted). It carries a pseudonymous node id, a fit counter, the days of fault-free data behind the fit, the
 number of silent groups, the dimensionless shape parameters (persistence and spread multipliers by lead, and the gap
@@ -39,7 +39,10 @@ autocorrelation), an optional list of confirmed events (cause class, lead, group
 signature. A test shows that a meter id, a reading or a customer field is rejected at the top level and inside the
 events. The prototype signs with HMAC-SHA256 (\texttt{shahid/bulletin.py}); per-node Ed25519 keys are proposed for
 production. In the poisoning test an invalid bulletin is dropped without a log, and with fewer than three valid peers
-the trimmed rule falls back to the median; logging the drop and falling back to the local fit is proposed
+the trimmed rule falls back to the median. The three-node exchange (\texttt{python -m shahid.collective}, console view
+Collective) adds a coordinator on a shared folder: one demo HMAC key per node, every excluded bulletin logged, and the
+median published only from three accepted bulletins, else every node keeps its local fit. It is a demonstration on
+simulated nodes, not a measurement; per-node Ed25519 keys and a network transport are proposed
 (\texttt{docs/SHARING\_PROTOCOL.md}).
 
 \textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes, with $f$

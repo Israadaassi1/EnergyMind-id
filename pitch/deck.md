@@ -135,7 +135,8 @@ fails.
 
 - **On screen:** one line, then the table. Readings, meter ids and topology stay local. Shape parameters and
   anonymous failure signatures travel (signatures are PROPOSED, not built). The bulletin exists as a signed
-  schema with a privacy test (T32), but there is no transport and no coordinator. What was measured:
+  schema with a privacy test (T32), and three simulated nodes exchange it through a coordinator on a shared folder
+  (T41); there is no network transport. What was measured:
 
 | Test (SIMULATED) | Result | Ledger |
 |---|---|---|
