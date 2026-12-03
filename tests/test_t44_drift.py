@@ -1,11 +1,14 @@
 """T44 (audit RM-A16): protocol 12's drift rules M1/M2 on the runtime path as a FLAG, never a verdict. SIMULATED.
 
 Real path: a temporary scenario file read by demo_day.scenario_cfg (the demo grid, a world of the minimum 7 full weeks
-of history plus the replayed day, one meter drifting from the start of the scored week through the existing injector
-class "drift"), demo_day.write_day into tmp_path with and without runtime={"drift_monitor": True} on one shared
-simulation, then ui/state.load on that folder. The demo world (15 days) stays a no-op. The value of the injected drift
-is a test input chosen so that a rule fires, not a measured rate: protocol 12 measured drift as not detectable
-(ledger P12-03, P12-05), and no number of this file is a claim."""
+of history plus the replayed day, one large meter under-reporting by half from the start of the scored week through the
+existing injector class "scale"), demo_day.write_day into tmp_path with and without runtime={"drift_monitor": True} on one shared
+simulation, then ui/state.load on that folder. The demo world (15 days) stays a no-op. The injection is a test input
+chosen so that a rule names the faulty meter, not a measured rate. It is under-reporting, the fault protocol 12
+detects in development (ledger P12-02), not drift: protocol 12 measured drift as not detectable (P12-03, P12-05),
+and on this world a drifting meter, small or large, is not the one M1/M2 name (the D2 regression spreads a slow drift
+over the other meters). A small meter halved is not named either, so the test uses a large one. No number of this
+file is a claim."""
 import copy
 import json
 import sys
@@ -25,8 +28,8 @@ import state  # noqa: E402
 
 NAME = "t44_drift_week"
 DAYS = 50  # 7 full weeks of history (the monitor's minimum with the current configs) plus the replayed day
-DRIFT_METER = 0  # column index of the drifting meter (injector spec)
-DRIFT = {"class": "drift", "meter": DRIFT_METER, "value": -0.8, "hour": -168}  # from 00:00 of the scored week on
+DRIFT_METER = 34  # column index of the faulty meter (injector spec): one of the largest consumers of this world
+DRIFT = {"class": "scale", "meter": DRIFT_METER, "value": 0.5, "hour": -168}  # half from 00:00 of the scored week
 _SIMS, _ORIG_SIM = {}, scenario.simulate
 
 
@@ -40,7 +43,7 @@ def _cached_sim(cfg):
 
 def _scenario_file(path, days=DAYS, inject=(DRIFT,)):
     demo = yaml.safe_load(open(ROOT / "configs" / "demo_scenarios.yaml", encoding="utf8"))
-    s = {"description": "T44 test day (SIMULATED): one meter drifts during the week before the replayed day",
+    s = {"description": "T44 test day (SIMULATED): one large meter under-reports by half during the week before the replayed day",
          "events": []}
     if inject:
         s["inject"] = [dict(x) for x in inject]
@@ -116,7 +119,7 @@ def test_demo_world_stays_a_no_op(tmp_path, monkeypatch):
 # ------------------------------------------------------------------------------------------------ the real path
 def test_flags_are_well_formed_and_disclose_the_negative_result(days):
     flags = days["on"]["runtime_flags"]
-    assert flags, "the injected drift should make M1 or M2 fire for the drifting meter"
+    assert flags, "the injected under-reporting should make M1 or M2 fire for that meter"
     ids = days["on"]["meter_id"]
     assert ids[DRIFT_METER] in {m for f in flags for m in f["meters"]}
     for f in flags:
@@ -172,10 +175,11 @@ def test_console_shows_the_flags_in_the_flags_lane_and_routes_are_unchanged(days
     assert [(f["kind"], f["meters"], f["text"]) for f in q["FLAGS"]] == [(f["kind"], f["meters"], f["text"]) for f in flags]
     assert [f["hash"] for f in q["FLAGS"]] == [e["hash"] for e in scn["hook_log"]["drift_flag"]]
     assert not lanes["off"][1]["FLAGS"] and lanes["off"][0]["hook_log"] == {}
+    chain = ("hash", "prev", "seq", "log_id")  # the flags are chained before the verdicts, so chain fields differ
+    same = lambda g: {x: v for x, v in g.items() if x not in chain} if isinstance(g, dict) else g  # noqa: E731
     for k in q:  # every other lane holds the same items with and without the hook
         if k != "FLAGS":
-            assert [g.get("hash") if isinstance(g, dict) else g for g in q[k]] == \
-                   [g.get("hash") if isinstance(g, dict) else g for g in lanes["off"][1][k]], k
+            assert [same(g) for g in q[k]] == [same(g) for g in lanes["off"][1][k]], k
     report = state.shift_report(NAME, scn, state.INTERVALS - 1, [])
     assert "- FLAGS:" in report
 
