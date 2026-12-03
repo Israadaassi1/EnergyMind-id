@@ -1,0 +1,22 @@
+id: REVIEW2
+title: "REVIEW2: fixes from the second independent review (3a17cce..1b061ca). Major (I5): every route of a communication verdict is protected at the seam, not only the backlog re-check. Minors: hook routes never use the provisional or comms lane; day hooks get read-only copies; a day is stamped with the runtime its hooks used; refit_check writes only in results/local or outside the repository; the detector card cites the refit's log entry; the meter-health look-ahead check is a test; no stored day, result or number changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_runtime_hooks.py tests/test_refit_check.py tests/test_meter_health_lookahead.py tests/test_t43_consistency.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.models verify
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/ docs/CLAIMS_LEDGER.md proposal/ shahid/policy.py configs/escalation.yaml models/MANIFEST.yaml
+allowed_paths:
+  - shahid/runtime_hooks.py
+  - shahid/demo_day.py
+  - shahid/refit_check.py
+  - models/cards/detector_v1.md
+  - tests/test_runtime_hooks.py
+  - tests/test_refit_check.py
+  - tests/test_meter_health_lookahead.py
+  - configs/runtime_routes.yaml
+  - docs/LIMITATIONS.md
+  - docs/ASSUMPTIONS.md
+  - ui/README.md
+  - scripts/verify/tasks/REVIEW2.yaml

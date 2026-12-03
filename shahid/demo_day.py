@@ -141,6 +141,12 @@ def meter_health(E, ids, day0):
     return {"at_interval": 0, "week": day0 // 96 // 7 - 1, "days": 7, "rules": ["R1", "R2"], "findings": fs}
 
 
+def stamp_cfg(cfg, runtime):
+    """The configuration a day is stamped with: the runtime the hooks ran with (runtime_hooks.context lets an
+    argument override cfg["runtime"]), so the day is rebuildable from its stamp; without one, cfg unchanged."""
+    return {**cfg, "runtime": runtime} if runtime else cfg
+
+
 def integrity_marked(findings):
     """Meters with an H5 finding (R1_REPLAY): they mark every silent group that contains them."""
     return {f["meter"] for f in findings if f["route"]["class"] == "H5"}
@@ -254,9 +260,7 @@ def write_day(name, cfg, desc, day0, out, command, extra=None, outbox=None, runt
             "concentrator_id": inputs["meters"].concentrator_id.tolist(), "feeder": feeder,
             "meter_id": inputs["meters"].meter_id.tolist(),
             "zones": inputs["zones"].groupby("zone_id").meter_id.apply(list).to_dict()}
-    scfg = {**cfg, "runtime": ctx["runtime"]} if ctx["runtime"] and "runtime" not in cfg else cfg  # a runtime given
-    # as an argument is part of the day's configuration (rebuildable from its stamp); without one nothing changes
-    write_json(out / f"{name}.json", {"stamp": stamp(scfg, command),
+    write_json(out / f"{name}.json", {"stamp": stamp(stamp_cfg(cfg, ctx["runtime"]), command),
                                       "note": "SIMULATED replay; frozen detector; not real-time",
                                       **finite({**meta, **res, **(extra or {})})})
     lp = out / f"{name}_log.jsonl"

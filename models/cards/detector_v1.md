@@ -38,7 +38,9 @@ All three are frozen quirks of v1, kept as they are (`docs/LIMITATIONS.md` item 
 0 when they agree: exactly on the reference laptop, to a relative tolerance on another machine. It refuses to
 write under `results/` outside `results/local/`. It does not re-select the thresholds, and agreement on the hand-set
 values shows only that they are stored, not that they were fitted. On the reference laptop the refit at `phase2`
-(3 Dec 2026) equals the stored values exactly (SIMULATED).
+(3 Dec 2026) equals the stored values exactly (SIMULATED). That run is recorded in
+`docs/process/verification_log.jsonl` (task T46), not as a result file: its output stays in the untracked
+`results/local/refit/`, so rerun the command to see it.
 
 ## Status and intended use
 Status: frozen v1 (shipped).
