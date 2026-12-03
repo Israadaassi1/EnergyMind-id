@@ -1,0 +1,14 @@
+id: T42
+title: "T42: outbox tickets written at runtime by a sink hook (shahid/hooks/t42_outbox.py) through shahid/outbox.py; stable ticket ids, log_entry_hash, idempotent; built and tested, no new rates"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_t42_outbox.py tests/test_schemas.py tests/test_runtime_hooks.py tests/test_live.py tests/test_demo_route.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - shahid/hooks/t42_outbox.py
+  - shahid/outbox.py
+  - schemas/ticket.schema.json
+  - tests/test_t42_outbox.py
+  - scripts/verify/tasks/T42.yaml

@@ -22,6 +22,8 @@
     "explanation": {"type": "string", "description": "template text filled from the verdict record (shahid.explain.explain)"},
     "provisional": {"type": "boolean", "description": "true while a re-check may still reopen the case"},
     "recheck_due_at": {"type": ["string", "null"]},
-    "human_decision_required": {"type": "boolean"}
+    "human_decision_required": {"type": "boolean"},
+    "log_entry_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "hash of the decision-log entry this ticket was written for (runtime tickets only)"},
+    "entry_kind": {"enum": ["verdict", "recheck"], "description": "which log entry kind produced the ticket (runtime tickets only)"}
   }
 }
