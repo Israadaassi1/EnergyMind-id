@@ -802,3 +802,36 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 **Next actions:**
 1. Team lead: push `phase2` (CIFIX is in) and confirm one green CI run; push the tag `phase2-numbers`.
 2. SEAM full run_all and merge; then T42, T43, T44 in parallel worktrees; then T46 (read-only refit).
+
+## Thu 3 Dec 2026 (afternoon): SEAM, T42, T44, T43, DOCS1 and VIDEO merged; the short-cut render runs
+- **Merges, in order, each after its gate** (verification log entries of 3 Dec): SEAM (`115bd0f`), T42 (`480851c`), T44
+  (`44202c7`), T43 (`6ec1525`), DOCS1 (`5cc6131`, documents only), VIDEO (`e42a327`). Each track branch took phase2 in before
+  its gate, so T43 was tested with T42 and T44 present.
+- **T44 first gate failed**, and not because of the merge (the same two tests fail at `f55ed8c`). The real-path test drifted
+  a small meter and asserted that M1/M2 name it. Protocol 12 measured drift as not detectable (P12-03, P12-05): the D2
+  regression spreads a slow drift over the other meters, and a large drifting meter is not named either. The orchestrator
+  changed the test input to under-reporting by half on a large meter, which M1 and M2 name (protocol 12 detects
+  under-reporting, P12-02); a small meter halved is not named. The console-lane check compared log hashes, which differ by
+  design because flags are chained before the verdicts; it now compares items without the chain fields. Hook code
+  unchanged; findings equal `p12_meter_health.fault_free_state`. On the test world the runtime flag names many
+  fault-free meters (two training weeks): LIMITATIONS item 17 says so, with no number.
+- **DOCS1:** the ui/README first told a presenter to add a `runtime` key and run `python -m shahid.demo_day <name>`; that
+  writes `results/demo/` (stamped, I7), so it now says no committed day carries a runtime config and only the tests write
+  one, into a temporary folder.
+- **VIDEO:** the console walk passes in the browser. Streamlit 1.65 has no `stDataFrameGlideDataEditor` test id; the grid is
+  found by its region. Steps fit their beats, and the guard segment shows the SIMULATED chip only. The fallback is 74.3 s,
+  checked frame by frame. Its V9 failure (QUEUE.md said no SIMULATED) was a one-line fix.
+- **Render:** the one-shot hidden task `SHAHID_video_w7` started at 16:30 from `5a3f72d` (the queue refuses to start
+  unless VIDEO is merged and video/, shahid/, ui/ and configs/ are clean). Its steps: console take, the 240p rehearsal of
+  every scene, full HD, assemble, fallback. Scene chunks run at 30 frames because C: has 8.3 GB free against the 6 GB floor.
+  Deleting five old scratch venvs (about 2 GB, an earlier session's temporary folder) was refused by the permission
+  settings, so it was not done.
+- **Network:** subagents died several times on SELF_SIGNED_CERT_IN_CHAIN (a TLS proxy). This is a machine setting
+  (`NODE_EXTRA_CA_CERTS`) for the team lead.
+
+**Next actions:**
+1. Team lead: push `phase2` and the tag `phase2-numbers`; confirm one green CI run.
+2. When the render ends: check `video/build/shahid_demo_short.mp4`, its subtitles and frames; then the summary cut
+   (video/QUEUE.md step 3, its cards run the whole suite) after the last code merge.
+3. Phase 3 review of `9782425..phase2`, then the run report (`results/local/parallel/RUN_REPORT.md`).
+4. T46 (read-only refit check) only if a slot opens; otherwise cut.

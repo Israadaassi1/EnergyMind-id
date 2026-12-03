@@ -1,5 +1,22 @@
 # SHAHID Phase 2 status (gate G0)
 
+## Status at Thu 3 Dec 2026, afternoon (dated update; the sections below stay as written)
+
+Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
+Every result named in this file is SIMULATED on SimBench. Nothing below is pushed (I8: the team lead pushes).
+
+| Task | State | Where |
+|---|---|---|
+| SEAM runtime-hook registry | merged (`115bd0f`, follow-ups `8ba50de`, `c99faf5`): `shahid/runtime_hooks.py`, `configs/runtime_routes.yaml` (P-planned-work, HUMAN, inform only), optional console lanes Planned work and Runtime flags; with no trigger every stored day is byte-identical | `phase2` |
+| T42 outbox at runtime (RM-K36) | merged (`480851c`) after a full run_all PASS: one ticket per routed verdict and escalated re-check, only with an outbox folder; never under `results/`; no ticket for withheld verdicts, watches or flags | `phase2` |
+| T44 drift flag (RM-A16) | merged (`44202c7`) after one fix round: the first gate failed because the test asserted that a drifting meter is named, the opposite of P12-03/P12-05; the orchestrator changed the test input to under-reporting on a large meter (named, as protocol 12 detects it) and compared lanes without chain fields; hook code unchanged; then full run_all PASS. On the test world the flag also names many fault-free meters (LIMITATIONS item 17) | `phase2` |
+| T43 value rules and planned-work route (D-VIII-corr, RM-K24) | merged (`6ec1525`) after a full run_all PASS with T42 and T44 present: V1 and V2 flags from the declared error of `configs/defaults.yaml`, V3 and V4 not checkable (always abstain), announced planned work goes to P-planned-work | `phase2` |
+| DOCS1 documents follow T42-T44 and the fallback | merged (`5cc6131`), documents-only checks PASS: BRIEF_COVERAGE, ACTION_CATALOGUE H2, LIMITATIONS 17 and new 34, INTEGRATION, ui/README, demo script, guide g3; no number added. Not applied (code files, would need a full gate): the optional captions in `ui/panels/queues.py` and two `shortcut:` docstrings | `phase2` |
+| VIDEO (I-01, B-D.5) | merged (`e42a327`) after a full run_all and a one-line V9 fix: chunked scene render under a free-space watcher, glyph labels built once, console walk on the current console, silent console fallback built and checked frame by frame. Copy of the fallback and the probe records: `C:\Study\shahid-video-backup\` | `phase2` |
+| Short-cut render | running since 16:30 as the hidden one-shot task `SHAHID_video_w7`: console take, the 240p rehearsal of every scene, full HD, assemble, fallback; scene chunks at 30 frames because C: has 8.3 GB free against the 6 GB floor. The summary cut (its cards step runs the whole suite) waits until the last code merge | main checkout `video/build/` |
+| T46 read-only refit check (I-06) | not started (P2): no free slot before the numbers freeze | — |
+| CI | not run: nothing pushed since `d8efb92`; the CIFIX change is what should turn it green | origin |
+
 ## Status at Wed 2 Dec 2026, night (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
@@ -12,7 +29,7 @@ Every result named in this file is SIMULATED on SimBench. Scope of the night run
 | T36 documents sweep, T37 goal coverage | merged 1 Dec (`52ad0ca`, `3dde46d`); the 1 Dec midday row dated them 5/6 Dec | `phase2` |
 | CIFIX (audit I-02, I-16, I-19) | merged (`c41b74e`) after a full run_all PASS without the reference flag: golden power-flow digests and the bit-identical live-day check run only where `SHAHID_REFERENCE_MACHINE=1`; floats compared to a relative tolerance elsewhere; POSIX path in `tradeoff.json` generation; CLAUDE.md quotes no test count | `phase2`; CI green waits for the team lead's push |
 | Disclosures I-05, I-07, rewords I-13 | merged (`434cfa5`): LIMITATIONS item 33, detector card and METHOD say `t_df` and `prior_comms` are set by hand, the multipliers use a normal quantile, `gap_acf1` uses more than the training weeks (no number quoted: no ledger row); README no longer promises a finished demo video; READ_ME_FIRST points to the coverage table instead of quoting its totals | `phase2` |
-| T42 outbox, T43 value rules and H2 mask, T44 drift flag | next, in parallel worktrees behind a registry seam; built and tested, no new rates | — | (dated update; the sections below stay as written)
+| T42 outbox, T43 value rules and H2 mask, T44 drift flag | next, in parallel worktrees behind a registry seam; built and tested, no new rates | — |
 
 ## Status at Wed 2 Dec 2026, afternoon (dated update; the sections below stay as written)
 
