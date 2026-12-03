@@ -774,3 +774,31 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    T44 drift monitor at runtime.
 2. Video route (beat-sized renders, 720p, or the fallback) at the end, with the report and deck PDFs.
 3. Team lead: push the tag `phase2-numbers`; membership proof by Mon 7 Dec; rehearsal 1 on Sat 5 Dec.
+
+## Wed 2 Dec 2026 (night): parallel gap-closure run; CIFIX and DOCS0 merged
+- **Scope:** `audit/SHAHID_gap_audit_2026-12-02.pdf` (untracked) and the parallel-run brief of the team lead. Departures from
+  the brief, each because CLAUDE.md or the machine wins: at most three agents at once; one venv (the main checkout's) for
+  every worktree, since imports resolve to the worktree and C: has about 9 GB free; no rebase of `p2/CIFIX` (I8; it was
+  already on the tip); branch ids T42-T44 as in the audit (`p2/cifix` would collide with `p2/CIFIX`).
+- **CIFIX merged** (`c41b74e`) after a full run_all PASS run without `SHAHID_REFERENCE_MACHINE`, as CI runs. Beyond 8add62f:
+  `tests/test_live.py` (added by T40 after the last CI run) compared the live day with the stored replay bit for bit,
+  power-flow floats included, so it would also have failed on Linux; it is now exact on structure, text and verdicts and
+  compares floats to a relative tolerance, bit for bit only on the reference laptop. CLAUDE.md quotes no test count.
+- **DOCS0 merged** (`434cfa5`, documents only): LIMITATIONS item 33, the detector card and METHOD disclose that `t_df` and
+  `prior_comms` are set by hand, that the spread multipliers use a normal quantile under a Student-t likelihood, and that
+  `gap_acf1` uses more than the training weeks. The audit's difference is not quoted: a ledger row would need a stamped
+  result file, and `results/` is read-only in this run. README no longer promises the demo video; READ_ME_FIRST points to the
+  coverage table instead of quoting its totals, so later status changes add no number after Thu 3 Dec 20:00.
+- **Seam for T42-T44:** an Explore and a Plan pass found that the three features all hook the same record steps
+  (`demo_day.replay` and `ui/state._routed`), so a lead-owned registry (`shahid/runtime_hooks.py`, default off, each track
+  one module under `shahid/hooks/`) goes in first on `p2/SEAM`. H2 has no rule in `escalation.yaml`; the planned-work route
+  goes in a new lead-written `configs/runtime_routes.yaml` (HUMAN only). Ownership map and disjointness check:
+  `results/local/parallel/ownership.md`.
+- **Video (W7):** beat-sized renders, a 720p switch, per-beat memory measurement and a silent console fallback on `p2/VIDEO`;
+  probe renders only; the overnight render is a hidden scheduled task, alone.
+- Old worktrees T04, T10, T18 (merged, clean) hold about 4.4 GB of ignored caches and `results/local` records: left in place
+  for the team lead to decide.
+
+**Next actions:**
+1. Team lead: push `phase2` (CIFIX is in) and confirm one green CI run; push the tag `phase2-numbers`.
+2. SEAM full run_all and merge; then T42, T43, T44 in parallel worktrees; then T46 (read-only refit).

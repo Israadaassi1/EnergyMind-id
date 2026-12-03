@@ -49,7 +49,10 @@ reads the simulator's `truth/` or `labels/`; a test enforces this (`tests/test_n
 layout is in [docs/data_contract.md](data_contract.md).
 
 On a new network, only the fault-free quantities in steps 2 and 3 are refitted on that network's
-own fault-free weeks. The abstention band and all other settings stay as frozen.
+own fault-free weeks. The abstention band and all other settings stay as frozen. Two settings are not fitted at
+all: the Student-t degrees of freedom `t_df` and the prior of a communication failure `prior_comms` are set by
+hand; the spread multipliers use a normal one-sigma quantile under the Student-t likelihood, and the gap's lag-1
+autocorrelation is computed over more than the training weeks ([LIMITATIONS.md](LIMITATIONS.md) item 33).
 
 ## Names in code and result files
 

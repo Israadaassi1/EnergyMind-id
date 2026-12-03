@@ -46,8 +46,8 @@ In the console, open the scenario `feeder_outage_morning`.
 ## Goal coverage
 
 [docs/BRIEF_COVERAGE.md](docs/BRIEF_COVERAGE.md) lists every goal item (A1.1 to A4.6) with the command, console step or
-file key that checks it, its ledger rows and a status: BUILT, BUILT-STUDY, PARTIAL, DESIGN-ONLY or CUT. Of 29 rows, 19 are
-BUILT, 5 BUILT-STUDY and 5 PARTIAL. Cut: the people study of the explanations. The console view Collective runs three
+file key that checks it, its ledger rows and a status: BUILT, BUILT-STUDY, PARTIAL, DESIGN-ONLY or CUT; the
+table there is the count. Cut: the people study of the explanations. The console view Collective runs three
 simulated nodes that exchange signed bulletins through a shared folder (a demonstration, not a measurement).
 The console can also inject a simulated outage or communication failure and recompute the day on demand
 (Live injection, [ui/README.md](ui/README.md)): a demonstration of the same pipeline, not real-time data.

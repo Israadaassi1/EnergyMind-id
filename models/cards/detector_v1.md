@@ -17,6 +17,21 @@ Fault-free simulated days of the development networks only (stamp command
 held-out and later "never used" networks were not used to fit or select these parameters (protocols in
 `docs/process/protocols/`).
 
+Not every parameter in the file is fitted:
+- **Set by hand, not fitted:** `t_df` (the Student-t degrees of freedom) and `prior_comms` (the prior of a
+  communication failure) are defaults written in `shahid/detect.py` (`DEFAULTS`) and stored unchanged; neither
+  the fit nor the CP5 selection changes them.
+- **A normal quantile under a Student-t likelihood:** each spread multiplier in `sigma_mult_by_lead` is the
+  one-sigma quantile of a normal distribution taken over the absolute standardised errors
+  (`shahid/detect.py:246`), while the likelihood that uses it is a Student-t.
+- **`gap_acf1` uses more than the training weeks:** the lag-1 autocorrelation of the gap is computed over every
+  fault-free row from the first training row on (`shahid/detect.py:212-220`: the pair mask drops only the rows
+  before it), so it also draws on the validation and test weeks of the same fault-free data, unlike `gap_sd`,
+  which uses training rows only. A read-only re-fit on training rows only gives a slightly different value; no
+  ledger row records the difference, so no number is quoted.
+
+All three are frozen quirks of v1, kept as they are (`docs/LIMITATIONS.md` item 33).
+
 ## Status and intended use
 Status: frozen v1 (shipped).
 

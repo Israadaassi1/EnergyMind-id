@@ -7,7 +7,8 @@ Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documen
 
 [![Explainer: the transformer meter as witness, the two hypotheses and the verdict](docs/media/shahid_explainer_preview.webp)](docs/media/shahid_explainer.mp4)
 
-Explainer (88 s, simulated data). The console walkthrough is shown in the demo video.
+Explainer (88 s, simulated data). The console demo video is not finished yet; until it is, run the console
+yourself (Quickstart below) and follow the walkthrough in [ui/README.md](ui/README.md).
 
 ## What it does
 
