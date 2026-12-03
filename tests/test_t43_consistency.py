@@ -351,6 +351,17 @@ def test_route_and_explain_are_no_ops_without_the_marker_or_the_rule():
     assert text.startswith("t ") and SOURCE in text and text.endswith(RH.load_runtime_route(C.RULE)["action"])
 
 
+def test_announced_communication_failure_keeps_its_route_and_recheck():
+    """Power on contradicts the announcement: the verdict stays provisional with its re-check and escalation (I5)."""
+    marked = {"cause": "COMMS_FAILURE", "planned_work": {"source": SOURCE, "from_interval": 1, "to_interval": 2}}
+    r3 = {"rule": "R3-confident-comms-provisional", "action": "x", "handled_by": "AUTOMATED", "queue": "provisional",
+          "urgency": "provisional", "recheck": {"kind": "backlog"}}
+    assert C.route(marked, r3) is None and C.route(marked, {**r3, "recheck": None, "rule": "R4-comms-other"}) is None
+    assert RH.reroute(marked, r3) == r3 and C.explain(marked, r3, "t") is None
+    assert C.route({**marked, "cause": "OUTAGE"}, r3)["rule"] == C.RULE  # the hook proposes; the seam keeps R3
+    assert RH.reroute({**marked, "cause": "OUTAGE"}, r3) == r3
+
+
 def test_rules_read_only_what_the_detector_sees():
     src = inspect.getsource(C).lower()
     for word in ("truth", "label", "inject", "events", "witness_fault", "ctx[\"cfg\"]", "ctx['cfg']"):

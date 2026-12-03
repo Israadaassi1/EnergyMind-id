@@ -218,3 +218,23 @@ def test_monitor_abstains_on_a_broken_transformer_series(days):
     E = np.vstack([Eh, np.ones((96, Eh.shape[1]))])
     assert T44.day(E, None, np.concatenate([Tb, np.ones(96)]), ids, None, len(Th), on) is None
     assert T44.day(E, None, np.concatenate([Th, np.ones(96)]), ids, None, len(Th), on) is not None
+
+
+def test_drift_is_not_named_and_fault_free_meters_are(tmp_path, monkeypatch):
+    """The negative result behind LIMITATIONS item 17 (P12-03, P12-05): a large meter drifting over the scored week is
+    not among the meters M1/M2 name, while meters with no fault are; the halved meter of the main fixture is named,
+    and so are others. A property of this test world, not a rate."""
+    monkeypatch.setattr(scenario, "simulate", _cached_sim)
+    drift = {"class": "drift", "meter": DRIFT_METER, "value": -0.8, "hour": -168}
+    cfg, _, day0 = demo_day.scenario_cfg(NAME, path=str(_scenario_file(tmp_path / "drift.yaml", inject=(drift,))))
+    _, ids, E, _, T = detect.arrays(inputs_of(_cached_sim(cfg)))
+    W = day0 // P12.WEEK
+    got = T44.findings(E[day0 - W * P12.WEEK:day0], T[day0 - W * P12.WEEK:day0], list(ids),
+                       T44._yaml(T44.MONITOR), T44._yaml(T44.STUDY), T44.thresholds())
+    named = {m for m, _, _ in got}
+    assert named and ids[DRIFT_METER] not in named
+
+
+def test_the_halved_meter_is_named_with_fault_free_ones(days):
+    named = {f["meters"][0] for f in days["on"]["runtime_flags"]}
+    assert days["on"]["meter_id"][DRIFT_METER] in named and len(named) > 1

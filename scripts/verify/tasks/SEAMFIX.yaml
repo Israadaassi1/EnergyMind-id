@@ -1,0 +1,20 @@
+id: SEAMFIX
+title: "SEAMFIX: Phase 3 review fixes. Blocker: a planned-work route replaced a communication verdict's re-check (I5); the seam now never replaces A1-integrity, G1-fits-neither, U- or the communication re-check (R3 backlog), and T43 never reroutes a COMMS_FAILURE verdict. Major: hooks get copies (record, route, explain, sink) and read-only arrays (day), so an in-place edit never passes the guards. Minor: planned_work in the verdict schema; V1/V2 bounds called one-sigma sums, not worst cases (LIMITATIONS 34); tests back LIMITATIONS 17 (a drifting meter is not named, fault-free meters are). No number added"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_runtime_hooks.py tests/test_t43_consistency.py tests/test_t44_drift.py tests/test_t42_outbox.py tests/test_schemas.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py shahid/explain.py results/ configs/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - shahid/runtime_hooks.py
+  - shahid/hooks/t43_consistency.py
+  - schemas/verdict.schema.json
+  - tests/test_runtime_hooks.py
+  - tests/test_t43_consistency.py
+  - tests/test_t44_drift.py
+  - docs/ACTION_CATALOGUE.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/LIMITATIONS.md
+  - ui/README.md
+  - scripts/verify/tasks/SEAMFIX.yaml
