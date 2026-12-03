@@ -24,14 +24,16 @@ def kind_for(route):
     return "human_review"
 
 
-def ticket(rec, route, kind=None):
-    """The ticket for one verdict record and its route (explain.escalate or policy.route output)."""
+def ticket(rec, route, kind=None, text=None):
+    """The ticket for one verdict record and its route (explain.escalate or policy.route output). text: the
+    explanation to carry (default: re-generated from the record)."""
     kind = kind or kind_for(route)
     if kind not in KINDS:
         raise ValueError(f"unknown ticket kind {kind!r}; allowed {KINDS}")
     e, rc = rec["evidence"], route.get("recheck")
     ident = json.dumps([rec, route, kind], sort_keys=True, default=str)
-    text = " ".join(x for x in (explain.explain(rec), explain.explain_route(rec, route)) if x)
+    if text is None:
+        text = " ".join(x for x in (explain.explain(rec), explain.explain_route(rec, route)) if x)
     return {
         "schema_version": 1, "simulated": True,
         "ticket_id": hashlib.sha256(ident.encode()).hexdigest()[:16], "kind": kind,
@@ -54,4 +56,45 @@ def write(outdir, rec, route, kind=None):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(t, indent=2, sort_keys=True) + "\n", encoding="utf8", newline="\n")
     os.replace(tmp, path)  # a reader never sees half a ticket
+    return path
+
+
+# ---- runtime tickets (T42): written by the runtime-hook sink while a day is written, never by hand ----------------
+ENTRY_KINDS = ("verdict", "recheck")
+
+
+def _plain(o):
+    return o.item() if hasattr(o, "item") else str(o)
+
+
+def runtime_ticket(rec, route, text, entry_hash, entry_kind, kind=None):
+    """The ticket of one chained log entry. Same fields as ticket(), but the explanation is the text the log holds
+    (so a verdict the route withholds is never explained here), the id hashes the item without the detector version
+    tag (so it is the same on every commit) and log_entry_hash ties the file to the entry in the hash-chained log."""
+    if entry_kind not in ENTRY_KINDS:
+        raise ValueError(f"unknown entry kind {entry_kind!r}; allowed {ENTRY_KINDS}")
+    if route.get("verdict_withheld"):
+        raise ValueError("a withheld verdict has no cause the ticket schema can carry: no ticket (T42 patch request)")
+    t = ticket(rec, route, kind, text)
+    stable = {k: v for k, v in rec.items() if k != "detector_version"}
+    ident = json.dumps([entry_kind, t["kind"], stable, route], sort_keys=True, default=_plain)
+    t.update(ticket_id=hashlib.sha256(ident.encode()).hexdigest()[:16],
+             log_entry_hash=entry_hash, entry_kind=entry_kind)
+    return json.loads(json.dumps(t, default=_plain))
+
+
+def write_runtime(outdir, t):
+    """Write a runtime ticket as <outdir>/<ticket_id>.json. Same content again: the same bytes, nothing rewritten.
+    A file of that name with other content is an error, never overwritten. Returns the path."""
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{t['ticket_id']}.json"
+    body = json.dumps(t, indent=2, sort_keys=True) + "\n"
+    if path.exists():
+        if path.read_bytes().decode("utf8").replace("\r\n", "\n") != body:
+            raise FileExistsError(f"{path} exists with other content; clear the outbox or use another folder")
+        return path
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(body, encoding="utf8", newline="\n")
+    os.replace(tmp, path)
     return path
