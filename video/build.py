@@ -612,7 +612,7 @@ def console(beats=None, work=None):
                 click(pg.get_by_role("tab", name=re.compile("Provisional")))
                 row(1, 72)
                 hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 2400)
-                hover(pg.get_by_text(re.compile("Probability of a communication failure", re.I)), 2200)
+                hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 2200)
                 hover(pg.get_by_text(re.compile("stopped reporting at")), 3200)
                 hover(pg.get_by_text(re.compile("Re-check due at")), 2200)
 
@@ -635,7 +635,7 @@ def console(beats=None, work=None):
                 # the 12:30 group has the latest onset: the last row, whatever the earlier rows are
                 n = int(re.search(r"Uncertain . (\d+)", pg.inner_text("body")).group(1))
                 row(n - 1)
-                hover(pg.get_by_text(re.compile("Probability of a communication failure", re.I)), 1200)
+                hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 1200)
                 click(pg.get_by_role("button", name="Escalate to supervisor"))
 
             def audit():
