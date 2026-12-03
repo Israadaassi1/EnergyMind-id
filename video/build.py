@@ -435,7 +435,7 @@ def gray_frames(clip, first, count):
     import numpy as np
     _, st = probe(clip)
     w, h = int(st["width"]), int(st["height"])
-    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", str(clip), "-vf", f"select=gte(n\\,{first})", "-vsync", "0",
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", str(clip), "-vf", f"select=gte(n\\,{first})", "-fps_mode", "passthrough",
                           "-frames:v", str(count), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(float)
