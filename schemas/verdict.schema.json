@@ -32,6 +32,13 @@
         "gap_baseline_kwh": {"type": ["number", "null"]}
       }
     },
+    "planned_work": {
+      "type": "object",
+      "description": "added by the runtime hook shahid/hooks/t43_consistency.py when announced planned work covers every meter of the group (opt-in runtime config; no committed day carries it)",
+      "required": ["source", "from_interval", "to_interval"],
+      "additionalProperties": false,
+      "properties": {"source": {"type": "string"}, "from_interval": {"type": "integer", "minimum": 0}, "to_interval": {"type": "integer", "minimum": 0}}
+    },
     "evidence_raw": {
       "type": "object",
       "required": ["R", "M", "sd_O", "sd_C"],

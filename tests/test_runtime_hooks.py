@@ -174,19 +174,57 @@ def test_registry_rejects_a_malformed_hook(monkeypatch):
 
 
 # (c) guards --------------------------------------------------------------------------------------------------------
-BASE = {"rule": "R3", "action": "x", "handled_by": "AUTOMATED", "policy_version": "v1.2", "profile": "v1_2m",
-        "queue": "provisional", "urgency": "provisional", "recheck": {"kind": "backlog"}}
+BASE = {"rule": "R1", "action": "x", "handled_by": "HUMAN", "policy_version": "v1.2", "profile": "v1_2m",
+        "queue": "outage", "urgency": "immediate", "recheck": None}
+COMMS = {"rule": "R3-confident-comms-provisional", "action": "x", "handled_by": "AUTOMATED", "policy_version": "v1.2",
+         "profile": "v1_2m", "queue": "provisional", "urgency": "provisional", "recheck": {"kind": "backlog"}}
 
 
-def test_reroute_never_replaces_integrity_or_withheld_routes(monkeypatch):
+def test_reroute_never_replaces_integrity_guard_withheld_or_recheck_routes(monkeypatch):
     install(monkeypatch, {"route": lambda rec, route: RH.load_runtime_route("P-planned-work")})
-    for rid in ("A1-integrity", "U-witness-unsupported", "U-upstream"):
-        r = {**BASE, "rule": rid, "handled_by": "HUMAN", "verdict_withheld": rid.startswith("U-")}
+    for rid in ("A1-integrity", "G1-fits-neither", "U-witness-unsupported", "U-upstream"):
+        r = {**BASE, "rule": rid, "verdict_withheld": rid.startswith("U-")}
         assert RH.reroute({}, r) is r
-    new = RH.reroute({}, {**BASE, "reason": "small silent group: watched"})
-    assert new["rule"] == "P-planned-work" and new["replaces"] == "R3" and new["recheck"] is None
+    assert RH.reroute({}, COMMS) is COMMS  # I5: a communication verdict keeps its re-check and its escalation
+    watch = {**COMMS, "rule": "W-watch", "handled_by": "WATCH", "recheck": {"kind": "watch"}}
+    assert RH.reroute({}, watch)["rule"] == "P-planned-work"  # a watch may go to a person (T43 skips comms verdicts)
+    new = RH.reroute({}, {**BASE, "reason": "large outage"})
+    assert new["rule"] == "P-planned-work" and new["replaces"] == "R1" and new["recheck"] is None
     assert new["reason"] is None and "verdict_withheld" not in new
     assert new["policy_version"] == "v1.2" and new["handled_by"] == "HUMAN" and new["queue"] == "planned"
+
+
+def test_a_hook_editing_its_arguments_in_place_changes_nothing(monkeypatch):
+    def rec_hook(rec, g, ctx):
+        rec["cause"] = "OUTAGE"
+        g["meters"].append("x")
+
+    def route_hook(rec, route):
+        route["handled_by"] = "AUTOMATED"
+        route["action"] = "Send a crew now"
+
+    def explain_hook(rec, route, text):
+        rec["cause"] = "OUTAGE"
+        route["rule"] = "X"
+
+    install(monkeypatch, {"record": rec_hook, "route": route_hook, "explain": explain_hook})
+    rec, g, r = {"cause": "COMMS_FAILURE"}, {"meters": ["m1"]}, dict(BASE)
+    assert RH.record(rec, g, TRIGGER) == {"cause": "COMMS_FAILURE"} and g == {"meters": ["m1"]}
+    assert RH.reroute(rec, r) == BASE and r == BASE
+    assert RH.explain(rec, r, "t") == "t" and rec == {"cause": "COMMS_FAILURE"} and r == BASE
+
+
+def test_a_day_hook_cannot_write_the_readings(monkeypatch):
+    import numpy as np
+
+    def day(E, A, T, meters, inputs, day0, ctx):
+        E[0, 0] = -1.0
+
+    install(monkeypatch, {"day": day, "kinds": ("test_flag",)})
+    E = np.ones((2, 2))
+    with pytest.raises(ValueError, match="read-only"):
+        RH.day_flags(E, None, np.ones(2), ["a", "b"], {}, 1, TRIGGER)
+    assert (E == 1).all()
 
 
 @pytest.mark.parametrize("bad, err", [

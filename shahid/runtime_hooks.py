@@ -14,12 +14,14 @@ an outbox alone never changes a stored day (I7); route, explain and ui_items als
 record. The seam enforces the guards; nothing here reads a label, and the frozen detector never sees a hook (I3).
 SIMULATED. I5: a hook route is handled by a person; nothing here dispatches a crew or acts on a customer.
 """
+import copy
 import functools
 import importlib
 import json
 import os
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +29,10 @@ HOOK_MODULES = ("shahid.hooks.t42_outbox", "shahid.hooks.t43_consistency", "shah
 ROUTES = ROOT / "configs" / "runtime_routes.yaml"
 RESERVED_KINDS = frozenset({"verdict", "recheck", "meter_health"})  # the log's own entry kinds
 FLAG_FORBIDDEN = ("cause", "verdict", "route")  # a flag is never a verdict
-PROTECTED = ("A1-integrity",)  # with every rule starting "U-": never replaced by a hook route
+PROTECTED = ("A1-integrity", "G1-fits-neither")  # with every "U-" rule and every route with the communication
+# re-check: never replaced by a hook route (integrity, the fits-neither guard, no verdict, and I5: a communication
+# verdict stays provisional with its re-check and escalation after 8 h)
+COMMS_RECHECK = "backlog"  # policy.route: the R3 re-check kind (the watches use "watch" and "watch_outage")
 QUEUES = ("outage", "comms", "uncertain", "provisional", "integrity", "planned")  # schemas/verdict.schema.json
 OPTIONAL_LANES = ("PLANNED", "FLAGS")
 KEYS = {"record", "route", "explain", "day", "sink", "ui_items", "kinds", "lanes"}
@@ -100,7 +105,7 @@ def record(rec, group, ctx):
     if not triggered(ctx):
         return rec
     for name, f in _calls("record"):
-        new = f(rec, group, ctx)
+        new = f(copy.deepcopy(rec), copy.deepcopy(group), ctx)  # a hook sees copies: an in-place edit never counts
         if new is None:
             continue
         if not isinstance(new, dict) or any(k not in new or new[k] != v for k, v in rec.items()):
@@ -122,18 +127,20 @@ def _check_route(r):
 
 def protected(route):
     rid = route.get("rule") or ""
-    return rid in PROTECTED or rid.startswith("U-")
+    rc = route.get("recheck")
+    return rid in PROTECTED or rid.startswith("U-") or (isinstance(rc, dict) and rc.get("kind") == COMMS_RECHECK)
 
 
 def reroute(rec, route):
-    """The route after every route hook. A1-integrity and the U- routes (no verdict) are never replaced. A hook route
+    """The route after every route hook. A1-integrity, the G1 fits-neither guard, the U- routes (no verdict) and every
+    route with the communication re-check (I5) are never replaced; each hook sees copies of rec and route. A hook route
     keeps policy_version and profile of the route it replaces, names it in `replaces`, has no re-check, carries only
     its own reason (None unless the hook gives one) and gives the verdict (no verdict_withheld); it must be handled by
     a person and never mention a dispatch."""
     for name, f in _calls("route"):
         if protected(route):
             return route
-        new = f(rec, route)
+        new = f(copy.deepcopy(rec), copy.deepcopy(route))  # copies: an in-place edit of the route never counts
         if new is None:
             continue
         _check_route(new)
@@ -144,7 +151,7 @@ def reroute(rec, route):
 
 def explain(rec, route, text):
     for name, f in _calls("explain"):
-        new = f(rec, route, text)
+        new = f(copy.deepcopy(rec), copy.deepcopy(route), text)
         if new is not None:
             if not isinstance(new, str):
                 raise TypeError(f"{name}: explain must return text")
@@ -163,6 +170,15 @@ def _check_flag(name, h, fl):
         raise ValueError(f"{name}: a flag needs 'meters' (list) and 'text' (template text)")
 
 
+def _ro(x):
+    """A read-only view of an array (a day hook never edits the readings the day goes on to use)."""
+    if isinstance(x, np.ndarray):
+        v = x.view()
+        v.flags.writeable = False
+        return v
+    return x
+
+
 def day_flags(E, A, T, meters, inputs, day0, ctx):
     """Flags of the day from every day hook, in hook order; [] without a trigger."""
     if not triggered(ctx):
@@ -171,7 +187,7 @@ def day_flags(E, A, T, meters, inputs, day0, ctx):
     for name, h in hooks():
         if not callable(h.get("day")):
             continue
-        for fl in h["day"](E, A, T, meters, inputs, day0, ctx) or []:
+        for fl in h["day"](_ro(E), _ro(A), _ro(T), list(meters), inputs, day0, ctx) or []:
             _check_flag(name, h, fl)
             out.append(dict(fl))
     return out
@@ -183,7 +199,7 @@ def sink(kind, rec, route, text, entry_hash, ctx):
     if not ctx or ctx.get("outbox") is None:
         return
     for _, f in _calls("sink"):
-        f(kind, rec, route, text, entry_hash, ctx)
+        f(kind, copy.deepcopy(rec), copy.deepcopy(route), text, entry_hash, ctx)
 
 
 def entry_kinds():

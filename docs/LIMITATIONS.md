@@ -150,5 +150,7 @@ Read these before any number in this repository.
     data-contract balance has a storage term, the context files carry no storage information, and the demo grid
     has none, so on a grid with storage V2 could flag a correct day. A rule on energy above a connection rating is
     not checkable (the context files hold no rating) and a register-going-backwards rule is not checkable (the
-    readings carry interval energy only, no cumulative register); both always abstain
+    readings carry interval energy only, no cumulative register); both always abstain. The V1 and V2 bounds add the
+    declared one-sigma errors, not worst cases, so a correct reading (a low-load meter without PV, or a transformer
+    gain error beyond one sigma) can be flagged
     (`shahid/hooks/t43_consistency.py`).

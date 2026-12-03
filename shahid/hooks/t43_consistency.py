@@ -19,8 +19,9 @@ input is missing.
      PV information is missing (no pv_kw column, or NaN) abstains. One flag per run of consecutive flagged intervals
      of one meter, naming the first interval of the run; a run ends at the first interval that is not flagged.
   V2 customer energy above the transformer energy: line losses are never negative, so the reported customer energy
-     cannot exceed the transformer energy by more than the declared error of every meter involved. Linear worst case
-     (no multiplier): sum over meters of (noise_abs_kwh + quant_kwh + (noise_rel_sd + gain_sd) |E_i|) plus
+     cannot exceed the transformer energy by more than the declared error of every meter involved. The bound adds the
+     declared one-sigma terms linearly (no multiplier; not a worst case: an error beyond one sigma, such as a
+     transformer gain error, can flag a correct interval): sum over meters of (noise_abs_kwh + quant_kwh + (noise_rel_sd + gain_sd) |E_i|) plus
      (tmeter.noise_rel_sd + tmeter.gain_sd) |T| + tmeter.quant_kwh + tmeter.noise_abs_kwh. Checked only on intervals
      where every meter under the transformer reported and the transformer reading exists; otherwise the interval
      abstains. One flag per interval, meters = every reporting meter (all of them).
@@ -36,8 +37,10 @@ B. Planned-work mask. record: a silent group whose meters are ALL inside the ann
 (group row t0 - day0, intervals of the replayed day) lies in the announced window, both ends included
 (from_interval <= onset <= to_interval), gets rec["planned_work"] = {"source", "from_interval", "to_interval"}.
 A group only partly inside the set, or with its onset outside the window, keeps its normal route. route: a record
-with the marker goes to rule P-planned-work of configs/runtime_routes.yaml (inform only, handled by a person; the seam
-never replaces A1-integrity or a U- route). explain: one template sentence naming the announcement source and the
+with the marker goes to rule P-planned-work of configs/runtime_routes.yaml (inform only, handled by a person), unless
+the detector calls the group a communication failure (power on: the announcement does not explain the silence, and
+I5 keeps that verdict provisional with its re-check); the seam also never replaces A1-integrity, the G1 fits-neither
+guard, a U- route or a route with the communication re-check. explain: one template sentence naming the announcement source and the
 rule's action, only when the route is P-planned-work. I5: nothing here dispatches a crew or acts on a customer;
 I6: every text is a template filled from the record or the readings.
 
@@ -69,12 +72,14 @@ def model():
 
 
 def tol_negative(m):
-    """V1 bound: absolute noise plus register resolution (meter.noise_abs_kwh + meter.quant_kwh)."""
+    """V1 bound: absolute noise plus register resolution (meter.noise_abs_kwh + meter.quant_kwh), one sigma of the
+    noise, so a correct low reading of a meter without PV can be flagged."""
     return float(m["noise_abs_kwh"]) + float(m["quant_kwh"])
 
 
 def tol_balance(E_row, T_t, m, tm):
-    """V2 bound for one interval: the linear worst-case declared error of every meter and the transformer meter."""
+    """V2 bound for one interval: the declared one-sigma errors of every meter and the transformer meter, added
+    linearly (not a worst case)."""
     per = float(m["noise_abs_kwh"]) + float(m["quant_kwh"])
     rel = float(m["noise_rel_sd"]) + float(m["gain_sd"])
     t_rel = float(tm["noise_rel_sd"]) + float(tm["gain_sd"])
@@ -199,7 +204,10 @@ def record(rec, group, ctx):
 
 
 def route(rec, route):
-    return runtime_hooks.load_runtime_route(RULE) if isinstance(rec.get("planned_work"), dict) else None
+    """P-planned-work for an announced group, never for a communication-failure verdict (power on; I5 re-check)."""
+    if not isinstance(rec.get("planned_work"), dict) or rec.get("cause") == "COMMS_FAILURE":
+        return None
+    return runtime_hooks.load_runtime_route(RULE)
 
 
 def explain(rec, route, text):
