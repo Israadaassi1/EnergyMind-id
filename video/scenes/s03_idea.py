@@ -43,8 +43,9 @@ class S03Idea(Timed):
         rbar = always_redraw(lambda: Rectangle(width=0.9, height=max(rT.get_value() * k, 0.01), stroke_width=0,
                              fill_color=COMMS, fill_opacity=0.85).move_to([5.4, -2.6 + rT.get_value() * k / 2, 0]))
         floor = Line([2.5, -2.6, 0], [6.1, -2.6, 0], color=LINE, stroke_width=2)
-        mnum = always_redraw(lambda: T(f"{mT.get_value():.2f}", 30).next_to(mbar, UP, buff=0.15))
-        rnum = always_redraw(lambda: T(f"{rT.get_value():.2f}", 30).next_to(rbar, UP, buff=0.15))
+        # glyph labels: no new Text per frame (glyphs.py); same string, font and placement as before
+        mnum = LiveText(lambda: two_dp(mT.get_value()), lambda m: m.next_to(mbar, UP, buff=0.15), 30)
+        rnum = LiveText(lambda: two_dp(rT.get_value()), lambda m: m.next_to(rbar, UP, buff=0.15), 30)
         ml = VGroup(T("M", 30, MUTED, SEMIBOLD), T("expected", 18, FAINT)).arrange(DOWN, buff=0.08).next_to([3.2, -2.6, 0], DOWN, 0.15)
         rl = VGroup(T("R", 30, COMMS, SEMIBOLD), T("witness sees", 18, FAINT)).arrange(DOWN, buff=0.08).next_to([5.4, -2.6, 0], DOWN, 0.15)
         unit = T("kWh, 2 readings", 18, FAINT).next_to(floor, UP, buff=3.3).align_to(floor, RIGHT)
@@ -82,7 +83,8 @@ class S03Idea(Timed):
         # ---- 3e: evidence strength and band -----------------------------------------------------------------
         fr = fraction()
         pt = ValueTracker(0.5)
-        pval = always_redraw(lambda: T(pshow(pt.get_value()), 44, COMMS, SEMIBOLD).next_to(fr, DOWN, buff=0.35))
+        pval = LiveText(lambda: pshow(pt.get_value()), lambda m: m.next_to(fr, DOWN, buff=0.35), 44, COMMS, SEMIBOLD,
+                        alphabet=gl.PSHOW)
         plab = T("evidence strength: data lost", 18, FAINT).next_to(fr, UP, buff=0.3)
         self.play(TransformFromCopy(VGroup(H.dc, H.dc.copy(), H.do), VGroup(fr[1][0], fr[1][2][0], fr[1][2][2])),
                   FadeIn(fr[0]), FadeIn(fr[1][1]), FadeIn(fr[1][2][1]), FadeIn(plab), run_time=1.4)

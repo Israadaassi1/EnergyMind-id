@@ -12,6 +12,8 @@ from manim.utils.rate_functions import ease_out_cubic
 from scipy import stats
 
 import beats as bt
+import glyphs as gl
+from glyphs import pshow, r_label, two_dp  # noqa: F401  (the scenes use them)
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -35,6 +37,67 @@ NU, BAND = 4, 0.03
 
 def T(s, size=30, color=TEXT, weight=NORMAL, font=FONT):
     return Text(s, font=font, font_size=size, color=color, weight=weight)
+
+
+_GLYPHS = {}
+
+
+def glyph_set(size, color, weight, font, alphabet):
+    """Glyph templates and metrics for one text style, built once per process: each character is laid out by
+    Pango between two zeros, so its advance, left bearing and baseline come from the font itself."""
+    key = (size, color, weight, font)
+    have = _GLYPHS.setdefault(key, {"tmpl": {}, "metrics": None})
+
+    def inked(m):
+        return [x for x in m.submobjects if x.has_points()]
+    if have["metrics"] is None:
+        z = inked(T(gl.ZERO * 2, size, color, weight, font))
+        sp = inked(T(gl.ZERO + " " + gl.ZERO, size, color, weight, font))
+        adv0 = z[1].get_left()[0] - z[0].get_left()[0]
+        have["metrics"] = {"adv": {}, "lsb": {}, "dy": {}, "space": sp[1].get_left()[0] - sp[0].get_left()[0] - adv0,
+                           "adv0": adv0}
+    met = have["metrics"]
+    for c in alphabet:
+        if c == " " or c in have["tmpl"]:
+            continue
+        g = inked(T(gl.ZERO + c + gl.ZERO, size, color, weight, font))
+        if len(g) != 3:
+            raise ValueError(f"glyph {c!r}: Pango laid out {len(g)} shapes")
+        met["lsb"][c] = g[1].get_left()[0] - g[0].get_left()[0] - met["adv0"]
+        met["adv"][c] = g[2].get_left()[0] - g[0].get_left()[0] - met["adv0"]
+        met["dy"][c] = g[1].get_bottom()[1] - g[0].get_bottom()[1]
+        have["tmpl"][c] = g[1].copy()
+    return have["tmpl"], met
+
+
+class LiveText(VGroup):
+    """A label that changes every frame without a new Text per frame (glyphs.py): the glyphs of its alphabet are
+    built once, a pool keeps one copy per (position, character), and the updater only shows, hides and moves them.
+    text_fn gives the string (the same formatter as before), place positions the label (as the old
+    always_redraw did with next_to or move_to)."""
+
+    def __init__(self, text_fn, place, size=30, color=TEXT, weight=NORMAL, font=FONT, alphabet=gl.NUMERIC):
+        super().__init__()
+        self.text_fn, self.place = text_fn, place
+        self.tmpl, self.met = glyph_set(size, color, weight, font, alphabet)
+        self.pool, self.shown = {}, None
+        self.place(self.show(self.text_fn()))
+        self.add_updater(lambda m: m.place(m.show(m.text_fn())))
+
+    def show(self, s):
+        if s == self.shown:
+            return self
+        glyphs = []
+        for i, c, x, y in gl.layout(s, self.met):
+            g = self.pool.get((i, c))
+            if g is None:
+                g = self.pool[(i, c)] = self.tmpl[c].copy()
+            g.shift([x - g.get_left()[0], y - g.get_bottom()[1], 0])
+            glyphs.append(g)
+        self.remove(*self.submobjects)
+        self.add(*glyphs)  # laid out from the origin; place() moves the label right after
+        self.shown = s
+        return self
 
 
 def chip(s, color=UNCERTAIN, size=18):
@@ -224,7 +287,8 @@ class Hypotheses(VGroup):
         self.out = always_redraw(lambda: curve(0, "sO", OUTAGE))
         self.com = always_redraw(lambda: curve(g("M"), "sC", COMMS))
         self.rx = always_redraw(lambda: DashedLine(ax.c2p(g("R"), 0), ax.c2p(g("R"), top), color=TEXT, stroke_width=2))
-        self.rlab = always_redraw(lambda: T(f"R = {g('R'):.2f}", 22).next_to(ax.c2p(g("R"), top), UP, buff=0.1))
+        self.rlab = LiveText(lambda: r_label(g("R")), lambda m: m.next_to(ax.c2p(g("R"), top), UP, buff=0.1), 22,
+                             alphabet=gl.R_LABEL)
         self.do = always_redraw(lambda: Dot(ax.c2p(g("R"), pdf(g("R"), 0, g("sO"))), 0.09, color=OUTAGE))
         self.dc = always_redraw(lambda: Dot(ax.c2p(g("R"), pdf(g("R"), g("M"), g("sC"))), 0.09, color=COMMS))
 
@@ -239,10 +303,6 @@ def fraction(pos=(4.4, 1.6, 0)):
     bar = Line(LEFT * 0.75, RIGHT * 0.75, color=TEXT, stroke_width=3)
     return VGroup(T("p =", 34), VGroup(num, bar, den).arrange(DOWN, buff=0.18)).arrange(RIGHT, buff=0.3).move_to(pos)
 
-
-def pshow(p):
-    """Never 1.000 on screen: above 0.999 it reads '> 0.999' (storyboard rule)."""
-    return "> 0.999" if p > 0.999 else f"{p:.3f}"
 
 
 class Scale(VGroup):

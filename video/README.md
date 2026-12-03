@@ -65,6 +65,14 @@ frames:
   parameters, else one re-encode). No crossfade inside a scene; the crossfades between scenes stay.
 - The guard holds per chunk (an `OVERRUN` line stops the build) and per scene (the join checks the frame
   marks).
+- No updater builds a Text. A label that changes every frame (the M and R bar numbers, the evidence
+  strength, the R marker's label) is a `LiveText` ([scenes/glyphs.py](scenes/glyphs.py), `style.py`): the
+  glyphs of its characters are built once, measured from Pango's own layout of each character between two
+  zeros, and per frame the label only picks pre-built glyphs and moves them. The string comes from the same
+  formatter as before (`two_dp`, `pshow`, `r_label`), so the numbers, their rounding and the font are
+  unchanged; spacing between characters follows the font's advances rather than a whole-string layout.
+  A play's text no longer grows with its frame count; whether that removes the memory growth is what the
+  first probe of [QUEUE.md](QUEUE.md) checks.
 
 ### Memory measurement
 
@@ -124,15 +132,17 @@ The build needs no TeX: every symbol is Unicode text.
 | [tts.py](tts.py) | the text-to-speech wrapper and pronunciation fixes |
 | [scenes/](scenes/) | one scene per storyboard scene; `short.py` holds the condensed scenes, `style.py` the palette, timing and shared drawings |
 | [build.py](build.py) | the build |
+| [scenes/glyphs.py](scenes/glyphs.py) | formatters, alphabets and glyph layout of the labels that change every frame (no Manim import) |
 | [scenes/beats.py](scenes/beats.py) | frame marks, Manim's frame rule, the chunk window and the guard (no Manim import) |
 | [measure_beats.py](measure_beats.py) | renders the chunks under the memory and free-space watcher; `beat_memory.json` |
+| [test_glyphs.py](test_glyphs.py) | no updater builds a Text (scan of every scene file); the glyph labels show the old strings |
 | [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher and the fallback (no render) |
 | [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
 | [QUEUE.md](QUEUE.md) | the heavy steps in order for the compute queue, with estimates; what D6 and D7 change |
 | [CREDITS.md](CREDITS.md) | tools, fonts, voice and data with their licences |
 
 Fast tests (no render; the project environment, since the video environment has no pytest):
-`$SHAHID_PY -m pytest -q video/test_beats.py video/test_build_cards.py`.
+`$SHAHID_PY -m pytest -q video/test_beats.py video/test_glyphs.py video/test_build_cards.py`.
 
 ## Console walk and figure
 

@@ -10,7 +10,7 @@ being built. Set once:
 
 ```
 export SHAHID_PY="<main checkout>/.venv/Scripts/python.exe" PYTHONIOENCODING=utf8 SHAHID_WORKERS=2
-export SHAHID_VIDEO_PY="<the video environment>/Scripts/python.exe"   # see the note on environments
+export SHAHID_VIDEO_PY="C:/Study/shahid-wt-T10/video/.venv/Scripts/python.exe"   # see the note on environments
 V="$SHAHID_VIDEO_PY"
 ```
 
@@ -39,9 +39,12 @@ chunk 0 of `SIdeaShort` beat 1 finished at `240p` with a correct stop file, but 
 floor inside its first play, before drawing a frame. Both are the plays where a bar grows and its number is
 redrawn as new text every frame (`always_redraw` with `T(...)`); a chunk ends only at a play boundary, so a
 smaller `--chunk-frames` cannot cut such a play. Suspected, not proven: each new text string costs native
-memory that is never released. If step 0 fails the same way, do not run steps 1-3: free space on C: (the
-budget per process is free space minus the floor), or change those scenes to draw changing numbers from
-cached glyphs (not written), or ship step 4 with the explainer, and tell the team lead.
+memory that is never released. Since then those labels draw from glyphs built once (`LiveText`, README,
+"Rendering in chunks"), so no play builds text per frame; this is not yet rendered, and step 0 is the gate
+that shows whether it removes the growth (compare `drawn_frames` and the peak memory per chunk with the
+earlier records). If step 0 still fails the same way, do not run steps 1-3: free space on C: (the budget per
+process is free space minus the floor), or ship step 4 with the explainer, and tell the team lead. If a
+`LiveText` label fails at its creation (`glyph ...: Pango laid out ... shapes`), that is a code fault: report it.
 
 If a chunk is stopped at the floor (`free space fell to ...: stopped` in the output and in `beat_memory.json`):
 the build has already deleted empty cached SVGs; rerun the same step with `--chunk-frames 30` (a smaller
