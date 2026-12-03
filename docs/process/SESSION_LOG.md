@@ -855,3 +855,13 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 2. Team lead: reboot (or free 2 GB or more), then the render task at normal priority (video/QUEUE.md steps 1, 2, 4); if it
    stops again, decide the route (fallback with the explainer).
 3. The final report pass (I-09, I-15), the membership proof (I-12) and the PDFs (I-03) before G4.
+
+## Thu 3 Dec 2026 (night): FOLLOWUP merged (open review minors)
+- **FOLLOWUP** (`8883fa5`, full run_all PASS, verify_repro ALL IDENTICAL). Checking a reviewer minor showed that all 142
+  stored replay records failed `schemas/verdict.schema.json`: their `witness` (protocol 11 addendum F) and
+  `integrity_violation` keys were not in the schema, and `tests/test_schemas.py` read only the old demo log. The schema
+  names both keys and a new test validates every record and route in `results/demo`. Also: a runtime given as an
+  argument is stamped; REPRODUCE.md says `results/p14/tradeoff.json` changes its path bytes, no value, on the next rerun;
+  console captions and two `shortcut:` docstrings name the T44 runtime flag. No stored day, result or number changed.
+- Still open from the review (for the team lead): the T44 look-ahead inherited from `demo_day.meter_health`, the log
+  order of flags, and the dispatch check that matches only the word.
