@@ -59,7 +59,9 @@ Read these before any number in this repository.
     Protocol 12's M1/M2 can run at replay time as a flag only (T44, `shahid/hooks/t44_drift.py`),
     with the thresholds frozen in `results/p12/dev.json` and a calibration on as few as two training
     weeks of the replayed history, so its false-flag rate there is unmeasured; every flag says drift was measured
-    not detectable (P12-03, P12-05).
+    not detectable (P12-03, P12-05). On the test world of `tests/test_t44_drift.py` it flags many meters
+    that carry no fault, a drifting meter is not among the meters it names, and only a large meter that halves its
+    readings is named: a flag is a prompt to look, not a finding.
 18. **Both grids are the same size class**: about 100 customers on a 0.63 MVA transformer. Transfer
     to much larger or smaller LV networks is untested.
 19. **One simulated world per grid.** All episodes on a grid share one customer-diversity draw. We
