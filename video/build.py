@@ -565,19 +565,25 @@ def console(beats=None, work=None):
                 w.wait_for_timeout(500)
             else:
                 sys.exit("[console] Reset session did not clear ui/operator_log.jsonl")
+            # warm the second scenario's cache (load_scenario takes seconds on a first load), so the guard step's
+            # reopen is quick
+            w.goto(f"http://localhost:{PORT}/?scenario=feeder_outage")
+            w.get_by_text("Present", exact=True).wait_for(timeout=60000)
+            w.wait_for_function(LOADED_JS, timeout=120000)
             w.close()
             ctx = b.new_context(viewport={"width": 1920, "height": 1080}, record_video_dir=str(raw),
                                 record_video_size={"width": 1920, "height": 1080})
             ctx.add_init_script(CURSOR_JS)
             pg = ctx.new_page()
 
-            def open_scenario(name):
-                """Open the console on a scenario, let its first run settle, then switch Present on and check that
-                the toggle took: a click during the first run can be lost, and the larger type moves the grids."""
-                pg.goto(f"http://localhost:{PORT}/?scenario={name}")
+            def open_scenario(name, settle=2500, view=None):
+                """Open the console on a scenario (and a view: ui/app.py reads ?view= when a session starts), let its
+                first run settle, then switch Present on and check that the toggle took: a click during the first run
+                can be lost, and the larger type moves the grids."""
+                pg.goto(f"http://localhost:{PORT}/?scenario={name}" + (f"&view={view}" if view else ""))
                 pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
                 pg.wait_for_function(LOADED_JS, timeout=120000)
-                pg.wait_for_timeout(2500)
+                pg.wait_for_timeout(settle)
                 # st.toggle in Streamlit 1.65: a react-aria switch, its hidden input has role "switch" and the label
                 sw = pg.get_by_role("switch", name="Present", exact=True)
                 try:
@@ -606,6 +612,10 @@ def console(beats=None, work=None):
             def glide(x, y, steps=18):
                 pg.mouse.move(x, y, steps=steps)
 
+            def trace(what):  # SHAHID_WALK_TRACE=1: time of each action from the walk's start, to fit the beats
+                if os.environ.get("SHAHID_WALK_TRACE"):
+                    print(f"[trace] {time.monotonic() - t0:6.1f} s  {what}", flush=True)
+
             def click(loc, settle=1100):
                 loc.scroll_into_view_if_needed()
                 bb = loc.bounding_box()
@@ -613,6 +623,7 @@ def console(beats=None, work=None):
                 pg.wait_for_timeout(200)
                 loc.click()
                 pg.wait_for_timeout(settle)
+                trace("click")
 
             def until(k):
                 left = sum(beats[:k + 1]) - (time.monotonic() - t0)
@@ -625,13 +636,15 @@ def console(beats=None, work=None):
                 bb = loc.filter(visible=True).first.bounding_box()
                 glide(bb["x"] + min(bb["width"] / 2, 160), bb["y"] + bb["height"] / 2, 22)
                 pg.wait_for_timeout(wait)
+                trace("hover")
 
-            def row(queue, k, onset):
+            def row(queue, k, onset, settle=700):
                 """Select row k of the grid of `queue` (the tab label, ui/theme.py TABS; the grid's alt text is
                 '<label> queue') and wait for the card of the item that went silent at `onset` (hh:mm, as the card
                 header shows it). Row k is found from the grid's box, so a caption above the grid moves nothing."""
-                grid = pg.locator(f'[data-testid="stDataFrameResizable"][aria-label="{queue} queue"] '
-                                  '[data-testid="stDataFrameGlideDataEditor"]').filter(visible=True).first
+                # the region that holds the grid canvas (its top is the header's top); the glide editor's own testid
+                # is not in the DOM of Streamlit 1.65
+                grid = pg.locator(f'[data-testid="stDataFrameResizable"][aria-label="{queue} queue"]').filter(visible=True).first
                 try:
                     grid.wait_for(timeout=15000)
                 except PlaywrightTimeout:
@@ -645,38 +658,49 @@ def console(beats=None, work=None):
                 except PlaywrightTimeout:
                     sys.exit(f"[console] clicked row {k} of the {queue} queue (x {GRID_X}, y {y:.0f}): the card of the "
                              f"{onset} item did not open")
-                pg.wait_for_timeout(1500)
+                trace(f"card {onset} open")
+                pg.wait_for_timeout(settle)
 
             flag = {}
 
+            def ahead(k, s):
+                """Wait until s seconds before beat k ends."""
+                pg.wait_for_timeout(max(0, sum(beats[:k + 1]) - s - (time.monotonic() - t0)) * 1000)
+
             def replay():
                 """The replay opens at 10:30, where two items wait in the Provisional lane (the 09:45 concentrator
-                failure and a watched single meter); the later events are stepped to in outage()."""
+                failure and a watched single meter); the later events are stepped to in outage(). The Situation view
+                holds the beat; its last seconds open the Queues view on the Provisional tab, for comms()."""
                 pg.evaluate("document.activeElement && document.activeElement.blur()")
                 glide(960, 560)
+                ahead(CUT["console"].index("replay"), 4.0)
+                click(pg.get_by_role("button", name="inbox"))
+                click(pg.get_by_role("tab", name=re.compile("Provisional")))
 
             def comms():
                 """The concentrator failure in the Provisional lane (not human work), its evidence card and re-check
-                due time. At 10:30 the lane holds two rows by onset: 08:30 (one meter, watch) and 09:45 (20 meters)."""
-                click(pg.get_by_role("button", name="inbox"))
-                click(pg.get_by_role("tab", name=re.compile("Provisional")))
+                due time. At 10:30 the lane holds two rows by onset: 08:30 (one meter, watch) and 09:45 (20 meters).
+                replay() has opened the Provisional tab."""
                 row("Provisional (re-check pending)", 1, "09:45")
-                hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 2400)
-                hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 2200)
-                hover(pg.get_by_text(re.compile("stopped reporting at")), 3200)
-                hover(pg.get_by_text(re.compile("Re-check due at")), 2200)
+                hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 1800)
+                hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 1700)
+                hover(pg.get_by_text(re.compile("stopped reporting at")), 2400)
+                hover(pg.get_by_text(re.compile("Re-check due at")), 1700)
 
             def outage():
                 """The replay runs on to 14:15 (13:00, 13:30, 14:15): every queue holds an item and the midday group
                 is decided at 14:00. The outage waits for a person, who approves it."""
                 for _ in range(3):
-                    click(pg.get_by_role("button", name="Next event"), 1000)
+                    click(pg.get_by_role("button", name="Next event"), 400)
                 pg.evaluate("document.activeElement && document.activeElement.blur()")
                 glide(960, 560)
                 click(pg.get_by_role("tab", name=re.compile("Outages awaiting approval")))
                 row("Outages awaiting approval", 0, "06:15")
-                hover(pg.get_by_role("button", name="Approve"), 700)
+                hover(pg.get_by_role("button", name="Approve"), 300)
                 click(pg.get_by_role("button", name="Approve"))
+                # back to the top: the overlay chips sit at fixed points of the top bar
+                pg.evaluate("document.querySelectorAll('[data-testid=\"stMain\"], [data-testid=\"stAppViewContainer\"]')"
+                            ".forEach(e => e.scrollTo({top: 0, behavior: 'smooth'})); window.scrollTo({top: 0, behavior: 'smooth'})")
 
             def uncertain():
                 """Too close to call: the midday group goes to a supervisor with its evidence. The console records an
@@ -689,9 +713,9 @@ def console(beats=None, work=None):
                 hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 1200)
                 box = pg.get_by_role("textbox", name="Reason", exact=True)
                 click(box, 300)
-                pg.keyboard.type(ESCALATE_REASON, delay=45)
+                pg.keyboard.type(ESCALATE_REASON, delay=25)
                 box.press("Enter")
-                pg.wait_for_timeout(900)
+                pg.wait_for_timeout(600)
                 click(pg.get_by_role("button", name="Escalate to supervisor"))
                 if pg.get_by_text("needs a reason").count():
                     sys.exit("[console] the console refused the escalation: it needs a reason")
@@ -717,18 +741,17 @@ def console(beats=None, work=None):
             def guard():
                 """A feeder outage the frozen detector calls COMMS at 0.999: the guard (rule G1) sends it to a person.
                 The page is reopened on the feeder_outage scenario; at its opening cursor (10:30) the group sits in the
-                Outages queue, and its detail shows the guard's sentence."""
-                open_scenario("feeder_outage")
-                pg.wait_for_timeout(1500)
-                click(pg.get_by_role("button", name="inbox"))
-                click(pg.get_by_role("tab", name=re.compile("Outages awaiting approval")))
+                Outages queue (the first tab of the Queues view, opened by the URL), and its detail shows the guard's
+                sentence."""
+                open_scenario("feeder_outage", settle=800, view="Queues")  # cache warmed on the warm-up page
                 row("Outages awaiting approval", 0, "10:00")
                 hover(pg.get_by_text(re.compile("fits neither cause", re.I)), 3000)
 
             steps = {"guard": guard, "replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
                      "tamper": tamper, "audit_and_tamper": lambda: (audit(), tamper())}
+            starts = {}
             for k, name in enumerate(CUT["console"]):  # one step per console beat
-                t_step = time.monotonic()
+                t_step = starts[name] = time.monotonic()
                 steps[name]()
                 print(f"[console] step {name}: {time.monotonic() - t_step:.1f} s of action", flush=True)  # the beat must be at least this long
                 until(k)
@@ -746,7 +769,7 @@ def console(beats=None, work=None):
     length = max(sum(beats), marks[-1] - marks[0])  # a step that outran its beat is kept whole (assemble trims)
     run([ffmpeg(), "-y", "-ss", f"{start:.3f}", "-i", video, "-t", f"{length:.3f}", "-vf",
          f"fps={FPS},scale=1920:1080,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "16", work / "console_body.mp4"])
-    overlay_console(length, flag["at"] - marks[0], work)
+    overlay_console(length, flag["at"] - marks[0], work, starts["guard"] - marks[0] if "guard" in starts else None)
 
 
 def fast_seconds():
@@ -755,20 +778,21 @@ def fast_seconds():
     return f"{v:g}"
 
 
-def overlay_console(duration, flag_at, work=None):
+def overlay_console(duration, flag_at, work=None, other_at=None):
     """SIMULATED and CONSTRUCTED DEMONSTRATION DAY chips on the empty part of the top bar, the section
-    lower-third for its first 2.8 s, and the fast-approval caption from `flag_at` (s) to the end, drawn with
-    Pillow in the scene palette."""
+    lower-third for its first 2.8 s, and the fast-approval caption from `flag_at` (s), drawn with Pillow in the
+    scene palette. From `other_at` (s; the guard step, which reopens the console on feeder_outage, not the
+    constructed showcase day) only the SIMULATED chip is shown and the caption ends."""
     from PIL import Image, ImageDraw, ImageFont
     semi = ImageFont.truetype(str(FONTS / "Inter-SemiBold.ttf"), 14)
     reg = ImageFont.truetype(str(FONTS / "Inter-Regular.ttf"), 26)
     work = work or OUT
 
-    def chips():
+    def chips(labels=("SIMULATED", "CONSTRUCTED DEMONSTRATION DAY")):
         im = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         x = 800
-        for s in ("SIMULATED", "CONSTRUCTED DEMONSTRATION DAY"):
+        for s in labels:
             w = d.textlength(s, font=semi)
             d.rounded_rectangle([x, 95, x + w + 22, 119], 12, fill=(11, 18, 32, 255), outline=(245, 158, 11, 255), width=2)
             d.text((x + 11, 99), s, font=semi, fill=(245, 158, 11, 255))
@@ -793,15 +817,19 @@ def overlay_console(duration, flag_at, work=None):
         d.text((x, y), s, font=reg, fill=(226, 232, 240, 255))
         return im
     chips().save(work / "ov_chips.png")
+    chips(("SIMULATED",)).save(work / "ov_chips_sim.png")
     lower().save(work / "ov_lower.png")
     caption().save(work / "ov_fast.png")
     a = f"{flag_at:.2f}"
+    g = f"{duration if other_at is None else other_at:.2f}"
     run([ffmpeg(), "-y", "-i", work / "console_body.mp4", "-i", work / "ov_chips.png", "-loop", "1", "-t", "3.2",
-         "-i", work / "ov_lower.png", "-loop", "1", "-t", f"{duration:.3f}", "-i", work / "ov_fast.png", "-filter_complex",
+         "-i", work / "ov_lower.png", "-loop", "1", "-t", f"{duration:.3f}", "-i", work / "ov_fast.png",
+         "-i", work / "ov_chips_sim.png", "-filter_complex",
          "[2:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st=2.4:d=0.4:alpha=1[lt];"
          f"[3:v]format=rgba,fade=t=in:st={a}:d=0.3:alpha=1[fc];"
-         "[0:v][1:v]overlay=0:0[a];[a][lt]overlay=0:0:eof_action=pass[b];"
-         f"[b][fc]overlay=0:0:enable='gte(t,{a})',format=yuv420p[v]",
+         f"[0:v][1:v]overlay=0:0:enable='lt(t,{g})'[a0];[a0][4:v]overlay=0:0:enable='gte(t,{g})'[a];"
+         "[a][lt]overlay=0:0:eof_action=pass[b];"
+         f"[b][fc]overlay=0:0:enable='between(t,{a},{g})',format=yuv420p[v]",
          "-map", "[v]", "-t", f"{duration:.3f}", "-c:v", "libx264", "-crf", "16", work / "console.mp4"])
 
 

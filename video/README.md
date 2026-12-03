@@ -101,7 +101,10 @@ the narration's words. It writes `build/shahid_console_fallback.mp4`, the file `
 is untouched. Like the console step, it writes `ui/operator_log.jsonl` (git-ignored). The walk finds each
 queue row from its grid's box and waits for that item's card, and it types the reason the console requires
 before it escalates. It stops, naming the step, if a card does not open, the Present toggle does not switch
-on, the approval is not flagged as fast, or the escalation is missing from the log.
+on, the approval is not flagged as fast, or the escalation is missing from the log. The warm-up page loads both scenarios, so the guard step's reopen
+is quick; from the guard step on, the overlay drops the CONSTRUCTED DEMONSTRATION DAY chip and the fast-approval
+caption (feeder_outage is not the constructed day). `SHAHID_WALK_TRACE=1` prints the time of each click, card and
+hover from the walk's start, to fit the steps to the beats (a step longer than its beat prints `overran`).
 
 ## Environments
 
