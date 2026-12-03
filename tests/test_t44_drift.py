@@ -138,6 +138,7 @@ def test_routes_and_explanations_equal_the_run_without_the_hook(days):
     on, off = days["on"], days["off"]
     assert "runtime_flags" not in off
     assert set(on) - set(off) == {"runtime_flags"}
+    assert on["stamp"]["config"]["runtime"] == {"drift_monitor": True} and "runtime" not in off["stamp"]["config"]
     assert len(on["groups"]) == len(off["groups"])
     for a, b in zip(on["groups"], off["groups"]):
         assert a["escalation"] == b["escalation"] and a["record"] == b["record"] and a["explanation"] == b["explanation"]
