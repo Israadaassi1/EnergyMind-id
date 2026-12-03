@@ -187,10 +187,11 @@ def test_console_shows_the_flags_in_the_flags_lane_and_routes_are_unchanged(days
 
 # --------------------------------------------------------------------- protocol 12 equality (fast, same arrays)
 def _history(days):
+    """The history the hook reads: readings arrived by 00:00 of the replayed day (T44.known_by)."""
     _, ids, E, A, T = detect.arrays(inputs_of(days["sim"]))
     d0 = days["day0"]
-    W = d0 // P12.WEEK
-    return ids, E[d0 - W * P12.WEEK:d0], T[d0 - W * P12.WEEK:d0]
+    a = d0 - (d0 // P12.WEEK) * P12.WEEK
+    return ids, T44.known_by(E, A, a, d0), T[a:d0]
 
 
 def test_findings_equal_protocol_12_fault_free_state(days):
@@ -217,8 +218,29 @@ def test_monitor_abstains_on_a_broken_transformer_series(days):
     Tb[100] = np.nan
     on = {"runtime": {"drift_monitor": True}}
     E = np.vstack([Eh, np.ones((96, Eh.shape[1]))])
-    assert T44.day(E, None, np.concatenate([Tb, np.ones(96)]), ids, None, len(Th), on) is None
-    assert T44.day(E, None, np.concatenate([Th, np.ones(96)]), ids, None, len(Th), on) is not None
+    A = np.zeros(E.shape)  # every reading arrived before the replayed day
+    assert T44.day(E, A, np.concatenate([Tb, np.ones(96)]), ids, None, len(Th), on) is None
+    assert T44.day(E, A, np.concatenate([Th, np.ones(96)]), ids, None, len(Th), on) is not None
+
+
+def test_a_reading_delivered_after_midnight_is_not_read(days):
+    """Review minor (look-ahead): the flag is known at 00:00 (at_interval 0), so a history reading that arrives after
+    00:00 of the replayed day counts as missing, and changing its value changes nothing."""
+    _, ids, E, A, T = detect.arrays(inputs_of(days["sim"]))
+    d0 = days["day0"]
+    a = d0 - (d0 // P12.WEEK) * P12.WEEK
+    on = {"runtime": {"drift_monitor": True}}
+    A2, E2 = A.copy(), E.copy()
+    late = (slice(d0 - 7 * 96, d0), DRIFT_METER)  # the scored week of the halved meter, delivered at 06:00
+    A2[late] = d0 + 24
+    assert np.isnan(T44.known_by(E2, A2, a, d0)[-7 * 96:, DRIFT_METER]).all()
+    assert (~np.isnan(T44.known_by(E, A, a, d0)[-7 * 96:, DRIFT_METER])).any()
+    base = T44.day(E2, A2, T, ids, None, d0, on)
+    E2[late] = 1000.0  # a value no one could know at 00:00
+    assert T44.day(E2, A2, T, ids, None, d0, on) == base
+    assert T44.findings(T44.known_by(E2, A2, a, d0), T[a:d0], list(ids), T44._yaml(T44.MONITOR),
+                        T44._yaml(T44.STUDY), T44.thresholds()) == [(f["meters"][0], f["rule"],
+                        "M_LOW" if "lower" in f["text"] else "M_HIGH") for f in base or []]
 
 
 def test_drift_is_not_named_and_fault_free_meters_are(tmp_path, monkeypatch):
@@ -228,9 +250,9 @@ def test_drift_is_not_named_and_fault_free_meters_are(tmp_path, monkeypatch):
     monkeypatch.setattr(scenario, "simulate", _cached_sim)
     drift = {"class": "drift", "meter": DRIFT_METER, "value": -0.8, "hour": -168}
     cfg, _, day0 = demo_day.scenario_cfg(NAME, path=str(_scenario_file(tmp_path / "drift.yaml", inject=(drift,))))
-    _, ids, E, _, T = detect.arrays(inputs_of(_cached_sim(cfg)))
-    W = day0 // P12.WEEK
-    got = T44.findings(E[day0 - W * P12.WEEK:day0], T[day0 - W * P12.WEEK:day0], list(ids),
+    _, ids, E, A, T = detect.arrays(inputs_of(_cached_sim(cfg)))
+    a = day0 - (day0 // P12.WEEK) * P12.WEEK
+    got = T44.findings(T44.known_by(E, A, a, day0), T[a:day0], list(ids),
                        T44._yaml(T44.MONITOR), T44._yaml(T44.STUDY), T44.thresholds())
     named = {m for m, _, _ in got}
     assert named and ids[DRIFT_METER] not in named

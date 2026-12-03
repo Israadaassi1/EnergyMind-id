@@ -1,6 +1,7 @@
 # Assumption register
 
 Status: untested / supported / refuted. Type: ASSUMPTION / ESTIMATE / DESIGN CHOICE / HYPOTHESIS.
+Everything here is SIMULATED on SimBench; "supported" means supported in simulation, never on utility data.
 
 | ID | Statement | Type | Status | Evidence |
 |----|-----------|------|--------|----------|
@@ -46,5 +47,5 @@ Status: untested / supported / refuted. Type: ASSUMPTION / ESTIMATE / DESIGN CHO
 | A-UI-SHOWCASE | The `showcase` scenario is a CONSTRUCTED demonstration day: five events (06:15 outage of the largest feeder, 09:45 concentrator failure with stored readings delivered at 13:00, 12:30 outage of an eight-meter feeder, 15:15 two-meter and 17:15 one-meter data loss) placed so that every queue has items. It is never described as a typical day. Its verdicts were taken as they came, without tuning the events. | DESIGN CHOICE | untested | `configs/demo_scenarios.yaml`; `results/demo/showcase.json` |
 | A-UI-DEFAULTCURSOR | Each scenario opens at a fixed replay time (`default_cursor`), chosen just after its main decision; the console opens on `showcase`. | DESIGN CHOICE | untested | `configs/demo_scenarios.yaml`; `ui/app.py` |
 | A-UI-DELTA | KPI deltas compare with the same replay one hour (4 intervals) earlier; only the queue counts and the reporting count carry a delta. | DESIGN CHOICE | untested | `ui/theme.py` DELTA, DELTA_BACK |
-| A-MH-REVIEW | The weekly meter-health review of the demo replay runs once, as the review of the previous week, available from 00:00 of the replayed day, over the 7 full days before it, with rules R1 and R2 only. | DESIGN CHOICE | untested | `shahid/demo_day.py` (meter_health); `ui/README.md` |
+| A-MH-REVIEW | The weekly meter-health review of the demo replay runs once, as the review of the previous week, available from 00:00 of the replayed day, over the 7 full days before it, with rules R1 and R2 only. It reads every reading of those days that the replay holds, including readings delivered after 00:00, so a finding shown from 00:00 can rest on a reading that had not arrived by then; the stored days keep this until a restamp (I7). Leaving those readings out gives the same findings on every committed scenario (read-only rerun, 3 Dec). The T44 drift flag reads only readings arrived by 00:00. | DESIGN CHOICE | untested | `shahid/demo_day.py` (meter_health); `ui/README.md` |
 | A-UI-ALLPATHS | The `all_paths` scenario is a CONSTRUCTED demonstration day: events, a replaying meter, a frozen meter and two transformer-meter faults (frozen, then stopped) placed by hand on one day so every route fires once; events were adjusted until the routes appeared (development, no threshold chosen, I3); it is never described as a typical day or as evidence and keeps no outcomes file (no `_eval.json`, so the Trust panel never counts it). | DESIGN CHOICE | untested | `configs/demo_scenarios.yaml`; `results/demo/all_paths.json` |

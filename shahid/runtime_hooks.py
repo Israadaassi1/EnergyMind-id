@@ -35,6 +35,10 @@ PROTECTED = ("A1-integrity", "G1-fits-neither")  # with every "U-" rule and ever
 COMMS_RECHECK = "backlog"  # policy.route: the R3 re-check kind (the watches use "watch" and "watch_outage")
 QUEUES = ("outage", "comms", "uncertain", "provisional", "integrity", "planned")  # schemas/verdict.schema.json
 OPTIONAL_LANES = ("PLANNED", "FLAGS")
+ROUTE_KEYS = frozenset({"rule", "action", "handled_by", "urgency", "queue", "reason"})  # a hook route says no more
+URGENCIES = ("immediate", "provisional", "deferred")  # schemas/verdict.schema.json, route.urgency
+FORBIDDEN_WORDS = ("dispatch", "disconnect", "cut off", "switch off", "auto-close", "auto_close", "close automatically",
+                   "closed automatically")  # I5: no hook route may name an act on the grid or a customer
 KEYS = {"record", "route", "explain", "day", "sink", "ui_items", "kinds", "lanes"}
 
 
@@ -119,10 +123,18 @@ def _check_route(r):
         raise ValueError("a hook route needs a rule id and an action text")
     if r.get("handled_by") != "HUMAN":
         raise ValueError(f"hook route {r['rule']}: handled_by must be HUMAN (I5), not {r.get('handled_by')!r}")
-    if "dispatch" in json.dumps(r).lower():
-        raise ValueError(f"hook route {r['rule']}: the AI never dispatches (I5)")
+    text = json.dumps(r).lower()
+    for w in FORBIDDEN_WORDS:
+        if w in text:
+            raise ValueError(f"hook route {r['rule']}: names {w!r}; the AI never dispatches or acts on a customer (I5)")
+    if set(r) - ROUTE_KEYS:
+        raise ValueError(f"hook route {r['rule']}: unknown keys {sorted(set(r) - ROUTE_KEYS)} (only {sorted(ROUTE_KEYS)})")
     if r.get("queue") not in QUEUES:
         raise ValueError(f"hook route {r['rule']}: queue {r.get('queue')!r} not among {QUEUES}")
+    if r.get("urgency") not in URGENCIES:
+        raise ValueError(f"hook route {r['rule']}: urgency {r.get('urgency')!r} not among {URGENCIES}")
+    if r.get("reason") is not None and not isinstance(r["reason"], str):
+        raise ValueError(f"hook route {r['rule']}: reason must be text or None")
 
 
 def protected(route):
@@ -136,7 +148,7 @@ def reroute(rec, route):
     route with the communication re-check (I5) are never replaced; each hook sees copies of rec and route. A hook route
     keeps policy_version and profile of the route it replaces, names it in `replaces`, has no re-check, carries only
     its own reason (None unless the hook gives one) and gives the verdict (no verdict_withheld); it must be handled by
-    a person and never mention a dispatch."""
+    a person, carry only the keys of ROUTE_KEYS with an urgency of URGENCIES, and name no act of FORBIDDEN_WORDS."""
     for name, f in _calls("route"):
         if protected(route):
             return route

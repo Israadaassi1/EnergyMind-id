@@ -7,9 +7,12 @@ of shahid.p12_meter_health (d2_weeks, standardise, zscores, cusum, week_findings
 reading fill of shahid.cp8_single_meter.impute. The thresholds theta1 and theta2 are read from results/p12/dev.json,
 where protocol 12 froze them; nothing is refitted and no threshold is chosen here (I3).
 
-Reading set (DESIGN CHOICE): the same as the R1/R2 review of the replay (shahid.demo_day.meter_health): the delivered
-readings E and transformer readings T of the full weeks that end at 00:00 of the replayed day (rows day0 - W*672 ..
-day0; the first day0 mod 7 days are left out), never a label or a truth table. Weeks are counted from the start of
+Reading set (DESIGN CHOICE): the delivered readings E and transformer readings T of the full weeks that end at 00:00
+of the replayed day (rows day0 - W*672 .. day0; the first day0 mod 7 days are left out), never a label or a truth
+table. Only readings that had arrived by 00:00 (arrival A <= day0) are read; a stored reading delivered later counts
+as missing and is filled like one (cp8_single_meter.impute), so the flag is known at 00:00, as its at_interval 0 says,
+and is chained before the day's verdicts in time order. (The R1/R2 review, shahid.demo_day.meter_health, reads every
+reading of its week, including late ones; its stored findings stay as they are, I7.) Weeks are counted from the start of
 that history, not from 2016-01-01 as in the protocol, and the week roles (training: w mod 4 in the train list of
 configs/p12_study.yaml, from rules.start_week of configs/p12_monitor.yaml on) are applied to that count; c_i and s_i
 are the meter's own label-free calibration on its training weeks of the history, as protocol 12 does on each grid.
@@ -107,8 +110,14 @@ def day(E, A, T, meters, inputs, day0, ctx):
     Th = np.asarray(T[a:day0], dtype=float)
     if not np.isfinite(Th).all():
         return None
-    return [flag(*f) for f in findings(np.asarray(E[a:day0], dtype=float), Th, list(meters), mcfg, scfg,
-                                       thresholds())] or None
+    return [flag(*f) for f in findings(known_by(E, A, a, day0), Th, list(meters), mcfg, scfg, thresholds())] or None
+
+
+def known_by(E, A, a, day0):
+    """Readings of rows a .. day0 as known at 00:00 of the replayed day: NaN where the reading arrived after day0."""
+    Eh = np.array(E[a:day0], dtype=float)
+    Eh[~(np.asarray(A[a:day0], dtype=float) <= day0)] = np.nan
+    return Eh
 
 
 HOOK = {"day": day, "kinds": (KIND,), "lanes": ("FLAGS",)}
