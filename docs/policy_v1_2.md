@@ -45,7 +45,7 @@ The demo files' groups carry unrounded `leads[decided_lead]` values: pass them a
 | `rule` | v1 rule id (`R1-...` to `R5-...`, `default`), or `G1-fits-neither`, `W-watch`, `A1-integrity`, `U-witness-unsupported`, `U-upstream` |
 | `action`, `handled_by` | text from the tables; `HUMAN`, `AUTOMATED` (provisional) or `WATCH` |
 | `urgency` | `immediate`, `deferred` or `provisional` |
-| `queue` | `outage`, `uncertain`, `comms`, `integrity` or `provisional` |
+| `queue` | `outage`, `uncertain`, `comms`, `integrity` or `provisional`; `planned` only for a runtime-hook route (`configs/runtime_routes.yaml`, handled by a person; none ships in policy v1.2) |
 | `reason`, `fits_neither` | e.g. `"evidence fits neither cause"`; `fits_neither` is also set on human routes |
 | `v1_rule`, `policy_version`, `profile` | what version 1 would have done; `"v1.2"`; config profile |
 | `recheck` | `null`, or `{kind: "watch" or "backlog", onset, due_at, meters}` |
