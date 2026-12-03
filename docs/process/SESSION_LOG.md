@@ -869,3 +869,8 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   world and training rows) into `results/local/refit/` and compares it with `results/detector_params.json`; on the
   reference laptop the refit equals the stored fitted values exactly. It never writes a stamped file and does not
   re-select thresholds. Detector card and REPRODUCE name it.
+- **REPORT merged** (audit I-09, I-15; documents-only V2, V3, V7, V9, V10 PASS): the report scope table, workflow
+  caption, collective section, Noosphere paragraph and deck no longer say "no transport and no coordinator"; they name
+  the T41 three-node exchange on a shared folder and say no network transport exists. The changes table now names the
+  simulated days recomputed with an injected event (T42 live) and says the promised failure signatures are proposed,
+  not built. No number added; final PDFs not built.
