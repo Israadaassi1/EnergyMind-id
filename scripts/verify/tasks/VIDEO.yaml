@@ -1,0 +1,13 @@
+id: VIDEO
+title: "VIDEO (audit I-01, B-D.5): Manim scenes render in chunks of at most N frames per process (replay without drawing, shared frame clock, stop files), joined end to end; memory and free-space watcher (measure_beats.py, beat_memory.json, 6 GB floor); --quality 1080p|720p; seams check; silent console fallback step"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_build_cards.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - "! git ls-files --error-unmatch video/build 2>/dev/null"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ docs/ proposal/ report/ pitch/ CLAUDE.md
+allowed_paths:
+  - video/*
+  - scripts/verify/tasks/VIDEO.yaml

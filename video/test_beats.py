@@ -1,4 +1,4 @@
-"""Fast tests of the beat-per-process render (video/build.py, video/scenes/beats.py, video/measure_beats.py).
+"""Fast tests of the chunked render (video/build.py, video/scenes/beats.py, video/measure_beats.py).
 No Manim, no render: runs with the project environment or the video environment.
   python -m pytest -q video/test_beats.py"""
 import ast
@@ -86,23 +86,105 @@ def test_marks_and_frames_add_up_to_the_scene():
         assert sum(f) == m[-1] and all(n > 0 for n in f)
 
 
-def test_pad_wait_writes_exactly_the_frames_needed():
-    """Manim's Cairo renderer: a frozen wait writes int(d / dt) frames, an animated one len(arange(0, d, dt))."""
+def test_frame_rule_is_manims():
+    """play_frames mirrors manim 0.22.1: CairoRenderer.freeze_current_frame writes int(duration / dt) frames,
+    Scene.get_time_progression steps numpy.arange(0, run_time, dt). Checked over many run times."""
     for fps in (30, 15):
         dt = 1 / fps
+        for d in [x / 100 for x in range(4, 900, 7)] + [0.8, 1.4, 1.6, 1.8, 2.4, 13.35, 17.0]:
+            assert bt.play_frames(d, fps, True) == int(d / dt)
+            assert bt.play_frames(d, fps, False) == len(np.arange(0, d, dt))
+
+
+def test_pad_wait_writes_exactly_the_frames_needed():
+    for fps in (30, 15):
         for need in range(1, 1500):
-            frozen = bt.pad_seconds(need, fps, True)
-            anim = max(bt.pad_seconds(need, fps, False), dt)  # Manim lifts a wait under one frame to one frame
-            assert int(frozen / dt) == need
-            assert len(np.arange(0, anim, dt)) == need
+            assert bt.play_frames(bt.pad_seconds(need, fps, True), fps, True) == need
+            assert bt.play_frames(bt.pad_seconds(need, fps, False), fps, False) == need
 
 
-def test_selected_beat_from_the_environment():
-    assert bt.selected(3, {}) is None
-    assert bt.selected(3, {bt.ENV: ""}) is None
-    assert bt.selected(3, {bt.ENV: "2"}) == 2
+def test_window_from_the_environment():
+    assert bt.window(3, {}) == (None, 0, None, None)
+    assert bt.window(3, {bt.ENV: ""}) == (None, 0, None, None)
+    assert bt.window(3, {bt.ENV: "2", bt.ENV_FROM: "417", bt.ENV_BUDGET: "60", bt.ENV_STOP: "s.json"}) == (2, 417, 60, "s.json")
+    assert bt.window(3, {bt.ENV: "1"}) == (1, 0, None, None)
     with pytest.raises(ValueError):
-        bt.selected(3, {bt.ENV: "3"})
+        bt.window(3, {bt.ENV: "3"})
+    with pytest.raises(ValueError):
+        bt.window(3, {bt.ENV: "0", bt.ENV_BUDGET: "0"})
+
+
+def test_action_per_play():
+    assert bt.action(0, None, 0, 0, 0, None) == "draw"            # no window: the whole scene
+    assert bt.action(0, 1, 0, 0, 0, 60) == "skip"                 # an earlier beat replays
+    assert bt.action(1, 1, 400, 450, 0, 60) == "skip"             # before the chunk's first frame
+    assert bt.action(1, 1, 450, 450, 0, 60) == "draw"
+    assert bt.action(1, 1, 500, 450, 59, 60) == "draw"
+    assert bt.action(1, 1, 511, 450, 61, 60) == "stop"            # budget used: stop at this play boundary
+    assert bt.action(2, 1, 911, 450, 10, 60) == "stop"
+
+
+# ---- a chunked render covers every frame once, in order ----------------------------------------------------------
+def _plays(beats, anims, fps=30):
+    """The plays of a scene as style.Timed issues them: each beat's animations (frame counts), then its closing
+    wait in pieces of at most beats.PAD frames up to the beat's mark. [(beat, start frame, frames)]."""
+    marks, out, f = bt.marks(beats, fps), [], 0
+    for k, an in enumerate(anims):
+        for n in an:
+            out.append((k, f, n))
+            f += n
+        while f < marks[k + 1]:
+            n = min(marks[k + 1] - f, bt.PAD)
+            out.append((k, f, n))
+            f += n
+    return out
+
+
+def _process(plays, only, start, budget):
+    """One chunk process, by style.Timed's rules: (first frame drawn, frame where it stopped, beat done)."""
+    drawn, first = 0, None
+    for i, (k, f, n) in enumerate(plays):
+        act = bt.action(k, only, f, start, drawn, budget)
+        if act == "stop":
+            return {"start": first, "stop": f, "done": False}
+        if act == "draw":
+            first = f if first is None else first
+            drawn += n
+            last_of_beat = i + 1 == len(plays) or plays[i + 1][0] != k
+            if last_of_beat:
+                return {"start": first, "stop": f + n, "done": True}
+    raise AssertionError("beat never reached")
+
+
+@pytest.mark.parametrize("budget", [1, 25, 60, 90, 10000])
+def test_chunks_cover_every_frame_once_in_order(build, budget):
+    beats = [13.35, 17.0, 15.175]                                  # SIdeaShort, the short cut's voice
+    anims = [[24, 30, 42], [24, 42, 42, 24], [24, 30, 48, 24]]       # its plays, in frames
+    plays = _plays(beats, anims)
+    marks = bt.marks(beats, 30)
+    spans = []
+    for k in range(len(beats)):
+        stops = build.chunk_loop(lambda j, start: _process(plays, k, start, budget))
+        assert stops[-1]["done"] and not any(st["done"] for st in stops[:-1])
+        for st in stops:
+            assert st["stop"] - st["start"] <= max(budget, max(n for _, _, n in plays)) + max(n for _, _, n in plays)
+        spans += [(st["start"], st["stop"]) for st in stops]
+        assert stops[-1]["stop"] == marks[k + 1]
+    assert spans[0][0] == 0 and spans[-1][1] == marks[-1]
+    assert all(a[1] == b[0] for a, b in zip(spans, spans[1:]))     # no gap, no overlap
+
+
+def test_chunk_loop_hands_the_stop_frame_to_the_next_chunk(build):
+    seen = []
+
+    def run(j, start):
+        seen.append((j, start))
+        return {"start": max(start, 400), "stop": max(start, 400) + 50, "done": j == 2}
+    stops = build.chunk_loop(run)
+    assert seen == [(0, 0), (1, 450), (2, 500)]
+    assert [st["stop"] for st in stops] == [450, 500, 550]
+    with pytest.raises(SystemExit, match="no progress"):
+        build.chunk_loop(lambda j, start: {"start": start, "stop": start, "done": False})
 
 
 # ---- the guard ------------------------------------------------------------------------------------------------
@@ -117,24 +199,36 @@ def test_build_stops_on_an_overrun_line(build):
     build.check_beat("SIdeaShort", 1, "FRAMES SIdeaShort beat 1: ends at frame 911, planned 910\n")  # no stop
     with pytest.raises(SystemExit, match="overran"):
         build.check_beat("SIdeaShort", 1, "noise\nOVERRUN SIdeaShort beat 1: 0.40 s\n")
+    assert build.drawn_frames("x\nDRAWN 24\nDRAWN 54\nboom") == 54
+    assert build.drawn_frames("") == 0
 
 
 def test_join_plan(build):
     p = {"codec_name": "h264", "width": 426}
-    assert build.join_plan([400, 510], [400, 510], [p, p]) == "copy"
-    assert build.join_plan([401, 510], [400, 510], [p, p]) == "trim"          # a frame late, within the guard
-    assert build.join_plan([400, 510], [400, 510], [p, {**p, "width": 428}]) == "trim"
-    with pytest.raises(SystemExit):
-        build.join_plan([420, 510], [400, 510], [p, p])                      # far off its plan
+    marks = [0, 401, 911]
+    ok = [[{"start": 0, "stop": 60, "done": False}, {"start": 60, "stop": 401, "done": True}],
+          [{"start": 401, "stop": 911, "done": True}]]
+    assert build.join_plan(ok, marks, [p, p, p]) == "copy"
+    assert build.join_plan(ok, marks, [p, p, {**p, "width": 428}]) == "reencode"
+    late = [ok[0][:1] + [{"start": 60, "stop": 402, "done": True}], [{"start": 402, "stop": 911, "done": True}]]
+    assert build.join_plan(late, marks, [p] * 3) == "copy"                  # a frame late, caught up by the next beat
+    for bad in ([ok[0], [{"start": 400, "stop": 911, "done": True}]],       # overlap
+                [ok[0], [{"start": 402, "stop": 911, "done": True}]],       # gap
+                [ok[0][:1], ok[1]],                                          # a beat's last chunk missing
+                [ok[0]]):                                                    # a beat missing
+        with pytest.raises(SystemExit):
+            build.join_plan(bad, marks, [p] * 3)
 
 
 # ---- the concat list ------------------------------------------------------------------------------------------
-def test_concat_list_follows_beat_order(build):
+def test_concat_list_follows_beat_and_chunk_order(build):
     _use(build, "short")
-    clips = [build.clip_path("SIdeaShort", k) for k in range(3)]
+    clips = [build.clip_path("SIdeaShort", k, j) for k in range(2) for j in range(2)]
     lines = build.concat_list(clips).splitlines()
     assert [l.split("'")[1] for l in lines] == [c.as_posix() for c in clips]
-    assert [Path(l.split("'")[1]).name for l in lines] == ["SIdeaShort_b00.mp4", "SIdeaShort_b01.mp4", "SIdeaShort_b02.mp4"]
+    assert [Path(l.split("'")[1]).name for l in lines] == ["SIdeaShort_b00_c00.mp4", "SIdeaShort_b00_c01.mp4",
+                                                           "SIdeaShort_b01_c00.mp4", "SIdeaShort_b01_c01.mp4"]
+    assert sorted(clips) == clips                                            # join() globs and sorts them
 
 
 def test_beat_lengths_read_durations_or_default(build):

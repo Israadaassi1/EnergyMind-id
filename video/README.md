@@ -24,8 +24,8 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
 3. cards (summary only): runs `pytest`, `shahid.check_numbers` and `shahid.check_tables` and reads the
    registration commit of protocols 00, 05, 11 and 14 (the first commit that added each file; no author shown)
    for the closing scene. It stops with a message if none is found. A failing check stops the build.
-4. scenes: renders [scenes/](scenes/), each beat as long as its narration. An animation that outruns its
-   narration stops the build.
+4. scenes: renders [scenes/](scenes/) in chunks (below), each beat as long as its narration, then joins
+   the chunks of every scene end to end. An animation that outruns its narration stops the build.
 5. console (short and summary): records the `showcase` replay at Full HD, page only, with SIMULATED
    and CONSTRUCTED DEMONSTRATION DAY chips. It stops if the approval is not flagged as fast, since the
    caption says it is.
@@ -33,7 +33,64 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
    subtitles.
 7. media (explainer only): writes the files in `docs/media/`.
 
-Extra steps: `preview` renders the scenes at low resolution; `subtitles` re-burns the subtitles.
+Extra steps: `preview` renders the scenes at `480p`; `join` re-joins the chunks already rendered;
+`subtitles` re-burns the subtitles; `fallback` records the silent console capture on its own (below).
+
+Options: `--cut NAME`; `--quality 1080p` (default) or `720p` (also `480p` and `240p`, previews), which
+changes only the render size of the scenes and the size of the assembled cut (the frame rate stays the
+same; a cut that is not Full HD is written as `<name>_720p.mp4`); `--chunk-frames N`, the frames one
+Manim process draws.
+
+## Rendering in chunks (audit I-01)
+
+A Manim scene's native memory grows for as long as it draws, on every Manim stack tried, and is released
+only when the process ends; free space on C: falls with it (`docs/process/SESSION_LOG.md`, 2 Dec). One
+process per narration beat is still too long for some beats: a single beat of `SIdeaShort` reached the
+free-space floor at `240p` (`build/short/beat_memory.json`). So no process draws more than a fixed number
+of frames:
+
+- Each Manim process draws at most `--chunk-frames` frames of one beat (`build.py` `CHUNK`), starting at
+  a play boundary. Everything before it replays through Manim's skip path: no frame is written, every
+  animation ends in its final state, so the picture at the cut is the one a single long render would show
+  (the replay itself does not grow memory). This is not `manim -n`: the scene keeps its own frame counter
+  by Manim's frame rule and sets the clock from it after every play, drawn or replayed, so every process
+  has the same clock. The flow dots and the section title read their phase from that clock.
+- A beat's closing wait is issued in pieces, so a chunk can end inside it. Every beat ends on a fixed
+  frame mark (the cumulative beat lengths), so the voice cannot drift from the picture.
+- The process writes the frames it drew and where it stopped beside its clip
+  (`build/<cut>/scenes/<quality>/<Scene>_b<beat>_c<chunk>.json`); the next process starts there.
+- `join` checks that the chunks follow each other with no gap and no overlap and that every beat ends on its
+  mark, then joins them with the ffmpeg concat demuxer (stream copy when every clip has the same stream
+  parameters, else one re-encode). No crossfade inside a scene; the crossfades between scenes stay.
+- The guard holds per chunk (an `OVERRUN` line stops the build) and per scene (the join checks the frame
+  marks).
+
+### Memory measurement
+
+[measure_beats.py](measure_beats.py) runs every chunk as a subprocess, samples its private bytes and resident
+set (psutil, with its child processes) and the free space of C: every half second, and stops the chunk when
+free space falls under the floor (`6 GB` by default, `--floor-gb`). It appends one record per chunk to
+`build/<cut>/beat_memory.json` (the summary cut: `build/beat_memory.json`): frames drawn (also for a
+stopped chunk), peak and start memory, growth rate, approximate memory per frame drawn, wall time, render
+speed, the lowest free space. That file is the evidence that no process grows without bound; this README
+quotes no figure from it. Run it with the project environment (it has psutil); Manim runs in the video
+environment (`--video-py`, or `SHAHID_VIDEO_PY`). The build's own `scenes` step uses the same watcher: in an
+environment without psutil the floor still holds and the memory fields are empty.
+
+```
+$SHAHID_PY video/measure_beats.py --cut short                       # every chunk of the cut, then the join
+$SHAHID_PY video/measure_beats.py --cut short --quality 240p --scene SIdeaShort --beat 1 --max-chunks 2   # a probe
+```
+
+### Silent console fallback
+
+`build.py --cut short fallback` records the console capture on its own: no voice, no Manim scenes. It runs
+the console step's walk (Streamlit from the project environment, Chromium from the video environment) with
+its chips and captions and no sound, paced by the voice's beat lengths when the voice step ran, otherwise by
+the narration's words. It writes `build/shahid_console_fallback.mp4`, the file `pitch/demo_script.md` opens (the summary cut:
+`shahid_console_fallback_summary.mp4`) and works in `build/<cut>/fallback/`, so the cut's own `console.mp4`
+is untouched. Like the console step, it writes `ui/operator_log.jsonl` (git-ignored) and stops if the
+approval is not flagged as fast.
 
 ## Environments
 
@@ -46,7 +103,9 @@ Extra steps: `preview` renders the scenes at low resolution; `subtitles` re-burn
   then `PLAYWRIGHT_BROWSERS_PATH=0 video/.venv/Scripts/python -m playwright install chromium`
   (`build.py` sets the same variable, so the console step finds it).
   The lock pins the CPU PyTorch wheel and `en_core_web_sm` 3.8.0 (a URL line).
-- ffmpeg on PATH: `winget install Gyan.FFmpeg`.
+- ffmpeg and ffprobe on PATH: `winget install Gyan.FFmpeg`.
+- A video environment elsewhere (another checkout): set `SHAHID_VIDEO_PY` to its interpreter for
+  `measure_beats.py`; `build.py` itself runs Manim with the interpreter that runs it.
 
 Versions: every package of the video environment is pinned in `requirements.lock` (Manim CE, Kokoro with
 its model Kokoro-82M, PyTorch CPU, Playwright with Chromium, spaCy with en_core_web_sm); ffmpeg and Streamlit
@@ -64,9 +123,15 @@ The build needs no TeX: every symbol is Unicode text.
 | [tts.py](tts.py) | the text-to-speech wrapper and pronunciation fixes |
 | [scenes/](scenes/) | one scene per storyboard scene; `short.py` holds the condensed scenes, `style.py` the palette, timing and shared drawings |
 | [build.py](build.py) | the build |
+| [scenes/beats.py](scenes/beats.py) | frame marks, Manim's frame rule, the chunk window and the guard (no Manim import) |
+| [measure_beats.py](measure_beats.py) | renders the chunks under the memory and free-space watcher; `beat_memory.json` |
+| [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher and the fallback (no render) |
 | [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
 | [QUEUE.md](QUEUE.md) | the heavy steps in order for the compute queue, with estimates; what D6 and D7 change |
 | [CREDITS.md](CREDITS.md) | tools, fonts, voice and data with their licences |
+
+Fast tests (no render; the project environment, since the video environment has no pytest):
+`$SHAHID_PY -m pytest -q video/test_beats.py video/test_build_cards.py`.
 
 ## Console walk and figure
 

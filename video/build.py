@@ -6,9 +6,10 @@
 Run from the repository root with the video environment. Needs: ffmpeg on PATH (or the winget link), the project
 environment .venv (console and checks), the video environment video/.venv (Manim CE, Kokoro, Playwright).
 Cuts are defined in video/cuts.py; the summary cut works in build/, any other cut in build/<cut>/.
-Steps can be run alone: python video/build.py [--cut NAME] [--quality 1080p|720p] voice cards scenes console assemble
-Scenes render one Manim process per narration beat (scenes/style.py Timed, scenes/beats.py), each under the watcher
-of video/measure_beats.py, and the beat clips are joined end to end (step `join`, part of `scenes`).
+Steps can be run alone: python video/build.py [--cut NAME] [--quality 1080p|720p] [--chunk-frames N] voice cards scenes
+console assemble
+Scenes render in chunks: each Manim process draws at most CHUNK frames of one narration beat (scenes/style.py Timed,
+scenes/beats.py), under the watcher of video/measure_beats.py; the chunk clips are joined end to end (step `join`).
 `fallback` records the silent console capture on its own (no voice, no scenes).
 """
 import io
@@ -219,12 +220,18 @@ def cards():
         sys.exit("[cards] a check failed: the narration says every check passes; fix that line first")
 
 
-# ---- 4. Manim scenes, one process per beat ------------------------------------------------------------------
+# ---- 4. Manim scenes, in chunks of at most CHUNK frames per process ---------------------------------------------
 # A long scene cannot render in one Manim process: its native memory grows for as long as it draws (audit I-01,
-# SESSION_LOG 2 Dec). Each beat renders in its own process (scenes/style.py Timed with SHAHID_BEAT=k: the earlier
-# beats replay without drawing, the clock is set to beat k's first frame), and the clips are joined end to end.
+# SESSION_LOG 2 Dec), and one process per beat is not enough either (a single beat of SIdeaShort reached the
+# free-space floor at 240p: video/build/short/beat_memory.json). Each process draws at most CHUNK frames of one
+# beat (scenes/style.py Timed, scenes/beats.py): it replays what comes before without drawing, keeps the same
+# frame clock as every other process, stops at a play boundary and writes where; the next process starts there.
+# The chunk clips are joined end to end, with no crossfade inside a scene.
+CHUNK = 60  # frames drawn per Manim process (--chunk-frames); beat_memory.json gives the memory per frame drawn
+
+
 def scene_dir():
-    """Beat clips and joined scenes, one folder per quality, so a preview never stands in for a full render."""
+    """Chunk clips and joined scenes, one folder per quality, so a preview never stands in for a full render."""
     return OUT / "scenes" / QUALITY
 
 
@@ -232,12 +239,13 @@ def media_dir():
     return OUT / "media" / QUALITY
 
 
-def clip_path(scene, k):
-    return scene_dir() / f"{scene}_b{k:02d}.mp4"
+def clip_path(scene, k, j=0):
+    """Clip of chunk j of beat k; its stop file (frames drawn, where it stopped) sits beside it as .json."""
+    return scene_dir() / f"{scene}_b{k:02d}_c{j:02d}.mp4"
 
 
 def beat_jobs():
-    """(scene, module, beat) for every Manim beat of the cut in narration order: one render process each."""
+    """(scene, module, beat) for every Manim beat of the cut in narration order; each beat renders in chunks."""
     return [(s, CUT["files"][s], k) for s in ORDER if s in CUT["files"] for k in range(len(CUT["narration"][s]))]
 
 
@@ -257,22 +265,33 @@ def beat_lengths(scene):
     return b
 
 
-def manim_cmd(scene, mod, k):
+def manim_cmd(scene, mod, k, j=0):
     w, h, q = QUALITIES[QUALITY]
     return [VIDEO_PY, "-m", "manim", f"-q{q}", "-r", f"{w},{h}", "--fps", FPS, "--media_dir", media_dir(),
-            "--disable_caching", "--progress_bar", "none", "-v", "WARNING", "-o", clip_path(scene, k).stem,
+            "--disable_caching", "--progress_bar", "none", "-v", "WARNING", "-o", clip_path(scene, k, j).stem,
             f"{mod}.py", scene]
 
 
-def beat_env(k):
-    return {**os.environ, "SHAHID_DURATIONS": str(OUT / "durations.json"), bt.ENV: str(k)}
+def beat_env(k, start=0, chunk=None, stop_file=None):
+    """Environment of one chunk process: the beat, the first frame to draw, the frame budget, the stop file."""
+    env = {**os.environ, "SHAHID_DURATIONS": str(OUT / "durations.json"), bt.ENV: str(k), bt.ENV_FROM: str(start),
+           bt.ENV_BUDGET: str(chunk or CHUNK)}
+    if stop_file:
+        env[bt.ENV_STOP] = str(stop_file)
+    return env
 
 
 def check_beat(scene, k, out):
-    """The guard, per beat: a line OVERRUN in the beat's output stops the build (the voice would drift)."""
+    """The guard, per beat: a line OVERRUN in a chunk's output stops the build (the voice would drift)."""
     bad = [l for l in out.splitlines() if l.startswith("OVERRUN")]
     if bad:
         sys.exit(f"[scenes] {scene} beat {k} overran its narration: {bad[0]}")
+
+
+def drawn_frames(out):
+    """Frames a chunk process had drawn, from its last DRAWN line (also when it was stopped)."""
+    n = [int(l.split()[1]) for l in out.splitlines() if l.startswith("DRAWN ")]
+    return n[-1] if n else 0
 
 
 def clean_texts():
@@ -283,96 +302,177 @@ def clean_texts():
                 f.unlink()
 
 
-def render_beat(scene, mod, k, record, floor_gb=None, max_wall_s=None):
-    """Render one beat in its own Manim process under the watcher; move the clip to clip_path(); record it."""
+def chunk_loop(run_chunk, max_chunks=None):
+    """Run chunk 0, 1, ... of one beat: run_chunk(j, start) renders chunk j from frame `start` and returns its stop
+    record {start, stop, done}. Chunk 0 starts at frame 0 (it replays every earlier beat); each next chunk starts
+    where the last one stopped; max_chunks stops early (probes). SystemExit when a chunk makes no progress."""
+    stops, j, start = [], 0, 0
+    while True:
+        st = run_chunk(j, start)
+        if st["stop"] <= st["start"] or st["start"] < start:
+            sys.exit(f"[scenes] chunk {j}: no progress (frames {st['start']} to {st['stop']})")
+        stops.append(st)
+        if st["done"] or (max_chunks and len(stops) >= max_chunks):
+            return stops
+        j, start = j + 1, st["stop"]
+
+
+def render_beat(scene, mod, k, record, floor_gb=None, max_wall_s=None, chunk=None, max_chunks=None):
+    """Render one beat in chunks, each in its own Manim process under the watcher (measure_beats.py); every
+    chunk's record goes to `record` at once, an aborted one included."""
     import measure_beats
-    clean_texts()
-    clip = clip_path(scene, k)
-    clip.parent.mkdir(parents=True, exist_ok=True)
-    clip.unlink(missing_ok=True)
-    print(f"[scenes] {scene} beat {k} ({QUALITY})", flush=True)
-    r = measure_beats.run_watched(manim_cmd(scene, mod, k), env=beat_env(k), cwd=VIDEO / "scenes", floor_gb=floor_gb,
-                                  max_wall_s=max_wall_s)
-    out = r.pop("output")
-    rec = {"cut": CUT_NAME, "scene": scene, "beat": k, "quality": QUALITY, **r}
-    if r["aborted"] or r["returncode"]:
+    scene_dir().mkdir(parents=True, exist_ok=True)
+    for old in scene_dir().glob(f"{scene}_b{k:02d}_c*"):
+        old.unlink()  # chunk clips of an earlier run, perhaps with another chunk size
+
+    def run_chunk(j, start):
         clean_texts()
+        clip = clip_path(scene, k, j)
+        side = clip.with_suffix(".json")
+        print(f"[scenes] {scene} beat {k} chunk {j} from frame {start} ({QUALITY})", flush=True)
+        r = measure_beats.run_watched(manim_cmd(scene, mod, k, j), env=beat_env(k, start, chunk, side),
+                                      cwd=VIDEO / "scenes", floor_gb=floor_gb, max_wall_s=max_wall_s)
+        out = r.pop("output")
+        rec = {"cut": CUT_NAME, "scene": scene, "beat": k, "chunk": j, "from_frame": start, "quality": QUALITY,
+               "chunk_frames": chunk or CHUNK, **r, "drawn_frames": drawn_frames(out)}
+        if r["aborted"] or r["returncode"] or not side.exists():
+            clean_texts()
+            record(rec)
+            print(out[-2000:])
+            why = r["aborted"] or (f"Manim failed, exit {r['returncode']}" if r["returncode"] else "no stop file written")
+            sys.exit(f"[scenes] {scene} beat {k} chunk {j}: {why}")
+        st = json.loads(side.read_text(encoding="utf8"))
+        made = sorted((media_dir() / "videos" / mod).rglob(clip.name))
+        if not made:
+            record(rec)
+            sys.exit(f"[scenes] {scene} beat {k} chunk {j}: Manim wrote no {clip.name}")
+        shutil.move(str(made[0]), clip)
+        for part in (media_dir() / "videos" / mod).rglob(f"partial_movie_files/{scene}"):
+            shutil.rmtree(part, ignore_errors=True)  # the clip is written; the pieces only fill C:
+        n, _ = probe(clip)
+        rate = round(n / max(r["wall_s"], 1e-9), 2)
+        rec.update(start=st["start"], stop=st["stop"], done=st["done"], frames=n, render_fps=rate,
+                   mb_per_frame_approx=round(r["growth_mb_s"] / rate, 2) if r["growth_mb_s"] and rate else None,
+                   notes=[l for l in out.splitlines() if l.startswith(("OVERRUN", "FRAMES"))])
         record(rec)
-        print(out[-2000:])
-        sys.exit(f"[scenes] {scene} beat {k}: {r['aborted'] or 'Manim failed, exit %s' % r['returncode']}")
-    made = sorted((media_dir() / "videos" / mod).rglob(clip.name))
-    if not made:
-        record(rec)
-        sys.exit(f"[scenes] {scene} beat {k}: Manim wrote no {clip.name}")
-    shutil.move(str(made[0]), clip)
-    for part in (media_dir() / "videos" / mod).rglob(f"partial_movie_files/{scene}"):
-        shutil.rmtree(part, ignore_errors=True)  # the clip is written; the pieces only fill C:
-    n, _ = probe(clip)
-    plan = bt.frames(beat_lengths(scene), FPS)[k]
-    rec.update(frames=n, planned_frames=plan, render_fps=round(n / max(r["wall_s"], 1e-9), 2),
-               notes=[l for l in out.splitlines() if l.startswith(("OVERRUN", "FRAMES"))])
-    record(rec)
-    check_beat(scene, k, out)
+        check_beat(scene, k, out)
+        if n != st["stop"] - st["start"]:
+            sys.exit(f"[scenes] {scene} beat {k} chunk {j}: clip has {n} frames, the scene drew {st['stop'] - st['start']}")
+        return st
+
+    return chunk_loop(run_chunk, max_chunks)
 
 
-def render_beats(jobs, floor_gb=None, max_wall_s=None):
-    """Render each (scene, module, beat) job in turn; every beat's record goes to beat_memory.json at once."""
+def render_beats(jobs, floor_gb=None, max_wall_s=None, chunk=None, max_chunks=None):
+    """Render each (scene, module, beat) job in turn, in chunks; records go to beat_memory.json as they finish."""
     import measure_beats
     log = OUT / "beat_memory.json"
     for scene, mod, k in jobs:
-        render_beat(scene, mod, k, lambda rec: measure_beats.append_record(log, rec), floor_gb, max_wall_s)
+        render_beat(scene, mod, k, lambda rec: measure_beats.append_record(log, rec), floor_gb, max_wall_s, chunk,
+                    max_chunks)
 
 
 def concat_list(clips):
-    """ffmpeg concat-demuxer list, one clip per line, in beat order."""
+    """ffmpeg concat-demuxer list, one clip per line, in order."""
     return "".join(f"file '{Path(c).as_posix()}'\n" for c in clips)
 
 
-def join_plan(counts, plan, params):
-    """How to join a scene's beat clips: 'copy' (concat demuxer, stream copy) when every clip has its planned
-    frame count and all share the stream parameters; else 'trim' (re-encoded, each clip cut or padded to plan).
-    SystemExit when a clip is off its plan by more than the guard allows."""
+def join_plan(stops, marks, params):
+    """Check a scene's chunks and say how to join them. `stops`: per beat, the stop records of its chunks in order;
+    `marks`: the scene's frame marks (beats.marks). The chunks must follow each other with no gap and no overlap
+    from frame 0, and every beat must end on its mark within the guard (a beat a frame or so late is caught up by
+    the next one). Returns 'copy' (concat demuxer, stream copy) when every clip shares its stream parameters, else
+    'reencode'; SystemExit on any gap, overlap or beat off its mark."""
     slack = int(bt.LATE * FPS) + 1
-    for k, (n, want) in enumerate(zip(counts, plan)):
-        if abs(n - want) > slack:
-            sys.exit(f"[join] beat {k}: {n} frames, planned {want}")
-    same = all(p == params[0] for p in params)
-    return "copy" if same and list(counts) == list(plan) else "trim"
+    at = 0
+    if len(stops) != len(marks) - 1:
+        sys.exit(f"[join] {len(stops)} beats of chunks for {len(marks) - 1} beats")
+    for k, beat in enumerate(stops):
+        if not beat or not beat[-1]["done"]:
+            sys.exit(f"[join] beat {k}: its last chunk is missing")
+        for j, st in enumerate(beat):
+            if st["start"] != at:
+                sys.exit(f"[join] beat {k} chunk {j} starts at frame {st['start']}, the previous chunk stopped at {at}")
+            at = st["stop"]
+        if abs(at - marks[k + 1]) > slack:
+            sys.exit(f"[join] beat {k} ends at frame {at}, planned {marks[k + 1]}")
+    return "copy" if all(p == params[0] for p in params) else "reencode"
 
 
 def join(scene=None):
-    """Join every scene's beat clips (or one scene's) into scene_dir()/<scene>.mp4, with no gap and no crossfade
-    inside a scene; the frame count must equal the scene's planned total."""
+    """Join every scene's chunk clips (or one scene's) into scene_dir()/<scene>.mp4, end to end, no crossfade."""
     for s in [scene] if scene else [s for s in ORDER if s in CUT["files"]]:
-        plan = bt.frames(beat_lengths(s), FPS)
-        clips = [clip_path(s, k) for k in range(len(plan))]
-        missing = [c.name for c in clips if not c.exists()]
-        if missing:
-            sys.exit(f"[join] {s}: missing beat clips {', '.join(missing)}: run the scenes step")
+        marks = bt.marks(beat_lengths(s), FPS)
+        stops, clips = [], []
+        for k in range(len(marks) - 1):
+            cs = sorted(scene_dir().glob(f"{s}_b{k:02d}_c*.mp4"))
+            stops.append([json.loads(c.with_suffix(".json").read_text(encoding="utf8")) for c in cs
+                          if c.with_suffix(".json").exists()])
+            clips += cs
         info = [probe(c) for c in clips]
-        how = join_plan([n for n, _ in info], plan, [p for _, p in info])
+        how = join_plan(stops, marks, [p for _, p in info])
+        total = stops[-1][-1]["stop"]
+        if sum(n for n, _ in info) != total:
+            sys.exit(f"[join] {s}: the clips hold {sum(n for n, _ in info)} frames, the chunks drew {total}")
         dst = scene_dir() / f"{s}.mp4"
         if how == "copy":
             lst = scene_dir() / f"{s}_concat.txt"
             lst.write_text(concat_list(clips), encoding="utf8")
             run([ffmpeg(), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", dst])
         else:
-            inputs, parts = [], []
-            for i, (c, n) in enumerate(zip(clips, plan)):
-                inputs += ["-i", c]
-                parts.append(f"[{i}:v]tpad=stop_mode=clone:stop=4,trim=end_frame={n},setpts=PTS-STARTPTS[v{i}]")
-            fc = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=0[v]"
+            inputs = [x for c in clips for x in ("-i", c)]
+            fc = "".join(f"[{i}:v]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=0[v]"
             run([ffmpeg(), "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-c:v", "libx264",
                  "-crf", "16", "-pix_fmt", "yuv420p", "-r", FPS, dst])
         n, _ = probe(dst)
-        if n != sum(plan):
-            sys.exit(f"[join] {s}: {n} frames, planned {sum(plan)}")
-        print(f"[join] {s}: {len(clips)} beats, {n} frames, {probe_seconds(dst):.3f} s ({how})")
+        if n != total:
+            sys.exit(f"[join] {s}: {n} frames after the join, the chunks drew {total}")
+        print(f"[join] {s}: {len(clips)} chunks, {n} frames (planned {marks[-1]}), {probe_seconds(dst):.3f} s ({how})")
 
 
-def scenes():
-    """Every beat of every Manim scene of the cut in its own process, then the join."""
-    render_beats(beat_jobs())
+def gray_frames(clip, first, count):
+    """`count` frames of a clip from frame `first`, as grey-level arrays (the clip's own size)."""
+    import numpy as np
+    _, st = probe(clip)
+    w, h = int(st["width"]), int(st["height"])
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", str(clip), "-vf", f"select=gte(n\\,{first})", "-vsync", "0",
+                          "-frames:v", str(count), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(float)
+
+
+def seam_check(before, last, first, floor=0.5):
+    """A cut between chunks is seamless when the change across it (last frame of one chunk to the first of the
+    next, mean absolute grey level) is no larger than twice the change between the two frames before it, or
+    under `floor` grey levels (a still picture). Returns (across, before, ok)."""
+    across, inner = float(abs(first - last).mean()), float(abs(last - before).mean())
+    return round(across, 3), round(inner, 3), across <= max(2 * inner, floor)
+
+
+def seams():
+    """Check every cut between consecutive chunk clips already rendered for this cut and quality. Exit 1 if any
+    cut jumps (seam_check)."""
+    bad, n = [], 0
+    for s in [s for s in ORDER if s in CUT["files"]]:
+        clips = sorted(scene_dir().glob(f"{s}_b*_c*.mp4"))
+        for a, b in zip(clips, clips[1:]):
+            na, _ = probe(a)
+            fa = gray_frames(a, max(na - 2, 0), 2)
+            fb = gray_frames(b, 0, 1)
+            across, inner, ok = seam_check(fa[0], fa[-1], fb[0])
+            n += 1
+            print(f"[seams] {a.stem} | {b.stem}: change across the cut {across}, just before it {inner} "
+                  f"{'ok' if ok else 'JUMP'}")
+            if not ok:
+                bad.append(f"{a.stem}|{b.stem}")
+    print(f"[seams] {n} cuts checked, {len(bad)} jumps")
+    if bad:
+        sys.exit(f"[seams] jumps at: {', '.join(bad)}")
+
+
+def scenes(chunk=None):
+    """Every beat of every Manim scene of the cut, in chunks of at most CHUNK frames per process, then the join."""
+    render_beats(beat_jobs(), chunk=chunk)
     join()
 
 
@@ -419,14 +519,14 @@ def console_beats():
 def fallback():
     """Silent console capture on its own (no voice, no Manim scenes): the console step's walk, chips and captions,
     paced by console_beats(), in build/fallback/ (summary) or build/<cut>/fallback/, copied to
-    build/shahid_console_fallback_<cut>.mp4. Needs the fonts, the project environment (Streamlit) and Playwright."""
+    build/shahid_console_fallback.mp4 (short cut; other cuts _<cut>). Needs the fonts, the project environment (Streamlit) and Playwright."""
     if "S04Console" not in CUT["narration"]:
         sys.exit("[fallback] this cut has no console part: use --cut short or the summary cut")
     fonts()
     work = OUT / "fallback"
     work.mkdir(parents=True, exist_ok=True)
     console(console_beats(), work)
-    dst = BUILD / f"shahid_console_fallback_{CUT_NAME}.mp4"
+    dst = BUILD / ("shahid_console_fallback.mp4" if CUT_NAME == "short" else f"shahid_console_fallback_{CUT_NAME}.mp4")
     shutil.copyfile(work / "console.mp4", dst)
     print(f"[fallback] {dst} {probe_seconds(dst):.1f} s, no sound")
 
@@ -772,8 +872,8 @@ def media():
 
 
 STEPS = {"fonts": fonts, "voice": voice, "cards": cards, "scenes": scenes, "console": console, "assemble": assemble,
-         "preview": lambda: (set_quality("480p"), scenes()), "join": join, "subtitles": burn, "media": media,
-         "fallback": fallback}  # not in the default run: preview (low-resolution scenes), join (inside scenes),
+         "preview": lambda: (set_quality("480p"), scenes()), "join": join, "seams": seams, "subtitles": burn,
+         "media": media, "fallback": fallback}  # not in the default run: preview (low-resolution scenes), join (inside scenes),
 #                                 subtitles, media (explainer only), fallback (the silent console capture alone)
 
 if __name__ == "__main__":
@@ -787,7 +887,11 @@ if __name__ == "__main__":
         i = args.index("--quality")
         set_quality(args[i + 1])
         del args[i:i + 2]
-    default = [s for s in STEPS if s not in ("preview", "join", "subtitles", "media", "fallback")]
+    if "--chunk-frames" in args:
+        i = args.index("--chunk-frames")
+        CHUNK = int(args[i + 1])
+        del args[i:i + 2]
+    default = [s for s in STEPS if s not in ("preview", "join", "seams", "subtitles", "media", "fallback")]
     if CUT is not CUTS["summary"]:
         default.remove("cards")  # the work-process cards appear in the summary cut only
     if "S04Console" not in CUT["narration"]:

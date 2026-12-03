@@ -53,10 +53,12 @@ class Timed(Scene):
     """A scene in beats. Each beat lasts as long as its narration clip (video/build/durations.json,
     written by build.py); without it, the storyboard targets in DEFAULT are used.
 
-    Every beat ends on a fixed frame mark (beats.marks). With SHAHID_BEAT=k the process draws beat k only: the
-    beats before it replay through Manim's skip path (no frame written; every animation ends in its final state
-    and updaters advance, so the picture at the cut is the one a single long render shows), the clock is set
-    explicitly to beat k's first frame, beat k is drawn, and the scene stops. build.py joins the beat clips."""
+    Rendered in chunks (scenes/beats.py, build.py): with SHAHID_BEAT=k, SHAHID_FROM=f and SHAHID_BUDGET=n the
+    process draws at most about n frames of beat k from frame f on. Every play before that replays through
+    Manim's skip path (no frame written; animations end in their final state, so the picture at the cut is the
+    one a single long render shows). A frame counter kept by Manim's own frame rule sets the clock after every
+    play, drawn or replayed, so every process has the same clock; the flow dots and the lower third read their
+    phase from it. The process stops at a play boundary and writes where (SHAHID_STOP); the next one starts there."""
     DEFAULT = []
     SECTION = ""
 
@@ -65,18 +67,33 @@ class Timed(Scene):
         d = json.loads(f.read_text()).get(type(self).__name__) if f.exists() else None
         self.beats, self.k = d or self.DEFAULT, 0
         self.marks = bt.marks(self.beats, config.frame_rate)
-        self.only = bt.selected(len(self.beats))
-        if self.only:  # beat k > 0: replay the earlier beats without drawing them
-            self.drawing(False)
+        self.only, self.from_frame, self.budget, self.stopfile = bt.window(len(self.beats))
+        self.fcount, self.drawn, self.first, self.stopped = 0, 0, None, False
 
     def drawing(self, on):
-        """Draw frames (True) or replay without writing any (False). play() resets skip_animations from
+        """Draw frames (True) or replay without writing any (False). Manim's play() resets skip_animations from
         _original_skipping_status on every call, so both are set."""
         self.renderer._original_skipping_status = self.renderer.skip_animations = not on
 
-    def frame(self):
-        """Frames written so far, counted from the scene start (the clock advances one frame per frame written)."""
-        return int(round(self.time * config.frame_rate))
+    def play(self, *animations, **kwargs):
+        fps, name = config.frame_rate, type(self).__name__
+        act = bt.action(self.k, self.only, self.fcount, self.from_frame, self.drawn, self.budget)
+        if act == "stop":
+            self.stop(done=False)
+        draw = act == "draw"
+        self.drawing(draw)
+        before = self.renderer.time
+        super().play(*animations, **kwargs)
+        n = bt.play_frames(self.duration, fps, self.is_current_animation_frozen_frame())
+        if draw:
+            wrote = int(round((self.renderer.time - before) * fps))
+            if wrote != n:  # Manim's frame rule changed: the clocks of the chunks would disagree
+                print(f"FRAMES {name} beat {self.k}: a play wrote {wrote} frames, the counter says {n}")
+            self.first = self.fcount if self.first is None else self.first
+            self.drawn += n
+            print(f"DRAWN {self.drawn}", flush=True)  # read by the watcher, also when a chunk is stopped
+        self.fcount += n
+        self.renderer.time = self.fcount / fps
 
     def animated(self):
         """Whether a wait now redraws every frame, by Manim's own rule (Scene.should_update_mobjects)."""
@@ -84,46 +101,55 @@ class Timed(Scene):
                     any(m.has_time_based_updater() for m in self.get_mobject_family_members()))
 
     def hold(self):
-        """End the current beat: wait out what is left of it, to its end frame exactly."""
+        """End the current beat: wait out what is left of it, to its end frame exactly, in pieces of at most
+        beats.PAD frames so a chunk can end inside the wait."""
         fps, name = config.frame_rate, type(self).__name__
         end = self.marks[self.k + 1]
-        over = bt.late(self.time, end / fps)
+        over = bt.late(self.fcount / fps, end / fps)
         if over:  # build.py fails on this line: the voice would drift from the picture
             print(f"OVERRUN {name} beat {self.k}: {over:.2f} s")
-        if self.renderer.skip_animations:  # replay: no frames, only the clock
-            self.renderer.time = end / fps
-        else:
-            need = end - self.frame()
-            if need > 0:
-                frozen = not self.animated()
-                self.wait(bt.pad_seconds(need, fps, frozen), frozen_frame=frozen)
-            if self.frame() != end:  # within the guard (a frame or so late): build.py trims the clip to plan
-                print(f"FRAMES {name} beat {self.k}: ends at frame {self.frame()}, planned {end}")
+        while self.fcount < end:
+            was, n = self.fcount, min(end - self.fcount, bt.PAD)
+            frozen = not self.animated()
+            self.wait(bt.pad_seconds(n, fps, frozen), frozen_frame=frozen)
+            if self.fcount <= was:
+                raise RuntimeError(f"{name} beat {self.k}: a closing wait wrote no frame")
+        if self.fcount != end:  # within the guard (a frame or so late): the next beat ends on its mark again
+            print(f"FRAMES {name} beat {self.k}: ends at frame {self.fcount}, planned {end}")
         self.k += 1
-        if self.only is not None and self.k == self.only:  # the beat to draw starts here, on its frame mark
-            self.renderer.time = self.marks[self.k] / fps
-            self.drawing(True)
-        elif self.only is not None and self.k == self.only + 1:
-            raise EndSceneEarlyException()  # Manim ends the scene normally and writes the clip
+        if self.only is not None and self.k == self.only + 1:
+            self.stop(done=True)
+
+    def stop(self, done):
+        """End this process at a play boundary: write the frames drawn and where it stopped, end the scene."""
+        if self.first is None:
+            raise RuntimeError(f"{type(self).__name__} beat {self.only}: the chunk drew no frame")
+        if self.stopfile:
+            Path(self.stopfile).write_text(json.dumps({"beat": self.only, "start": self.first, "stop": self.fcount,
+                                                       "done": done}), encoding="utf8")
+        self.stopped = True
+        raise EndSceneEarlyException()  # Manim ends the scene normally and writes the clip
 
     def tear_down(self):
-        want = len(self.beats) if self.only is None else self.only + 1
-        if self.k != want:  # the scene's hold() calls do not match its narration beats
-            raise RuntimeError(f"{type(self).__name__}: {self.k} beats played, {want} expected")
+        if self.only is None and self.k != len(self.beats):  # the hold() calls do not match the narration beats
+            raise RuntimeError(f"{type(self).__name__}: {self.k} beats played, {len(self.beats)} expected")
+        if self.only is not None and not self.stopped:
+            raise RuntimeError(f"{type(self).__name__}: beat {self.only} was never reached")
 
     def caption(self, s, color=MUTED):
         return T(s, 24, color).to_corner(UL, buff=MARGIN)
 
     def lower_third(self):
-        """Section title, bottom-left: a blue rule and the section name, faded in and out over 2.8 s."""
+        """Section title, bottom-left: a blue rule and the section name, faded in and out over 2.8 s. Its age is
+        read from the scene clock, so a chunk that starts inside the fade continues it exactly."""
         rule = Rectangle(width=0.06, height=0.42, stroke_width=0, fill_color=COMMS, fill_opacity=1)
         name = T(self.SECTION, 24, MUTED).next_to(rule, RIGHT, buff=0.2)
         lt = VGroup(rule, name).to_corner(DL, buff=MARGIN)
-        lt.age = 0.0
+        lt.t0 = self.time
 
         def fade(m, dt):
-            m.age += dt
-            m.set_opacity(max(0.0, min(1.0, (2.8 - m.age) / 0.4, m.age / 0.4)))
+            age = self.time - m.t0
+            m.set_opacity(max(0.0, min(1.0, (2.8 - age) / 0.4, age / 0.4)))
         lt.set_opacity(0).add_updater(fade)
         self.add(lt)
         return lt

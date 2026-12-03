@@ -1,11 +1,12 @@
-"""Render the beats of a cut one Manim process at a time, under a memory and disk watcher (audit I-01).
+"""Render the beats of a cut in chunks, one Manim process at a time, under a memory and disk watcher (audit I-01).
 
 A Manim render's native memory grows for as long as a long scene draws, and free space on C: falls with it
-(SESSION_LOG, 2 Dec). Every beat therefore renders in its own process (scenes/style.py Timed, SHAHID_BEAT), so
-no process lives longer than one beat. This script is the evidence and the safety net: it samples each beat
-process, with its children, every half second (private bytes and resident set, psutil), watches the free space
-of the system drive, stops the beat if that falls under the floor, and appends one record per beat (peak and
-start memory, growth rate, wall time, frames and render speed) to beat_memory.json in the cut's build folder.
+(SESSION_LOG, 2 Dec); a whole beat in one process is still too long for some beats. Every process therefore draws
+at most a budget of frames of one beat (build.py CHUNK, --chunk-frames; scenes/style.py Timed). This script is
+the evidence and the safety net: it samples each chunk process, with its children, every half second (private
+bytes and resident set, psutil), watches the free space of the system drive, stops the chunk if that falls under
+the floor, and appends one record per chunk (frames drawn, peak memory, growth rate, memory per frame drawn,
+wall time, render speed) to beat_memory.json in the cut's build folder.
 
   <project python> video/measure_beats.py --cut short                       every beat of the cut, then the join
   <project python> video/measure_beats.py --cut short --quality 240p --scene SIdeaShort --beat 0 1   a probe
@@ -149,7 +150,9 @@ def main():
     ap.add_argument("--beat", type=int, nargs="+", help="only these beats (with --scene)")
     ap.add_argument("--no-join", action="store_true", help="render only; join later with build.py join")
     ap.add_argument("--floor-gb", type=float, default=FLOOR_GB)
-    ap.add_argument("--max-wall", type=float, help="stop a beat after this many seconds (probes)")
+    ap.add_argument("--max-wall", type=float, help="stop a chunk after this many seconds (probes)")
+    ap.add_argument("--chunk-frames", type=int, help="frames drawn per Manim process (default: build.CHUNK)")
+    ap.add_argument("--max-chunks", type=int, help="render only this many chunks of each beat (probes; no join)")
     ap.add_argument("--video-py", default=os.environ.get("SHAHID_VIDEO_PY") or str(VIDEO / ".venv/Scripts/python.exe"))
     a = ap.parse_args()
     if not Path(a.video_py).exists():
@@ -165,15 +168,17 @@ def main():
     log = build.OUT / "beat_memory.json"
     before = len(json.loads(log.read_text(encoding="utf8"))["runs"]) if log.exists() else 0
     try:
-        build.render_beats(jobs, floor_gb=a.floor_gb, max_wall_s=a.max_wall)
+        build.render_beats(jobs, floor_gb=a.floor_gb, max_wall_s=a.max_wall, chunk=a.chunk_frames,
+                           max_chunks=a.max_chunks)
     finally:
         runs = json.loads(log.read_text(encoding="utf8"))["runs"][before:] if log.exists() else []
         for r in runs:
-            print(f"[measure] {r['scene']} beat {r['beat']} {r['quality']}: wall {r['wall_s']} s, peak private "
-                  f"{r['peak_private_mb']} MB, growth {r['growth_mb_s']} MB/s, frames {r.get('frames')}"
-                  f"/{r.get('planned_frames')}, min free {r['min_free_gb']} GB{', ' + r['aborted'] if r['aborted'] else ''}")
+            print(f"[measure] {r['scene']} beat {r['beat']} chunk {r.get('chunk')} {r['quality']}: wall {r['wall_s']} s, "
+                  f"drawn {r.get('drawn_frames')} frames, peak private {r['peak_private_mb']} MB, growth "
+                  f"{r['growth_mb_s']} MB/s, {r.get('mb_per_frame_approx')} MB per frame (approx.), min free {r['min_free_gb']} GB"
+                  f"{', ' + r['aborted'] if r['aborted'] else ''}")
         print(f"[measure] records: {log}")
-    if not a.no_join:
+    if not a.no_join and not a.max_chunks:
         done = {s for s, _, _ in jobs}
         for s in done:
             if all((s, k) in {(j[0], j[2]) for j in jobs} for k in range(len(build.CUT["narration"][s]))):
