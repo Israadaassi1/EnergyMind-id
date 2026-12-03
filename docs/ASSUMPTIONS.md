@@ -1,6 +1,7 @@
 # Assumption register
 
 Status: untested / supported / refuted. Type: ASSUMPTION / ESTIMATE / DESIGN CHOICE / HYPOTHESIS.
+Everything here is SIMULATED on SimBench; "supported" means supported in simulation, never on utility data.
 
 | ID | Statement | Type | Status | Evidence |
 |----|-----------|------|--------|----------|
