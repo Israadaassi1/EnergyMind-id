@@ -3,7 +3,7 @@ title: "VIDEO (audit I-01, B-D.5): Manim scenes render in chunks of at most N fr
 kind: none
 results: []
 dod:
-  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py
   - $PY -m shahid.check_numbers
   - $PY -m shahid.check_numbers --doc video/QUEUE.md
   - "! git ls-files --error-unmatch video/build 2>/dev/null"

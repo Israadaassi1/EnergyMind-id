@@ -98,8 +98,10 @@ the console step's walk (Streamlit from the project environment, Chromium from t
 its chips and captions and no sound, paced by the voice's beat lengths when the voice step ran, otherwise by
 the narration's words. It writes `build/shahid_console_fallback.mp4`, the file `pitch/demo_script.md` opens (the summary cut:
 `shahid_console_fallback_summary.mp4`) and works in `build/<cut>/fallback/`, so the cut's own `console.mp4`
-is untouched. Like the console step, it writes `ui/operator_log.jsonl` (git-ignored) and stops if the
-approval is not flagged as fast.
+is untouched. Like the console step, it writes `ui/operator_log.jsonl` (git-ignored). The walk finds each
+queue row from its grid's box and waits for that item's card, and it types the reason the console requires
+before it escalates. It stops, naming the step, if a card does not open, the Present toggle does not switch
+on, the approval is not flagged as fast, or the escalation is missing from the log.
 
 ## Environments
 
@@ -136,13 +138,14 @@ The build needs no TeX: every symbol is Unicode text.
 | [scenes/beats.py](scenes/beats.py) | frame marks, Manim's frame rule, the chunk window and the guard (no Manim import) |
 | [measure_beats.py](measure_beats.py) | renders the chunks under the memory and free-space watcher; `beat_memory.json` |
 | [test_glyphs.py](test_glyphs.py) | no updater builds a Text (scan of every scene file); the glyph labels show the old strings |
+| [test_console_walk.py](test_console_walk.py) | the console walk against the current console: the queues it clicks are console tabs, its rows and onsets are where the replay puts them, the texts it hovers are on that card, the escalation reason is accepted |
 | [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher and the fallback (no render) |
 | [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
 | [QUEUE.md](QUEUE.md) | the heavy steps in order for the compute queue, with estimates; what D6 and D7 change |
 | [CREDITS.md](CREDITS.md) | tools, fonts, voice and data with their licences |
 
 Fast tests (no render; the project environment, since the video environment has no pytest):
-`$SHAHID_PY -m pytest -q video/test_beats.py video/test_glyphs.py video/test_build_cards.py`.
+`$SHAHID_PY -m pytest -q video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py`.
 
 ## Console walk and figure
 

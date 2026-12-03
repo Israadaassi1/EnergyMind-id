@@ -46,6 +46,11 @@ QUALITIES = {"1080p": (1920, 1080, "h"), "720p": (1280, 720, "m"), "480p": (854,
 QUALITY = "1080p"
 CONSOLE_WPS = 2.5  # words per second: pace of the console steps when no voice was recorded (fallback only)
 PORT = 8599
+OPLOG = REPO / "ui" / "operator_log.jsonl"  # the console's operator log (ui/app.py OPLOG without SHAHID_OPLOG)
+# Queue grids are canvases (glide-data-grid): a row is clicked in the row-marker column (x of the takes that passed),
+# at GRID_ROW_PX per row below a header of the same height (Streamlit 1.65 defaultRowHeight and defaultHeaderHeight).
+GRID_X, GRID_ROW_PX = 467, 35
+ESCALATE_REASON = "Too close to call: a supervisor decides"  # typed on screen: the console needs a reason (ui/oplog.py)
 # Page loaded: no "Running load_..." spinner, no skeleton placeholder, content present. The "Present" toggle shows while
 # load_scenario still runs. Copied from video/console_walk.py settle() (not imported: that file sets up the whole walk).
 LOADED_JS = ("() => { const t = document.body.innerText.toLowerCase();"
@@ -532,7 +537,7 @@ def fallback():
 
 
 def console(beats=None, work=None):
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout, expect, sync_playwright
     beats = beats or json.loads((OUT / "durations.json").read_text())["S04Console"]
     work = work or OUT
     srv = subprocess.Popen([PROJECT_PY, "-m", "streamlit", "run", "ui/app.py", "--server.headless", "true",
@@ -554,17 +559,40 @@ def console(beats=None, work=None):
             w.goto(f"http://localhost:{PORT}/?scenario=showcase")
             w.get_by_role("button", name="Reset session").click()
             w.wait_for_timeout(2500)
+            for _ in range(40):  # the reset moves the log to an archive: wait until it is gone or empty
+                if not OPLOG.exists() or not OPLOG.read_text(encoding="utf8").strip():
+                    break
+                w.wait_for_timeout(500)
+            else:
+                sys.exit("[console] Reset session did not clear ui/operator_log.jsonl")
             w.close()
             ctx = b.new_context(viewport={"width": 1920, "height": 1080}, record_video_dir=str(raw),
                                 record_video_size={"width": 1920, "height": 1080})
             ctx.add_init_script(CURSOR_JS)
             pg = ctx.new_page()
+
+            def open_scenario(name):
+                """Open the console on a scenario, let its first run settle, then switch Present on and check that
+                the toggle took: a click during the first run can be lost, and the larger type moves the grids."""
+                pg.goto(f"http://localhost:{PORT}/?scenario={name}")
+                pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
+                pg.wait_for_function(LOADED_JS, timeout=120000)
+                pg.wait_for_timeout(2500)
+                sw = pg.get_by_label("Present", exact=True)
+                for _ in range(2):
+                    if sw.is_checked():
+                        break
+                    pg.get_by_text("Present", exact=True).click()
+                    try:
+                        expect(sw).to_be_checked(timeout=10000)
+                    except AssertionError:
+                        pass
+                if not sw.is_checked():
+                    sys.exit(f"[console] the Present toggle did not switch on ({name})")
+                pg.wait_for_function(LOADED_JS, timeout=120000)
+
             t_open = time.monotonic()
-            pg.goto(f"http://localhost:{PORT}/?scenario=showcase")
-            pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
-            pg.wait_for_function(LOADED_JS, timeout=120000)
-            pg.wait_for_timeout(2500)
-            pg.get_by_text("Present", exact=True).click()
+            open_scenario("showcase")
             pg.mouse.move(960, 600)
             pg.wait_for_timeout(2500)
             t0 = time.monotonic()
@@ -593,9 +621,25 @@ def console(beats=None, work=None):
                 glide(bb["x"] + min(bb["width"] / 2, 160), bb["y"] + bb["height"] / 2, 22)
                 pg.wait_for_timeout(wait)
 
-            def row(k, off=0):  # select row k of the queue grid (a canvas: rows are 35 px apart; the Provisional
-                y = 315 + off + 35 * k  # tab has a two-line caption above its grid: off=72)
-                glide(467, y); pg.wait_for_timeout(200); pg.mouse.click(467, y); pg.wait_for_timeout(1500)
+            def row(queue, k, onset):
+                """Select row k of the grid of `queue` (the tab label, ui/theme.py TABS; the grid's alt text is
+                '<label> queue') and wait for the card of the item that went silent at `onset` (hh:mm, as the card
+                header shows it). Row k is found from the grid's box, so a caption above the grid moves nothing."""
+                grid = pg.locator(f'[data-testid="stDataFrameResizable"][aria-label="{queue} queue"] '
+                                  '[data-testid="stDataFrameGlideDataEditor"]').filter(visible=True).first
+                try:
+                    grid.wait_for(timeout=15000)
+                except PlaywrightTimeout:
+                    sys.exit(f"[console] no visible grid for the {queue} queue")
+                y = grid.bounding_box()["y"] + GRID_ROW_PX * (k + 1.5)
+                glide(GRID_X, y); pg.wait_for_timeout(200); pg.mouse.click(GRID_X, y)
+                card = pg.locator('[class*="st-key-card_hero_"]').filter(has_text=f"· {onset}").filter(visible=True)
+                try:
+                    card.first.wait_for(timeout=15000)
+                except PlaywrightTimeout:
+                    sys.exit(f"[console] clicked row {k} of the {queue} queue (x {GRID_X}, y {y:.0f}): the card of the "
+                             f"{onset} item did not open")
+                pg.wait_for_timeout(1500)
 
             flag = {}
 
@@ -610,7 +654,7 @@ def console(beats=None, work=None):
                 due time. At 10:30 the lane holds two rows by onset: 08:30 (one meter, watch) and 09:45 (20 meters)."""
                 click(pg.get_by_role("button", name="inbox"))
                 click(pg.get_by_role("tab", name=re.compile("Provisional")))
-                row(1, 72)
+                row("Provisional (re-check pending)", 1, "09:45")
                 hover(pg.get_by_text(re.compile("Expected if only data lost", re.I)), 2400)
                 hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 2200)
                 hover(pg.get_by_text(re.compile("stopped reporting at")), 3200)
@@ -624,19 +668,27 @@ def console(beats=None, work=None):
                 pg.evaluate("document.activeElement && document.activeElement.blur()")
                 glide(960, 560)
                 click(pg.get_by_role("tab", name=re.compile("Outages awaiting approval")))
-                row(0)
+                row("Outages awaiting approval", 0, "06:15")
                 hover(pg.get_by_role("button", name="Approve"), 700)
                 click(pg.get_by_role("button", name="Approve"))
 
             def uncertain():
-                """Too close to call: the midday group goes to a supervisor with its evidence."""
-                click(pg.get_by_role("tab", name=re.compile("Uncertain")))
-                now = re.search(r"2016-06-09 (\d\d:\d\d)", pg.inner_text("body")).group(1)
-                # the 12:30 group has the latest onset: the last row, whatever the earlier rows are
-                n = int(re.search(r"Uncertain . (\d+)", pg.inner_text("body")).group(1))
-                row(n - 1)
+                """Too close to call: the midday group goes to a supervisor with its evidence. The console records an
+                escalation only with a reason (ui/oplog.py), typed into the item's Reason field before the click."""
+                tab = pg.get_by_role("tab", name=re.compile("Uncertain"))
+                click(tab)
+                # the 12:30 group has the latest onset: the last row, whatever the earlier rows are (tab "... · n")
+                n = int(re.search(r"(\d+)\s*$", tab.inner_text()).group(1))
+                row("Uncertain", n - 1, "12:30")
                 hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), 1200)
+                box = pg.get_by_role("textbox", name="Reason", exact=True)
+                click(box, 300)
+                pg.keyboard.type(ESCALATE_REASON, delay=45)
+                box.press("Enter")
+                pg.wait_for_timeout(900)
                 click(pg.get_by_role("button", name="Escalate to supervisor"))
+                if pg.get_by_text("needs a reason").count():
+                    sys.exit("[console] the console refused the escalation: it needs a reason")
 
             def audit():
                 """The hash-chained log; the approval carries the fast-approval flag from here on."""
@@ -660,14 +712,11 @@ def console(beats=None, work=None):
                 """A feeder outage the frozen detector calls COMMS at 0.999: the guard (rule G1) sends it to a person.
                 The page is reopened on the feeder_outage scenario; at its opening cursor (10:30) the group sits in the
                 Outages queue, and its detail shows the guard's sentence."""
-                pg.goto(f"http://localhost:{PORT}/?scenario=feeder_outage")
-                pg.get_by_text("Present", exact=True).wait_for(timeout=60000)
-                pg.wait_for_function(LOADED_JS, timeout=120000)
-                pg.get_by_text("Present", exact=True).click()
+                open_scenario("feeder_outage")
                 pg.wait_for_timeout(1500)
                 click(pg.get_by_role("button", name="inbox"))
                 click(pg.get_by_role("tab", name=re.compile("Outages awaiting approval")))
-                row(0)
+                row("Outages awaiting approval", 0, "10:00")
                 hover(pg.get_by_text(re.compile("fits neither cause", re.I)), 3000)
 
             steps = {"guard": guard, "replay": replay, "comms": comms, "outage": outage, "uncertain": uncertain, "audit": audit,
@@ -682,9 +731,11 @@ def console(beats=None, work=None):
             b.close()
     finally:
         srv.terminate()
-    log = [json.loads(l) for l in (REPO / "ui/operator_log.jsonl").read_text(encoding="utf8").splitlines() if l.strip()]
+    log = [json.loads(l) for l in OPLOG.read_text(encoding="utf8").splitlines() if l.strip()]
     if not any(e["action"] == "APPROVED" and e["fast"] for e in log):
         sys.exit("[console] the approval was not flagged as fast: the narration and the caption say it is; retake")
+    if "uncertain" in CUT["console"] and not any(e["action"] == "ESCALATED" for e in log):
+        sys.exit("[console] the escalation is not in the operator log: the narration says the case goes to a supervisor")
     start = marks[0] - t_open
     length = max(sum(beats), marks[-1] - marks[0])  # a step that outran its beat is kept whole (assemble trims)
     run([ffmpeg(), "-y", "-ss", f"{start:.3f}", "-i", video, "-t", f"{length:.3f}", "-vf",
