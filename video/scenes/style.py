@@ -7,8 +7,13 @@ from pathlib import Path
 import manimpango
 import numpy as np
 from manim import *
+from manim.utils.exceptions import EndSceneEarlyException
 from manim.utils.rate_functions import ease_out_cubic
 from scipy import stats
+
+import beats as bt
+import glyphs as gl
+from glyphs import pshow, r_label, two_dp  # noqa: F401  (the scenes use them)
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -34,6 +39,67 @@ def T(s, size=30, color=TEXT, weight=NORMAL, font=FONT):
     return Text(s, font=font, font_size=size, color=color, weight=weight)
 
 
+_GLYPHS = {}
+
+
+def glyph_set(size, color, weight, font, alphabet):
+    """Glyph templates and metrics for one text style, built once per process: each character is laid out by
+    Pango between two zeros, so its advance, left bearing and baseline come from the font itself."""
+    key = (size, color, weight, font)
+    have = _GLYPHS.setdefault(key, {"tmpl": {}, "metrics": None})
+
+    def inked(m):
+        return [x for x in m.submobjects if x.has_points()]
+    if have["metrics"] is None:
+        z = inked(T(gl.ZERO * 2, size, color, weight, font))
+        sp = inked(T(gl.ZERO + " " + gl.ZERO, size, color, weight, font))
+        adv0 = z[1].get_left()[0] - z[0].get_left()[0]
+        have["metrics"] = {"adv": {}, "lsb": {}, "dy": {}, "space": sp[1].get_left()[0] - sp[0].get_left()[0] - adv0,
+                           "adv0": adv0}
+    met = have["metrics"]
+    for c in alphabet:
+        if c == " " or c in have["tmpl"]:
+            continue
+        g = inked(T(gl.ZERO + c + gl.ZERO, size, color, weight, font))
+        if len(g) != 3:
+            raise ValueError(f"glyph {c!r}: Pango laid out {len(g)} shapes")
+        met["lsb"][c] = g[1].get_left()[0] - g[0].get_left()[0] - met["adv0"]
+        met["adv"][c] = g[2].get_left()[0] - g[0].get_left()[0] - met["adv0"]
+        met["dy"][c] = g[1].get_bottom()[1] - g[0].get_bottom()[1]
+        have["tmpl"][c] = g[1].copy()
+    return have["tmpl"], met
+
+
+class LiveText(VGroup):
+    """A label that changes every frame without a new Text per frame (glyphs.py): the glyphs of its alphabet are
+    built once, a pool keeps one copy per (position, character), and the updater only shows, hides and moves them.
+    text_fn gives the string (the same formatter as before), place positions the label (as the old
+    always_redraw did with next_to or move_to)."""
+
+    def __init__(self, text_fn, place, size=30, color=TEXT, weight=NORMAL, font=FONT, alphabet=gl.NUMERIC):
+        super().__init__()
+        self.text_fn, self.place = text_fn, place
+        self.tmpl, self.met = glyph_set(size, color, weight, font, alphabet)
+        self.pool, self.shown = {}, None
+        self.place(self.show(self.text_fn()))
+        self.add_updater(lambda m: m.place(m.show(m.text_fn())))
+
+    def show(self, s):
+        if s == self.shown:
+            return self
+        glyphs = []
+        for i, c, x, y in gl.layout(s, self.met):
+            g = self.pool.get((i, c))
+            if g is None:
+                g = self.pool[(i, c)] = self.tmpl[c].copy()
+            g.shift([x - g.get_left()[0], y - g.get_bottom()[1], 0])
+            glyphs.append(g)
+        self.remove(*self.submobjects)
+        self.add(*glyphs)  # laid out from the origin; place() moves the label right after
+        self.shown = s
+        return self
+
+
 def chip(s, color=UNCERTAIN, size=18):
     t = T(s, size, color, weight=SEMIBOLD)
     box = RoundedRectangle(corner_radius=0.12, width=t.width + 0.4, height=t.height + 0.22,
@@ -48,38 +114,105 @@ def tag(s="SIMULATED", color=UNCERTAIN):
 
 class Timed(Scene):
     """A scene in beats. Each beat lasts as long as its narration clip (video/build/durations.json,
-    written by build.py); without it, the storyboard targets in DEFAULT are used."""
+    written by build.py); without it, the storyboard targets in DEFAULT are used.
+
+    Rendered in chunks (scenes/beats.py, build.py): with SHAHID_BEAT=k, SHAHID_FROM=f and SHAHID_BUDGET=n the
+    process draws at most about n frames of beat k from frame f on. Every play before that replays through
+    Manim's skip path (no frame written; animations end in their final state, so the picture at the cut is the
+    one a single long render shows). A frame counter kept by Manim's own frame rule sets the clock after every
+    play, drawn or replayed, so every process has the same clock; the flow dots and the lower third read their
+    phase from it. The process stops at a play boundary and writes where (SHAHID_STOP); the next one starts there."""
     DEFAULT = []
     SECTION = ""
 
     def setup(self):
         f = Path(os.environ.get("SHAHID_DURATIONS", BUILD / "durations.json"))  # a cut sets its own
         d = json.loads(f.read_text()).get(type(self).__name__) if f.exists() else None
-        self.beats, self.k, self.t0 = d or self.DEFAULT, 0, 0.0
+        self.beats, self.k = d or self.DEFAULT, 0
+        self.marks = bt.marks(self.beats, config.frame_rate)
+        self.only, self.from_frame, self.budget, self.stopfile = bt.window(len(self.beats))
+        self.fcount, self.drawn, self.first, self.stopped = 0, 0, None, False
+
+    def drawing(self, on):
+        """Draw frames (True) or replay without writing any (False). Manim's play() resets skip_animations from
+        _original_skipping_status on every call, so both are set."""
+        self.renderer._original_skipping_status = self.renderer.skip_animations = not on
+
+    def play(self, *animations, **kwargs):
+        fps, name = config.frame_rate, type(self).__name__
+        act = bt.action(self.k, self.only, self.fcount, self.from_frame, self.drawn, self.budget)
+        if act == "stop":
+            self.stop(done=False)
+        draw = act == "draw"
+        self.drawing(draw)
+        before = self.renderer.time
+        super().play(*animations, **kwargs)
+        n = bt.play_frames(self.duration, fps, self.is_current_animation_frozen_frame())
+        if draw:
+            wrote = int(round((self.renderer.time - before) * fps))
+            if wrote != n:  # Manim's frame rule changed: the clocks of the chunks would disagree
+                print(f"FRAMES {name} beat {self.k}: a play wrote {wrote} frames, the counter says {n}")
+            self.first = self.fcount if self.first is None else self.first
+            self.drawn += n
+            print(f"DRAWN {self.drawn}", flush=True)  # read by the watcher, also when a chunk is stopped
+        self.fcount += n
+        self.renderer.time = self.fcount / fps
+
+    def animated(self):
+        """Whether a wait now redraws every frame, by Manim's own rule (Scene.should_update_mobjects)."""
+        return bool(self.always_update_mobjects or self.updaters or
+                    any(m.has_time_based_updater() for m in self.get_mobject_family_members()))
 
     def hold(self):
-        """End the current beat: wait out whatever is left of its duration."""
-        end = self.t0 + self.beats[self.k]
-        left = end - self.time
-        if left < -0.05:  # build.py fails on this line: the voice would drift from the picture
-            print(f"OVERRUN {type(self).__name__} beat {self.k}: {-left:.2f} s")
-        if left >= 1 / config.frame_rate:
-            self.wait(left)
-        self.t0, self.k = max(end, self.time), self.k + 1
+        """End the current beat: wait out what is left of it, to its end frame exactly, in pieces of at most
+        beats.PAD frames so a chunk can end inside the wait."""
+        fps, name = config.frame_rate, type(self).__name__
+        end = self.marks[self.k + 1]
+        over = bt.late(self.fcount / fps, end / fps)
+        if over:  # build.py fails on this line: the voice would drift from the picture
+            print(f"OVERRUN {name} beat {self.k}: {over:.2f} s")
+        while self.fcount < end:
+            was, n = self.fcount, min(end - self.fcount, bt.PAD)
+            frozen = not self.animated()
+            self.wait(bt.pad_seconds(n, fps, frozen), frozen_frame=frozen)
+            if self.fcount <= was:
+                raise RuntimeError(f"{name} beat {self.k}: a closing wait wrote no frame")
+        if self.fcount != end:  # within the guard (a frame or so late): the next beat ends on its mark again
+            print(f"FRAMES {name} beat {self.k}: ends at frame {self.fcount}, planned {end}")
+        self.k += 1
+        if self.only is not None and self.k == self.only + 1:
+            self.stop(done=True)
+
+    def stop(self, done):
+        """End this process at a play boundary: write the frames drawn and where it stopped, end the scene."""
+        if self.first is None:
+            raise RuntimeError(f"{type(self).__name__} beat {self.only}: the chunk drew no frame")
+        if self.stopfile:
+            Path(self.stopfile).write_text(json.dumps({"beat": self.only, "start": self.first, "stop": self.fcount,
+                                                       "done": done}), encoding="utf8")
+        self.stopped = True
+        raise EndSceneEarlyException()  # Manim ends the scene normally and writes the clip
+
+    def tear_down(self):
+        if self.only is None and self.k != len(self.beats):  # the hold() calls do not match the narration beats
+            raise RuntimeError(f"{type(self).__name__}: {self.k} beats played, {len(self.beats)} expected")
+        if self.only is not None and not self.stopped:
+            raise RuntimeError(f"{type(self).__name__}: beat {self.only} was never reached")
 
     def caption(self, s, color=MUTED):
         return T(s, 24, color).to_corner(UL, buff=MARGIN)
 
     def lower_third(self):
-        """Section title, bottom-left: a blue rule and the section name, faded in and out over 2.8 s."""
+        """Section title, bottom-left: a blue rule and the section name, faded in and out over 2.8 s. Its age is
+        read from the scene clock, so a chunk that starts inside the fade continues it exactly."""
         rule = Rectangle(width=0.06, height=0.42, stroke_width=0, fill_color=COMMS, fill_opacity=1)
         name = T(self.SECTION, 24, MUTED).next_to(rule, RIGHT, buff=0.2)
         lt = VGroup(rule, name).to_corner(DL, buff=MARGIN)
-        lt.age = 0.0
+        lt.t0 = self.time
 
         def fade(m, dt):
-            m.age += dt
-            m.set_opacity(max(0.0, min(1.0, (2.8 - m.age) / 0.4, m.age / 0.4)))
+            age = self.time - m.t0
+            m.set_opacity(max(0.0, min(1.0, (2.8 - age) / 0.4, age / 0.4)))
         lt.set_opacity(0).add_updater(fade)
         self.add(lt)
         return lt
@@ -98,6 +231,23 @@ def network():
                        .move_to([-4.6 + 0.42 * (i + 0.5), y, 0]))
     link = Line(tr.get_right(), [-5.25, 0, 0], color=LINE, stroke_width=3)
     return tr, VGroup(link, bus, feeders), meters
+
+
+def flow_dots(scene, feeders, n=60, speed=0.35):
+    """Energy dots running down the feeders, silent ones included. The phase is read from the scene clock
+    (frames written so far), not summed from dt, so a beat drawn in its own process starts with every dot exactly
+    where the previous beat left it. The updater keeps its dt argument: a time-based updater keeps waits animated."""
+    dots = VGroup(*[Dot(radius=0.04, color=TEXT).set_opacity(0.7) for _ in range(n)])
+    for j, d in enumerate(dots):
+        d.f, d.a0 = feeders[j % 5], (j * 0.137) % 1
+    t_add = scene.time
+
+    def flow(grp, dt):
+        t = scene.time - t_add
+        for d in grp:
+            d.move_to(d.f.point_from_proportion((d.a0 + speed * t) % 1))
+    dots.add_updater(flow)
+    return dots
 
 
 SILENT = slice(12, 46)  # feeders 2, 3, 4: 12 + 12 + 10 = 34 meters
@@ -137,7 +287,8 @@ class Hypotheses(VGroup):
         self.out = always_redraw(lambda: curve(0, "sO", OUTAGE))
         self.com = always_redraw(lambda: curve(g("M"), "sC", COMMS))
         self.rx = always_redraw(lambda: DashedLine(ax.c2p(g("R"), 0), ax.c2p(g("R"), top), color=TEXT, stroke_width=2))
-        self.rlab = always_redraw(lambda: T(f"R = {g('R'):.2f}", 22).next_to(ax.c2p(g("R"), top), UP, buff=0.1))
+        self.rlab = LiveText(lambda: r_label(g("R")), lambda m: m.next_to(ax.c2p(g("R"), top), UP, buff=0.1), 22,
+                             alphabet=gl.R_LABEL)
         self.do = always_redraw(lambda: Dot(ax.c2p(g("R"), pdf(g("R"), 0, g("sO"))), 0.09, color=OUTAGE))
         self.dc = always_redraw(lambda: Dot(ax.c2p(g("R"), pdf(g("R"), g("M"), g("sC"))), 0.09, color=COMMS))
 
@@ -152,10 +303,6 @@ def fraction(pos=(4.4, 1.6, 0)):
     bar = Line(LEFT * 0.75, RIGHT * 0.75, color=TEXT, stroke_width=3)
     return VGroup(T("p =", 34), VGroup(num, bar, den).arrange(DOWN, buff=0.18)).arrange(RIGHT, buff=0.3).move_to(pos)
 
-
-def pshow(p):
-    """Never 1.000 on screen: above 0.999 it reads '> 0.999' (storyboard rule)."""
-    return "> 0.999" if p > 0.999 else f"{p:.3f}"
 
 
 class Scale(VGroup):

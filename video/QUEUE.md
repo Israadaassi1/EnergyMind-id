@@ -1,47 +1,76 @@
 # Video: heavy steps for the compute queue
 
-Internal build runbook, not a judge-facing document. All times below are estimates.
+Internal build runbook, not a judge-facing document. Everything the video shows is SIMULATED on SimBench. No time or memory figure is quoted here: every chunk
+writes its own record to `build/<cut>/beat_memory.json` (the summary cut: `build/beat_memory.json`), and
+the build prints the real lengths.
 
-For the orchestrator's one-at-a-time compute queue. Nothing here was run for this note: all times are
-**estimates, not measurements** (the first run replaces them). Run from the repository root, with
-`SHAHID_WORKERS=2`, one step at a time, and not beside the restamp. Set once:
+For the orchestrator's one-at-a-time compute queue: one step at a time, nothing heavy beside it, each long
+step as a one-shot hidden scheduled task (CLAUDE.md, Compute). Run from the repository root of the checkout
+being built. Set once:
 
 ```
 export SHAHID_PY="<main checkout>/.venv/Scripts/python.exe" PYTHONIOENCODING=utf8 SHAHID_WORKERS=2
-V=video/.venv/Scripts/python
+export SHAHID_VIDEO_PY="C:/Study/shahid-wt-T10/video/.venv/Scripts/python.exe"   # see the note on environments
+V="$SHAHID_VIDEO_PY"
 ```
 
-Output folders: the summary cut works in `video/build/`, any other cut in `video/build/<cut>/`; nothing
-under `video/build/` is tracked. Order matters: `console` reads the beat lengths that `voice` writes,
-`assemble` needs all of them.
+Environments: the pinned video environment is expected at `video/.venv`, but on this laptop it lives in the
+T10 worktree (`C:/Study/shahid-wt-T10/video/.venv`, same pins: manim, av, pycairo, numpy as in
+`video/requirements.lock`); point `SHAHID_VIDEO_PY` at it. `measure_beats.py` runs with `$SHAHID_PY` (it needs
+psutil) and starts Manim with `$SHAHID_VIDEO_PY`; every other step runs with `$V`.
 
-| # | Command | Estimate | Output |
+Output folders: the summary cut works in `video/build/`, any other cut in `video/build/<cut>/`; nothing under
+`video/build/` is tracked. Order matters: `scenes` and `console` read the beat lengths that `voice` writes,
+`assemble` needs all of them. Scenes render in chunks of at most `--chunk-frames` frames per Manim process
+(`video/README.md`, "Rendering in chunks"); every chunk runs under the watcher with the `6 GB` free-space floor.
+
+## Queue, in order
+
+| # | Command | Pass when | Output |
 |---|---|---|---|
-| 0 | `$V video/build.py fonts` (once; needs network) | 1 min | `build/fonts/` |
-| 1 | `$V video/build.py --cut short voice` | 5-10 min (Kokoro on CPU, about 3 min of speech) | `build/short/audio/<scene>.wav`, `durations.json`, `cues.json` |
-| 2 | `$V video/build.py --cut short scenes` | 30-60 min (Manim, Full HD, 5 scenes) | `build/short/media/videos/...` |
-| 3 | `$V video/build.py --cut short console` (after T02 merges) | 5 min (about 3 min of live replay, real time) | `build/short/console.mp4`, raw take in `build/short/console_raw/` |
-| 4 | `$V video/build.py --cut short assemble` | 10-20 min (two ffmpeg encodes and the loudness pass) | `build/shahid_demo_short.mp4`, `_subtitled.mp4`, `.srt` |
-| 5 | the summary cut, in one command: `$V video/build.py voice cards scenes console assemble` | 20 min voice, 60-120 min scenes, 8 min console, 30 min assemble | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
-| 6 | `$V video/build.py --cut short subtitles` (only to re-burn after a text fix) | 5-10 min | `build/shahid_demo_short_subtitled.mp4` |
+| 0 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p --scene SIdeaShort --beat 1 --max-chunks 2 --max-wall 600`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | both chunks finish, each clip's frames equal its stop file's `stop - start`, the second starts where the first stopped, `seams` reports no `JUMP` (a `JUMP` where the scene adds a mobject at that play boundary, such as `self.add(pval)`, is not a seam fault: a single long render shows it too; extract the two frames and judge) | `build/short/scenes/240p/` |
+| 1 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | every chunk finishes, every scene joins (`[join]` lines), no `JUMP` | the whole short cut's scenes at `240p`: a dress rehearsal of the chunking |
+| 2 | short cut, full HD: `$SHAHID_PY video/measure_beats.py --cut short`, then `$SHAHID_PY video/build.py --cut short seams`, then `$V video/build.py --cut short console assemble` | as step 1; `assemble` prints the length | `build/shahid_demo_short.mp4`, `_subtitled.mp4`, `.srt` |
+| 3 | summary cut: `$V video/build.py voice cards`, then `$SHAHID_PY video/measure_beats.py`, then `$SHAHID_PY video/build.py seams`, then `$V video/build.py console assemble` | as step 2 | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
+| 4 | silent console fallback: `$V video/build.py --cut short fallback` | it prints the file and its length | `build/shahid_console_fallback.mp4` (the file `pitch/demo_script.md` opens) |
+
+**Known risk for step 0 (probes of 2-3 Dec, records in `build/short/beat_memory.json` of the VIDEO worktree):**
+chunk 0 of `SIdeaShort` beat 1 finished at `240p` with a correct stop file, but chunk 1 was stopped at the
+floor inside its first play, before drawing a frame. Both are the plays where a bar grows and its number is
+redrawn as new text every frame (`always_redraw` with `T(...)`); a chunk ends only at a play boundary, so a
+smaller `--chunk-frames` cannot cut such a play. Suspected, not proven: each new text string costs native
+memory that is never released. Since then those labels draw from glyphs built once (`LiveText`, README,
+"Rendering in chunks"), so no play builds text per frame; this is not yet rendered, and step 0 is the gate
+that shows whether it removes the growth (compare `drawn_frames` and the peak memory per chunk with the
+earlier records). If step 0 still fails the same way, do not run steps 1-3: free space on C: (the budget per
+process is free space minus the floor), or ship step 4 with the explainer, and tell the team lead. If a
+`LiveText` label fails at its creation (`glyph ...: Pango laid out ... shapes`), that is a code fault: report it.
+
+If a chunk is stopped at the floor (`free space fell to ...: stopped` in the output and in `beat_memory.json`):
+the build has already deleted empty cached SVGs; rerun the same step with `--chunk-frames 30` (a smaller
+budget per process). If that is stopped too, rerun with `--quality 720p` (for `measure_beats.py`, `seams` and
+`assemble` alike; the cut is then written as `<name>_720p.mp4`). If 720p is stopped too, ship step 4 with the
+explainer in `docs/media/` and tell the team lead. Step 1 may be skipped once step 0 passes, at the cost of
+finding a problem only in the full-HD run.
 
 Notes on the steps:
-- Step 5 `cards` runs the whole `pytest -q`, `check_numbers` and `check_tables` (about 4.5 min clean, 2.5 warm):
-  schedule it as its own heavy job, and after the restamp, so the closing card quotes the final counts.
-- `console` starts Streamlit on a local port and writes `ui/operator_log.jsonl` (it resets the session first). The file is
-  git-ignored; keep a copy if the take must be audited. It stops if the approval is not flagged as fast.
-- The `.srt` comes out of `assemble` (`srt()`); there is no separate subtitle render. The English subtitles are the
-  narration text itself, wrapped at 56 characters.
-- Explainer cut (88 s, existing `docs/media/` copies): only rebuild if the narration of S01 or S03 changed
-  (`cuts.py` EXPLAINER and `narration.py` S01 and S03; this dispatch changed the guard sentence of S03 in the summary cut only).
-  Command if needed: `$V video/build.py --cut explainer` (about 30 min), which also rewrites `docs/media/`.
-- Recorded console fallback: the build has no separate step. Two options for a live-demo failure. (a) Use
-  `console.mp4` of step 3 (page only, SIMULATED and CONSTRUCTED DEMONSTRATION DAY chips, no sound) as the silent
-  fallback; copy it to `video/build/shahid_console_fallback.mp4`. (b) Play the finished short cut. Neither
-  needs another run. A narrated fallback of the live script (`pitch/demo_script.md`) would need a new capture
-  step: not written, ask first.
-- After the numbers change (restamp), re-read 9.8, 4.3 and the cost figures against their ledger rows (`video/STORYBOARD.md` traces each number),
-  then repeat steps 1 to 5 (the voice and the scenes carry the numbers).
+- The short cut's voice (`build/short/audio/`, `durations.json`, `cues.json`) exists in the main checkout
+  from the WP-10 run; rerun `$V video/build.py --cut short voice` first only if `video/cuts.py` SHORT changed.
+- Step 3 `cards` runs the whole `pytest -q`, `check_numbers` and `check_tables`: schedule it as its own heavy
+  job, after the restamp, so the closing card quotes the final counts.
+- `console` and `fallback` start Streamlit on a local port and write `ui/operator_log.jsonl` (they reset the
+  session first). The file is git-ignored; keep a copy if the take must be audited. They stop if the approval
+  is not flagged as fast.
+- The `.srt` comes out of `assemble` (`srt()`); there is no separate subtitle render. The English subtitles
+  are the narration text itself, wrapped at `56` characters. To re-burn after a text fix:
+  `$V video/build.py --cut short subtitles`.
+- Explainer cut (existing `docs/media/` copies): only rebuild if the narration of S01 or S03 changed
+  (`cuts.py` EXPLAINER and `narration.py` S01 and S03). Command if needed: `$SHAHID_PY video/measure_beats.py
+  --cut explainer`, then `$V video/build.py --cut explainer assemble media`, which also rewrites `docs/media/`.
+- After the numbers change (restamp), re-read the numbers on screen against their ledger rows
+  (`video/STORYBOARD.md` traces each one), then repeat the voice and the scenes (they carry the numbers).
+- After any interrupted render, empty cached SVGs under `media/<quality>/texts/` break the next run with
+  `ParseError`; the build deletes them before every chunk and after a stopped one.
 
 ## What the open decisions change
 
