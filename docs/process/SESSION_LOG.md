@@ -835,3 +835,23 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
    (video/QUEUE.md step 3, its cards run the whole suite) after the last code merge.
 3. Phase 3 review of `9782425..phase2`, then the run report (`results/local/parallel/RUN_REPORT.md`).
 4. T46 (read-only refit check) only if a slot opens; otherwise cut.
+
+## Thu 3 Dec 2026 (evening): Phase 3 review, SEAMFIX merged, the render stopped on disk
+- **Phase 3 review** (fresh reviewer over `9782425..phase2`, read-only): one blocker, a planned-work route could replace
+  R3-confident-comms-provisional and drop its re-check and the escalation after 8 h (I5), and one major, a hook editing its
+  arguments in place passed the seam guards. Fixed in SEAMFIX (`2f99cc5`, full run_all PASS). The seam never replaces
+  A1-integrity, G1-fits-neither, a U- route or the communication re-check (kind `backlog`); T43 never reroutes a
+  COMMS_FAILURE verdict; hooks get copies and read-only arrays. A first version protected every route with a re-check, the
+  watches too, and five T43 tests failed: announced watches are meant to go to a person, so it was narrowed. Open minors:
+  `results/local/parallel/RUN_REPORT.md`.
+- After the last code merge: `models verify` 0 problems, `verify_repro --compare-only` ALL IDENTICAL.
+- **Render stopped** at 16:44: the 240p scene step hit the 6 GB floor in `SIdeaShort` beat 1 chunk 0 (0 frames drawn,
+  peak 3.3 GB), the same play as in the probes. The page file stays allocated at 8.7 GB until a reboot (C: 6.0 GB free
+  after the gates). The console take overran every beat at the task's priority 7 (below normal) and fitted at normal
+  priority. The checked fallback is in the main checkout's `video/build/`.
+
+**Next actions:**
+1. Team lead: push `phase2` and the tag; confirm green CI.
+2. Team lead: reboot (or free 2 GB or more), then the render task at normal priority (video/QUEUE.md steps 1, 2, 4); if it
+   stops again, decide the route (fallback with the explainer).
+3. The final report pass (I-09, I-15), the membership proof (I-12) and the PDFs (I-03) before G4.
