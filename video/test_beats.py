@@ -284,3 +284,32 @@ def test_console_fallback_needs_no_voice(build, cut):
     assert all(x > build.LEAD + build.TAIL for x in b)
     (build.OUT / "durations.json").write_text(json.dumps({"S04Console": [1.0] * len(b)}))
     assert build.console_beats() == [1.0] * len(b)                        # the voice's lengths when they exist
+
+
+def test_share_texts_fills_this_qualitys_cache_from_other_cuts_and_qualities(build):
+    """A text another cut or quality cached is copied in; empty SVGs (an interrupted render) and names this cache
+    already has are left alone; a second call copies nothing."""
+    _use(build, "short")
+    build.QUALITY = "1080p"
+    other_q = build.OUT / "media" / "240p" / "texts"
+    other_cut = build.BUILD / "media" / "720p" / "texts"  # the summary cut works in BUILD itself
+    mine = build.OUT / "media" / "1080p" / "texts"
+    for d in (other_q, other_cut, mine):
+        d.mkdir(parents=True)
+    (other_q / "a.svg").write_bytes(b"<svg>a</svg>")
+    (other_q / "empty.svg").write_bytes(b"")
+    (other_q / "kept.svg").write_bytes(b"<svg>other</svg>")
+    (other_cut / "b.svg").write_bytes(b"<svg>b</svg>")
+    (mine / "kept.svg").write_bytes(b"<svg>mine</svg>")
+    assert build.share_texts() == 2
+    assert sorted(f.name for f in mine.glob("*.svg")) == ["a.svg", "b.svg", "kept.svg"]
+    assert (mine / "a.svg").read_bytes() == b"<svg>a</svg>"
+    assert (mine / "kept.svg").read_bytes() == b"<svg>mine</svg>"
+    assert build.share_texts() == 0
+
+
+def test_every_chunk_shares_the_text_cache_first(build):
+    """run_chunk (inside render_beat) cleans and shares the cache before it starts Manim."""
+    import inspect
+    src = inspect.getsource(build.render_beat)
+    assert src.index("clean_texts()") < src.index("share_texts()") < src.index("run_watched(")

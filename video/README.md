@@ -6,10 +6,10 @@ subtitles. Everything shown is SIMULATED; [STORYBOARD.md](STORYBOARD.md) traces 
 | Cut | Length | Command (from the repository root) |
 |---|---|---|
 | explainer: hook, the idea, one results card, close; no console | 88 s | `video/.venv/Scripts/python video/build.py --cut explainer` |
-| short: the pitching demo, with the console | 2:54 | `video/.venv/Scripts/python video/build.py --cut short` |
+| short: the pitching demo, with the console | 2:55 (rendered 4 Dec) | `video/.venv/Scripts/python video/build.py --cut short` |
 | summary: the full demo | 4:51 | `video/.venv/Scripts/python video/build.py` |
 
-The lengths above were measured on earlier text; the narration has since grown (summary 947 words, short 403, explainer 217; the summary is about 6:19 of speech at 2.5 words/s, an estimate). The voice run (WP-10) re-measures all three.
+The short cut's length is the render of 4 Dec (`ffprobe` of `build/shahid_demo_short.mp4`); the other two were measured on earlier text; the narration has since grown (summary 947 words, short 403, explainer 217; the summary is about 6:19 of speech at 2.5 words/s, an estimate). The voice run (WP-10) re-measures all three.
 
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled
@@ -84,6 +84,11 @@ frames:
   `0.1` % of its pixels change by more than `64` grey levels (keyframe noise; `build.py` `seam_check`). That
   last rule makes it blind to a fault smaller than that share, such as one stray digit of the smallest
   label: it is a backstop, not a proof; look at the frames of any cut that matters.
+- Before every chunk the build copies into the cache of its own quality (`build/<cut>/media/<quality>/texts/`)
+  every non-empty SVG another cut or quality has cached (`build.py` `share_texts`). Manim names a cached text
+  by a hash of the string and its settings, not the render size, so the same name is the same text. A text
+  that is not cached is laid out by Pango again, and with an empty cache a chunk's process grew until the
+  free-space floor stopped it before it drew a frame ([QUEUE.md](QUEUE.md), "Cold text cache").
 
 ### Memory measurement
 
@@ -153,7 +158,8 @@ The build needs no TeX: every symbol is Unicode text.
 | [measure_beats.py](measure_beats.py) | renders the chunks under the memory and free-space watcher; `beat_memory.json` |
 | [test_glyphs.py](test_glyphs.py) | no updater builds a Text (scan of every scene file); the glyph labels show the old strings |
 | [test_console_walk.py](test_console_walk.py) | the console walk against the current console: the queues it clicks are console tabs, its rows and onsets are where the replay puts them, the texts it hovers are on that card, the escalation reason is accepted |
-| [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher and the fallback (no render) |
+| [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher, the shared text cache and the fallback (no render) |
+| [test_layout.py](test_layout.py) | every scene header ends `TAG_GAP` before the SIMULATED tag; only a header that would not fit is scaled, and by under a tenth (needs Manim and the fonts: run it directly with the video environment, `$V video/test_layout.py`) |
 | [test_seams.py](test_seams.py) | the seams check on synthetic frames: a still, keyframe noise on text edges and a moving picture pass, stray glyphs fail (no render) |
 | [test_livetext.py](test_livetext.py) | a glyph `LiveText` drops is transparent, one taken back is visible again (needs Manim: skipped under the project environment; run it directly with the video environment, `$V video/test_livetext.py`) |
 | [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
@@ -162,7 +168,7 @@ The build needs no TeX: every symbol is Unicode text.
 
 Fast tests (no render; the project environment, since the video environment has no pytest):
 `$SHAHID_PY -m pytest -q video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py`;
-with Manim: `$V video/test_livetext.py`.
+with Manim: `$V video/test_livetext.py` and `$V video/test_layout.py`.
 
 ## Console walk and figure
 

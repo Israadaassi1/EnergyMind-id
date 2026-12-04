@@ -65,13 +65,28 @@ chunks"), fixed in `style.py`. Over the clips of that render the new rule flags 
 count-up in those `240p` clips still carries the stray digits; rerun step 1 to check the fix in place
 before step 2.
 
+The rerun that evening, with the fix: step 1 passed (`seams`: no `JUMP`), step 2 passed after its text
+cache was warmed (below; again no `JUMP`, every scene at its planned frame count), and `assemble` wrote the
+short cut: Full HD, 30 fps, 2:55, -16.1 LUFS integrated, 41 subtitles; copies in
+`C:/Study/shahid-video-backup/short_4dec/`. The crossfade mix inside `assemble` ran at about one frame a
+second and took about an hour; the subtitle burn after it ran faster than real time. Looking through the
+frames: every count-up clean, but the results header ("Phase 1 policy · held-out urban network · method
+frozen · evaluated once") ran into the SIMULATED tag. `caption()` in `style.py` now scales a header that
+would not fit (`test_layout.py`); that header is the only one, in `SResultsShort` and in the summary cut's
+`S05Results`. To bring the short cut up to date: `$SHAHID_PY video/measure_beats.py --cut short --scene
+SResultsShort --chunk-frames 30` (renders and joins that scene), then `seams`, then `assemble`.
+
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
 worktree was stopped at the floor in its first chunk without drawing a frame. Run again after the main
 checkout's cached SVGs of that quality were copied in, with the same code, every chunk of both beats drew
 its frames, each process peaking near `1.4` GB, free space staying above `10` GB; the count-ups were clean
-and `seams` passed. So render from the checkout whose cache is warm (the main checkout), or copy the
-non-empty SVGs of `media/<quality>/texts/` across first.
+and `seams` passed. The first full-HD run of the same evening stopped the same way in `SIdeaShort` beat 2
+chunk 0: the `1080p` cache held only the texts of the chunks before it, while the `240p` cache held them
+all. Since then the build copies every cached SVG of the other cuts and qualities into the cache of the
+one it renders before every chunk (README, "Rendering in chunks"). It cannot help in a fresh checkout,
+whose `video/build/` is empty: render from the main checkout, or copy its non-empty SVGs of
+`media/<quality>/texts/` across first.
 
 Notes on the steps:
 - The short cut's voice (`build/short/audio/`, `durations.json`, `cues.json`) exists in the main checkout
@@ -99,7 +114,8 @@ Notes on the steps:
   (24 kHz mono), and write `durations.json` and `cues.json` from the real beat lengths; this needs a small
   importer in `build.py`, not written. Every narration edit then means a re-recording, so freeze the text first
   (after G3). Pronunciations in `SAY` (narration.py) and `tts.py` become the speaker's script notes.
-- **D7, length and file limits.** The short cut is 2:54 against the 3:00 ceiling in `cuts.py` (a working assumption, not an organiser limit), the
+- **D7, length and file limits.** The short cut is 2:55 (the render of 4 Dec; about 17 MB with or without
+  burnt subtitles) against the 3:00 ceiling in `cuts.py` (a working assumption, not an organiser limit), the
   summary cut 4:51 (estimated before the v1.2 beats; the build prints the real length). If the organisers allow less, trim `cuts.py` SHORT (drop whole beats, then shorten sentences) and rerun steps 1-4;
   if they cap the file size, lower the encode quality in `assemble()` (`-crf 18`) and `burn()`, or raise it for
   quality, then re-run `assemble` or `subtitles` only (steps 4 or 6). Record the final length and size in

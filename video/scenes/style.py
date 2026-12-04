@@ -30,6 +30,7 @@ for f in (BUILD / "fonts").rglob("*.ttf"):
         manimpango.register_font(str(f))
 FONT, MONO = "Inter", "JetBrains Mono"
 MARGIN = 0.6
+TAG_GAP = 0.3  # least space between a header and the SIMULATED tag
 
 # detector constants (results/detector_params.json: fitted.t_df, thresholds.bayes.abstain_band)
 NU, BAND = 4, 0.03
@@ -213,7 +214,13 @@ class Timed(Scene):
             raise RuntimeError(f"{type(self).__name__}: beat {self.only} was never reached")
 
     def caption(self, s, color=MUTED):
-        return T(s, 24, color).to_corner(UL, buff=MARGIN)
+        """Header, top-left. One that would run into the SIMULATED tag (top-right) is scaled down to end `TAG_GAP`
+        before it: the results header did, in the render of 4 Dec (test_layout.py)."""
+        t = T(s, 24, color).to_corner(UL, buff=MARGIN)
+        room = tag().get_left()[0] - TAG_GAP - t.get_left()[0]
+        if t.width > room:
+            t.scale_to_fit_width(room).to_corner(UL, buff=MARGIN)
+        return t
 
     def lower_third(self):
         """Section title, bottom-left: a blue rule and the section name, faded in and out over 2.8 s. Its age is

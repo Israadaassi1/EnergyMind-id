@@ -307,6 +307,31 @@ def clean_texts():
                 f.unlink()
 
 
+TEXT_CACHES = ("media/texts", "media/*/texts", "*/media/texts", "*/media/*/texts")  # under BUILD: every cut, quality
+
+
+def share_texts():
+    """Copy into this quality's text cache every non-empty SVG that another cut or quality already cached, without
+    overwriting one it has. Manim names a cached text by a hash of the string and its settings (font, size,
+    weight, colour; not the render size), so the same name is the same text; a text found in the cache is not
+    laid out by Pango again. With an empty cache a chunk's process grew until the free-space floor stopped it
+    before it drew a frame (the VIDEOFIX probe and the first full-HD run, 4 Dec). Returns the number copied."""
+    dst = media_dir() / "texts"
+    dst.mkdir(parents=True, exist_ok=True)
+    have = {f.name for f in dst.glob("*.svg") if f.stat().st_size}
+    n = 0
+    for pattern in TEXT_CACHES:
+        for d in sorted(BUILD.glob(pattern)):
+            if d.resolve() == dst.resolve():
+                continue
+            for f in sorted(d.glob("*.svg")):
+                if f.name not in have and f.stat().st_size:
+                    shutil.copyfile(f, dst / f.name)
+                    have.add(f.name)
+                    n += 1
+    return n
+
+
 def chunk_loop(run_chunk, max_chunks=None):
     """Run chunk 0, 1, ... of one beat: run_chunk(j, start) renders chunk j from frame `start` and returns its stop
     record {start, stop, done}. Chunk 0 starts at frame 0 (it replays every earlier beat); each next chunk starts
@@ -332,6 +357,9 @@ def render_beat(scene, mod, k, record, floor_gb=None, max_wall_s=None, chunk=Non
 
     def run_chunk(j, start):
         clean_texts()
+        shared = share_texts()
+        if shared:
+            print(f"[scenes] text cache: {shared} SVGs taken from other cuts or qualities", flush=True)
         clip = clip_path(scene, k, j)
         side = clip.with_suffix(".json")
         print(f"[scenes] {scene} beat {k} chunk {j} from frame {start} ({QUALITY})", flush=True)
