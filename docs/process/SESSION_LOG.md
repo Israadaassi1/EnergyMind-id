@@ -972,3 +972,9 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   console cues on their dark box. Copies in `C:\Study\shahid-video-backup\short_4dec\` (the first version kept
   as `_v1_1857`). Left for the team lead: watch it once (the console beats printed as up to 1.8 s late); the
   summary cut is not rendered; push, tags, final PDFs.
+- **FALLBACKFIX merged** (`3934fc3`; full run_all PASS on e1d57c7, 706 passed): the silent fallback
+  (`video/build/shahid_console_fallback.mp4`, the file the pitch opens) had the same caption over the log. The
+  overlays step now also redraws the fallback take; its marks were measured from its frames. Run directly (a
+  re-encode; C: had 3.83 GB free after the gate, under the queue's 7 GB guard): the cut's own console came out
+  bit-identical, the fallback's caption now ends before the log opens. Copy in `short_4dec\`; the 3 Dec
+  original stays in the backup root.
