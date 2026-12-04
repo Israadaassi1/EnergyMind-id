@@ -446,12 +446,18 @@ def gray_frames(clip, first, count):
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(float)
 
 
-def seam_check(before, last, first, floor=0.5):
+def seam_check(before, last, first, floor=0.5, strong=64, share=0.001):
     """A cut between chunks is seamless when the change across it (last frame of one chunk to the first of the
     next, mean absolute grey level) is no larger than twice the change between the two frames before it, or
-    under `floor` grey levels (a still picture). Returns (across, before, ok)."""
-    across, inner = float(abs(first - last).mean()), float(abs(last - before).mean())
-    return round(across, 3), round(inner, 3), across <= max(2 * inner, floor)
+    under `floor` grey levels (a still picture), or when fewer than `share` of the pixels change by more than
+    `strong` grey levels: every chunk opens on a fresh keyframe, and at 240p that alone moves text edges by up
+    to about 50 grey levels with almost no pixel past 64, while stray glyphs left on screen moved about half a
+    percent of the pixels past 64 (the 240p render of 4 Dec). Returns (across, before, ok)."""
+    import numpy as np
+    d = abs(first - last)
+    across, inner = float(d.mean()), float(abs(last - before).mean())
+    weak = float(np.mean(d > strong)) < share
+    return round(across, 3), round(inner, 3), across <= max(2 * inner, floor) or weak
 
 
 def seams():

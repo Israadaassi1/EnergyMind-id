@@ -73,6 +73,17 @@ frames:
   unchanged; spacing between characters follows the font's advances rather than a whole-string layout.
   A play's text no longer grows with its frame count; whether that removes the memory growth is what the
   first probe of [QUEUE.md](QUEUE.md) checks.
+  A glyph the label drops is made transparent as well as removed, and a glyph taken back from the pool gets
+  its opacity again: during a play Manim keeps drawing every mobject it listed when the play began, so a
+  glyph only removed from the group stayed on screen until the play ended. That drew stray digits over every
+  count-up (the `240p` render of 4 Dec showed ">00.5909..9" where the label read "> 0.999", and a chunk that
+  started after the play showed the clean label, so `seams` flagged the cut). `test_livetext.py` checks the
+  opacities; a one-play render of the count-up with and without the change shows the same difference.
+- `seams` compares the last frame of each chunk with the first of the next. A cut passes when it changes
+  no more than twice as much as the two frames before it, when the picture is still, or when fewer than
+  `0.1` % of its pixels change by more than `64` grey levels (keyframe noise; `build.py` `seam_check`). That
+  last rule makes it blind to a fault smaller than that share, such as one stray digit of the smallest
+  label: it is a backstop, not a proof; look at the frames of any cut that matters.
 
 ### Memory measurement
 
@@ -143,12 +154,15 @@ The build needs no TeX: every symbol is Unicode text.
 | [test_glyphs.py](test_glyphs.py) | no updater builds a Text (scan of every scene file); the glyph labels show the old strings |
 | [test_console_walk.py](test_console_walk.py) | the console walk against the current console: the queues it clicks are console tabs, its rows and onsets are where the replay puts them, the texts it hovers are on that card, the escalation reason is accepted |
 | [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher and the fallback (no render) |
+| [test_seams.py](test_seams.py) | the seams check on synthetic frames: a still, keyframe noise on text edges and a moving picture pass, stray glyphs fail (no render) |
+| [test_livetext.py](test_livetext.py) | a glyph `LiveText` drops is transparent, one taken back is visible again (needs Manim: skipped under the project environment; run it directly with the video environment, `$V video/test_livetext.py`) |
 | [test_build_cards.py](test_build_cards.py) | fast test of the protocol-registration picker (tmp git repo) |
 | [QUEUE.md](QUEUE.md) | the heavy steps in order for the compute queue, with estimates; what D6 and D7 change |
 | [CREDITS.md](CREDITS.md) | tools, fonts, voice and data with their licences |
 
 Fast tests (no render; the project environment, since the video environment has no pytest):
-`$SHAHID_PY -m pytest -q video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py`.
+`$SHAHID_PY -m pytest -q video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py`;
+with Manim: `$V video/test_livetext.py`.
 
 ## Console walk and figure
 

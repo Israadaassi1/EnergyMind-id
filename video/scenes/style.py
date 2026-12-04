@@ -74,26 +74,39 @@ class LiveText(VGroup):
     """A label that changes every frame without a new Text per frame (glyphs.py): the glyphs of its alphabet are
     built once, a pool keeps one copy per (position, character), and the updater only shows, hides and moves them.
     text_fn gives the string (the same formatter as before), place positions the label (as the old
-    always_redraw did with next_to or move_to)."""
+    always_redraw did with next_to or move_to).
+
+    A glyph the label drops is made transparent as well as removed: during a play the renderer keeps drawing
+    every mobject it listed when the play began, so a glyph only removed from the group stayed on screen until
+    the play ended (the stray digits of the 240p render of 4 Dec, SIdeaShort beats 1 and 2). A glyph taken back
+    gets its template's opacity again. Only glyphs that enter or leave are touched, so a fade of an unchanged
+    label is not disturbed; no scene fades a label while its string changes."""
 
     def __init__(self, text_fn, place, size=30, color=TEXT, weight=NORMAL, font=FONT, alphabet=gl.NUMERIC):
         super().__init__()
         self.text_fn, self.place = text_fn, place
         self.tmpl, self.met = glyph_set(size, color, weight, font, alphabet)
         self.pool, self.shown = {}, None
+        self.alpha = {c: (t.get_fill_opacity(), t.get_stroke_opacity()) for c, t in self.tmpl.items()}
         self.place(self.show(self.text_fn()))
         self.add_updater(lambda m: m.place(m.show(m.text_fn())))
 
     def show(self, s):
         if s == self.shown:
             return self
-        glyphs = []
+        glyphs, now = [], {id(g) for g in self.submobjects}
         for i, c, x, y in gl.layout(s, self.met):
             g = self.pool.get((i, c))
             if g is None:
                 g = self.pool[(i, c)] = self.tmpl[c].copy()
+            elif id(g) not in now:  # taken back from the pool: visible again
+                g.set_fill(opacity=self.alpha[c][0]).set_stroke(opacity=self.alpha[c][1])
             g.shift([x - g.get_left()[0], y - g.get_bottom()[1], 0])
             glyphs.append(g)
+        keep = {id(g) for g in glyphs}
+        for g in self.submobjects:
+            if id(g) not in keep:  # dropped: transparent, so a play that listed it draws nothing there
+                g.set_fill(opacity=0).set_stroke(opacity=0)
         self.remove(*self.submobjects)
         self.add(*glyphs)  # laid out from the origin; place() moves the label right after
         self.shown = s

@@ -28,7 +28,7 @@ Output folders: the summary cut works in `video/build/`, any other cut in `video
 
 | # | Command | Pass when | Output |
 |---|---|---|---|
-| 0 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p --scene SIdeaShort --beat 1 --max-chunks 2 --max-wall 600`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | both chunks finish, each clip's frames equal its stop file's `stop - start`, the second starts where the first stopped, `seams` reports no `JUMP` (a `JUMP` where the scene adds a mobject at that play boundary, such as `self.add(pval)`, is not a seam fault: a single long render shows it too; extract the two frames and judge) | `build/short/scenes/240p/` |
+| 0 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p --scene SIdeaShort --beat 1 --max-chunks 2 --max-wall 600`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | both chunks finish, each clip's frames equal its stop file's `stop - start`, the second starts where the first stopped, `seams` reports no `JUMP` (a `JUMP` where the scene adds a mobject at that play boundary, such as `self.add(pval)`, is not a seam fault: a single long render shows it too; extract the two frames and judge; keyframe noise alone, where almost no pixel changes by more than `64` grey levels, no longer counts as a `JUMP`) | `build/short/scenes/240p/` |
 | 1 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | every chunk finishes, every scene joins (`[join]` lines), no `JUMP` | the whole short cut's scenes at `240p`: a dress rehearsal of the chunking |
 | 2 | short cut, full HD: `$SHAHID_PY video/measure_beats.py --cut short`, then `$SHAHID_PY video/build.py --cut short seams`, then `$V video/build.py --cut short console assemble` | as step 1; `assemble` prints the length | `build/shahid_demo_short.mp4`, `_subtitled.mp4`, `.srt` |
 | 3 | summary cut: `$V video/build.py voice cards`, then `$SHAHID_PY video/measure_beats.py`, then `$SHAHID_PY video/build.py seams`, then `$V video/build.py console assemble` | as step 2 | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
@@ -52,6 +52,26 @@ budget per process). If that is stopped too, rerun with `--quality 720p` (for `m
 `assemble` alike; the cut is then written as `<name>_720p.mp4`). If 720p is stopped too, ship step 4 with the
 explainer in `docs/media/` and tell the team lead. Step 1 may be skipped once step 0 passes, at the cost of
 finding a problem only in the full-HD run.
+
+**Render of 4 Dec (queue log in `C:/Study/shahid-video-backup/queue/`):** the console take finished, with
+beats 2, 3 and 6 printed as overrun by under two seconds each (the walk then waits for the next absolute
+mark, so the lag does not add up; judge it on the assembled cut). Step 1 with `--chunk-frames 30` finished:
+every chunk drawn, every scene joined at its planned frame count. `seams` then stopped the queue on nine
+`JUMP`s. Eight were keyframe noise (every chunk opens on a fresh keyframe; at `240p` that moves text edges
+by up to about `50` grey levels, almost no pixel past `64`); `seams` now lets a cut pass when fewer than
+`0.1` % of its pixels change by more than `64` grey levels (`build.py` `seam_check`, `test_seams.py`). One
+was real: `LiveText` left stray digits on screen until the end of a count-up (README, "Rendering in
+chunks"), fixed in `style.py`. Over the clips of that render the new rule flags only that cut. Every
+count-up in those `240p` clips still carries the stray digits; rerun step 1 to check the fix in place
+before step 2.
+
+**Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
+is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
+worktree was stopped at the floor in its first chunk without drawing a frame. Run again after the main
+checkout's cached SVGs of that quality were copied in, with the same code, every chunk of both beats drew
+its frames, each process peaking near `1.4` GB, free space staying above `10` GB; the count-ups were clean
+and `seams` passed. So render from the checkout whose cache is warm (the main checkout), or copy the
+non-empty SVGs of `media/<quality>/texts/` across first.
 
 Notes on the steps:
 - The short cut's voice (`build/short/audio/`, `durations.json`, `cues.json`) exists in the main checkout

@@ -1,0 +1,15 @@
+id: VIDEOFIX
+title: "VIDEOFIX (W7 render of 4 Dec): LiveText makes a dropped glyph transparent and a reused one visible again (Manim kept drawing glyphs removed mid-play: stray digits over every count-up); the seams check passes keyframe noise (fewer than 0.1 % of pixels past 64 grey levels) and still fails stray glyphs; tests test_livetext.py and test_seams.py; README and QUEUE record the render and the fix; no scene content, number or result changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py video/test_livetext.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - $PY -m shahid.check_numbers --doc video/README.md
+  - "! git ls-files --error-unmatch video/build 2>/dev/null"
+  - "! git ls-files --error-unmatch media 2>/dev/null"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ docs/ proposal/ report/ pitch/ CLAUDE.md video/scenes/short.py video/scenes/s03_idea.py video/narration.py video/cuts.py
+allowed_paths:
+  - video/*
+  - scripts/verify/tasks/VIDEOFIX.yaml
