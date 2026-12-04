@@ -18,7 +18,7 @@ def _sha(p):
 
 
 def test_output_under_results_is_refused_except_results_local(tmp_path):
-    for bad in (ROOT / "results", ROOT / "results" / "p12", STORED.parent):
+    for bad in (ROOT / "results", ROOT / "results" / "p12", STORED.parent, ROOT / "proposal", ROOT / "dataset", ROOT):
         with pytest.raises(ValueError, match="I7"):
             R.out_dir(bad)
     assert R.out_dir(ROOT / "results" / "local" / "refit") == (ROOT / "results" / "local" / "refit").resolve()

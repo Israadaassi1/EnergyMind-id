@@ -186,8 +186,13 @@ def test_reroute_never_replaces_integrity_guard_withheld_or_recheck_routes(monke
         r = {**BASE, "rule": rid, "verdict_withheld": rid.startswith("U-")}
         assert RH.reroute({}, r) is r
     assert RH.reroute({}, COMMS) is COMMS  # I5: a communication verdict keeps its re-check and its escalation
+    comms = {"cause": "COMMS_FAILURE"}  # I5: every route of a communication verdict stays (second review)
     watch = {**COMMS, "rule": "W-watch", "handled_by": "WATCH", "recheck": {"kind": "watch"}}
-    assert RH.reroute({}, watch)["rule"] == "P-planned-work"  # a watch may go to a person (T43 skips comms verdicts)
+    assert RH.reroute(comms, watch) is watch
+    r4 = {**BASE, "rule": "R4-comms-other", "queue": "comms"}
+    assert RH.reroute(comms, r4) is r4
+    owatch = {**BASE, "rule": "W-outage-watch", "handled_by": "WATCH", "recheck": {"kind": "watch_outage"}}
+    assert RH.reroute({"cause": "OUTAGE"}, owatch)["rule"] == "P-planned-work"  # an outage watch may go to a person
     new = RH.reroute({}, {**BASE, "reason": "large outage"})
     assert new["rule"] == "P-planned-work" and new["replaces"] == "R1" and new["recheck"] is None
     assert new["reason"] is None and "verdict_withheld" not in new
@@ -227,6 +232,21 @@ def test_a_day_hook_cannot_write_the_readings(monkeypatch):
     assert (E == 1).all()
 
 
+def test_a_day_hook_that_sets_the_flag_back_writes_only_its_copy(monkeypatch):
+    import numpy as np
+
+    def day(E, A, T, meters, inputs, day0, ctx):
+        E.flags.writeable = True
+        E[0, 0] = -1.0
+        if E.base is not None:
+            E.base[0, 0] = -1.0
+
+    install(monkeypatch, {"day": day, "kinds": ("test_flag",)})
+    E = np.ones((2, 2))
+    RH.day_flags(E, None, np.ones(2), ["a", "b"], {}, 1, TRIGGER)
+    assert (E == 1).all()
+
+
 @pytest.mark.parametrize("bad, err", [
     ({"handled_by": "AUTOMATED"}, "HUMAN"), ({"handled_by": "WATCH"}, "HUMAN"),
     ({"action": "Dispatch a crew to the feeder"}, "dispatch"), ({"note": "auto-DISPATCH"}, "dispatch"),
@@ -234,6 +254,7 @@ def test_a_day_hook_cannot_write_the_readings(monkeypatch):
     ({"action": "Disconnect the customer"}, "disconnect"), ({"action": "Cut off the supply"}, "cut off"),
     ({"crew": True}, "unknown keys"), ({"auto_close": True}, "auto_close"), ({"close_after_h": 8}, "unknown keys"),
     ({"urgency": "now"}, "urgency"), ({"urgency": None}, "urgency"), ({"reason": 3}, "reason"),
+    ({"queue": "provisional"}, "queue"), ({"queue": "comms"}, "queue"), ({"urgency": "provisional"}, "urgency"),
 ])
 def test_reroute_refuses_a_hook_route_a_person_does_not_handle(monkeypatch, bad, err):
     install(monkeypatch, {"route": lambda rec, route: {**RH.load_runtime_route("P-planned-work"), **bad}})
@@ -371,3 +392,12 @@ def test_stored_day_shows_no_optional_lane():
     q = state.queues(scn, state.INTERVALS - 1, [])
     assert scn["hook_log"] == {} and not q["PLANNED"] and not q["FLAGS"]
     assert "- PLANNED:" not in state.shift_report("feeder_outage", scn, state.INTERVALS - 1, [])
+
+
+def test_a_day_is_stamped_with_the_runtime_its_hooks_ran_with():
+    """context() lets a runtime argument override cfg['runtime']; the stamp records the one the hooks used."""
+    assert demo_day.stamp_cfg({"a": 1}, None) == {"a": 1}
+    assert demo_day.stamp_cfg({"a": 1}, {"x": 1}) == {"a": 1, "runtime": {"x": 1}}
+    assert demo_day.stamp_cfg({"a": 1, "runtime": {"x": 1}}, {"y": 2})["runtime"] == {"y": 2}
+    cfg = {"a": 1}
+    assert demo_day.stamp_cfg(cfg, None) is cfg  # no runtime: the stored days' stamps are unchanged

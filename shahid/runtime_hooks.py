@@ -29,14 +29,17 @@ HOOK_MODULES = ("shahid.hooks.t42_outbox", "shahid.hooks.t43_consistency", "shah
 ROUTES = ROOT / "configs" / "runtime_routes.yaml"
 RESERVED_KINDS = frozenset({"verdict", "recheck", "meter_health"})  # the log's own entry kinds
 FLAG_FORBIDDEN = ("cause", "verdict", "route")  # a flag is never a verdict
-PROTECTED = ("A1-integrity", "G1-fits-neither")  # with every "U-" rule and every route with the communication
-# re-check: never replaced by a hook route (integrity, the fits-neither guard, no verdict, and I5: a communication
-# verdict stays provisional with its re-check and escalation after 8 h)
+PROTECTED = ("A1-integrity", "G1-fits-neither")  # with every "U-" rule, every route with the communication
+# re-check and every route of a communication verdict (cause COMMS_FAILURE: R3, R4, the watch): never replaced by a
+# hook route (integrity, the fits-neither guard, no verdict, and I5: a communication verdict keeps its own route,
+# its re-check and its escalation)
 COMMS_RECHECK = "backlog"  # policy.route: the R3 re-check kind (the watches use "watch" and "watch_outage")
 QUEUES = ("outage", "comms", "uncertain", "provisional", "integrity", "planned")  # schemas/verdict.schema.json
 OPTIONAL_LANES = ("PLANNED", "FLAGS")
 ROUTE_KEYS = frozenset({"rule", "action", "handled_by", "urgency", "queue", "reason"})  # a hook route says no more
 URGENCIES = ("immediate", "provisional", "deferred")  # schemas/verdict.schema.json, route.urgency
+HOOK_QUEUES = ("outage", "uncertain", "integrity", "planned")  # a hook route never parks a case in the provisional or
+HOOK_URGENCIES = ("immediate", "deferred")  # comms lane: those belong to verdicts with a re-check (policy.route)
 FORBIDDEN_WORDS = ("dispatch", "disconnect", "cut off", "switch off", "auto-close", "auto_close", "close automatically",
                    "closed automatically")  # I5: no hook route may name an act on the grid or a customer
 KEYS = {"record", "route", "explain", "day", "sink", "ui_items", "kinds", "lanes"}
@@ -129,28 +132,31 @@ def _check_route(r):
             raise ValueError(f"hook route {r['rule']}: names {w!r}; the AI never dispatches or acts on a customer (I5)")
     if set(r) - ROUTE_KEYS:
         raise ValueError(f"hook route {r['rule']}: unknown keys {sorted(set(r) - ROUTE_KEYS)} (only {sorted(ROUTE_KEYS)})")
-    if r.get("queue") not in QUEUES:
-        raise ValueError(f"hook route {r['rule']}: queue {r.get('queue')!r} not among {QUEUES}")
-    if r.get("urgency") not in URGENCIES:
-        raise ValueError(f"hook route {r['rule']}: urgency {r.get('urgency')!r} not among {URGENCIES}")
+    if r.get("queue") not in HOOK_QUEUES:
+        raise ValueError(f"hook route {r['rule']}: queue {r.get('queue')!r} not among {HOOK_QUEUES}")
+    if r.get("urgency") not in HOOK_URGENCIES:
+        raise ValueError(f"hook route {r['rule']}: urgency {r.get('urgency')!r} not among {HOOK_URGENCIES}")
     if r.get("reason") is not None and not isinstance(r["reason"], str):
         raise ValueError(f"hook route {r['rule']}: reason must be text or None")
 
 
-def protected(route):
+def protected(route, rec=None):
     rid = route.get("rule") or ""
     rc = route.get("recheck")
-    return rid in PROTECTED or rid.startswith("U-") or (isinstance(rc, dict) and rc.get("kind") == COMMS_RECHECK)
+    comms = isinstance(rec, dict) and rec.get("cause") == "COMMS_FAILURE"
+    return (comms or rid in PROTECTED or rid.startswith("U-")
+            or (isinstance(rc, dict) and rc.get("kind") == COMMS_RECHECK))
 
 
 def reroute(rec, route):
-    """The route after every route hook. A1-integrity, the G1 fits-neither guard, the U- routes (no verdict) and every
-    route with the communication re-check (I5) are never replaced; each hook sees copies of rec and route. A hook route
+    """The route after every route hook. A1-integrity, the G1 fits-neither guard, the U- routes (no verdict), every
+    route with the communication re-check and every route of a communication verdict (I5) are never replaced; each hook sees copies of rec and route. A hook route
     keeps policy_version and profile of the route it replaces, names it in `replaces`, has no re-check, carries only
     its own reason (None unless the hook gives one) and gives the verdict (no verdict_withheld); it must be handled by
-    a person, carry only the keys of ROUTE_KEYS with an urgency of URGENCIES, and name no act of FORBIDDEN_WORDS."""
+    a person, carry only the keys of ROUTE_KEYS, a queue of HOOK_QUEUES and an urgency of HOOK_URGENCIES, and name no
+    act of FORBIDDEN_WORDS (a word list: it catches the named acts only)."""
     for name, f in _calls("route"):
-        if protected(route):
+        if protected(route, rec):
             return route
         new = f(copy.deepcopy(rec), copy.deepcopy(route))  # copies: an in-place edit of the route never counts
         if new is None:
@@ -183,9 +189,10 @@ def _check_flag(name, h, fl):
 
 
 def _ro(x):
-    """A read-only view of an array (a day hook never edits the readings the day goes on to use)."""
+    """A read-only copy of an array: a day hook never edits the readings the day goes on to use, even through
+    .base or by setting the flag back (it then writes only its own copy)."""
     if isinstance(x, np.ndarray):
-        v = x.view()
+        v = x.copy()
         v.flags.writeable = False
         return v
     return x
