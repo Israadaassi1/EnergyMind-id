@@ -369,3 +369,29 @@ def test_the_console_walk_keeps_the_marks_the_overlays_need(build):
     tamper = src[src.index("def tamper():"):src.index("def guard():")]
     assert tamper.index('flag["end"] = time.monotonic()') < tamper.index('click(pg.get_by_text("Tamper test")')
     assert "CONSOLE_MARKS" in src and "overlay_console(work=work, **om)" in src
+
+
+def test_overlays_with_no_argument_redraws_every_kept_take_and_the_fallback_file(build, monkeypatch, tmp_path):
+    _use(build, "short")
+    marks = json.dumps({"duration": 70.0, "flag_at": 40.0, "flag_end": 48.0, "other_at": 55.0})
+    fb = build.OUT / "fallback"
+    fb.mkdir(parents=True)
+    (fb / build.CONSOLE_MARKS).write_text(marks, encoding="utf8")
+    drawn = []
+
+    def fake_overlay(work, **m):
+        drawn.append((work, m["flag_end"]))
+        (work / "console.mp4").write_bytes(b"redrawn")
+    monkeypatch.setattr(build, "overlay_console", fake_overlay)
+    build.overlays()
+    assert drawn == [(fb, 48.0)]  # the cut's own take has no marks: only the fallback
+    assert build.fallback_file() == build.BUILD / "shahid_console_fallback.mp4"
+    assert build.fallback_file().read_bytes() == b"redrawn"
+    (build.OUT / build.CONSOLE_MARKS).write_text(marks, encoding="utf8")
+    drawn.clear()
+    build.overlays()
+    assert [w for w, _ in drawn] == [build.OUT, fb]
+    (fb / build.CONSOLE_MARKS).unlink()
+    (build.OUT / build.CONSOLE_MARKS).unlink()
+    with pytest.raises(SystemExit):
+        build.overlays()
