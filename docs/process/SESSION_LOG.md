@@ -983,3 +983,6 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   "expected" label (about 0:21). No plain copy is kept, so a fix is a rebuild that rewrites `docs/media/`:
   not done (C: 3.9 GB free; the team lead's call, with the video route). Stale "not rendered" statements
   in the run report and the status table updated; dated sections left as written.
+- **QUEUEDOC merged** (`cfc04d6`; documents-only checks V2, V3, V7, V9, V10 PASS on 5c9086c, Sat 5 Dec):
+  `video/QUEUE.md` no longer calls the glyph labels unrendered, and its explainer item names the old wrap
+  as a reason to rebuild, with the command. The rebuild itself stays the team lead's call.
