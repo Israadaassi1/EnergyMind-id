@@ -904,3 +904,8 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   a word list; the stored days' look-ahead stays until a restamp.
 - C: showed 8.7 GB free on Fri 4 Dec (the page file seems released): the short-cut render may fit now; it is the
   team lead's step (`Start-ScheduledTask SHAHID_video_w7`), not started here.
+- Correction (Fri 4 Dec, 09:43): the render was started (`SHAHID_video_w7`) and stopped by hand within a minute: C: had
+  fallen to 3.27 GB free by then (8.7 GB right after the 08:15 reboot; 5.1 GB a few minutes later), so the 8.7 GB
+  reading above did not hold. Nothing tracked changed; the fallback video is intact. Not caused by this work (the
+  page file stayed at its post-reboot size). The queue script now refuses to start below 7 GB free
+  (`C:\Study\shahid-video-backup\queue\video_queue.sh`). The render still needs about 7 GB free that stays free.
