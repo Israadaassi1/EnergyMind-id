@@ -1,0 +1,15 @@
+id: CACHEWARM
+title: "CACHEWARM (W7 render of 4 Dec): before every chunk the build copies the cached text SVGs of the other cuts and qualities into the cache of the one it renders (share_texts; an empty cache let a chunk process grow until the free-space floor stopped it, in the VIDEOFIX probe and the first full-HD run); tests in test_beats.py; README and QUEUE; no scene content, number or result changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py video/test_livetext.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - $PY -m shahid.check_numbers --doc video/README.md
+  - "! git ls-files --error-unmatch video/build 2>/dev/null"
+  - "! git ls-files --error-unmatch media 2>/dev/null"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ docs/ proposal/ report/ pitch/ CLAUDE.md video/scenes/short.py video/scenes/s03_idea.py video/narration.py video/cuts.py
+allowed_paths:
+  - video/*
+  - scripts/verify/tasks/CACHEWARM.yaml

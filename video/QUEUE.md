@@ -70,8 +70,12 @@ is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beat
 worktree was stopped at the floor in its first chunk without drawing a frame. Run again after the main
 checkout's cached SVGs of that quality were copied in, with the same code, every chunk of both beats drew
 its frames, each process peaking near `1.4` GB, free space staying above `10` GB; the count-ups were clean
-and `seams` passed. So render from the checkout whose cache is warm (the main checkout), or copy the
-non-empty SVGs of `media/<quality>/texts/` across first.
+and `seams` passed. The first full-HD run of the same evening stopped the same way in `SIdeaShort` beat 2
+chunk 0: the `1080p` cache held only the texts of the chunks before it, while the `240p` cache held them
+all. Since then the build copies every cached SVG of the other cuts and qualities into the cache of the
+one it renders before every chunk (README, "Rendering in chunks"). It cannot help in a fresh checkout,
+whose `video/build/` is empty: render from the main checkout, or copy its non-empty SVGs of
+`media/<quality>/texts/` across first.
 
 Notes on the steps:
 - The short cut's voice (`build/short/audio/`, `durations.json`, `cues.json`) exists in the main checkout
