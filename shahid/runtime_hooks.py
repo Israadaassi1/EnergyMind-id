@@ -112,7 +112,7 @@ def record(rec, group, ctx):
     if not triggered(ctx):
         return rec
     for name, f in _calls("record"):
-        new = f(copy.deepcopy(rec), copy.deepcopy(group), ctx)  # a hook sees copies: an in-place edit never counts
+        new = f(copy.deepcopy(rec), copy.deepcopy(group), copy.deepcopy(ctx))  # copies: an in-place edit never counts
         if new is None:
             continue
         if not isinstance(new, dict) or any(k not in new or new[k] != v for k, v in rec.items()):
@@ -206,7 +206,8 @@ def day_flags(E, A, T, meters, inputs, day0, ctx):
     for name, h in hooks():
         if not callable(h.get("day")):
             continue
-        for fl in h["day"](_ro(E), _ro(A), _ro(T), list(meters), inputs, day0, ctx) or []:
+        # copies of everything: the day goes on to use inputs (evidence_table) and ctx (its stamp)
+        for fl in h["day"](_ro(E), _ro(A), _ro(T), list(meters), copy.deepcopy(inputs), day0, copy.deepcopy(ctx)) or []:
             _check_flag(name, h, fl)
             out.append(dict(fl))
     return out
@@ -218,7 +219,7 @@ def sink(kind, rec, route, text, entry_hash, ctx):
     if not ctx or ctx.get("outbox") is None:
         return
     for _, f in _calls("sink"):
-        f(kind, copy.deepcopy(rec), copy.deepcopy(route), text, entry_hash, ctx)
+        f(kind, copy.deepcopy(rec), copy.deepcopy(route), text, entry_hash, copy.deepcopy(ctx))
 
 
 def entry_kinds():

@@ -65,8 +65,8 @@ Read these before any number in this repository.
     readings is named: a flag is a prompt to look, not a finding. The weekly R1/R2 review of the replay
     (`demo_day.meter_health`, A-MH-REVIEW) reads every reading of the week before the replayed day, including
     readings delivered after 00:00, and its findings are shown from 00:00: a look-ahead the stored days keep
-    until a restamp (I7). `tests/test_meter_health_lookahead.py` reruns every committed scenario: readings
-    delivered after 00:00 occur in the reviewed weeks, and the findings without them equal the stored ones. That
+    until a restamp (I7). `tests/test_meter_health_lookahead.py` reruns every committed scenario: every
+    reviewed week holds readings delivered after 00:00, and the findings without them equal the stored ones. That
     holds for these days only; on another world it could differ.
 18. **Both grids are the same size class**: about 100 customers on a 0.63 MVA transformer. Transfer
     to much larger or smaller LV networks is untested.

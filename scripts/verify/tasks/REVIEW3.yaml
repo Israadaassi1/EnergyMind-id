@@ -1,0 +1,17 @@
+id: REVIEW3
+title: "REVIEW3: fixes from the review of REVIEW2 (no blocker, no major): hooks get copies of inputs and ctx too; stamp_cfg records a runtime an empty argument switched off; two tests no longer vacuous or brittle (route edit on an outage route; protected with the record); the meter-health look-ahead test compares full findings, checks every reviewed week and no longer depends on test order; ACTION_CATALOGUE and ui/README say a hook route may replace a non-communication watch; no stored day, result or number changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_meter_health_lookahead.py tests/test_runtime_hooks.py tests/test_t43_consistency.py
+  - $PY -m shahid.check_numbers
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/ docs/CLAIMS_LEDGER.md proposal/ shahid/policy.py configs/ models/
+allowed_paths:
+  - shahid/runtime_hooks.py
+  - shahid/demo_day.py
+  - tests/test_runtime_hooks.py
+  - tests/test_meter_health_lookahead.py
+  - ui/README.md
+  - docs/ACTION_CATALOGUE.md
+  - docs/LIMITATIONS.md
+  - scripts/verify/tasks/REVIEW3.yaml

@@ -215,6 +215,7 @@ def test_a_hook_editing_its_arguments_in_place_changes_nothing(monkeypatch):
     install(monkeypatch, {"record": rec_hook, "route": route_hook, "explain": explain_hook})
     rec, g, r = {"cause": "COMMS_FAILURE"}, {"meters": ["m1"]}, dict(BASE)
     assert RH.record(rec, g, TRIGGER) == {"cause": "COMMS_FAILURE"} and g == {"meters": ["m1"]}
+    assert RH.reroute({"cause": "OUTAGE"}, r) == BASE and r == BASE  # an outage route: the hook does run
     assert RH.reroute(rec, r) == BASE and r == BASE
     assert RH.explain(rec, r, "t") == "t" and rec == {"cause": "COMMS_FAILURE"} and r == BASE
 
@@ -350,7 +351,7 @@ def test_fake_hook_without_a_trigger_changes_nothing(written, tmp_path, monkeypa
 
 def test_fake_hook_flows_from_the_log_into_the_console(tmp_path, monkeypatch, cached):
     stored = json.loads((ROOT / "results" / "demo" / "feeder_outage.json").read_text(encoding="utf8"))
-    target = next(g for g in stored["groups"] if g["escalation"]["recheck"] and not RH.protected(g["escalation"]))
+    target = next(g for g in stored["groups"] if g["escalation"]["recheck"] and not RH.protected(g["escalation"], g["record"]))
     sinks = []
     install(monkeypatch, fake_hook(sinks))
     day, ob = tmp_path / "day", tmp_path / "outbox"
@@ -401,3 +402,24 @@ def test_a_day_is_stamped_with_the_runtime_its_hooks_ran_with():
     assert demo_day.stamp_cfg({"a": 1, "runtime": {"x": 1}}, {"y": 2})["runtime"] == {"y": 2}
     cfg = {"a": 1}
     assert demo_day.stamp_cfg(cfg, None) is cfg  # no runtime: the stored days' stamps are unchanged
+    assert demo_day.stamp_cfg({"a": 1, "runtime": {"x": 1}}, None)["runtime"] is None  # {} switched it off
+    c = RH.context({"runtime": {"x": 1}}, 0, None, runtime={})
+    assert c["runtime"] is None and demo_day.stamp_cfg({"runtime": {"x": 1}}, c["runtime"])["runtime"] is None
+
+
+def test_hooks_get_copies_of_inputs_and_ctx(monkeypatch):
+    """A day, record or sink hook editing inputs or ctx in place changes neither (second review of REVIEW2)."""
+    import numpy as np
+
+    def day(E, A, T, meters, inputs, day0, ctx):
+        inputs["readings"].append(-1)
+        ctx["runtime"]["x"] = 2
+
+    def rec_hook(rec, g, ctx):
+        ctx["runtime"]["y"] = 3
+
+    install(monkeypatch, {"day": day, "record": rec_hook, "kinds": ("test_flag",)})
+    inputs, ctx = {"readings": [1]}, {"runtime": {"x": 1}}
+    RH.day_flags(np.ones((2, 2)), np.zeros((2, 2)), np.ones(2), ["a", "b"], inputs, 1, ctx)
+    RH.record({}, {}, ctx)
+    assert inputs == {"readings": [1]} and ctx == {"runtime": {"x": 1}}
