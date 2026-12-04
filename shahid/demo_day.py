@@ -144,7 +144,9 @@ def meter_health(E, ids, day0):
 def stamp_cfg(cfg, runtime):
     """The configuration a day is stamped with: the runtime the hooks ran with (runtime_hooks.context lets an
     argument override cfg["runtime"]), so the day is rebuildable from its stamp; without one, cfg unchanged."""
-    return {**cfg, "runtime": runtime} if runtime else cfg
+    if runtime:
+        return {**cfg, "runtime": runtime}
+    return {**cfg, "runtime": None} if cfg.get("runtime") else cfg  # an empty argument switched cfg's off
 
 
 def integrity_marked(findings):

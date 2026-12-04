@@ -49,7 +49,7 @@ decision is only "power lost or data lost" for groups of silent meters.
 - The 8-hour re-check that reopens a provisional communication verdict, counted from the silence onset.
 - The "neither cause fits" guard: a group where both hypotheses fail goes to a human.
 - The witness check (addendum F, T27): a missing, frozen or implausible transformer meter gives "unsupported" with no verdict, and a transformer silent together with its meters gives one upstream item; both go to a human. Development-only.
-- The small-group gate (meter count, not feeder): a one- or two-meter silence is watched for an hour and then goes to a person if its onset reading does not arrive; no real outage is closed without a person (P11-01).
+- The small-group gate (meter count, not feeder): a one- or two-meter silence is watched for an hour and then goes to a person if its onset reading does not arrive; no real outage is closed without a person (P11-01). A runtime-hook route (T43 planned work) may replace that watch for a group that is not a communication verdict, sending it to a person at once; a communication verdict keeps its watch or re-check.
 
 Code: `shahid/policy.py`; details in `docs/policy_v1_2.md`. The console runs profile v1_2m, which is development-only (`ui/state.py`, `POLICY_PROFILE`). All SIMULATED; none validated with operators.
 
