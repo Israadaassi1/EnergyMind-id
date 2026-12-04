@@ -978,3 +978,8 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   re-encode; C: had 3.83 GB free after the gate, under the queue's 7 GB guard): the cut's own console came out
   bit-identical, the fallback's caption now ends before the log opens. Copy in `short_4dec\`; the 3 Dec
   original stays in the backup root.
+- Checked the committed explainer (`docs/media/shahid_explainer.mp4`, 29 Nov) the same way: its results
+  header is clear of the tag, but cue "... should use M:" has the old wrap and runs over the M bar's
+  "expected" label (about 0:21). No plain copy is kept, so a fix is a rebuild that rewrites `docs/media/`:
+  not done (C: 3.9 GB free; the team lead's call, with the video route). Stale "not rendered" statements
+  in the run report and the status table updated; dated sections left as written.
