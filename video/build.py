@@ -565,9 +565,13 @@ def fallback():
     work = OUT / "fallback"
     work.mkdir(parents=True, exist_ok=True)
     console(console_beats(), work)
-    dst = BUILD / ("shahid_console_fallback.mp4" if CUT_NAME == "short" else f"shahid_console_fallback_{CUT_NAME}.mp4")
+    dst = fallback_file()
     shutil.copyfile(work / "console.mp4", dst)
     print(f"[fallback] {dst} {probe_seconds(dst):.1f} s, no sound")
+
+
+def fallback_file():
+    return BUILD / ("shahid_console_fallback.mp4" if CUT_NAME == "short" else f"shahid_console_fallback_{CUT_NAME}.mp4")
 
 
 def console(beats=None, work=None):
@@ -817,14 +821,26 @@ CONSOLE_MARKS = "console_marks.json"  # beside console_body.mp4: the overlay tim
 
 
 def overlays(work=None):
-    """Draw the chips and captions over the kept console take again (console_body.mp4 and console_marks.json),
-    without a new take: a fix to the overlays needs no new walk through the console."""
-    work = work or OUT
-    p = work / CONSOLE_MARKS
-    if not p.exists():
-        sys.exit(f"[overlays] no {p}: the take predates it; run the console step, or write the marks (video/QUEUE.md)")
-    m = json.loads(p.read_text(encoding="utf8"))
-    overlay_console(work=work, **{k: m.get(k) for k in ("duration", "flag_at", "flag_end", "other_at")})
+    """Draw the chips and captions over a kept console take again (console_body.mp4 and console_marks.json),
+    without a new take: a fix to the overlays needs no new walk through the console. With no `work`, every kept
+    take of the cut that has its marks: the cut's own (build/<cut>/) and its silent fallback (build/<cut>/fallback/,
+    then copied to the fallback file, as the fallback step does)."""
+    if work is not None:
+        p = work / CONSOLE_MARKS
+        if not p.exists():
+            sys.exit(f"[overlays] no {p}: the take predates it; run the console step, or write the marks (video/QUEUE.md)")
+        m = json.loads(p.read_text(encoding="utf8"))
+        overlay_console(work=work, **{k: m.get(k) for k in ("duration", "flag_at", "flag_end", "other_at")})
+        return
+    takes = [w for w in (OUT, OUT / "fallback") if (w / CONSOLE_MARKS).exists()]
+    if not takes:
+        sys.exit(f"[overlays] no {CONSOLE_MARKS} in {OUT} or {OUT / 'fallback'}: run the console or fallback step, "
+                 "or write the marks (video/QUEUE.md)")
+    for w in takes:
+        overlays(w)
+        if w == OUT / "fallback":
+            shutil.copyfile(w / "console.mp4", fallback_file())
+            print(f"[overlays] {fallback_file()}: the fallback with its overlays drawn again")
 
 
 def fast_seconds():

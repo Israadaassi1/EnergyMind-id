@@ -35,8 +35,10 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
 
 Extra steps: `preview` renders the scenes at `480p`; `join` re-joins the chunks already rendered;
 `subtitles` re-burns the subtitles; `fallback` records the silent console capture on its own (below);
-`overlays` draws the console's chips and captions again over the kept take (`console_body.mp4`, with the
-times the take wrote to `console_marks.json`), so a fix to them needs no new walk through the console. The
+`overlays` draws the console's chips and captions again over the kept takes (`console_body.mp4`, with the
+times the take wrote to `console_marks.json`): the cut's own and its silent fallback (`build/<cut>/fallback/`,
+copied again to the fallback file), whichever has its marks, so a fix to them needs no new walk through the
+console. The
 fast-approval caption ends where the tamper test starts: the opened copy of the log fills the part of the
 Audit view it covers.
 

@@ -87,8 +87,15 @@ README, "Extra steps"). The take of 4 Dec predates that file: its marks were mea
 the tamper test where the plain capture first changes there, the guard step where the CONSTRUCTED chip
 ends) and written to `build/short/console_marks.json` by hand. The other cues that sit on picture are in
 the console part, on their dark box over a full-screen capture, and stay readable. To bring the cut up to
-date: `$V video/build.py --cut short overlays assemble`. The explainer in `docs/media/` keeps the old
+date: `$V video/build.py --cut short overlays assemble` (run 4 Dec: the frames at both places checked, the
+subtitle check left only the console cues on their box). The explainer in `docs/media/` keeps the old
 wrap until it is rebuilt.
+
+The silent fallback (`build/shahid_console_fallback.mp4`, built 3 Dec in the VIDEO worktree) had the same
+caption over the opened copy of the log. Its take (`console_body.mp4`, `console.mp4`) was copied to
+`build/short/fallback/`, its marks were measured from its frames the same way and written to
+`console_marks.json` there, and `$V video/build.py --cut short overlays` draws its overlays again and copies
+it to the fallback file. It has no voice and no subtitles, so nothing else changes.
 
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
