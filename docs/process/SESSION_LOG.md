@@ -924,3 +924,23 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 - The deep copies are ruled out as the cause of the slower suite: one deep copy of a 50-day world's inputs (the T44
   test world) takes about a hundredth of a second, against minutes for its simulation. The cause stays open
   (probably the machine: C: 99% full that morning); no test or result depends on it.
+
+## Fri 4 Dec 2026 (afternoon): the render queue ran, VIDEOFIX merged
+
+- The render queue ran (`SHAHID_video_w7`): the short cut's console take finished (beats 2, 3 and 6 printed as
+  overrun by under two seconds; judge on the assembled cut) and the 240p scenes rendered and joined, then
+  `seams` stopped the queue on nine jumps. Eight were keyframe noise; one was real: the count-up labels
+  (`LiveText`) left stray digits on screen until the end of every count-up (">00.5909..9" where the label
+  reads "> 0.999"). Cause: during a play Manim draws the mobjects it listed when the play began, so a glyph
+  removed from the group mid-play was still drawn.
+- **VIDEOFIX merged** (`d2a814d`; full run_all PASS on 0c15505, 699 passed; docs follow-up V2 V3 V7 V9 V10
+  PASS): dropped glyphs are made transparent and reused ones visible again; the seams check passes keyframe
+  noise and still fails stray glyphs (`video/test_seams.py`, `video/test_livetext.py`). The gate skips the
+  Manim test; run directly in the video environment it passes with the fix and fails without it, and a
+  one-play render shows 468 stray pixels at the play end without the fix and none with it.
+- Negative result kept: a first probe of the fix in the worktree was stopped at the free-space floor without
+  drawing a frame. Its text cache was empty; with the main checkout's cached SVGs copied in and the same code,
+  every chunk of SIdeaShort beats 1-2 drew (about 1.4 GB per process) and `seams` passed. Render from the
+  main checkout (warm cache); `video/QUEUE.md` says so.
+- Next: rerun the queue from the 240p scenes (the console take is kept), when C: has at least 7 GB free;
+  then full HD, assemble, fallback. Team lead: push, tags, final PDFs, the open accept-or-revert decisions.
