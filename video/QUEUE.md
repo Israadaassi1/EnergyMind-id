@@ -40,8 +40,8 @@ floor inside its first play, before drawing a frame. Both are the plays where a 
 redrawn as new text every frame (`always_redraw` with `T(...)`); a chunk ends only at a play boundary, so a
 smaller `--chunk-frames` cannot cut such a play. Suspected, not proven: each new text string costs native
 memory that is never released. Since then those labels draw from glyphs built once (`LiveText`, README,
-"Rendering in chunks"), so no play builds text per frame; this is not yet rendered, and step 0 is the gate
-that shows whether it removes the growth (compare `drawn_frames` and the peak memory per chunk with the
+"Rendering in chunks"), so no play builds text per frame; the render of 4 Dec (below) drew every chunk
+with them. On another machine step 0 is still the gate that shows whether it removes the growth (compare `drawn_frames` and the peak memory per chunk with the
 earlier records). If step 0 still fails the same way, do not run steps 1-3: free space on C: (the budget per
 process is free space minus the floor), or ship step 4 with the explainer, and tell the team lead. If a
 `LiveText` label fails at its creation (`glyph ...: Pango laid out ... shapes`), that is a code fault: report it.
@@ -121,9 +121,14 @@ Notes on the steps:
   are the narration text itself; a cue longer than `56` characters becomes two lines, broken at the space
   that makes the longer line shortest. To re-burn after a text fix:
   `$V video/build.py --cut short subtitles`.
-- Explainer cut (existing `docs/media/` copies): only rebuild if the narration of S01 or S03 changed
-  (`cuts.py` EXPLAINER and `narration.py` S01 and S03). Command if needed: `$SHAHID_PY video/measure_beats.py
-  --cut explainer`, then `$V video/build.py --cut explainer assemble media`, which also rewrites `docs/media/`.
+- Explainer cut (existing `docs/media/` copies, built 29 Nov): rebuild if the narration of S01 or S03 changed
+  (`cuts.py` EXPLAINER and `narration.py` S01 and S03), or for the subtitle wrap: those copies predate the
+  balanced wrap, and the cue "From their own history, the silent customers should use M:" leaves "M:"
+  alone on a second line over the M bar's "expected" label (about 0:21; checked 4 Dec, the results header
+  is clear of the tag). No plain copy is kept, so the fix is the whole rebuild (the team lead's call; free
+  space on C: as for the short cut): `$SHAHID_PY video/measure_beats.py --cut explainer`, then
+  `$V video/build.py --cut explainer assemble media`, which also rewrites `docs/media/`. Check its frames,
+  then a documents gate.
 - After the numbers change (restamp), re-read the numbers on screen against their ledger rows
   (`video/STORYBOARD.md` traces each one), then repeat the voice and the scenes (they carry the numbers).
 - After any interrupted render, empty cached SVGs under `media/<quality>/texts/` break the next run with
