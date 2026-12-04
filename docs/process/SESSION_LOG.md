@@ -921,3 +921,6 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   `stamp_cfg` edge case with an empty runtime argument.
 - **REVIEW3 merged** (full run_all PASS on eb08867, 695 passed): all of the above fixed or documented. The full suite
   took longer than the REVIEW2 run; the cause was not investigated (the extra deep copies are one candidate).
+- The deep copies are ruled out as the cause of the slower suite: one deep copy of a 50-day world's inputs (the T44
+  test world) takes about a hundredth of a second, against minutes for its simulation. The cause stays open
+  (probably the machine: C: 99% full that morning); no test or result depends on it.
