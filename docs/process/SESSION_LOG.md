@@ -944,3 +944,18 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   main checkout (warm cache); `video/QUEUE.md` says so.
 - Next: rerun the queue from the 240p scenes (the console take is kept), when C: has at least 7 GB free;
   then full HD, assemble, fallback. Team lead: push, tags, final PDFs, the open accept-or-revert decisions.
+
+## Fri 4 Dec 2026 (evening): the short cut rendered, CACHEWARM merged
+
+- The queue reran from 16:27 (console take and fallback kept, not redone): the 240p scenes and `seams` passed
+  (no jump); the first full-HD run stopped at the disk floor in SIdeaShort beat 2 chunk 0, again a cold text
+  cache (the 1080p cache lacked texts the 240p one had). With the 240p SVGs copied across, full HD and `seams`
+  passed and `assemble` wrote the short cut: Full HD, 2:55, -16.1 LUFS, 41 subtitles; copies in
+  `C:\Study\shahid-video-backup\short_4dec\`. The crossfade mix in `assemble` took about an hour.
+- The frames showed one fault: the results header ("... method frozen · evaluated once") ran into the
+  SIMULATED tag. It was the only header that did, in the short cut and in the summary cut's results scene.
+- **CACHEWARM merged** (`64a0578`; full run_all PASS on b445f48, 701 passed): every chunk first takes the cached
+  text SVGs of the other cuts and qualities; a header that would run into the tag is scaled to fit
+  (`video/test_layout.py`). The results scene is being rendered again (queue started 19:44), then `assemble`.
+- The two Manim tests (`test_livetext.py`, `test_layout.py`) are skipped by the gate (no Manim in the project
+  environment); they run directly in the video environment. The summary cut has not been rendered.
