@@ -967,3 +967,8 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   records where the tamper test starts and writes `console_marks.json`; the caption ends there; an `overlays`
   step redraws the chips and captions over the kept take. The take of 4 Dec predates the marks file: its
   marks were measured from its frames and written by hand (QUEUE.md). Queue: `overlays assemble` (21:14).
+- Done 21:19: the short cut reassembled (2:55, -16.1 LUFS). Cue 8 now two balanced lines clear of the label; the
+  caption shows with its narration and is gone before the tamper test; the subtitle check flags only the three
+  console cues on their dark box. Copies in `C:\Study\shahid-video-backup\short_4dec\` (the first version kept
+  as `_v1_1857`). Left for the team lead: watch it once (the console beats printed as up to 1.8 s late); the
+  summary cut is not rendered; push, tags, final PDFs.
