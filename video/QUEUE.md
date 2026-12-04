@@ -73,8 +73,22 @@ second and took about an hour; the subtitle burn after it ran faster than real t
 frames: every count-up clean, but the results header ("Phase 1 policy · held-out urban network · method
 frozen · evaluated once") ran into the SIMULATED tag. `caption()` in `style.py` now scales a header that
 would not fit (`test_layout.py`); that header is the only one, in `SResultsShort` and in the summary cut's
-`S05Results`. To bring the short cut up to date: `$SHAHID_PY video/measure_beats.py --cut short --scene
-SResultsShort --chunk-frames 30` (renders and joins that scene), then `seams`, then `assemble`.
+`S05Results`. That scene was rendered again (`$SHAHID_PY video/measure_beats.py --cut short --scene
+SResultsShort --chunk-frames 30`, which renders and joins it), then `seams` and `assemble`: the header
+now ends clear of the tag.
+
+A check of every subtitle against the picture (the subtitled cut against the plain one, at the middle of
+each cue) found two more faults. The cue "From their own history, the silent customers should use M:"
+filled its first line to the wrap limit, left "M:" alone on the second, and ran into the M bar's label;
+`wrap()` now breaks at the most balanced space. And the fast-approval caption stayed up through the
+tamper test, over the opened copy of the log; it now ends where that test starts (`console_marks.json`,
+README, "Extra steps"). The take of 4 Dec predates that file: its marks were measured from its frames
+(the caption's fade-in where `console.mp4` first differs from `console_body.mp4` in the caption's box,
+the tamper test where the plain capture first changes there, the guard step where the CONSTRUCTED chip
+ends) and written to `build/short/console_marks.json` by hand. The other cues that sit on picture are in
+the console part, on their dark box over a full-screen capture, and stay readable. To bring the cut up to
+date: `$V video/build.py --cut short overlays assemble`. The explainer in `docs/media/` keeps the old
+wrap until it is rebuilt.
 
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
@@ -97,7 +111,8 @@ Notes on the steps:
   session first). The file is git-ignored; keep a copy if the take must be audited. They stop if the approval
   is not flagged as fast.
 - The `.srt` comes out of `assemble` (`srt()`); there is no separate subtitle render. The English subtitles
-  are the narration text itself, wrapped at `56` characters. To re-burn after a text fix:
+  are the narration text itself; a cue longer than `56` characters becomes two lines, broken at the space
+  that makes the longer line shortest. To re-burn after a text fix:
   `$V video/build.py --cut short subtitles`.
 - Explainer cut (existing `docs/media/` copies): only rebuild if the narration of S01 or S03 changed
   (`cuts.py` EXPLAINER and `narration.py` S01 and S03). Command if needed: `$SHAHID_PY video/measure_beats.py

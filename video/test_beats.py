@@ -313,3 +313,59 @@ def test_every_chunk_shares_the_text_cache_first(build):
     import inspect
     src = inspect.getsource(build.render_beat)
     assert src.index("clean_texts()") < src.index("share_texts()") < src.index("run_watched(")
+
+
+def test_wrap_breaks_long_cues_at_the_most_balanced_space(build):
+    """A cue over 56 characters becomes two lines, the longer as short as it can be: no word left alone on the
+    second line, no first line wide enough to reach a scene's bottom labels (the M bar's, in the render of 4 Dec)."""
+    assert build.wrap("That meter is our witness.") == "That meter is our witness."
+    assert build.wrap("x" * 70) == "x" * 70  # one word: nothing to break
+    cue8 = "From their own history, the silent customers should use M:"
+    l1, l2 = build.wrap(cue8).split("\n")
+    assert (l1, l2) == ("From their own history, the", "silent customers should use M:")
+    for s in (cue8, "Every fifteen minutes, smart meters report what their customers used.",
+              "If the power had been cut, R would be close to zero, and the evidence would point the other way.",
+              "Between 0.03 and 0.97 the system does not decide: a person does."):
+        lines = build.wrap(s).split("\n")
+        assert len(lines) == 2 and " ".join(lines) == s
+        assert max(map(len, lines)) <= 56 and all(" " in l for l in lines), lines
+        words = s.split()
+        best = min(max(len(" ".join(words[:i])), len(" ".join(words[i:]))) for i in range(1, len(words)))
+        assert max(map(len, lines)) == best
+
+
+def _overlay_filter(build, monkeypatch, tmp_path, call):
+    from PIL import ImageFont
+    font = ImageFont.load_default()  # no font files needed (they are downloaded, not tracked)
+    monkeypatch.setattr(ImageFont, "truetype", lambda *a, **k: font)
+    seen = []
+    monkeypatch.setattr(build, "run", lambda cmd, **k: seen.append([str(c) for c in cmd]))
+    call(tmp_path)
+    (cmd,) = seen
+    return cmd[cmd.index("-filter_complex") + 1]
+
+
+def test_the_fast_approval_caption_ends_where_the_tamper_test_starts(build, monkeypatch, tmp_path):
+    f = _overlay_filter(build, monkeypatch, tmp_path,
+                        lambda w: build.overlay_console(10, 2, work=w, other_at=8, flag_end=5))
+    assert "between(t,2.00,5.00)" in f and "fade=t=out:st=4.70:d=0.3" in f
+    assert "enable='gte(t,8.00)'" in f  # the SIMULATED-only chips from the guard step, as before
+    f = _overlay_filter(build, monkeypatch, tmp_path, lambda w: build.overlay_console(10, 2, work=w, other_at=8))
+    assert "between(t,2.00,8.00)" in f  # no tamper mark: the caption ends at the guard step
+
+
+def test_overlays_redraws_from_the_kept_take_and_its_marks(build, monkeypatch, tmp_path):
+    (tmp_path / build.CONSOLE_MARKS).write_text(json.dumps(
+        {"duration": 75.8, "flag_at": 49.4, "flag_end": 57.9, "other_at": 63.4}), encoding="utf8")
+    f = _overlay_filter(build, monkeypatch, tmp_path, lambda w: build.overlays(w))
+    assert "between(t,49.40,57.90)" in f and "gte(t,63.40)" in f
+    with pytest.raises(SystemExit):
+        build.overlays(tmp_path / "no_take_here")
+
+
+def test_the_console_walk_keeps_the_marks_the_overlays_need(build):
+    import inspect
+    src = inspect.getsource(build.console)
+    tamper = src[src.index("def tamper():"):src.index("def guard():")]
+    assert tamper.index('flag["end"] = time.monotonic()') < tamper.index('click(pg.get_by_text("Tamper test")')
+    assert "CONSOLE_MARKS" in src and "overlay_console(work=work, **om)" in src

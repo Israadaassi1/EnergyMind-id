@@ -762,7 +762,9 @@ def console(beats=None, work=None):
                 click(pg.get_by_role("button", name="Verify chain"), 900)
 
             def tamper():
-                """Change one digit of a logged value in the copy, then verify it."""
+                """Change one digit of a logged value in the copy, then verify it. The fast-approval caption ends
+                here: the opened copy of the log fills the part of the Audit view the caption covers."""
+                flag["end"] = time.monotonic()
                 click(pg.get_by_text("Tamper test"), 900)
                 ta = pg.locator("textarea").first
                 bb = ta.bounding_box(); glide(bb["x"] + 300, bb["y"] + 30)
@@ -803,7 +805,26 @@ def console(beats=None, work=None):
     length = max(sum(beats), marks[-1] - marks[0])  # a step that outran its beat is kept whole (assemble trims)
     run([ffmpeg(), "-y", "-ss", f"{start:.3f}", "-i", video, "-t", f"{length:.3f}", "-vf",
          f"fps={FPS},scale=1920:1080,format=yuv420p", "-an", "-c:v", "libx264", "-crf", "16", work / "console_body.mp4"])
-    overlay_console(length, flag["at"] - marks[0], work, starts["guard"] - marks[0] if "guard" in starts else None)
+    om = {"duration": length, "flag_at": flag["at"] - marks[0],
+          "flag_end": flag["end"] - marks[0] if "end" in flag else None,
+          "other_at": starts["guard"] - marks[0] if "guard" in starts else None}
+    (work / CONSOLE_MARKS).write_text(json.dumps({k: v if v is None else round(v, 3) for k, v in om.items()}, indent=1),
+                                      encoding="utf8")
+    overlay_console(work=work, **om)
+
+
+CONSOLE_MARKS = "console_marks.json"  # beside console_body.mp4: the overlay times of the take (s from its start)
+
+
+def overlays(work=None):
+    """Draw the chips and captions over the kept console take again (console_body.mp4 and console_marks.json),
+    without a new take: a fix to the overlays needs no new walk through the console."""
+    work = work or OUT
+    p = work / CONSOLE_MARKS
+    if not p.exists():
+        sys.exit(f"[overlays] no {p}: the take predates it; run the console step, or write the marks (video/QUEUE.md)")
+    m = json.loads(p.read_text(encoding="utf8"))
+    overlay_console(work=work, **{k: m.get(k) for k in ("duration", "flag_at", "flag_end", "other_at")})
 
 
 def fast_seconds():
@@ -812,11 +833,13 @@ def fast_seconds():
     return f"{v:g}"
 
 
-def overlay_console(duration, flag_at, work=None, other_at=None):
+def overlay_console(duration, flag_at, work=None, other_at=None, flag_end=None):
     """SIMULATED and CONSTRUCTED DEMONSTRATION DAY chips on the empty part of the top bar, the section
     lower-third for its first 2.8 s, and the fast-approval caption from `flag_at` (s), drawn with Pillow in the
     scene palette. From `other_at` (s; the guard step, which reopens the console on feeder_outage, not the
-    constructed showcase day) only the SIMULATED chip is shown and the caption ends."""
+    constructed showcase day) only the SIMULATED chip is shown. The caption fades out by `flag_end` (s; the tamper
+    test opens the copy of the log where the caption sits: in the take of 4 Dec it covered that copy), else by
+    `other_at`."""
     from PIL import Image, ImageDraw, ImageFont
     semi = ImageFont.truetype(str(FONTS / "Inter-SemiBold.ttf"), 14)
     reg = ImageFont.truetype(str(FONTS / "Inter-Regular.ttf"), 26)
@@ -856,14 +879,16 @@ def overlay_console(duration, flag_at, work=None, other_at=None):
     caption().save(work / "ov_fast.png")
     a = f"{flag_at:.2f}"
     g = f"{duration if other_at is None else other_at:.2f}"
+    e_ = min(x for x in (flag_end, other_at, duration) if x is not None)
+    e, fo = f"{e_:.2f}", f"{max(flag_at, e_ - 0.3):.2f}"
     run([ffmpeg(), "-y", "-i", work / "console_body.mp4", "-i", work / "ov_chips.png", "-loop", "1", "-t", "3.2",
          "-i", work / "ov_lower.png", "-loop", "1", "-t", f"{duration:.3f}", "-i", work / "ov_fast.png",
          "-i", work / "ov_chips_sim.png", "-filter_complex",
          "[2:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st=2.4:d=0.4:alpha=1[lt];"
-         f"[3:v]format=rgba,fade=t=in:st={a}:d=0.3:alpha=1[fc];"
+         f"[3:v]format=rgba,fade=t=in:st={a}:d=0.3:alpha=1,fade=t=out:st={fo}:d=0.3:alpha=1[fc];"
          f"[0:v][1:v]overlay=0:0:enable='lt(t,{g})'[a0];[a0][4:v]overlay=0:0:enable='gte(t,{g})'[a];"
          "[a][lt]overlay=0:0:eof_action=pass[b];"
-         f"[b][fc]overlay=0:0:enable='between(t,{a},{g})',format=yuv420p[v]",
+         f"[b][fc]overlay=0:0:enable='between(t,{a},{e})',format=yuv420p[v]",
          "-map", "[v]", "-t", f"{duration:.3f}", "-c:v", "libx264", "-crf", "16", work / "console.mp4"])
 
 
@@ -927,13 +952,16 @@ def burn():
 
 
 def wrap(s, n=56):
-    """At most two lines of at most about n characters."""
+    """At most two lines: a text longer than n characters breaks at the space that makes the longer line
+    shortest. Filling the first line to n instead left a word alone on the second line and a first line wide
+    enough to run into the labels near the bottom of a scene (the M bar's label, in the short cut of 4 Dec)."""
     if len(s) <= n:
         return s
-    words, l1 = s.split(), ""
-    while words and len(l1 + " " + words[0]) <= max(n, len(s) / 2 + 6):
-        l1 = (l1 + " " + words.pop(0)).strip()
-    return l1 + "\n" + " ".join(words)
+    words = s.split()
+    if len(words) < 2:
+        return s
+    k = min(range(1, len(words)), key=lambda i: (max(len(" ".join(words[:i])), len(" ".join(words[i:]))), i))
+    return " ".join(words[:k]) + "\n" + " ".join(words[k:])
 
 
 def srt(cues, lens):
@@ -992,8 +1020,9 @@ def media():
 
 STEPS = {"fonts": fonts, "voice": voice, "cards": cards, "scenes": scenes, "console": console, "assemble": assemble,
          "preview": lambda: (set_quality("480p"), scenes()), "join": join, "seams": seams, "subtitles": burn,
-         "media": media, "fallback": fallback}  # not in the default run: preview (low-resolution scenes), join (inside scenes),
-#                                 subtitles, media (explainer only), fallback (the silent console capture alone)
+         "media": media, "fallback": fallback, "overlays": overlays}  # not in the default run: preview (low-resolution
+#   scenes), join (inside scenes), subtitles, media (explainer only), fallback (the silent console capture alone),
+#   overlays (the console chips and captions again over the kept take)
 
 if __name__ == "__main__":
     BUILD.mkdir(exist_ok=True)
@@ -1010,7 +1039,7 @@ if __name__ == "__main__":
         i = args.index("--chunk-frames")
         CHUNK = int(args[i + 1])
         del args[i:i + 2]
-    default = [s for s in STEPS if s not in ("preview", "join", "seams", "subtitles", "media", "fallback")]
+    default = [s for s in STEPS if s not in ("preview", "join", "seams", "subtitles", "media", "fallback", "overlays")]
     if CUT is not CUTS["summary"]:
         default.remove("cards")  # the work-process cards appear in the summary cut only
     if "S04Console" not in CUT["narration"]:
