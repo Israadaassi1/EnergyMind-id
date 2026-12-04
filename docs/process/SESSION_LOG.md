@@ -909,3 +909,15 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   reading above did not hold. Nothing tracked changed; the fallback video is intact. Not caused by this work (the
   page file stayed at its post-reboot size). The queue script now refuses to start below 7 GB free
   (`C:\Study\shahid-video-backup\queue\video_queue.sh`). The render still needs about 7 GB free that stays free.
+
+## Fri 4 Dec 2026 (morning): review of REVIEW2, REVIEW3 merged
+
+- A fresh reviewer (reviewer-gate, read-only) went over REVIEW2 (89f5d8a): no blocker, no major. The COMMS check holds
+  at both reroute call sites (demo_day and ui/state), and a record hook cannot change `cause` first. Minors: day,
+  record and sink hooks still got `inputs` and `ctx` uncopied (a day hook could edit the readings the verdicts use);
+  the look-ahead test compared only (meter, rule, kind), asserted any week instead of every week, and its second
+  test silently skipped when run alone; one test of in-place route edits had become vacuous; one test called
+  `protected` without the record; the watch of a non-communication small group can be replaced (undocumented);
+  `stamp_cfg` edge case with an empty runtime argument.
+- **REVIEW3 merged** (full run_all PASS on eb08867, 695 passed): all of the above fixed or documented. The full suite
+  took longer than the REVIEW2 run; the cause was not investigated (the extra deep copies are one candidate).
