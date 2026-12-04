@@ -885,3 +885,22 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   - Not fixed (needs a restamp, I7): `demo_day.meter_health` reads late readings of the reviewed week. A read-only
     rerun of every committed scenario left those readings out and gave the same findings; LIMITATIONS 17 and
     A-MH-REVIEW say so, with no number.
+
+## Fri 4 Dec 2026 (early): second independent review, REVIEW2 merged
+
+- A fresh reviewer (reviewer-gate, read-only) went over 3a17cce..1b061ca, the merges after the first review (SEAMFIX,
+  FOLLOWUP, T46, REPORT, MINORS). No blocker. One major: `protected()` covered only the backlog re-check, so a hook
+  route could replace a communication verdict's watch (W-watch) or R4 route and drop its re-check (I5), while
+  ui/README and the PROTECTED comment promised otherwise. Minors: hook routes could use the provisional lane; `_ro`
+  gave views, not copies; the runtime stamp missed an argument overriding cfg; refit_check fenced only results/; the
+  detector card's refit claim had no cited record; the meter-health "same findings" claim rested on an unkept script.
+- **REVIEW2 merged** (full run_all PASS on 89f5d8a, 694 passed; a first run was cut off when the session ended and
+  was rerun): every route of a COMMS_FAILURE verdict is protected at the seam; hook routes are limited to the
+  outage, uncertain, integrity and planned lanes and the urgencies immediate and deferred; day hooks get read-only
+  copies; `demo_day.stamp_cfg` stamps the runtime the hooks used (stored days unchanged: they have none); refit_check
+  writes only in results/local/ or outside the repository; the detector card cites the T46 log entry;
+  `tests/test_meter_health_lookahead.py` reruns every committed scenario and checks the meter-health findings without
+  late readings equal the stored ones (LIMITATIONS 17 and A-MH-REVIEW cite it). Still open: the route text check is
+  a word list; the stored days' look-ahead stays until a restamp.
+- C: showed 8.7 GB free on Fri 4 Dec (the page file seems released): the short-cut render may fit now; it is the
+  team lead's step (`Start-ScheduledTask SHAHID_video_w7`), not started here.
