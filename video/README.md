@@ -34,7 +34,11 @@ Steps run in order, or alone: `build.py --cut short scenes assemble`.
 7. media (explainer only): writes the files in `docs/media/`.
 
 Extra steps: `preview` renders the scenes at `480p`; `join` re-joins the chunks already rendered;
-`subtitles` re-burns the subtitles; `fallback` records the silent console capture on its own (below).
+`subtitles` re-burns the subtitles; `fallback` records the silent console capture on its own (below);
+`overlays` draws the console's chips and captions again over the kept take (`console_body.mp4`, with the
+times the take wrote to `console_marks.json`), so a fix to them needs no new walk through the console. The
+fast-approval caption ends where the tamper test starts: the opened copy of the log fills the part of the
+Audit view it covers.
 
 Options: `--cut NAME`; `--quality 1080p` (default) or `720p` (also `480p` and `240p`, previews), which
 changes only the render size of the scenes and the size of the assembled cut (the frame rate stays the

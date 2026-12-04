@@ -1,0 +1,15 @@
+id: SUBFIT
+title: "SUBFIT (frame review of the short cut, 4 Dec): subtitle cues break at the most balanced space (a filled first line ran into the M bar label); the console walk records where the tamper test starts and writes console_marks.json, the fast-approval caption ends there (it covered the opened copy of the log), and an overlays step redraws the chips and captions over the kept take; tests in test_beats.py; README and QUEUE; no scene content, number or result changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py video/test_livetext.py video/test_layout.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - $PY -m shahid.check_numbers --doc video/README.md
+  - "! git ls-files --error-unmatch video/build 2>/dev/null"
+  - "! git ls-files --error-unmatch media 2>/dev/null"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ docs/ proposal/ report/ pitch/ CLAUDE.md video/scenes/short.py video/scenes/s03_idea.py video/narration.py video/cuts.py
+allowed_paths:
+  - video/*
+  - scripts/verify/tasks/SUBFIT.yaml
