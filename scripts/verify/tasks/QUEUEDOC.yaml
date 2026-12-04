@@ -1,0 +1,13 @@
+id: QUEUEDOC
+title: "QUEUEDOC (documents only, 5 Dec): video/QUEUE.md follows the render of 4 Dec (the step-0 note no longer says not rendered) and SUBFIT (the explainer in docs/media keeps the old wrap over the M label: a second reason to rebuild it, with the command); no code, config, result or number changed"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - "! grep -n 'this is not yet rendered' video/QUEUE.md"
+  - grep -q 'balanced wrap, and the cue' video/QUEUE.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ docs/ proposal/ report/ pitch/ CLAUDE.md video/*.py video/scenes/
+allowed_paths:
+  - video/QUEUE.md
+  - scripts/verify/tasks/QUEUEDOC.yaml
