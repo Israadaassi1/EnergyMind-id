@@ -65,6 +65,14 @@ chunks"), fixed in `style.py`. Over the clips of that render the new rule flags 
 count-up in those `240p` clips still carries the stray digits; rerun step 1 to check the fix in place
 before step 2.
 
+**Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
+is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
+worktree was stopped at the floor in its first chunk without drawing a frame. Run again after the main
+checkout's cached SVGs of that quality were copied in, with the same code, every chunk of both beats drew
+its frames, each process peaking near `1.4` GB, free space staying above `10` GB; the count-ups were clean
+and `seams` passed. So render from the checkout whose cache is warm (the main checkout), or copy the
+non-empty SVGs of `media/<quality>/texts/` across first.
+
 Notes on the steps:
 - The short cut's voice (`build/short/audio/`, `durations.json`, `cues.json`) exists in the main checkout
   from the WP-10 run; rerun `$V video/build.py --cut short voice` first only if `video/cuts.py` SHORT changed.

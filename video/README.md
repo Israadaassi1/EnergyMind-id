@@ -79,6 +79,11 @@ frames:
   count-up (the `240p` render of 4 Dec showed ">00.5909..9" where the label read "> 0.999", and a chunk that
   started after the play showed the clean label, so `seams` flagged the cut). `test_livetext.py` checks the
   opacities; a one-play render of the count-up with and without the change shows the same difference.
+- `seams` compares the last frame of each chunk with the first of the next. A cut passes when it changes
+  no more than twice as much as the two frames before it, when the picture is still, or when fewer than
+  `0.1` % of its pixels change by more than `64` grey levels (keyframe noise; `build.py` `seam_check`). That
+  last rule makes it blind to a fault smaller than that share, such as one stray digit of the smallest
+  label: it is a backstop, not a proof; look at the frames of any cut that matters.
 
 ### Memory measurement
 
