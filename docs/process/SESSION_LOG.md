@@ -959,3 +959,11 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   (`video/test_layout.py`). The results scene is being rendered again (queue started 19:44), then `assemble`.
 - The two Manim tests (`test_livetext.py`, `test_layout.py`) are skipped by the gate (no Manim in the project
   environment); they run directly in the video environment. The summary cut has not been rendered.
+- The results scene was rendered again and the cut assembled (the header clear of the tag). A check of every
+  subtitle against the picture (subtitled cut against plain, at the middle of each cue) found two faults:
+  cue 8 filled its first line and ran into the M bar's label; the fast-approval caption stayed over the
+  opened copy of the log in the tamper test. The other cues on picture are console cues on their dark box.
+- **SUBFIT merged** (`3b06b0a`; full run_all PASS on 38196d0, 705 passed): balanced two-line wrap; the walk
+  records where the tamper test starts and writes `console_marks.json`; the caption ends there; an `overlays`
+  step redraws the chips and captions over the kept take. The take of 4 Dec predates the marks file: its
+  marks were measured from its frames and written by hand (QUEUE.md). Queue: `overlays assemble` (21:14).
