@@ -5,11 +5,11 @@ subtitles. Everything shown is SIMULATED; [STORYBOARD.md](STORYBOARD.md) traces 
 
 | Cut | Length | Command (from the repository root) |
 |---|---|---|
-| explainer: hook, the idea, one results card, close; no console | 88 s | `video/.venv/Scripts/python video/build.py --cut explainer` |
+| explainer: hook, the idea, the results and policy v1.2 cards, close; no console | rebuilt 5 Dec | `video/.venv/Scripts/python video/build.py --cut explainer` |
 | short: the pitching demo, with the console | 2:55 (rendered 4 Dec) | `video/.venv/Scripts/python video/build.py --cut short` |
 | summary: the full demo | 4:51 | `video/.venv/Scripts/python video/build.py` |
 
-The short cut's length is the render of 4 Dec (`ffprobe` of `build/shahid_demo_short.mp4`); the other two were measured on earlier text; the narration has since grown (summary 947 words, short 403, explainer 217; the summary is about 6:19 of speech at 2.5 words/s, an estimate). The voice run (WP-10) re-measures all three.
+The short cut's length is the render of 4 Dec (`ffprobe` of `build/shahid_demo_short.mp4`). The explainer was rebuilt on 5 Dec from the current narration; its new length is not quoted, since it came after the number freeze (`ffprobe` of `docs/media/shahid_explainer.mp4` gives it). The summary's was measured on earlier text; the narration has since grown (summary 947 words, short 403, explainer 217; the summary is about 6:19 of speech at 2.5 words/s, an estimate). The voice run (WP-10) re-measures it.
 
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled

@@ -1,0 +1,24 @@
+id: EXPLAINER
+title: "EXPLAINER (5 Dec): the explainer in docs/media rebuilt from the current narration with the balanced wrap and the card fix (CARDFIX); the deck still taken again; the silent loop and poster end at the verdict, before the guard beat (preview_window, test); documents follow (no new number: the new length is not quoted; the 88 s length and its allowlist row removed; the sources tables of the short cut and the explainer name the policy card's rows)"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py video/test_livetext.py video/test_layout.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - $PY -m shahid.check_numbers --doc video/README.md
+  - $PY -m shahid.check_numbers --doc video/STORYBOARD.md
+  - "! grep -n '88 s' README.md video/README.md pitch/deck.md pitch/FALLBACK_KIT.md docs/EXTENDED_REPORT.md"
+  - "! git ls-files --error-unmatch video/build 2>/dev/null"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ proposal/ report/ CLAUDE.md docs/CLAIMS_LEDGER.md video/narration.py video/cuts.py video/scenes/
+allowed_paths:
+  - docs/media/*
+  - pitch/slides/explainer_still.png
+  - README.md
+  - docs/EXTENDED_REPORT.md
+  - docs/number_allowlist.yaml
+  - pitch/FALLBACK_KIT.md
+  - pitch/deck.md
+  - video/*
+  - scripts/verify/tasks/EXPLAINER.yaml

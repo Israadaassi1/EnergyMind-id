@@ -60,7 +60,6 @@ files:
   README.md:
     24.6: "[environment] tracked size of dataset/ in MB, verified by tests/test_hygiene.py"
     1.65: "[environment] Streamlit version pinned for the console (streamlit==1.65.0)"
-    88: "[environment] length in seconds of docs/media/shahid_explainer.mp4, measured by video/build.py --cut explainer"
     3290: "[identifier] SimBench paper article number (Crossref record of doi:10.3390/en13123290)"
     2020: "[date] SimBench paper year"
     "10.3390": "[identifier] DOI prefix of the SimBench paper"

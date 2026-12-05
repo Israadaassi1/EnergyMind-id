@@ -395,3 +395,16 @@ def test_overlays_with_no_argument_redraws_every_kept_take_and_the_fallback_file
     (build.OUT / build.CONSOLE_MARKS).unlink()
     with pytest.raises(SystemExit):
         build.overlays()
+
+
+def test_the_explainer_loop_ends_at_the_verdict_before_the_guard_beat(build):
+    _use(build, "explainer")
+    beats = build.CUT["narration"]["S03Idea"]
+    k = next(i for i, t in enumerate(beats) if "adds a guard" in t)  # the explainer has the guard beat
+    durs = {"S01Hook": [5.0, 7.0], "S03Idea": [float(i + 1) for i in range(len(beats))]}
+    a0, a1 = build.preview_window(durs, beats)
+    idea = 12.0 - build.XFADE
+    assert a0 == pytest.approx(idea + 1.0)  # the M and R bars
+    assert a1 == pytest.approx(idea + sum(durs["S03Idea"][:k]))  # ends where the guard beat starts
+    assert a1 < idea + sum(durs["S03Idea"])
+    assert build.preview_window(durs, ["no guard"] * len(beats))[1] == pytest.approx(idea + sum(durs["S03Idea"]))

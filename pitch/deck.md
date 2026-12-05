@@ -63,7 +63,7 @@ slide in its speaker notes.
   explains. M is what the silent customers would normally use. "Power lost: R near zero. Only data lost: R
   near M." Caption: "Each hypothesis has a spread fitted on fault-free days."
 - **Figure:** the explainer chart of R against M with the two curves and the band
-  (`docs/media/shahid_explainer.mp4`, 88 s; use the still, not the video).
+  (`docs/media/shahid_explainer.mp4`; use the still, not the video).
 - **Numbers:** none shown. The method is described in `docs/METHOD.md`; detector v1 is frozen.
 - **Note:** the data behind the chart is a SIMULATED replay.
 

@@ -1003,6 +1003,16 @@ def srt(cues, lens):
         "\n".join(f"{k}\n{ts(a)} --> {ts(b)}\n{t}\n" for k, (a, b, t) in enumerate(rows, 1)), encoding="utf8")
 
 
+def preview_window(durs, idea_beats):
+    """(start, end) in seconds of the explainer's silent loop and poster: from the M and R bars (the idea scene's
+    second beat) to the verdict, the end of the last beat before the guard beat ("Policy 1.2 adds a guard"),
+    which the scene draws on an empty screen, without the SIMULATED tag. Without a guard beat: the scene's end."""
+    idea = sum(durs["S01Hook"]) - XFADE                    # where the idea scene starts in the cut
+    b = durs["S03Idea"]
+    k = next((i for i, t in enumerate(idea_beats) if "adds a guard" in t), len(b))
+    return idea + b[0], idea + sum(b[:k])
+
+
 def media():
     """Repository copies of the explainer cut in docs/media/: the subtitled video (720p, at most 10 MB), a silent
     loop of the centrepiece (R against M, then the verdict; 960 px, at most 4 MB) and a poster frame."""
@@ -1015,10 +1025,7 @@ def media():
              "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", out])
         if out.stat().st_size <= 10e6:
             break
-    durs = json.loads((OUT / "durations.json").read_text())
-    idea = sum(durs["S01Hook"]) - XFADE                    # where the idea scene starts in the cut
-    b = durs["S03Idea"]
-    a0, a1 = idea + b[0], idea + sum(b)                     # from the M and R bars to the verdict
+    a0, a1 = preview_window(json.loads((OUT / "durations.json").read_text()), CUT["narration"]["S03Idea"])
     speed = (a1 - a0) / 10.0                                # about 10 s of loop
     src = BUILD / f"{src_n}.mp4"                            # without subtitles
     vf = f"setpts=PTS/{speed:.3f},fps=12,scale=960:-1:flags=lanczos"
