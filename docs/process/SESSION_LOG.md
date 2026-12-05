@@ -1021,3 +1021,10 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   two peers are placeholders and no benefit is measured.
 - Next: DOCGAPS (documents only): factory and microgrid node types in SHARING_PROTOCOL (B-G4.5), surges in
   the not-modelled list (B-DS.2).
+- **DOCGAPS merged** (`50b61c1`; documents-only checks PASS): factory and microgrid node types as a design in
+  SHARING_PROTOCOL section 6 (a microgrid that islands needs its own witnesses; a factory shares signatures
+  through the coordinator only); surges and short transients in the not-modelled list.
+- Gap-audit implementation items are done. Left for the team lead: Ed25519 per node (needs the `cryptography`
+  package, requirements files are lead-only), push and tags, final PDFs (report sections 06, 08b, 10 and the
+  deck source changed with EVENTS), membership proof, the MINORS/REVIEW2/REVIEW3 decision, the restamp
+  decision, rehearsal and upload, GUARDTAG (parked).
