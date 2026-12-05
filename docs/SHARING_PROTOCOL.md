@@ -141,3 +141,24 @@ Meter readings and customer identifiers are treated as personal data and never l
 the conservative reading under any personal-data regime. Tunisia's organic personal-data law is deliberately not cited: the official pages (inpdp.tn, legislation.tn) could not be opened from
 the work environment on 25 Nov 2026, and under I4 an unsourced legal statement is not made. A human must
 source it before the report cites it.
+
+## 6. Node types: neighbourhoods, factories, microgrids (design, PROPOSED)
+
+The brief names three kinds of node. Only the neighbourhood substation is built and evaluated; factory and
+microgrid nodes are a design. None was simulated, so nothing in this section is measured.
+
+| Node | Witness for "power lost or only data lost" | What it may share | What differs |
+|---|---|---|---|
+| Neighbourhood substation (built) | the MV/LV transformer meter, which sees every customer's consumption plus losses | the bulletin of section 2: shape parameters and failure signatures | the evaluated case (SimBench low-voltage grids, SIMULATED) |
+| Factory (an industrial customer behind its own transformer or MV connection) | the factory's own MV meter, or the utility's feeder meter when it has none | failure signatures, through the coordinator only; shape parameters fitted on one customer describe that firm's production rhythm, so they would travel only pooled across several factories | a silent group is usually one or two meters, where the transformer's evidence is weakest; process loads switch in steps, so a residential noise model does not transfer |
+| Microgrid (local PV and storage, able to run islanded) | the meter at the point of common coupling together with the inverter and storage meters | failure signatures | when it islands, customers keep power while the utility side sees the flow stop: the transformer meter alone would read an outage where there is none. A microgrid group needs its own witnesses; without them the console's withholding route (UNSUPPORTED: the witness cannot serve, a person decides) is the safe default |
+
+- **Pooling by type.** The bulletin has no node-type field today (the schema is closed). A second schema version
+  would add one, as a closed list of the three types, so the coordinator aggregates only within a type. Mixing types
+  is safe under tighten-only acceptance (a factory's wider spreads can only widen a neighbourhood's intervals), but
+  wider intervals send more items to a person. PROPOSED, not built.
+- **Privacy.** A factory's load shape is business data, and a small size class with a lead and a pseudonymous node
+  id can single out one firm when few factories take part. A factory node therefore sends its failure signatures
+  only to the coordinator, which publishes counts pooled over at least as many nodes as the median needs.
+- **Authority.** In every node type, verdicts and crew decisions stay with the local operator (I5); no node receives
+  another node's verdicts.

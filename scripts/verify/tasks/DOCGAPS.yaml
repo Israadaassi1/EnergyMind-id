@@ -1,0 +1,16 @@
+id: DOCGAPS
+title: "DOCGAPS (gap audit B-G4.5, B-DS.2): node types (neighbourhood substation built; factory and microgrid nodes a design: witness, what may be shared, what differs, pooling by type, factory privacy) in docs/SHARING_PROTOCOL.md; voltage surges, sags, swells and short transients in the not-modelled list of docs/anomaly_generation.md; documents only, no new number"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - grep -q '^## 6. Node types' docs/SHARING_PROTOCOL.md
+  - grep -q 'Voltage surges' docs/anomaly_generation.md
+  - grep -q 'Node types: neighbourhoods, factories, microgrids' docs/BRIEF_COVERAGE.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ docs/CLAIMS_LEDGER.md proposal/ report/
+allowed_paths:
+  - docs/SHARING_PROTOCOL.md
+  - docs/anomaly_generation.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/EXTENDED_REPORT.md
+  - scripts/verify/tasks/DOCGAPS.yaml

@@ -89,5 +89,8 @@ not results.
 
 ## Not modelled
 Phase imbalance (the power flow is balanced three-phase), fuse operation dynamics, partial
-outages of one phase, meter clock drift and tariff-register semantics. Single-meter faults of CP8 and protocol 06
+outages of one phase, meter clock drift and tariff-register semantics. Voltage surges, sags, swells and other
+transients shorter than a reading are not modelled either: the meters report quarter-hour energy, which averages
+them away, and the data hold no power-quality channel (power quality is OUT OF SCOPE in `docs/BRIEF_COVERAGE.md`).
+A surge that damages a meter or its modem shows here only as that meter going silent. Single-meter faults of CP8 and protocol 06
 (seven-day gain, bias, noise) are injected in their study code; protocol 12 adds the classes above.

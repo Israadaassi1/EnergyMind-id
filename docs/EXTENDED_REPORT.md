@@ -266,6 +266,9 @@ folder with a coordinator that logs every exclusion and nodes that accept tighte
 demonstration on files, not a network transport. The bulletin's optional events are built too (EVENTS): the
 console's node shares its operator's approvals and overrides (cause, decision lead, size class), and a person sees
 the peers' counts as context that never changes a verdict (`shahid/signatures.py`, docs/SHARING_PROTOCOL.md).
+Factory and microgrid nodes are a design only (docs/SHARING_PROTOCOL.md, node types): a factory shares failure
+signatures through the coordinator only, and a microgrid needs its own witnesses, because when it islands the
+transformer meter alone would read an outage where customers still have power.
 
 **What the proof of concept measured** (protocol 08, P2D-10). A new site that receives another site's shape parameters gains almost nothing: with one day of its own data, coverage of the nominal central interval was 0.978 when fitted locally and 0.96 with shared parameters, against 0.964 for a full-year local fit; no condition with at most 4 days of local data reached the usable band (at 28 days the shared parameters reached it on rural3 while the local fit did not), and shared parameters gave more fault-free outage verdicts (9 against 4). **Design insight:** local calibration is fast, so collective defence should not rest on sharing noise parameters. It rests on what did transfer — frozen thresholds that kept the false-outage rate at 0.0 on unseen grids (P2C-01) — and on anonymous failure signatures built from operator-confirmed outcomes (EVENTS; a demonstration, no measured benefit).
 
