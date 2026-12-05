@@ -346,17 +346,20 @@ PROMISE = 1.93                                                              # th
 
 
 def items_card(width=8.0):
-    """Human items per transformer-day, Phase 1 policy against v1.2, with the promised level: v1.2 does not meet it."""
+    """Human items per transformer-day, Phase 1 policy against v1.2, with the promised level: v1.2 does not meet it.
+    Each row is (bar, value, label); the label sits left of its bar, so the dashed promise line crosses only bars,
+    and the note takes two lines, so the card keeps inside the margins (video/test_layout.py)."""
     k = width / ITEMS[0][1]
     rows = VGroup()
-    for lab, v, col in ITEMS:
+    for i, (lab, v, col) in enumerate(ITEMS):
         r = Rectangle(width=v * k, height=0.5, stroke_width=0, fill_color=col, fill_opacity=0.75)
+        r.move_to(DOWN * 1.0 * i, aligned_edge=LEFT)
         rows.add(VGroup(r, T(f"{v:.1f}", 30, TEXT, SEMIBOLD).next_to(r, RIGHT, buff=0.2),
-                        T(lab, 22, MUTED).next_to(r, UP, buff=0.1).align_to(r, LEFT)))
-    rows.arrange(DOWN, aligned_edge=LEFT, buff=0.7)
+                        T(lab, 22, MUTED).next_to(r, LEFT, buff=0.3)))
     x = rows[0][0].get_left()[0] + PROMISE * k
     line = DashedLine([x, rows.get_top()[1] + 0.3, 0], [x, rows.get_bottom()[1] - 0.3, 0], color=UNCERTAIN, stroke_width=3)
     lab = T(f"promised {PROMISE}: not met", 20, UNCERTAIN).next_to(line, DOWN, buff=0.15)
-    note = T("items for a person per transformer-day · rural2, fault-free year, 1% loss · 0 real outages closed automatically",
-             20, FAINT).next_to(lab, DOWN, buff=0.5).align_to(rows, LEFT)
+    note = VGroup(T("items for a person per transformer-day · rural2, fault-free year, 1% loss", 20, FAINT),
+                  T("0 real outages closed automatically", 20, FAINT)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+    note.next_to(lab, DOWN, buff=0.4).align_to(rows, LEFT)
     return VGroup(rows, line, lab, note).move_to(ORIGIN)
