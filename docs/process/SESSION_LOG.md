@@ -1000,3 +1000,13 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   note on two lines, layout tests. Queue (15:41): `SResultsShort` again for both cuts, short `seams`, then
   `assemble` for the explainer (with `media`) and the short cut. The short cut of 4 Dec 21:19 is kept as
   `_v2_2119` in `short_4dec\`.
+- Queue done 16:13: the short cut passed `seams` and was assembled again (same length; the card fixed; the
+  subtitle check flags only the three console cues on their dark box); copies in `short_4dec\`. The explainer's
+  `seams` (by hand) showed only the known count-up jump; every subtitle clear; the frame at 30 s still shows
+  M and R. Its loop and poster had moved onto the guard card, drawn without the SIMULATED tag.
+- **EXPLAINER merged** (`ec07c84`; full run_all PASS on 10665d3, 707 passed): the rebuilt `docs/media/` files,
+  the deck still again, `preview_window()` (loop and poster end at the verdict) with a test, documents follow.
+  No new number: the explainer's old length and its allowlist row are gone, the new one is not quoted.
+  For the team lead: the guard card (S03Idea, explainer and summary) shows no SIMULATED tag for its few
+  seconds; the narration puts 4.6 against 9.8 (rural2, P11-09) right after the held-out urban result (the
+  card names rural2, the voice does not).
