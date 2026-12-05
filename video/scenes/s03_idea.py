@@ -97,7 +97,7 @@ class S03Idea(Timed):
         self.hold()
 
         # ---- 3f: the guard (policy v1.2) --------------------------------------------------------------
-        self.play(*[FadeOut(m) for m in list(self.mobjects)], run_time=0.8)
+        self.clear_keep_tag(run_time=0.8)
         g = VGroup(T("policy v1.2 · the guard", 26, MUTED),
                    T("evidence fits neither cause  →  a person decides", 40, TEXT, SEMIBOLD),
                    T("however confident the ratio looks", 24, FAINT)).arrange(DOWN, buff=0.4).move_to(ORIGIN)

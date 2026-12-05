@@ -122,8 +122,10 @@ def chip(s, color=UNCERTAIN, size=18):
 
 
 def tag(s="SIMULATED", color=UNCERTAIN):
-    """Amber outline chip, top-right."""
-    return chip(s, color).to_corner(UR, buff=MARGIN)
+    """Amber outline chip, top-right. Marked, so Timed.clear_keep_tag() leaves it on screen."""
+    t = chip(s, color).to_corner(UR, buff=MARGIN)
+    t.is_tag = True
+    return t
 
 
 class Timed(Scene):
@@ -176,6 +178,10 @@ class Timed(Scene):
         """Whether a wait now redraws every frame, by Manim's own rule (Scene.should_update_mobjects)."""
         return bool(self.always_update_mobjects or self.updaters or
                     any(m.has_time_based_updater() for m in self.get_mobject_family_members()))
+
+    def clear_keep_tag(self, run_time=0.8):
+        """Fade out everything on screen but the SIMULATED tag (video/test_beats.py: no scene clears the tag)."""
+        self.play(*[FadeOut(m) for m in list(self.mobjects) if not getattr(m, "is_tag", False)], run_time=run_time)
 
     def hold(self):
         """End the current beat: wait out what is left of it, to its end frame exactly, in pieces of at most
