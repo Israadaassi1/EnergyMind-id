@@ -151,4 +151,6 @@ Several substations (nodes) can learn better spreads together. \file{docs/SHARIN
 node shares (the spread and noise parameters per group size), what stays local (readings, identities,
 topology, verdicts, crew decisions) and a bulletin format. Protocol 13 then tests poisoning: some simulated
 peers share deliberately wrong parameters, and the receiver aggregates with the mean, the median or a
-trimmed mean (Section~\ref{sec:p13}).
+trimmed mean (Section~\ref{sec:p13}). Since 5 Dec (task EVENTS) the bulletin's optional events carry anonymous
+failure signatures built from the console operator's approvals and overrides (\file{shahid/signatures.py});
+peers' counts are shown to a person as context and never change a verdict.

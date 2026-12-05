@@ -256,15 +256,16 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 | Gap scale and baseline | local | site-specific |
 | Meter readings, customer and meter identifiers | local | personal data (FC5) |
 | Network topology | local | utility asset data |
-| Anonymous failure signatures | shared | PROPOSED, not built |
-| Operator-confirmed outcomes without identifiers | shared | PROPOSED, not built |
+| Anonymous failure signatures: operator-confirmed outcomes without identifiers | shared | built on files (`shahid/signatures.py`), a demonstration with no measured benefit |
 | Upstream coordinator for rotating cuts | coordinator | PROPOSED, not built |
 
 **The bulletin as built.** The shared message is a closed JSON schema (`schemas/bulletin.schema.json`); a test shows
 that a meter id, a reading or a customer field is rejected, and the prototype signs it with HMAC-SHA256
 (`shahid/bulletin.py`; per-node Ed25519 keys PROPOSED). Three simulated nodes exchange such bulletins through a shared
 folder with a coordinator that logs every exclusion and nodes that accept tighten-only (`shahid/collective.py`, T41): a
-demonstration on files, not a network transport.
+demonstration on files, not a network transport. The bulletin's optional events are built too (EVENTS): the
+console's node shares its operator's approvals and overrides (cause, decision lead, size class), and a person sees
+the peers' counts as context that never changes a verdict (`shahid/signatures.py`, docs/SHARING_PROTOCOL.md).
 
 **What the proof of concept measured** (protocol 08, P2D-10). A new site that receives another site's shape parameters gains almost nothing: with one day of its own data, coverage of the nominal central interval was 0.978 when fitted locally and 0.96 with shared parameters, against 0.964 for a full-year local fit; no condition with at most 4 days of local data reached the usable band (at 28 days the shared parameters reached it on rural3 while the local fit did not), and shared parameters gave more fault-free outage verdicts (9 against 4). **Design insight:** local calibration is fast, so collective defence should not rest on sharing noise parameters. It rests on what did transfer — frozen thresholds that kept the false-outage rate at 0.0 on unseen grids (P2C-01) — and, as PROPOSED next steps, on anonymous failure signatures and operator-confirmed outcomes.
 

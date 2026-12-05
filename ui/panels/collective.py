@@ -6,6 +6,7 @@ summary under ui/collective/<run> (git-ignored). It reports what this exchange d
 import pandas as pd
 import streamlit as st
 
+import state
 from theme import chip, fmt_int, fmt_num
 
 RUN_LABELS = {
@@ -17,9 +18,24 @@ RUN_LABELS = {
 LEADS = 6  # per-lead positions of the shared vectors (shahid.p13_poisoning.NL)
 
 
-def run_exchange():
+def console_events(ctx):
+    """This console's confirmed events (shahid.signatures): its operator log's last decision on each verdict of
+    any scenario it names, with the class the operator was shown."""
+    from shahid import signatures
+    items = {}
+    for name in sorted({e.get("scenario") for e in ctx["log"] if e.get("scenario")}):
+        try:
+            scn = ctx["load"](name)
+        except (OSError, ValueError, KeyError):  # a scenario that is no longer there (an old live day) has no items to confirm
+            continue
+        for g in scn["groups"]:
+            items[g["hash"]] = {"cause": state.shown(g), "lead": g["decided_lead"], "n_meters": g["n_meters"]}
+    return signatures.events_from_log(ctx["log"], items)
+
+
+def run_exchange(events):
     from shahid import collective  # imported on use: reads results/p13/evidence.npz
-    st.session_state.coll_summary = collective.run(st.session_state.coll_run)
+    st.session_state.coll_summary = collective.run(st.session_state.coll_run, console_events=events)
 
 
 def render(ctx):
@@ -32,7 +48,8 @@ def render(ctx):
                "intervals can widen, never narrow. A demonstration of docs/SHARING_PROTOCOL.md, not a measurement.")
     with st.container(horizontal=True, gap="small", vertical_alignment="bottom"):
         st.selectbox("Exchange", list(RUN_LABELS), format_func=lambda k: RUN_LABELS[k], key="coll_run")
-        st.button("Run exchange", icon=":material/share:", type="primary", on_click=run_exchange)
+        st.button("Run exchange", icon=":material/share:", type="primary", on_click=run_exchange,
+                  args=(console_events(ctx),))
     s = ss.get("coll_summary")
     if not s or s["run"] != ss.get("coll_run"):
         st.info("Choose an exchange and press Run exchange.", icon=":material/info:")
@@ -70,6 +87,21 @@ def render(ctx):
                              "local": fmt_num(r["local"][LEADS + lead], 3), "adopted": fmt_num(r["adopted"][LEADS + lead], 3)})
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
 
-    st.html('<div class="micro">4 · Exchange log</div>')
+    st.html('<div class="micro">4 · Failure signatures from peers (context only)</div>')
+    mine = s["shared_events"].get(s["console_node"], 0)
+    st.caption(f"This console is node {s['console_node']}. It shared {fmt_int(mine)} confirmed events: its operator's "
+               "approvals and overrides of outages and communication failures, as cause, decision lead and size class "
+               "only (no time, no meter, no user). The two other nodes share fixed SIMULATED placeholders. Signatures "
+               "of an excluded bulletin are not counted. They are shown to a person in the item detail and never "
+               "change a verdict, a route or a re-check.")
+    if s["peer_signatures"]:
+        st.dataframe(pd.DataFrame([{"cause": "outage" if r["cause"] == "OUTAGE" else "communication failure",
+                                    "group size": r["size_class"], "decision lead": fmt_int(r["lead"]),
+                                    "confirmed by peers": fmt_int(r["count"])} for r in s["peer_signatures"]]),
+                     hide_index=True, width="stretch")
+    else:
+        st.info("No accepted peer bulletin carries a confirmed event.", icon=":material/info:")
+
+    st.html('<div class="micro">5 · Exchange log</div>')
     st.html(chip("exchange log verifies", "chip-ok") if s["log_ok"] else chip("exchange log broken", "chip-bad"))
     st.caption(f"Hash-chained, one entry per bulletin, the aggregate decision and each receipt: {s['log']}")

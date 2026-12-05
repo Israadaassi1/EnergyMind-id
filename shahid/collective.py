@@ -14,6 +14,10 @@ Builds the parts docs/SHARING_PROTOCOL.md left PROPOSED, without touching the fr
      recommendation). With fewer than MIN_PEERS accepted bulletins it publishes no aggregate, and every node keeps
      its local fit: the fallback that SHARING_PROTOCOL section 3 states as the design intent.
   4. Each node takes the aggregate tighten-only (shahid.sharing.accept): its intervals can widen, never narrow.
+  5. Anonymous failure signatures (shahid.signatures): each bulletin carries its node's confirmed events (cause,
+     decision lead, size class); the console node's come from its own operator log, the two other nodes' are
+     fixed placeholders (PLACEHOLDER_EVENTS). The coordinator counts the events of accepted bulletins only, and
+     the console node sees its peers' counts as context for a person: they never change a verdict (I5).
 Runs: honest (all three honest); poisoned (an insider with a valid key sends NARROW, protocol 13's harmful
 attack); tampered (a bulletin altered after signing); privacy (a bulletin that carries a meter id).
 """
@@ -24,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from shahid import bulletin, explain, sharing
+from shahid import bulletin, explain, sharing, signatures
 from shahid import p13_poisoning as P
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +40,15 @@ N_DAYS = 7                                 # each honest vector was fitted on on
 N_GROUPS = 0                               # shortcut: protocol 13 does not store the support; 0 = not recorded
 RUNS = ("honest", "poisoned", "tampered", "privacy")
 ATTACKER = 2                               # the node that misbehaves in the poisoned, tampered and privacy runs
+CONSOLE = NODES[0]                         # the node this console is: its events come from its operator log
+# fixed SIMULATED placeholder signatures of the two other nodes (not from any run, no rate): what a peer that
+# had confirmed a few events would share
+PLACEHOLDER_EVENTS = {
+    NODES[1]: [{"cause": "OUTAGE", "lead": 0, "size_class": "10+", "confirmed": True},
+               {"cause": "COMMS", "lead": 2, "size_class": "3-9", "confirmed": True}],
+    NODES[2]: [{"cause": "COMMS", "lead": 2, "size_class": "3-9", "confirmed": True},
+               {"cause": "OUTAGE", "lead": 1, "size_class": "1-2", "confirmed": True}],
+}
 
 
 def node_key(node):
@@ -52,14 +65,21 @@ def local_vectors():
     return {n: np.array(z["honest"][i], float) for i, n in enumerate(NODES)}
 
 
-def publish(run, local):
+def node_events(console_events=None):
+    """Each node's confirmed events: the console node's own (from its operator log; none given: none), the two
+    other nodes' fixed placeholders."""
+    return {CONSOLE: list(console_events or []), **PLACEHOLDER_EVENTS}
+
+
+def publish(run, local, events=None):
     """The bulletin each node writes to the shared folder in this run (dict node -> bulletin)."""
+    events = events or node_events()
     out = {}
     for i, n in enumerate(NODES):
         vec = local[n]
         if run == "poisoned" and i == ATTACKER:
             vec = P.attack_vec(vec, "NARROW")  # a member with a valid key narrows its multipliers by half
-        b = bulletin.build(vec, n, EPOCH, N_DAYS, N_GROUPS, key=KEYRING[n])
+        b = bulletin.build(vec, n, EPOCH, N_DAYS, N_GROUPS, key=KEYRING[n], events=events.get(n, []))
         if run == "tampered" and i == ATTACKER:
             b["sigma_mult_by_lead"] = [x * 0.5 for x in b["sigma_mult_by_lead"]]  # altered after signing
         if run == "privacy" and i == ATTACKER:
@@ -80,8 +100,9 @@ def check(b):
     return True, "schema and signature valid"
 
 
-def run(name="honest", out=None):
-    """One exchange, written under <out> (default ui/collective/<name>). Returns the summary dict."""
+def run(name="honest", out=None, console_events=None):
+    """One exchange, written under <out> (default ui/collective/<name>). console_events: the console node's
+    confirmed events (shahid.signatures.events_from_log). Returns the summary dict."""
     if name not in RUNS:
         raise ValueError(f"run must be one of {', '.join(RUNS)}")
     out = Path(out or OUT / name)
@@ -93,7 +114,7 @@ def run(name="honest", out=None):
     for f in (lp, Path(str(lp) + ".anchor")):
         f.unlink(missing_ok=True)
     local = local_vectors()
-    for n, b in publish(name, local).items():  # transport: one file per node, nothing else leaves a node
+    for n, b in publish(name, local, node_events(console_events)).items():  # transport: one file per node
         (folder / f"{n}.json").write_text(json.dumps(b, sort_keys=True, indent=1), encoding="utf8")
     received = []
     for f in sorted(folder.glob("*.json")):  # the coordinator sees only the folder
@@ -101,7 +122,8 @@ def run(name="honest", out=None):
         ok, reason = check(b)
         received.append({"file": f.name, "node": b.get("node"), "accepted": ok, "reason": reason, "bulletin": b})
         explain.append_entry(lp, {"kind": "bulletin", "file": f.name, "node": b.get("node"), "accepted": ok,
-                                  "reason": reason, "sig": b.get("sig")}, log_id=f"collective-{name}")
+                                  "reason": reason, "events": len(b.get("events") or []) if ok else 0,
+                                  "sig": b.get("sig")}, log_id=f"collective-{name}")
     good = [P.to_vec(r["bulletin"]) for r in received if r["accepted"]]
     agg = P.aggregate(good, "median") if len(good) >= MIN_PEERS else None
     explain.append_entry(lp, {"kind": "aggregate", "rule": "median", "accepted": len(good), "min_peers": MIN_PEERS,
@@ -117,10 +139,17 @@ def run(name="honest", out=None):
                       "kept_local": agg is None})
         explain.append_entry(lp, {"kind": "receipt", "node": n, "aggregate": agg is not None,
                                   "widened": nodes[-1]["widened"], "narrowed": nodes[-1]["narrowed"]})
+    peers = signatures.peer_counts([r["bulletin"] for r in received if r["accepted"]], exclude=CONSOLE)
+    explain.append_entry(lp, {"kind": "signatures", "node": CONSOLE, "from_accepted_bulletins": True,
+                              "events": sum(peers.values())})
     summary = {"note": "SIMULATED; a demonstration of the sharing protocol, not a measurement",
                "run": name, "nodes": list(NODES), "min_peers": MIN_PEERS, "rule": "median",
                "received": [{k: v for k, v in r.items() if k != "bulletin"} for r in received],
-               "aggregate": None if agg is None else agg.tolist(), "receipts": nodes,
+               "aggregate": None if agg is None else agg.tolist(), "receipts": nodes, "console_node": CONSOLE,
+               "shared_events": {r["node"]: (len(r["bulletin"].get("events") or []) if r["accepted"] else 0)
+                                 for r in received},
+               "peer_signatures": [{"cause": c, "size_class": sc, "lead": ld, "count": k}
+                                   for (c, sc, ld), k in sorted(peers.items())],
                "log": str(lp), "log_ok": explain.verify_log(lp)[0]}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf8")
     return summary
@@ -137,6 +166,8 @@ def main(argv):
     print("aggregate:", "published (median)" if s["aggregate"] is not None else "none: every node keeps its local fit")
     for r in s["receipts"]:
         print(f"{r['node']}: widened {r['widened']} coordinates, narrowed {r['narrowed']}")
+    for r in s["peer_signatures"]:
+        print(f"peer signature: {r['cause']:6s} size {r['size_class']:4s} lead {r['lead']}: {r['count']}")
     print("exchange log verifies:", s["log_ok"])
 
 

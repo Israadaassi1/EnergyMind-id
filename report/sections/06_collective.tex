@@ -13,8 +13,7 @@ Fitted shape parameters of the noise model & Shared & Dimensionless; carry no re
 Gap scale and baseline & Local & Site-specific \\
 Meter readings, customer and meter identifiers & Local & Personal data \\
 Network topology & Local & Utility asset data \\
-Anonymous failure signatures & Shared & Proposed, not built \\
-Operator-confirmed outcomes without identifiers & Shared & Proposed, not built \\
+Anonymous failure signatures (operator-confirmed outcomes, no identifiers) & Shared & Built on files; no measured benefit \\
 Upstream coordinator for rotating cuts & Coordinator & Proposed, not built \\
 \bottomrule
 \end{tabularx}
@@ -43,7 +42,10 @@ the trimmed rule falls back to the median. The three-node exchange (\texttt{pyth
 Collective) adds a coordinator on a shared folder: one demo HMAC key per node, every excluded bulletin logged, and the
 median published only from three accepted bulletins, else every node keeps its local fit. It is a demonstration on
 simulated nodes, not a measurement; per-node Ed25519 keys and a network transport are proposed
-(\texttt{docs/SHARING\_PROTOCOL.md}).
+(\texttt{docs/SHARING\_PROTOCOL.md}). The optional events are the anonymous failure signatures: the console's node
+shares its operator's approvals and overrides of outages and communication failures (cause, decision lead, size
+class; \texttt{shahid/signatures.py}), the two other nodes send fixed placeholders, and a person sees the peers'
+counts for the same size class and lead as context that never changes a verdict, a route or a re-check.
 
 \textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes, with $f$
 of them poisoned, and tested three aggregation rules: the mean, a trimmed mean that drops one value per side, and the

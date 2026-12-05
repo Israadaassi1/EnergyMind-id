@@ -204,7 +204,7 @@ ss.chain_anchor = anchor  # also kept in the session, where the Audit view reads
 ctx = {"name": name, "scn": scn, "c": c, "log": log, "thr": state.thresholds(),
        "snr_limit": state.resolution_snr(), "select": select, "goto": goto, "oplog_path": OPLOG,
        "fast_seconds": oplog.FAST_SECONDS, "act": act, "act_error": ss.act_error, "chain": chain, "anchor": anchor,
-       "presentation": ss.get("presentation", False)}
+       "presentation": ss.get("presentation", False), "load": load_scenario}
 
 with st.sidebar:
     with st.expander("Live injection", icon=":material/bolt:", expanded=name == state.LIVE_NAME):
