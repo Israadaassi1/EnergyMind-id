@@ -6,14 +6,16 @@ protocol 08 (two nodes, ledger P2D-10) and protocol 13 (simulated poisoned peers
 P13-01 to P13-05). The bulletin schema and its signing are built as files (`schemas/bulletin.schema.json`,
 `shahid/bulletin.py`, `tests/test_bulletin.py`). Since 2 Dec 2026 (T41) a coordinator and three simulated nodes
 exchange them through a shared folder (`shahid/collective.py`, console view Collective, `tests/test_collective.py`): a
-demonstration on files, not a network and not a measurement. The remainder is a PROPOSED design and is labelled so.
+demonstration on files, not a network and not a measurement. Since 5 Dec 2026 (EVENTS) the optional `events[]` field
+has a producer, the console operator's decisions (`shahid/signatures.py`; section "Failure signatures" below).
+The remainder is a PROPOSED design and is labelled so.
 
 ## 1. What a node shares, what stays local, and why
 
 | Item | Class | Why |
 |---|---|---|
 | Shape parameters of the noise model: `rho_by_lead`, `sigma_mult_by_lead`, `rho1_by_lead`, `sigma1_mult_by_lead`, `gap_acf1` (dimensionless) | shared (measured in protocol 08) | carry no readings and no site scale |
-| Bulletin of a confirmed event: cause class, lead, group size class, outcome, no identifiers (the optional `events[]` field; schema built, no producer yet) | shared (PROPOSED) | lets other nodes learn failure signatures |
+| Bulletin of a confirmed event: cause class, lead, group size class, outcome, no identifiers (the optional `events[]` field, produced from operator decisions by `shahid/signatures.py`) | shared (IMPLEMENTED on files, SIMULATED; no measured benefit) | lets other nodes learn failure signatures; shown to a person as context, never an input to a verdict |
 | Frozen detector thresholds (`results/detector_params.json`) | knowledge: shared read-only from the frozen release, never re-fitted on a peer's data | a threshold tuned on a peer's data would import that peer's site and any poisoning into the local decision rule; the frozen release is the one reviewed source |
 | Silence onsets (time and size of each silent group) | local | an onset time together with a group size can locate the affected customers; only the coarse `events[]` summary (cause, lead, size class, confirmed) may be shared |
 | Gap scale and baseline (`gap_sd`, `gap_const`) | local | site-specific, in kWh |
@@ -38,7 +40,7 @@ is deliberately small.
 | `rho_by_lead`, `rho1_by_lead` | float[6] | dimensionless, in [0, 1) |
 | `sigma_mult_by_lead`, `sigma1_mult_by_lead` | float[6] | dimensionless multipliers, > 0 |
 | `gap_acf1` | float | dimensionless, in [-1, 1] |
-| `events` | object[] (optional, PROPOSED) | `{cause: "OUTAGE" or "COMMS", lead: int, size_class: "1-2", "3-9" or "10+", confirmed: bool}` |
+| `events` | object[] (optional; produced by `shahid/signatures.py`) | `{cause: "OUTAGE" or "COMMS", lead: int, size_class: "1-2", "3-9" or "10+", confirmed: bool}` |
 | `sig` | string | hex HMAC-SHA256 of the canonical JSON (sorted keys, no spaces, without `sig`) in the prototype; Ed25519 signature per node in production |
 
 The machine-readable contract is [schemas/bulletin.schema.json](../schemas/bulletin.schema.json) (closed:
@@ -56,6 +58,29 @@ Example (SIMULATED, illustrative placeholders in angle brackets stand for fitted
  "rho1_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],"sigma1_mult_by_lead":[<f>,<f>,<f>,<f>,<f>,<f>],
  "gap_acf1":<f>,"events":[],"sig":"<HMAC-SHA256 hex of the fields above>"}
 ```
+
+### Failure signatures (`events[]`), built as files on 5 Dec 2026 (EVENTS) [SIMULATED]
+
+Phase 1 promised a bulletin of frozen thresholds and anonymous failure signatures. The `events[]` field now has a
+producer and a consumer (`shahid/signatures.py`, `tests/test_signatures.py`); it is a demonstration, not a measurement.
+
+- **Producer.** A node's confirmed events come from its own operator log, never from ground truth (I3). For each
+  verdict the last decision a person took counts: an approval of an outage or a communication failure (the class the
+  person was shown), or an override that names one of those two causes. A fast approval (the console's
+  rubber-stamp flag) confirms nothing, and a later deferral or escalation withdraws an earlier confirmation. Uncertain, withheld (UNSUPPORTED, UPSTREAM),
+  deferred and escalated items leave nothing. Each event keeps the schema's four coarse fields (cause, decision lead,
+  size class, confirmed): no time, item hash, user, reason or meter id leaves the node.
+- **Exchange.** In the three-node exchange the console's node (`n-a1b2`) shares the events of its operator log; the
+  two other nodes share fixed SIMULATED placeholders written in `shahid/collective.py`. The signature covers the
+  events, so a bulletin altered after signing, or one carrying a field the closed schema forbids, is excluded and
+  its events count for nothing. The exchange log records how many events each accepted bulletin carried.
+- **Consumer.** A node counts its peers' confirmed events by cause, size class and lead, from accepted bulletins
+  only and never its own. The console shows the counts in the Collective view and, after an exchange, one template
+  sentence in the item detail for the same size class and decision lead. They never enter the detector, a verdict,
+  a route or a re-check (I5); the sentence is a template (I6); a test checks that no decision path reads them.
+- **Not done.** No study measured whether peers' signatures help a person decide; the two peers' events are
+  placeholders, not operator decisions; a member with a valid key can still send false events (they reach a caption,
+  not a decision), and the shared demo HMAC key cannot tell which node sent a bulletin (Ed25519 per node is PROPOSED).
 
 ## 3. Aggregation and distrust
 
@@ -107,7 +132,8 @@ result, not a confirmed defence.
   training, one round only, and the aggregator is a local rule, so "federated" holds in the
   data-stays-local sense only.
 - Claims limit: protocol 08 measured two nodes and showed no usable gain from shared parameters. Nothing
-  here claims a deployed or scaled network. Event bulletins and an upstream coordinator are PROPOSED.
+  here claims a deployed or scaled network. Event bulletins are built on files with no measured benefit (section "Failure signatures"); an upstream
+  coordinator for rotating cuts is PROPOSED.
 
 ## 5. Legal note
 

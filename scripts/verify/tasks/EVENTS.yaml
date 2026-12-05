@@ -1,0 +1,34 @@
+id: EVENTS
+title: "EVENTS (gap audit B-G4.1, Phase 1 promise 5): anonymous failure signatures; the bulletin's optional events[] built from the console operator's approvals and overrides (never from labels), exchanged by the three simulated nodes, counted from accepted bulletins only, shown to a person as a template sentence that never changes a verdict, route or re-check; documents follow, no new number"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_signatures.py tests/test_collective.py tests/test_bulletin.py tests/test_no_leak.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - "! grep -n 'no producer yet' docs/SHARING_PROTOCOL.md"
+  - "! grep -rn 'signatures are PROPOSED, not built\\|signatures (PROPOSED, not built)' pitch/deck.md docs/EXTENDED_REPORT.md"
+  - "! grep -rn 'signatures\\|coll_summary' shahid/detect.py shahid/detect_v2.py shahid/policy.py ui/state.py"
+  - git diff --quiet "$BASE" HEAD -- results/ configs/ docs/CLAIMS_LEDGER.md proposal/ schemas/ shahid/detect.py shahid/bulletin.py shahid/sharing.py shahid/p13_poisoning.py
+allowed_paths:
+  - shahid/signatures.py
+  - shahid/collective.py
+  - ui/app.py
+  - ui/panels/collective.py
+  - ui/panels/detail.py
+  - ui/README.md
+  - tests/test_signatures.py
+  - docs/SHARING_PROTOCOL.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/EXTENDED_REPORT.md
+  - docs/INTEGRATION.md
+  - docs/process/guide/g3_product.tex
+  - docs/process/guide/g6_limits.tex
+  - docs/LIMITATIONS.md
+  - scripts/verify/tasks/REPORT.yaml
+  - report/sections/06_collective.tex
+  - report/sections/08b_noosphere.tex
+  - report/sections/10_changes.tex
+  - pitch/deck.md
+  - pitch/slides/deck.tex
+  - scripts/verify/tasks/EVENTS.yaml

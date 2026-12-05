@@ -69,6 +69,12 @@ results.
   tighten-only (coordinates widened, none narrowed) and the hash-chained exchange log. Four exchanges: all honest,
   a member with a valid key sending narrowed parameters, a bulletin altered after signing, a bulletin carrying a
   meter id. Files go to `ui/collective/` (git-ignored). A demonstration, never a measurement.
+  Failure signatures from peers (EVENTS, `shahid.signatures`): the console's node shares its operator's approvals
+  and overrides of outages and communication failures (cause, decision lead, size class only), the two other nodes
+  share fixed SIMULATED placeholders, and an excluded bulletin's signatures are not counted. After an exchange the
+  item detail adds one template sentence with the peers' confirmed events of the same size class and lead:
+  context for the person, never a change to the verdict, its route or its re-check. It is labelled SIMULATED, is
+  not shown for a withheld verdict, and a fast approval does not count as a confirmation.
 - Situation, the landing view:
   - six KPI tiles: queue counts, abstention share, median decision latency with its IQR, and meters
     reporting. Deltas compare with one hour earlier (A-UI-DELTA);
