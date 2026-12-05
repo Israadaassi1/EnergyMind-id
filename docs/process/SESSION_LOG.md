@@ -990,3 +990,13 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   VIDEOFIX, untracked Manim `media/`); none held links or uncommitted work; their `results/local/` reports
   archived in `C:\Study\shahid-video-backup\worktree_results_local_5dec\`. Kept: T10 (video venv), VIDEO (3 Dec
   fallback take), every branch. C: free 3.8 -> 7.8 GB, just above the render queue's guard.
+- Explainer rebuild (Sat 5 Dec; the laptop restarted at 13:46, C: free 31 GB): voice, scenes and assemble ran
+  from the queue. `seams` flagged one jump, the S03Idea count-up landing on "> 0.999" at a play boundary
+  that fell on a chunk cut: a false alarm, checked by eye (QUEUE.md). Every subtitle is clear of the picture.
+  The frames showed the items card at the frame's left edge with its note edge to edge and the promise line
+  through the labels, in the short cut too (missed on 4 Dec). The rebuilt `docs/media/` files were held back
+  (copies in `C:\Study\shahid-video-backup\explainer_5dec_v1\`).
+- **CARDFIX merged** (`6d0f9b2`; full run_all PASS on 0940f20, 706 passed): labels left of their bars, the
+  note on two lines, layout tests. Queue (15:41): `SResultsShort` again for both cuts, short `seams`, then
+  `assemble` for the explainer (with `media`) and the short cut. The short cut of 4 Dec 21:19 is kept as
+  `_v2_2119` in `short_4dec\`.
