@@ -24,12 +24,12 @@ def console_events(ctx):
     from shahid import signatures
     items = {}
     for name in sorted({e.get("scenario") for e in ctx["log"] if e.get("scenario")}):
-        try:
-            scn = ctx["load"](name)
-        except (OSError, ValueError, KeyError):  # a scenario that is no longer there (an old live day) has no items to confirm
+        try:  # a scenario that is no longer there (an old live day) or is malformed has no items to confirm
+            found = {g["hash"]: {"cause": state.shown(g), "lead": int(g["decided_lead"]),
+                                 "n_meters": int(g["n_meters"])} for g in ctx["load"](name)["groups"]}
+        except (OSError, ValueError, KeyError, TypeError):
             continue
-        for g in scn["groups"]:
-            items[g["hash"]] = {"cause": state.shown(g), "lead": g["decided_lead"], "n_meters": g["n_meters"]}
+        items.update({h: v for h, v in found.items() if v["n_meters"] >= 1})
     return signatures.events_from_log(ctx["log"], items)
 
 

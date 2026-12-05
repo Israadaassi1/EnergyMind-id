@@ -5,7 +5,8 @@ field existed with no producer). Status: IMPLEMENTED; SIMULATED; a demonstration
 
 Producer. A node's confirmed events come from its own operator log, never from ground truth (I3): the last
 decision an operator took on a verdict counts when it is APPROVED (the cause shown) or OVERRIDDEN with a
-replacement cause. Only OUTAGE and communication failure are signatures; UNCERTAIN, UNSUPPORTED, UPSTREAM,
+replacement cause; a fast approval (flagged `fast` by ui/oplog.py, the rubber-stamp signal) confirms nothing, and a
+later deferral or escalation withdraws an earlier confirmation. Only OUTAGE and communication failure are signatures; UNCERTAIN, UNSUPPORTED, UPSTREAM,
 DEFERRED and ESCALATED leave nothing. Each event keeps four coarse fields (cause, decision lead, size class,
 confirmed): no time, no item hash, no user, no reason and no meter id leaves the node
 (schemas/bulletin.schema.json `$defs.event`, closed; docs/SHARING_PROTOCOL.md section 1).
@@ -18,6 +19,7 @@ from collections import Counter
 
 CAUSE = {"OUTAGE": "OUTAGE", "COMMS_FAILURE": "COMMS"}   # console class -> bulletin cause; anything else is not shared
 DECISIONS = ("APPROVED", "OVERRIDDEN", "DEFERRED", "ESCALATED")  # operator decisions; OPENED is not one
+SIMULATED_PEERS = "SIMULATED exchange: the two other nodes send fixed placeholders, not operator decisions."
 
 
 def size_class(n_meters):
@@ -40,7 +42,7 @@ def events_from_log(oplog_entries, items):
             last[e["item"]] = e
     out = []
     for h, e in last.items():
-        if e["action"] == "APPROVED":
+        if e["action"] == "APPROVED" and not e.get("fast"):
             cause = CAUSE.get(items[h]["cause"])
         elif e["action"] == "OVERRIDDEN":
             cause = CAUSE.get(e.get("replacement"))

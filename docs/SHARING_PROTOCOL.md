@@ -66,7 +66,8 @@ producer and a consumer (`shahid/signatures.py`, `tests/test_signatures.py`); it
 
 - **Producer.** A node's confirmed events come from its own operator log, never from ground truth (I3). For each
   verdict the last decision a person took counts: an approval of an outage or a communication failure (the class the
-  person was shown), or an override that names one of those two causes. Uncertain, withheld (UNSUPPORTED, UPSTREAM),
+  person was shown), or an override that names one of those two causes. A fast approval (the console's
+  rubber-stamp flag) confirms nothing, and a later deferral or escalation withdraws an earlier confirmation. Uncertain, withheld (UNSUPPORTED, UPSTREAM),
   deferred and escalated items leave nothing. Each event keeps the schema's four coarse fields (cause, decision lead,
   size class, confirmed): no time, item hash, user, reason or meter id leaves the node.
 - **Exchange.** In the three-node exchange the console's node (`n-a1b2`) shares the events of its operator log; the

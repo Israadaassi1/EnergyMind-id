@@ -111,10 +111,10 @@ def render(ctx, g):
         if final and rec.get("runner_up") and not held:
             st.caption(f"Alternative cause considered: {SHORT[rec['runner_up']]}")
         peers = st.session_state.get("coll_summary")
-        if final and peers and peers.get("peer_signatures") is not None:  # after an exchange (Collective view)
-            from shahid import signatures
+        if final and not held and peers and peers.get("peer_signatures") is not None:  # after an exchange; addendum F
+            from shahid import signatures  # a withheld verdict shows no evidence, so no peer counts either
             counts = {(r["cause"], r["size_class"], r["lead"]): r["count"] for r in peers["peer_signatures"]}
-            st.caption(signatures.peer_note(counts, g["n_meters"], g["decided_lead"]))
+            st.caption(signatures.peer_note(counts, g["n_meters"], g["decided_lead"]) + " " + signatures.SIMULATED_PEERS)
         esc = g["escalation"]
         cs = state.case(scn, g, c) if final else None
         st.html('<div class="meta-strip">'

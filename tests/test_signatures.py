@@ -47,6 +47,9 @@ def test_only_approvals_and_overrides_of_outage_or_comms_are_signatures():
     for action in ("DEFERRED", "ESCALATED"):  # a later deferral or escalation withdraws the confirmation
         assert S.events_from_log(log[:2] + [entry("h1", action)], ITEMS) == []
     assert S.events_from_log([entry("h1", "OPENED")], ITEMS) == []
+    fast = dict(entry("h1", "APPROVED"), seconds=1.0, fast=True)  # the rubber-stamp flag of ui/oplog.py
+    assert S.events_from_log([fast], ITEMS) == []
+    assert S.events_from_log([fast, entry("h1", "OVERRIDDEN", "COMMS_FAILURE")], ITEMS)[0]["cause"] == "COMMS"
 
 
 def test_nothing_but_the_four_coarse_fields_leaves_the_node():
@@ -59,6 +62,9 @@ def test_nothing_but_the_four_coarse_fields_leaves_the_node():
     b = bulletin.build(C.local_vectors()[C.CONSOLE], C.CONSOLE, C.EPOCH, C.N_DAYS, C.N_GROUPS,
                        key=C.KEYRING[C.CONSOLE], events=ev)
     assert bulletin.is_valid(b) and bulletin.verify(b, C.KEYRING[C.CONSOLE]) and b["events"] == ev
+    forged = json.loads(json.dumps(b))
+    forged["events"][0]["lead"] += 1  # the signature covers the events: an altered event is detected
+    assert bulletin.is_valid(forged) and not bulletin.verify(forged, C.KEYRING[C.CONSOLE])
     b["events"][0]["meter_id"] = "m042"  # the closed event schema refuses a meter id
     assert not bulletin.is_valid(b)
 
@@ -98,12 +104,42 @@ def test_an_exchange_counts_only_accepted_peers(run, tmp_path):
 
 
 def test_no_decision_path_reads_peer_signatures():
-    """I5: the counts reach a person as a caption; the detector, the policy, the escalation and the console state
-    never import them."""
-    for rel in ("shahid/detect.py", "shahid/detect_v2.py", "shahid/policy.py", "shahid/witness.py",
-                "shahid/records.py", "shahid/live.py", "ui/state.py", "ui/oplog.py"):
-        src = (ROOT / rel).read_text(encoding="utf8")
-        assert not re.search(r"\bsignatures\b|peer_signatures|coll_summary", src), rel
+    """I5: the counts reach a person as a caption. Only the exchange and the two console panels that show them use
+    the module or the exchange summary; the detector, the policy, the escalation and the console state never do."""
+    allowed = {"shahid/signatures.py", "shahid/collective.py", "ui/panels/collective.py", "ui/panels/detail.py"}
+    pattern = re.compile(r"shahid\.signatures|from\s+shahid\s+import\s+[^\n]*\bsignatures\b|"
+                         r"import\s+signatures\b|\bpeer_signatures\b|\bcoll_summary\b|\bpeer_counts\b|\bpeer_note\b")
+    users = {p.relative_to(ROOT).as_posix() for p in [*(ROOT / "shahid").rglob("*.py"), *(ROOT / "ui").rglob("*.py")]
+             if pattern.search(p.read_text(encoding="utf8", errors="replace"))}
+    assert users and users <= allowed, sorted(users - allowed)
+
+
+def test_a_withheld_verdict_gets_no_peer_note(monkeypatch, tmp_path):
+    """Addendum F: a withheld verdict (UNSUPPORTED, UPSTREAM) shows no evidence, so no peer counts either; a decided
+    verdict of the same day does get the note, labelled SIMULATED."""
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    sys.path.insert(0, str(ROOT / "ui"))
+    import state
+    monkeypatch.setenv("SHAHID_OPLOG", str(tmp_path / "operator_log.jsonl"))
+    scn = state.load("all_paths")
+    held = next(g for g in scn["groups"] if state.withheld(g))
+    shown = next(g for g in scn["groups"] if not state.withheld(g))
+    summary = {"peer_signatures": [{"cause": "OUTAGE", "size_class": S.size_class(g["n_meters"]),
+                                    "lead": g["decided_lead"], "count": 1} for g in (held, shown)]}
+    for g, want in ((held, False), (shown, True)):
+        at = AppTest.from_file(str(ROOT / "ui" / "app.py"), default_timeout=240)
+        at.query_params["scenario"] = "all_paths"
+        at.run()
+        at.session_state["coll_summary"] = summary
+        at.session_state["cursor"] = state.INTERVALS - 1
+        at.session_state["sel"] = ("all_paths", g["index"])
+        at.session_state["view"] = "Queues"
+        at.run()
+        assert not at.exception, [e.value for e in at.exception]
+        notes = [c.value for c in at.caption if "decision point" in c.value]
+        assert bool(notes) == want, (state.shown(g), notes)
+        assert all(S.SIMULATED_PEERS in n for n in notes)
 
 
 def test_the_console_shares_its_operator_s_approval_and_shows_the_peer_note(tmp_path, monkeypatch):
@@ -137,6 +173,7 @@ def test_the_console_shares_its_operator_s_approval_and_shows_the_peer_note(tmp_
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     counts = {(r["cause"], r["size_class"], r["lead"]): r["count"] for r in s["peer_signatures"]}
-    assert S.peer_note(counts, g["n_meters"], g["decided_lead"]) in [c.value for c in at.caption]
+    note = S.peer_note(counts, g["n_meters"], g["decided_lead"]) + " " + S.SIMULATED_PEERS
+    assert note in [c.value for c in at.caption]
     after = [(x["verdict"], x["route"], x["escalation"], x["record"]) for x in state.load("showcase")["groups"]]
     assert after == before  # the note changed no verdict, route, escalation or record
