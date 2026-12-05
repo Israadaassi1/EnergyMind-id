@@ -6,7 +6,7 @@ dod:
   - $PY -m shahid.check_numbers
   - grep -q '^## 6. Node types' docs/SHARING_PROTOCOL.md
   - grep -q 'Voltage surges' docs/anomaly_generation.md
-  - grep -q 'Node types: neighbourhoods, factories, microgrids' docs/BRIEF_COVERAGE.md
+  - "grep -q 'Node types: neighbourhoods, factories, microgrids' docs/BRIEF_COVERAGE.md"
   - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ docs/CLAIMS_LEDGER.md proposal/ report/
 allowed_paths:
   - docs/SHARING_PROTOCOL.md
