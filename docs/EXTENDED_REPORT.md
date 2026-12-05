@@ -198,7 +198,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 | FC6 reproducibility | fresh clone | 177 of 178 identical (CP11-REPRO2) | VALIDATED |
 | Deliverable: dataset and anomaly documentation | `dataset/`, `docs/anomaly_generation.md` | fault model check AU-05 | VALIDATED |
 | Deliverable: trained models | fitted parameters | `results/detector_params.json` and per-grid fits | VALIDATED (by design) |
-| Deliverable: demonstration video | explainer `docs/media/shahid_explainer.mp4` (88 s); console walkthrough runbook and storyboard `video/STORYBOARD.md` | the explainer exists; the walkthrough take is for the team to record | IMPLEMENTED (explainer); PROPOSED (walkthrough) |
+| Deliverable: demonstration video | explainer `docs/media/shahid_explainer.mp4`; console walkthrough runbook and storyboard `video/STORYBOARD.md` | the explainer exists; the walkthrough take is for the team to record | IMPLEMENTED (explainer); PROPOSED (walkthrough) |
 
 [NEWPAGE]
 

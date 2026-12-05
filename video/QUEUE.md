@@ -88,8 +88,8 @@ the tamper test where the plain capture first changes there, the guard step wher
 ends) and written to `build/short/console_marks.json` by hand. The other cues that sit on picture are in
 the console part, on their dark box over a full-screen capture, and stay readable. To bring the cut up to
 date: `$V video/build.py --cut short overlays assemble` (run 4 Dec: the frames at both places checked, the
-subtitle check left only the console cues on their box). The explainer in `docs/media/` keeps the old
-wrap until it is rebuilt.
+subtitle check left only the console cues on their box). The explainer in `docs/media/` kept the old
+wrap until it was rebuilt on 5 Dec (below).
 
 The silent fallback (`build/shahid_console_fallback.mp4`, built 3 Dec in the VIDEO worktree) had the same
 caption over the opened copy of the log. Its take (`console_body.mp4`, `console.mp4`) was copied to
@@ -109,7 +109,13 @@ its note ran from edge to edge, and the dashed promise line crossed the bar labe
 `style.py` now puts each label left of its bar and the note on two lines (`test_layout.py`); the summary
 cut's `S05Results` uses the same card. To bring both cuts up to date: `SResultsShort` again for each
 (`measure_beats.py --cut <cut> --scene SResultsShort --chunk-frames 30`), `seams` for the short cut, then
-`assemble` for both, with `media` for the explainer. Until then `docs/media/` keeps the copies of 29 Nov.
+`assemble` for both, with `media` for the explainer. Done the same day: the short cut passed `seams`, the
+explainer's only `JUMP` was that count-up again, both were assembled, and every subtitle of the explainer
+is clear of the picture. `docs/media/` holds the explainer of 5 Dec, and the deck's still
+(`pitch/slides/explainer_still.png`) was taken again with its command in `pitch/slides/README.md`. The silent
+loop and the poster now end at the verdict, before the guard beat (`preview_window()` in `build.py`): the
+scene draws the guard card on an empty screen, without the SIMULATED tag, and the first poster of 5 Dec was
+that card.
 
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
@@ -135,14 +141,11 @@ Notes on the steps:
   are the narration text itself; a cue longer than `56` characters becomes two lines, broken at the space
   that makes the longer line shortest. To re-burn after a text fix:
   `$V video/build.py --cut short subtitles`.
-- Explainer cut (existing `docs/media/` copies, built 29 Nov): rebuild if the narration of S01 or S03 changed
-  (`cuts.py` EXPLAINER and `narration.py` S01 and S03), or for the subtitle wrap: those copies predate the
-  balanced wrap, and the cue "From their own history, the silent customers should use M:" leaves "M:"
-  alone on a second line over the M bar's "expected" label (about 0:21; checked 4 Dec, the results header
-  is clear of the tag). No plain copy is kept, so the fix is the whole rebuild (the team lead's call; free
-  space on C: as for the short cut): `$SHAHID_PY video/measure_beats.py --cut explainer`, then
-  `$V video/build.py --cut explainer assemble media`, which also rewrites `docs/media/`. Check its frames,
-  then a documents gate.
+- Explainer cut (`docs/media/` copies rebuilt 5 Dec, above): rebuild if the narration of `cuts.py`
+  EXPLAINER or a scene it uses changes: `$V video/build.py --cut explainer fonts voice`, then
+  `$SHAHID_PY video/measure_beats.py --cut explainer --chunk-frames 30`, `seams` (expect the one count-up
+  `JUMP` in `S03Idea`; check it by eye), then `$V video/build.py --cut explainer assemble media`, which also
+  rewrites `docs/media/`. Check its frames and subtitles, take the deck's still again, then a documents gate.
 - After the numbers change (restamp), re-read the numbers on screen against their ledger rows
   (`video/STORYBOARD.md` traces each one), then repeat the voice and the scenes (they carry the numbers).
 - After any interrupted render, empty cached SVGs under `media/<quality>/texts/` break the next run with

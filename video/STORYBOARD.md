@@ -298,11 +298,12 @@ to our claims ledger. SHAHID: the witness layer.
 | 37 meters (06:15 outage), 7 meters (12:30 group), evidence strength 0.145 | 3 | `results/demo/showcase.json` (`groups[*].n_meters`, `posterior_comms` 0.1448), constructed demonstration day |
 | under five seconds, the fast-approval flag | 3 | `ui/oplog.py` `FAST_SECONDS` = 5.0; the take's `ui/operator_log.jsonl` entry (`fast: true`), checked by the build |
 | 72 percent (0.723), no false outages (0.000), under one percent missed (0.009), 72.3% / 27.7% | 4 | C7-01; CLF-03; `results/studies/classifier_comparison/summary.json` `frozen.urban6` |
-| missed 0.006 at 15-min readings, 0.245 at 60-min ("about a quarter") | 4 | CAD-4 |
+| policy 1.2: no real outage closed automatically | 4 | P11-01 |
+| 4.6 against 9.8 items for a person per transformer and day (4.5505 / 9.7992; rural2, fault-free year, 1% loss, named on the card); promised 1.93, not met | 4 | P11-09; the 1.93 promise is the submitted proposal's promise 1 |
 | prerequisite: a meter at each transformer | 5 | TN-H2; `docs/BUSINESS_CASE.md` §1 |
 
-On screen in scene 4: `0.723`, `0.000`, `0.009`, `decided 72.3%`, `to a person 27.7%`, `15-min readings
-missed 0.006`, `60-min readings missed 0.245`, SIMULATED tag and footnote. Scene 3 is the same live console
+On screen in scene 4: `0.723`, `0.000`, `0.009`, `decided 72.3%`, `to a person 27.7%`, then the policy v1.2
+card (`9.8`, `4.6`, `promised 1.93: not met`, its two-line note), SIMULATED tag and footnote. Scene 3 is the same live console
 capture as the summary (`S04Console`), recorded again with the short cut's beat lengths and steps
 `replay, comms, outage, uncertain, audit, tamper, guard`.
 
@@ -320,7 +321,7 @@ subtitles; the `media` step writes the repository copies in `docs/media/`: `shah
 |---|---|---|---|---|
 | 1 | `S01Hook` | MANIM | 26 | 34 meters go silent at 18:00 |
 | 2 | `S03Idea` | MANIM | 117 | the witness; M against R; the two worlds; the two curves; p > 0.999 and the band |
-| 3 | `SResultsShort` | MANIM | 55 | 0.723 / 0.000 / 0.009, decided 72.3%, to a person 27.7%; the hourly-readings line on screen |
+| 3 | `SResultsShort` | MANIM | 55 | 0.723 / 0.000 / 0.009, decided 72.3%, to a person 27.7%; the policy v1.2 card, 9.8 against 4.6, promised 1.93 not met |
 | 4 | `SCloseShort` | CARD | 19 | prerequisite and title |
 | | | | **217** | |
 
@@ -354,9 +355,10 @@ witness layer.
 | p > 0.999 (recomputed above 0.999; logged 1.0) | 2 | same line with `shahid/detect.py` `score()` |
 | band 0.03–0.97 | 2 | `results/detector_params.json` `thresholds.bayes.abstain_band` |
 | 72 percent (0.723), no false outages (0.000), under one percent missed (0.009), 72.3% / 27.7% | 3 | C7-01; CLF-03; `results/studies/classifier_comparison/summary.json` `frozen.urban6` |
-| on screen: 15-min readings missed 0.006, 60-min readings missed 0.245 | 3 | CAD-4 |
+| policy 1.2: no real outage closed automatically | 3 | P11-01 |
+| 4.6 against 9.8 items for a person per transformer and day (4.5505 / 9.7992; rural2, fault-free year, 1% loss, named on the card); promised 1.93, not met | 3 | P11-09; the 1.93 promise is the submitted proposal's promise 1 |
 | prerequisite: a meter at each transformer | 4 | TN-H2; `docs/BUSINESS_CASE.md` §1 |
-| length 88 s (87.9 s measured) | README | `video/build.py --cut explainer`; allowlisted as `[environment]` |
+| length: not quoted (rebuilt 5 Dec, after the number freeze) | README | `ffprobe` of `docs/media/shahid_explainer.mp4` |
 
 ---
 
