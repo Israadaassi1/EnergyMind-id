@@ -379,7 +379,7 @@ to 3 pass); the commit ordering cannot be shown without the original history (se
 | 2 | registered people study on explanations | HUMAN (0 participants) | protocol 07b; `docs/process/people_study/` | M + human | **high** |
 | 3 | fix late-reading and sub-interval accounting; load-dependent gap model | PARTIAL (v2 did not beat v1, P2C-05; gap model not found) | `shahid/detect_v2.py` | M-L | med |
 | 4 | single-meter faults: drift and neighbour comparison with voltage | PARTIAL (negative, P2C-06; no drift injector) | `shahid/p3_single_meter.py` | L | med |
-| 5 | shared learning: bulletin of frozen thresholds, anonymous signatures | PARTIAL (proof of concept, P2D-10) | `shahid/p8_shared.py` | M | low |
+| 5 | shared learning: bulletin of frozen thresholds, anonymous signatures | PARTIAL (proof of concept, P2D-10; signatures built on files from operator decisions, EVENTS `ca72bd3`, no measured benefit) | `shahid/p8_shared.py`, `shahid/signatures.py` | M | low |
 | 6 | ask STEG; retrospective test on one substation | HUMAN | `docs/phase2/09_STEG_LETTER.md` (draft) | human | high |
 
 The Limitations "Next" actions reduce to the same items, plus field data from STEG. Table VII rows that

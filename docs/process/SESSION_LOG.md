@@ -1010,3 +1010,14 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   For the team lead: the guard card (S03Idea, explainer and summary) shows no SIMULATED tag for its few
   seconds; the narration puts 4.6 against 9.8 (rural2, P11-09) right after the held-out urban result (the
   card names rural2, the voice does not).
+- Video work stopped at the user's request (5 Dec evening); GUARDTAG (`p2/GUARDTAG`, `52d25f5`) stays parked,
+  not gated, not rendered.
+- **EVENTS merged** (`ca72bd3`; full run_all PASS on 26949ac, 719 passed): anonymous failure signatures (gap
+  audit B-G4.1, Phase 1 promise 5). The bulletin's `events[]` now has a producer, the console operator's
+  decisions (never labels), and a consumer, a SIMULATED template sentence for a person that never changes a
+  verdict. An independent read-only review asked for changes (withheld caption, SIMULATED label, fast
+  approvals, a stale sentence, tests); one fix round. The report sections 06, 08b and 10 and the deck source
+  now say "built on files, not measured" (the final PDFs are not rebuilt here). Promise 5 stays PARTIAL: the
+  two peers are placeholders and no benefit is measured.
+- Next: DOCGAPS (documents only): factory and microgrid node types in SHARING_PROTOCOL (B-G4.5), surges in
+  the not-modelled list (B-DS.2).
