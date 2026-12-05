@@ -1,0 +1,18 @@
+id: CARDFIX
+title: "CARDFIX (frame review of the explainer rebuild, 5 Dec): items_card() keeps inside the margins (its bars began at the frame's edge, its note ran edge to edge), puts each label left of its bar (the dashed promise line crossed the labels) and the note on two lines; layout tests in test_layout.py; README and QUEUE (also the seams false alarm at a play boundary); no number, narration or result changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider video/test_beats.py video/test_glyphs.py video/test_build_cards.py video/test_console_walk.py video/test_seams.py video/test_livetext.py video/test_layout.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - $PY -m shahid.check_numbers --doc video/README.md
+  - grep -q 'def test_items_card_stays_inside_the_margins' video/test_layout.py
+  - "! git ls-files --error-unmatch video/build 2>/dev/null"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ docs/ proposal/ report/ pitch/ CLAUDE.md video/narration.py video/cuts.py video/scenes/short.py video/scenes/s05_results.py
+allowed_paths:
+  - video/scenes/style.py
+  - video/test_layout.py
+  - video/README.md
+  - video/QUEUE.md
+  - scripts/verify/tasks/CARDFIX.yaml

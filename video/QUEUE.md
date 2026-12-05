@@ -97,6 +97,20 @@ caption over the opened copy of the log. Its take (`console_body.mp4`, `console.
 `console_marks.json` there, and `$V video/build.py --cut short overlays` draws its overlays again and copies
 it to the fallback file. It has no voice and no subtitles, so nothing else changes.
 
+**Explainer rebuild of 5 Dec:** after a restart of the laptop freed space on C:, the queue rebuilt the explainer
+from the current narration (`fonts voice`, then the scenes with `--chunk-frames 30`, under an hour). `seams`
+stopped on one `JUMP`, inside the evidence-strength beat of `S03Idea`: the count-up lands on "> 0.999" on the first
+frame of the next play, and a chunk cut fell on that play boundary, so a large text change meets the cut.
+The frames on both sides are what one continuous render draws. A `JUMP` at a play boundary where the scene
+itself changes text is a false alarm: check the frames on both sides by eye, then run `assemble` by hand. The
+subtitle check above, run on the explainer, found every cue clear of the picture. Its frames showed one more
+fault, in the short cut too (missed on 4 Dec): the items card (policy v1.2) began at the frame's left edge,
+its note ran from edge to edge, and the dashed promise line crossed the bar labels. `items_card()` in
+`style.py` now puts each label left of its bar and the note on two lines (`test_layout.py`); the summary
+cut's `S05Results` uses the same card. To bring both cuts up to date: `SResultsShort` again for each
+(`measure_beats.py --cut <cut> --scene SResultsShort --chunk-frames 30`), `seams` for the short cut, then
+`assemble` for both, with `media` for the explainer. Until then `docs/media/` keeps the copies of 29 Nov.
+
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a
 worktree was stopped at the floor in its first chunk without drawing a frame. Run again after the main
