@@ -986,3 +986,7 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
 - **QUEUEDOC merged** (`cfc04d6`; documents-only checks V2, V3, V7, V9, V10 PASS on 5c9086c, Sat 5 Dec):
   `video/QUEUE.md` no longer calls the glyph labels unrendered, and its explainer item names the old wrap
   as a reason to rebuild, with the command. The rebuild itself stays the team lead's call.
+- Worktree cleanup (Sat 5 Dec, user's OK): 24 merged worktrees removed (`--force` only for CACHEWARM and
+  VIDEOFIX, untracked Manim `media/`); none held links or uncommitted work; their `results/local/` reports
+  archived in `C:\Study\shahid-video-backup\worktree_results_local_5dec\`. Kept: T10 (video venv), VIDEO (3 Dec
+  fallback take), every branch. C: free 3.8 -> 7.8 GB, just above the render queue's guard.
