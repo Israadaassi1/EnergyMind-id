@@ -1028,3 +1028,17 @@ and the report; T10 part 2b (cards, voice, capture, render, assemble); G3 gate r
   package, requirements files are lead-only), push and tags, final PDFs (report sections 06, 08b, 10 and the
   deck source changed with EVENTS), membership proof, the MINORS/REVIEW2/REVIEW3 decision, the restamp
   decision, rehearsal and upload, GUARDTAG (parked).
+
+## Mon 7 Dec 2026: ONBOARD merged (the pitcher's guide)
+- **ONBOARD merged** (`363a440`; documents-only checks PASS on 92b2437): the pitcher's guide,
+  `docs/process/onboarding/SHAHID_Pitcher_Guide.pdf` with its LaTeX source, for a team member who joins only to
+  pitch. Internal: `docs/process/` is outside the judge export. Describes phase2 at 1171340 and only what is
+  built; gaps listed in its Appendix A. Numbers: check_numbers --doc clean on every file; a stricter cited-row
+  check found three wrong citations, corrected; review wording fixes made. No new number.
+- Found while writing: the detector skips a group whose silence starts in the first 14 days of history
+  (`shahid/detect.py`); no method document says so. The guide lists it as a known limit. A one-line note in
+  `docs/METHOD.md` is for the team lead to decide (judge-facing).
+- For the team lead (guide Appendix A): what the name stands for, the transformer meter in Tunisian substations,
+  STEG's reporting interval and real communication-failure durations are not documented; Driver and Voice roles
+  for the demo; which video is submitted (GUARDTAG parked).
+- Next: unchanged from 5 Dec (team-lead items), plus the METHOD.md cold-start note if wanted.
