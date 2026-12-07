@@ -1,0 +1,54 @@
+% Figure: detection decision flow (frozen v1) and policy v1.2 routing (first match wins)
+\begin{tikzpicture}[x=1cm,y=1cm,
+  q/.style={box,fill=paper,minimum width=3.9cm,minimum height=7mm},
+  o/.style={box,minimum width=3.3cm,minimum height=6mm},
+  yes/.style={lbl,above,pos=0.45},
+  no/.style={lbl,right,pos=0.4}]
+% ---------- detector column ----------
+\node[font=\sffamily\scriptsize\bfseries,text=gone] at (2.0,0.75) {Frozen detector (version 1)};
+\node[goalA,minimum width=3.9cm,minimum height=7mm] (sg) at (2.0,0) {silent group: meters missing\\K = 2 intervals from one onset};
+\node[q] (hist) at (2.0,-1.25) {at least 14 days of\\history before the onset?};
+\node[o,fill=gray!12,minimum width=2.3cm] (cold) at (5.6,-1.25) {not scored\\(cold start)};
+\node[goalA,minimum width=3.9cm,minimum height=7mm] (ev) at (2.0,-2.45) {at lead L: residual R, expected M,\\spreads sd\textsubscript{O} $<$ sd\textsubscript{C}};
+\node[goalB,minimum width=3.9cm,minimum height=7mm] (post) at (2.0,-3.65) {posterior P(comms): Student-t\\likelihoods, prior 0.5};
+\node[q] (band) at (2.0,-4.85) {P $\geq$ 0.97 or P $\leq$ 0.03?};
+\node[q] (more) at (2.0,-6.05) {L $<$ 4 (another interval)?};
+\node[o,fill=uncamber!20,draw=uncamber!80!black] (unc) at (2.0,-7.25) {\textbf{UNCERTAIN} (abstain)};
+\node[o,fill=comblue!12,draw=comblue!80!black,minimum width=2.3cm] (vc) at (5.6,-4.3) {\textbf{COMMS} if P $\geq$ 0.97};
+\node[o,fill=outred!12,draw=outred!80!black,minimum width=2.3cm] (vo) at (5.6,-5.4) {\textbf{OUTAGE} if P $\leq$ 0.03};
+\draw[arr] (sg) -- (hist);
+\draw[arr] (hist) -- node[lbl,above]{no} (cold);
+\draw[arr] (hist) -- node[no]{yes} (ev);
+\draw[arr] (ev) -- (post);
+\draw[arr] (post) -- (band);
+\draw[arr] (band.east) -- ++(0.3,0) |- (vc.west);
+\draw[arr] (band.east) -- ++(0.3,0) |- (vo.west);
+\draw[arr] (band) -- node[no]{no} (more);
+\draw[arr] (more.west) -- ++(-0.35,0) |- node[lbl,left,pos=0.25]{yes:\\L + 1} (ev.west);
+\draw[arr] (more) -- node[no]{no} (unc);
+% ---------- policy column ----------
+\node[font=\sffamily\scriptsize\bfseries,text=gthree] at (10.0,0.75) {Policy v1.2 (first match wins)};
+\def\qx{9.0} \def\ox{13.6}
+\foreach \i/\txt/\out/\sty in {
+  1/{integrity flag on the record?}/{A1-integrity: person (H5)}/gthree,
+  2/{transformer witness not fit?}/{U-witness-unsupported or\\U-upstream: verdict withheld}/gthree,
+  3/{record incomplete?}/{A2-incomplete: person}/gthree,
+  4/{fewer than 3 meters?}/{watch 1 h (W-watch,\\W-outage-watch)}/uncamber,
+  5/{v1 rule R3 and evidence\\fits neither cause?}/{G1-fits-neither:\\person at once}/outred,
+  6/{v1 rule R3 (COMMS, P $\geq$ 0.95,\\at most 40 meters)?}/{provisional; re-check at\\onset + 32 intervals}/comblue}{
+  \node[q,minimum width=3.6cm] (p\i) at (\qx,-1.25*\i+1.25) {\txt};
+  \node[o,fill=\sty!10,draw=\sty!80!black] (r\i) at (\ox,-1.25*\i+1.25) {\out};
+  \draw[arr] (p\i) -- node[yes]{yes} (r\i);
+}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,5}{ \draw[arr] (p\i) -- node[no]{no} (p\j); }
+\node[o,fill=gthree!10,draw=gthree!80!black,minimum width=3.6cm] (rest) at (\qx,-7.25) {otherwise the v1 rule:\\R1, R2, R4, R5, default $\rightarrow$ person};
+\draw[arr] (p6) -- node[no]{no} (rest);
+% re-check outcomes
+\node[o,fill=comblue!6,minimum width=3.3cm,align=left] (e) at (\ox,-7.75) {E-closed: backlog delivered\\
+  with energy\\E1-backlog-missing $\rightarrow$ person\\E2-backlog-shows-no-power $\rightarrow$ person};
+\draw[arr] (r6) -- (e);
+% verdicts feed the policy
+\draw[arr,gthree!80!black] (vc.east) -- ++(0.35,0) |- (p1.west);
+\draw[arr,gthree!80!black] (vo.east) -- ++(0.35,0);
+\draw[arr,gthree!80!black] (unc.east) -- ++(3.4,0) |- (p1.west);
+\end{tikzpicture}

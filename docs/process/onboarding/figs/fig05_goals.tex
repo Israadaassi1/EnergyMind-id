@@ -1,0 +1,40 @@
+% Figure: the four challenge goals on SHAHID's architecture
+\begin{tikzpicture}[node distance=2mm]
+\def\cw{3.7cm}
+% headers
+\node[fill=gone,text=white,font=\sffamily\bfseries\scriptsize,minimum width=\cw,minimum height=6mm] (h1) at (0,0) {G1 Detect};
+\node[fill=gtwo,text=white,font=\sffamily\bfseries\scriptsize,minimum width=\cw,minimum height=6mm] (h2) at (4.2,0) {G2 Score and explain};
+\node[fill=gthree,text=white,font=\sffamily\bfseries\scriptsize,minimum width=\cw,minimum height=6mm] (h3) at (8.4,0) {G3 Escalate and govern};
+\node[fill=gfour,text=white,font=\sffamily\bfseries\scriptsize,minimum width=\cw,minimum height=6mm] (h4) at (12.6,0) {G4 Share};
+% G1
+\node[goalA,minimum width=\cw,below=3mm of h1] (a1) {silent group of meters\\(K = 2 missed intervals)};
+\node[goalA,minimum width=\cw,below=of a1] (a2) {energy-balance detector\\frozen version 1};
+\node[goalA,minimum width=\cw,below=of a2] (a3) {witness check of the\\transformer meter};
+\node[goalA,minimum width=\cw,below=of a3] (a4) {weekly meter health\\(M1, M2, R1, R2)};
+% G2
+\node[goalB,minimum width=\cw,below=3mm of h2] (b1) {posterior P(comms)\\shown as evidence strength};
+\node[goalB,minimum width=\cw,below=of b1] (b2) {three verdicts:\\OUTAGE, COMMS, UNCERTAIN};
+\node[goalB,minimum width=\cw,below=of b2] (b3) {template explanation\\with counterfactual};
+\node[goalB,minimum width=\cw,below=of b3] (b4) {hash-chained log\\with anchor};
+% G3
+\node[goalC,minimum width=\cw,below=3mm of h3] (c1) {authority table R1--R5\\(escalation.yaml)};
+\node[goalC,minimum width=\cw,below=of c1] (c2) {policy v1.2: guard, watch,\\re-check, witness routes};
+\node[goalC,minimum width=\cw,below=of c2] (c3) {operator console:\\approve, override, defer};
+\node[goalC,minimum width=\cw,below=of c3] (c4) {outbox tickets; never a\\crew or disconnection (I5)};
+% G4
+\node[goalD,minimum width=\cw,below=3mm of h4] (d1) {signed bulletin:\\shape parameters only};
+\node[goalD,minimum width=\cw,below=of d1] (d2) {coordinator: schema,\\signature, median of 3};
+\node[goalD,minimum width=\cw,below=of d2] (d3) {tighten-only receipt\\(widen, never narrow)};
+\node[goalD,minimum width=\cw,below=of d3] (d4) {local: readings, IDs,\\topology, verdicts};
+% flow arrows between columns
+\draw[arr] (a2.east) -- (b1.west);
+\draw[arr] (b2.east) -- (c1.west);
+\draw[arr] (c3.east) -- (d1.west);
+% inputs
+\node[phys,minimum width=\cw,above=5mm of h1] (in) {smart meters + transformer meter\\(SIMULATED readings)};
+\draw[arr] (in) -- (h1);
+\node[box,minimum width=\cw,above=5mm of h3,fill=gthree!4] (op) {a person decides every\\possible outage};
+\draw[arr,<->] (op) -- (h3);
+\node[box,minimum width=\cw,above=5mm of h4,fill=gfour!4] (peers) {two other simulated nodes\\(files, no network)};
+\draw[arr,<->] (peers) -- (h4);
+\end{tikzpicture}

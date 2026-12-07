@@ -1,0 +1,234 @@
+\section{Pitch kit}\label{sec:pitch}
+
+The final round is a 5-minute presentation and a 3-minute live demo, in English. The deck has 10 slides; the spoken
+script runs about 4:49 at 130 words a minute. The sources are \file{pitch/deck.md}, \file{pitch/speaker_script.md},
+\file{pitch/demo_script.md}, \file{pitch/qa.md} and \file{pitch/FALLBACK_KIT.md}; this section is the pitcher's
+summary of them. Say \textsc{simulated} within the first 20 seconds, and never say a number without its label.
+
+\subsection{Slide-by-slide speaking outline}\label{sec:outline}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{0.75cm} L{0.8cm} L{3.3cm} L{5.3cm} L{4.55cm}@{}}
+\caption{The deck, one row per slide. Times from the speaker script.}\label{tab:outline}\\
+\toprule \textbf{\#} & \textbf{Time} & \textbf{Message} & \textbf{Numbers to land} & \textbf{Watch out}\\ \midrule
+\endfirsthead
+\toprule \textbf{\#} & \textbf{Time} & \textbf{Message} & \textbf{Numbers to land} & \textbf{Watch out}\\ \midrule
+\endhead
+\midrule\multicolumn{5}{r}{\emph{continued on the next page}}\\\endfoot \bottomrule\endlastfoot
+1 & 0:22 & Hook: 38 meters go silent; crew or data fix? & None. Open with ``Thirty-eight meters go silent at once.''
+& Say ``simulated'' here. The one sentence closes the slide.\\
+2 & 0:26 & A wrong call hurts either way; the missed outage is the dangerous one. & One crew visit 34.96 to 105.1 TND,
+an estimate \lid{BIZ-03}. & Not a STEG price; design-choice crew.\\
+3 & 0:26 & The transformer is the witness: R near zero means power lost, R near M means data lost. & None. &
+Use the still of the explainer chart, not the video.\\
+4 & 0:22 & The only AI is a fitted test that decides only on decisive evidence. & Band 0.03 \lid{C5-05}; classifiers
+missed 0.089 to 0.250, the test 0.036 \lid{CLF-02}. & ``Evidence strength'', not ``probability''.\\
+5 & 0:33 & Frozen v1 on four networks: no false outages, the rest goes to a person. & Held-out: decided 0.723,
+false 0.000, missed 0.009 \lid{CLF-03}; pooled 2 of 391 missed, 0 of 577 false \lid{P14-15, P14-16}. & Always say the
+share decided next to accuracy.\\
+6 & 0:34 & We tested our own rule and fixed it. & Old rule closed real outages in up to 1.8\%, 24.1\% with heavy
+unmetered load \lid{CP10-T0}; now 0 \lid{P11-01}; price 2 to 11 per family \lid{P11-06}. & State the price before
+anyone asks. ``Now watch it work.''\\
+demo & 3:00 & Detect, explain, route to a person, wait and re-check, override, verify the log. & 0.9992
+\lid{EXP-01}. & See the demo table below.\\
+7 & 0:24 & Promise 1 not met, and that is the safe choice. & Promised at most 1.93; v1.2 4.5505, old table 9.7992 on
+rural2 \lid{P11-09}. & Do not soften it. Only a policy that closes real outages gets below 1.93.\\
+8 & 0:42 & Collective defence: share what transfers, not what is personal. & 0.96 shared against 0.978 local
+\lid{P2D-10}; mean breaks at 2 of 6, median at 3 \lid{P13-02}. & The guard is post hoc and development-only; no
+robustness claimed at half the peers.\\
+9 & 0:24 & We measured where it fails and say so first. & 0.997 unsupported with no transformer meter \lid{TN-H2};
+0.245 missed at hourly readings \lid{CAD-4}; 0.122 at 5 kW load-shaped \lid{C6-05}; drift monitor failed
+\lid{P12-03}. & ``No operator has used the console.''\\
+10 & 0:36 & Cost, prerequisites and the ask. & 120486.23 TND per district-year under v1, 55951.44 under v1.2
+\lid{BIZ-01, BIZ-07}. & End on the question to STEG, then the one sentence.\\
+\end{longtable}}
+
+\begin{say}
+The ask, word for word: ``Do your substations have a meter on the low-voltage side of the transformer? That answer
+decides whether this works.'' The close: ``When the meters go quiet, the transformer still talks. Every number here
+traces to our claims ledger. Thank you.''
+\end{say}
+
+\subsection{The demo in three minutes}\label{sec:demo}
+
+Two roles: the \emph{Driver} works the console, the \emph{Voice} speaks. Who takes which role is not documented; agree
+it before the day (Appendix~\ref{app:gaps}). The console replays stored simulated days offline; the amber
+\texttt{LINK: SIMULATED REPLAY} chip stays visible. Start it at least 5 minutes ahead with
+\texttt{python -m streamlit run ui/app.py --server.headless true --server.address localhost}.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.9cm} L{4.2cm} L{10.9cm}@{}}
+\toprule \textbf{Time} & \textbf{Screen} & \textbf{Voice, in short}\\ \midrule
+0:00 & \texttt{feeder\_outage} at 10:45, the 38-meter group & A feeder lost power; a powered meter joined the group;
+the frozen test said communication failure at 0.9992 \lid{EXP-01}.\\
+0:30 & Route line, then Queues & The guard: the evidence fits neither cause, so a person gets it. The console cannot
+dispatch \lid{P11-03}.\\
+1:00 & \texttt{concentrator\_comms} at 15:00, Provisional lane & A confident data failure waits in its own lane; its
+re-check is due 8 h after the onset \lid{P11-04}.\\
+1:25 & Replay time 23:45 & The re-check has run; without the stored readings a person would have the case.\\
+1:55 & Back to the 38-meter group, Override & Override with a reason and a replacement cause: outage. Every action
+needs a person.\\
+2:25 & Audit view, Verify chain & Change one character in a copy; verification fails at that entry \lid{C9-01}.\\
+2:50 & Situation & The one sentence.\\
+\bottomrule
+\end{tabular}}
+\captionof{table}[The demo beats]{The demo beats, from \file{pitch/demo_script.md}.}\label{tab:demo}
+\end{center}
+
+\textbf{Fallback.} If the expected screen does not appear within 10 seconds, the Voice says ``Switching to the
+recording of the same demo.'' and the Driver plays \file{video/build/shahid_console_fallback.mp4} from the matching
+beat. Never return to the console; go on to slide 7. Do not use the \texttt{showcase} day in the demo.
+
+% ======================================================================
+\subsection{Questions and answers}\label{sec:qa}
+
+Twenty-five questions, hostile ones marked \textcolor{gone}{\faExclamationTriangle}. Each answer fits in about 20
+seconds. The full set of 30, each at most 40 words, is in \file{pitch/qa.md}.
+
+\newcommand{\qa}[3]{\par\smallskip\noindent\textbf{#1}\par\nopagebreak\noindent\hangindent=1.2em\hangafter=0 #2\ #3\par}
+\newcommand{\hq}{\textcolor{gone}{\faExclamationTriangle}\ }
+
+\qa{\hq Q1. Why not just deep learning?}{We tried trained classifiers after freezing the method. Under the same
+safety limits they missed 0.089 to 0.250 of validation outages; the frozen test missed 0.036. A neural network decided
+more held-out events but missed 0.165 to 0.229. A classifier also gives no physical reason that a person can
+check.}{\lid{CLF-02, CLF-06}}
+
+\qa{\hq Q2. Is this real data?}{No. Every reading, outage and communication failure is simulated on SimBench
+networks with German 2016 profiles. We have no STEG data, and no operator has used the console. A pilot would start by
+replaying real STEG history through the frozen method.}{\lid{LIMITATIONS 1, 4, 26}}
+
+\qa{\hq Q3. What happens when the meters lie?}{A silent meter is the main case: the transformer still sees its energy.
+A meter reading half is flagged in 0.89 of cases, as a note for a person. Slow drift is not caught. A falsified
+customer meter plus a falsified transformer meter defeats any energy balance, ours included.}{\lid{P12-02, P12-03,
+LIMITATIONS 30}}
+
+\qa{\hq Q4. What if communications drop during a real outage?}{That is the dual fault. Version 1 missed 0.373 of
+them. Under policy v1.2 a confident communication verdict is only provisional: the guard sends a fits-neither case to
+a person at once, and otherwise the 8-hour re-check finds the outage meters' readings missing. No real outage closed
+automatically on any of the 12 stored families, this cell included. The price is a wait.}{\lid{C6-06, P11-01,
+P11-04}}
+
+\qa{\hq Q5. Does it scale beyond Tunisia?}{Nothing in the method is Tunisian. It needs a transformer meter on the
+low-voltage side, quarter-hour readings and two weeks of history. Frozen thresholds kept false outages at zero on
+networks never used for design, and transferred in 15 of 24 validation and held-out families of the Tunisia study. Compute is 13.32 s per
+transformer-year; human review is the real limit. Larger networks are untested.}{\lid{P2C-01, TN-H4, BUS-04,
+LIMITATIONS 18}}
+
+\qa{\hq Q6. Did you tune on the test set?}{No. The detector was frozen before its test weeks, and the two
+confirmatory grids were run once. The lost Phase 1 history means git cannot prove that order for Phase 1; Phase 2
+protocols are checked against git order.}{\lid{P2C-01, docs/process/LOST\_HISTORY.md}}
+
+\qa{\hq Q7. Your demo shows a confident wrong verdict. Why?}{Because hiding it would be worse. A powered meter joined
+a 38-meter outage, and version 1 said communication failure at 0.9992. The guard now sends that evidence to a
+person.}{\lid{EXP-01, P11-03}}
+
+\qa{\hq Q8. Promise 1 was not met. Why?}{Meeting it means letting real outages close with no person. Policy v1.2 gives
+4.5505 items per transformer-day on rural2, not 1.93. We chose safety and report the miss.}{\lid{P11-09, P11-21}}
+
+\qa{Q9. Where exactly is the AI?}{In the decision to decide or abstain: a likelihood-ratio test fitted on fault-free
+data, with a band of 0.03 at each end. No trained classifier and no language model in the product; explanations are
+templates filled from the verdict record.}{\lid{C5-05, I6}}
+
+\qa{\hq Q10. The brief suggests Isolation Forest. Why not?}{We ran it. It sees that something unusual happened (AUC
+0.95) but not which cause (AUC 0.41 for outage against comms), and it called 0.923 of held-out communication failures
+outages. Anomaly detection answers ``is this unusual?''; the operator needs ``power or data?''.}{\lid{CP10-T6}}
+
+\qa{Q11. Is the score calibrated?}{On labelled events, nearly: expected calibration error 0.030 to 0.065. Over all
+silent groups, no: 0.494, because almost every real silent group is a tiny data loss. So we call it evidence
+strength, not a frequency.}{\lid{P14-06, P2D-09}}
+
+\qa{Q12. Why is abstaining a feature?}{A wrong confident answer costs more than a person's glance. On held-out urban
+weeks the test decided 0.723 with 0.995 accuracy and no false outage; the naive rule had 0.065 false
+outages.}{\lid{CLF-03, C7-04}}
+
+\qa{\hq Q13. What if STEG has no transformer meter?}{Then every energy-balance method answers UNSUPPORTED for 0.997
+of episodes, and SHAHID says so instead of guessing. Whether STEG substations have one is not documented; it is our
+question.}{\lid{TN-H2}}
+
+\qa{Q14. What if readings come hourly?}{Unsafe in simulation: missed outages rise from 0.006 at 15 minutes to 0.245
+at 60; 30 minutes is inconclusive at 0.036. We ask for quarter-hour readings.}{\lid{CAD-4}}
+
+\qa{\hq Q15. Tunisia has theft and high losses. Does it survive?}{Partly. Constant unmetered energy of 2 to 10 kW
+changes nothing. Energy that follows the load shape does: missed outages 0.122 at 5 kW and 0.241 at 10 kW. Policy
+v1.2 sends those outages to a person, after a median of 2.25 h in the 10 kW cell.}{\lid{C6-05, P11-04}}
+
+\qa{\hq Q16. What if a shared parameter is poisoned?}{With six simulated peers, the mean breaks at two bad sites and
+the median at three. A guard that accepts only values that widen our intervals held up to three, on development data,
+designed after the result, at the price of more abstentions.}{\lid{P13-02, P13-06, P13-09}}
+
+\qa{Q17. Who is accountable when it is wrong?}{A person. The system never dispatches a crew or disconnects a
+customer, in code and in tests. Every action enters a hash-chained log.}{\lid{I5, configs/escalation.yaml, C9-01}}
+
+\qa{Q18. What would it cost?}{Estimates only. Operator review at minimum wage for a 149-substation district: 55951.44
+TND a year under v1.2. First-year budget 113214.56 to 353822.55 TND, not an upper bound.}{\lid{BIZ-07, BIZ-12}}
+
+\qa{\hq Q19. Your Phase 1 history was lost. Why trust the numbers?}{The history is lost and rebuilt, and we say so. A
+fresh clone reproduced 177 of 178 result files identically, and every number in the documents is checked against the
+claims ledger.}{\lid{CP11-REPRO2, LOST\_HISTORY.md}}
+
+\qa{Q20. Why an 8-hour re-check?}{A design choice, not an optimum. A misrouted outage waits a median 8.0 h. Our
+simulated failures last 1 to 4 h; only a utility can supply real durations.}{\lid{P11-04, LIMITATIONS 23}}
+
+\qa{\hq Q21. You wrote the simulator and the detector. Is it overfitted?}{It may be, and it is our limitation 2.
+Frozen version 1, run once on two never-used grids, gave no false outage and missed 0.0093 and 0.0. Real data could
+still break it.}{\lid{P2C-01, LIMITATIONS 2}}
+
+\qa{Q22. Does the drift monitor work?}{Partly. Half under-reporting was caught within 14 days in 0.527 of episodes.
+Drift of 2\% per week was not detected; that hypothesis is not supported.}{\lid{P12-03}}
+
+\qa{Q23. What about planned load shedding?}{Not built. In our design it is class H2, inform only. A rotating cut
+likely de-energises the transformer meter too, so the balance cannot run. Untested.}{\lid{docs/ASSUMPTIONS.md}}
+
+\qa{Q24. Why should operators believe the explanations?}{Every number in every text traces to its verdict record:
+271 of 271 entries. We did not measure usefulness with people; that study was cut.}{\lid{P15-01, LIMITATIONS 32}}
+
+\qa{Q25. What is new since Phase 1?}{The guard, the small-group watch and the 8-hour re-check (policy v1.2); the
+meter-health monitor; tighten-only sharing between nodes; the operator console with its tamper-evident log; and
+confirmatory runs on two never-used networks. The detector itself is unchanged.}{\lid{P11-01, P12-01, P13-06,
+P2C-01}}
+
+% ======================================================================
+\subsection{Glossary}\label{sec:glossary}
+
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{3.6cm} L{13.1cm}@{}}
+\toprule \textbf{Term} & \textbf{Meaning}\\ \midrule \endfirsthead
+\toprule \textbf{Term} & \textbf{Meaning}\\ \midrule \endhead
+\bottomrule \endlastfoot
+Silent group & Customer meters whose readings stop in the same interval (common onset), judged together.\\
+Concentrator & The device that collects meter readings and forwards them; when it fails, all its meters go silent.\\
+Transformer meter & A meter on the low-voltage side of the distribution transformer; the physical witness. Assumed,
+not verified for Tunisia.\\
+Gap & Transformer energy minus the reporting meters: line losses plus unmetered load.\\
+Residual $R$ & Energy the transformer sees that no reporting meter and no normal gap explains.\\
+Expected energy $M$ & What the silent customers would normally use, from 14 days of same-slot history.\\
+sd$_O$, sd$_C$ & The spreads of $R$ under ``outage'' and under ``communication failure''.\\
+Posterior $P$ & The detector's evidence strength for ``communication failure'', from 0 to 1.\\
+Band & COMMS if $P \ge 0.97$, OUTAGE if $P \le 0.03$; in between the detector waits, then says UNCERTAIN.\\
+Abstention, coverage & Abstention: the share left to a person. Coverage: the share decided.\\
+Missed-outage rate & Outages called communication failures: the dangerous error.\\
+False-outage rate & Communication failures called outages: the costly error (a wasted crew visit).\\
+Fault-free false outages & OUTAGE verdicts in a year with no fault at all, per meter-day or per transformer-year.\\
+Precision (PPV) & The chance an OUTAGE verdict is real; it depends on how often real outages happen.\\
+ECE & Expected calibration error: how far stated probabilities are from observed frequencies.\\
+Version 1 (v1) & The frozen Phase 1 detector and escalation table.\\
+Policy v1.2, v1\_2m & The Phase 2 routing over the frozen detector: witness check, gate, guard, provisional re-check.
+v1\_2m is the console profile with a majority rule, development-only.\\
+CP11 v1.1 & A Phase 1 post-hoc study policy; it closes real outages, so it was not shipped.\\
+Guard (G1) & Sends a confident verdict whose evidence fits neither cause to a person, with $k = 3$.\\
+Gate, watch & Groups of fewer than 3 meters are watched for 1 h, then closed or sent to a person.\\
+Provisional, re-check & A confident comms verdict (rule R3) waits; 8 h after the onset it closes if half the meters
+delivered a backlog (E-closed), else a person gets it (E1, E2).\\
+Witness check & Withholds the verdict if the transformer series is missing, frozen or implausible.\\
+Meter health (M1, M2) & Weekly flags for under-reporting and drift; annotations for a person only.\\
+Held out, confirmatory & Held out: never used for design. Confirmatory: protocol committed first, run once.\\
+Post-hoc, development-only & Post-hoc: described after the fact, never used to select. Development-only: on design
+data.\\
+Spent grid & A grid whose one confirmatory run is used up (rural2, semiurb4).\\
+Bulletin & What a node shares: shape parameters and anonymous failure signatures, never readings.\\
+Tighten-only & A node takes a shared value only if it widens its own intervals.\\
+Hash chain & Each log entry carries the hash of the one before, so a changed character is found.\\
+Claims ledger & \file{docs/CLAIMS_LEDGER.md}: one row per number, with its file, command and commit.\\
+\textsc{simulated} & Produced by the simulator on SimBench networks; never utility data.\\
+\end{longtable}}

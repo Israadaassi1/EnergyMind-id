@@ -1,0 +1,27 @@
+% Figure: shared-learning topology of the three-node simulation (shahid/collective.py)
+\begin{tikzpicture}[x=1cm,y=1cm]
+% three nodes
+\foreach \i/\x/\name/\note in {1/0/{node n-a1b2}/{console node: events from\\its own operator log},
+                               2/5.6/{node 2}/{placeholder events},
+                               3/11.2/{node 3}/{placeholder events}}{
+  \node[draw=gfour!80!black,rounded corners=3pt,fill=gfour!5,minimum width=4.6cm,minimum height=3.2cm] (n\i) at (\x+2.3,0) {};
+  \node[font=\sffamily\scriptsize\bfseries,anchor=north] at (\x+2.3,1.5) {\name};
+  \node[box,fill=gray!12,text width=1.75cm,font=\sffamily\tiny] (loc\i) at (\x+1.15,0.2) {LOCAL ONLY\\readings, meter IDs, topology, verdicts, gap scale, onsets};
+  \node[goalD,text width=1.75cm,font=\sffamily\tiny] (bul\i) at (\x+3.45,0.2) {bulletin: shape parameters + event counts, HMAC-signed};
+  \node[lbl,anchor=south] at (\x+2.3,-1.55) {\note};
+}
+% shared folder and coordinator
+\node[data,minimum width=4.2cm,minimum height=8mm] (fold) at (8.0,-3.3) {shared folder (file transport)\\\texttt{bulletins/<node>.json}};
+\node[goalD,minimum width=5.4cm,minimum height=12mm,align=left] (coord) at (8.0,-5.2)
+  {coordinator: closed schema check, signature check,\\every acceptance or exclusion in a hash-chained log,\\median published only from 3 accepted bulletins};
+\foreach \i in {1,2,3}{ \draw[thick,draw=ink!75] (bul\i.south) |- (8.0,-2.25); }
+\draw[arr] (8.0,-2.25) -- (fold.north);
+\draw[arr] (fold) -- (coord);
+% back to nodes
+\node[goalD,minimum width=3.4cm,minimum height=9mm] (tight) at (1.7,-5.2) {each node accepts tighten-only:\\intervals may widen, never narrow};
+\draw[arr] (coord.west) -- node[lbl,above]{median} (tight.east);
+\draw[arr,dashed] (tight.north) -- (n1.south);
+% excluded examples
+\node[box,fill=outred!8,draw=outred!70,text width=3.5cm,font=\sffamily\tiny] at (14.0,-5.2) {excluded and logged: bad signature (tampered), a meter ID in the bulletin (privacy run)};
+\draw[darr] (coord.east) -- (12.15,-5.2);
+\end{tikzpicture}

@@ -1,0 +1,314 @@
+\section{Component walkthrough}\label{sec:components}
+
+Each component gets the same card: purpose, inputs, outputs, algorithm, key parameters, and the results that
+validate it. Configuration values name their file; results carry their ledger ID.
+
+\newcommand{\compcard}[6]{%
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{2.5cm} Y@{}}
+\toprule
+Purpose & #1\\ Inputs & #2\\ Outputs & #3\\ Algorithm & #4\\ Key parameters & #5\\ Validated by & #6\\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+% ======================================================================
+\subsection{\GI\ The energy-balance detector (frozen version 1)}\label{sec:comp-detect}
+\compcard
+{Decide, for each silent group, whether the customers lost power (\vout) or only their data (\vcom), or abstain
+(\vunc).}
+{Observed meter readings with their arrival times; the transformer series; context (concentrators, PV). Never
+truth or labels.}
+{A verdict record: cause, posterior P(comms), the evidence ($R$, $M$, sd\textsubscript{O}, sd\textsubscript{C}),
+the number of meters, the decision latency, the abstention reason.}
+{Silent groups ($K=2$) $\rightarrow$ anchored expected energy $M$ $\rightarrow$ residual $R$ $\rightarrow$ two
+Student-t likelihoods $\rightarrow$ posterior $\rightarrow$ decide or abstain, re-evaluated at each lead from 0 to
+4.}
+{\file{results/detector_params.json}: $K$ 2, $L_{\max}$ 4, history 14 days, gap window 1 day, Student-t degrees of
+freedom 4 and prior 0.5 (both set by hand), abstention band 0.03, minimum expected energy 0.0 kWh; fitted
+persistence and spread vectors per lead.}
+{\lid{C5-05} development validation; \lid{C7-01} held-out urban6; \lid{P2C-01} two never-used networks;
+\lid{P14-15, P14-16} pooled.}
+
+\textbf{How it works, in five steps} (\file{shahid/detect.py}, \file{docs/METHOD.md}).
+\begin{enumerate}
+\item \textbf{Group.} Meters whose readings are missing for $K=2$ consecutive intervals from the same onset form
+  one silent group. A group is scored only if at least 14 days of history precede its onset.
+\item \textbf{Expected energy $M$.} For each silent meter: the mean of the same 15-minute slot over the previous 14
+  days, corrected by how far the group was from that history just before it went silent. How long that correction
+  persists (``rho by lead'', from 0.94 at the first lead down to 0.67) and how wide the forecast is (``sigma
+  multiplier by lead'') are fitted on fault-free data.
+\item \textbf{Residual $R$.} Transformer energy, minus the readings that arrived, minus the usual gap (median over
+  the previous day's fully reported intervals), minus the expected energy of \emph{other} meters that are missing at
+  random. Summed over the evidence window.
+\item \textbf{Two hypotheses.} Under an outage, $R \approx 0$ with spread sd\textsubscript{O} (gap noise: robust
+  sd 0.018 kWh per interval, lag-1 autocorrelation 0.35 \lid{C5-02}). Under a communication failure, $R \approx M$
+  with the larger spread sd\textsubscript{C} (gap noise plus forecast error). Heavy-tailed Student-t likelihoods,
+  because the fault-free gap is skewed and heavy-tailed (skew 0.71, excess kurtosis 1.58 \lid{C5-01}).
+\item \textbf{Decide or abstain.} Posterior P(comms) at least 0.97: \vcom; at most 0.03: \vout; otherwise wait one
+  more interval, up to lead 4, then \vunc. The verdict therefore comes 2 to 6 intervals (30 to 90 minutes) after the
+  onset; median 2 intervals \lid{C7-01}, 90th percentile 6 \lid{P14-09}.
+\end{enumerate}
+
+\begin{defn}{posterior, abstention band, lead}
+\textbf{Posterior P(comms)}: the probability of ``data only'' after weighing the evidence; with prior 0.5 it is
+a sigmoid of the log-likelihood ratio, so the detector is a likelihood-ratio test with a two-sided abstention
+band. In code and result files it is called \texttt{bayes}; development records also call it
+\texttt{lr\_band}: the same method. \textbf{Abstention band}: the middle zone where it refuses to decide.
+\textbf{Lead}: the number of intervals after the group is formed.
+\end{defn}
+
+\textbf{How the band was chosen.} Selection rule v3, on development validation data only: among the settings that
+keep missed outages at most 0.05, false outages at most 0.05 and fault-free false outages at most 0.001 per
+meter-day, take the one that abstains least. Two earlier rules failed and are reported: without false-alarm control
+the likelihood-ratio test called 419 of 1051 fault-free silent groups outages \lid{C5-03}; with the false-alarm
+budget alone it missed 0.366 of outages \lid{C5-04}. Then the method was frozen, before Phase 1.
+
+\begin{honest}
+The F30 finding is a property of this detector: with unequal spreads (sd\textsubscript{O} $<$
+sd\textsubscript{C}), Student-t tails can favour ``comms'' when $R$ fits neither hypothesis. On the
+\texttt{feeder\_outage} replay a 38-meter outage group got P(comms) 0.9992, with $R$ 3.39 kWh, $M$ $-$2.10 kWh,
+sd\textsubscript{O} 0.165, sd\textsubscript{C} 2.81 \lid{EXP-01}. The detector stays frozen; policy v1.2's guard
+catches this shape of evidence (Section~\ref{sec:comp-escalate}).
+\end{honest}
+
+% ======================================================================
+\subsection{\GI\ Meter health, witness check and value rules}\label{sec:comp-health}
+\compcard
+{Find single meters whose readings the transformer balance does not support (under-reporting, gain errors, replayed
+or frozen readings), check the transformer meter before trusting it, and flag impossible values.}
+{Delivered readings and transformer series of past weeks (meter health); the replay's series around the onset
+(witness); the declared measurement model (value rules).}
+{Weekly findings routed to classes H4 (meter fault) or H5 (integrity); a witness status that can withhold a
+verdict; flags for a person. None of them is a verdict on its own.}
+{M1: ridge regression of the gap on the meters over 7 days, then a z-score per meter. M2: two one-sided CUSUMs of
+the same z. R1 replay: a day equal to the day before for 24 intervals. R2 frozen: 8 equal consecutive readings.
+Witness: missing, frozen or implausible transformer readings. Value rules: V1 negative energy on a meter without
+PV; V2 customer energy above transformer energy beyond the declared error.}
+{\file{configs/p12_monitor.yaml}: M1 threshold 5.15, M2 threshold 7.6 (both chosen on fault-free development
+validation weeks), CUSUM slack 0.5; \file{configs/policy_v1_2.yaml} \texttt{witness}: 8 intervals, $k$ 3.}
+{\lid{P12-01} to \lid{P12-06}; \lid{P2C-06}, \lid{C8-01} (negative); witness and value rules: no measured rate.}
+
+\textbf{Routing (only reversible actions are automatic).} A meter reading \emph{higher} than the balance supports
+(M\_HIGH) or a frozen register (R2) is treated as a meter fault (H4): its trust is lowered and a maintenance ticket
+opens; a person decides any visit. A meter reading \emph{lower} than the balance supports (M\_LOW) gets nothing
+automatic, because energy data cannot tell a faulty meter from tampering; a person decides between H4 and H5. A
+replayed day (R1) is an integrity case (H5) for a person only.
+
+\textbf{What it catches, and what it does not.} False alarms 13 of 1352 meter-weeks for all rules together
+\lid{P12-01}. A meter under-reporting by half is caught in 0.89 of episodes (no-injection baseline 0.047), by 30\%
+in 0.48 (M2: 0.83) \lid{P12-02}. Drift of 2\% per week is \emph{not} detected: registered hypothesis H12b not
+supported \lid{P12-03}. On a new network variant the thresholds held (false alarms 43 of 2912), but half
+under-reporting was caught within 14 days in only 0.34 of episodes \lid{P12-04, P12-05}.
+
+% ======================================================================
+\subsection{\GII\ Confidence, explanation and the decision log}\label{sec:comp-explain}
+\compcard
+{Give every verdict a score, a plain-language reason and a record that nobody can quietly change.}
+{The verdict record and its policy route; the frozen parameters; the configuration constants.}
+{The evidence strength shown to the operator; the explanation text; a chained log entry (decision log) and, for
+every operator action, a chained entry of the operator log.}
+{Fixed templates per route, filled only from the record (invariant I6); a counterfactual found by searching the
+residual at which the score crosses the band edge; SHA-256 hash chain, format 2, with an anchor file holding the
+count and the last hash.}
+{Evidence strength shown as ``$>$0.999'' or ``$<$0.001'' at the ends and ``---'' when missing
+(\file{shahid/explain.py}, \texttt{shown\_p}); log entry 2688 bytes \lid{BUS-05}.}
+{\lid{P15-01} faithfulness, \lid{P15-02} counterfactual, \lid{P15-03} readability; \lid{C7-05}, \lid{P14-06},
+\lid{P2D-09} calibration; \lid{C9-01} log.}
+
+\textbf{What the operator reads.} For each item: the cause, the evidence strength (``a score, not a frequency''),
+the energy numbers in kWh (transformer, reporting meters, expected energy of the silent group), the alternative
+cause, why the system abstained if it did, the policy route, and where possible ``what would change the call''. A
+net-export group (more PV than load) is described in words, never as a negative energy.
+
+\textbf{Quality, measured honestly.} All 271 log entries are faithful: they contain only numbers that trace to their
+record, route, the frozen parameters or a stated constant \lid{P15-01}. Of 30 decided verdict entries, 0.8 carry a
+counterfactual; the 6 without one are net-export cases where none is given by design \lid{P15-02}. Readability:
+Flesch reading ease median 58.42 \lid{P15-03}, a proxy, not comprehension. Usefulness to operators is not measured:
+the people study (protocol 07b) was registered but had no participants.
+
+\textbf{Is the score calibrated?} On labelled episodes, yes: expected calibration error 0.030 to 0.065 over five
+networks \lid{P14-06}, and of held-out episodes scored above 0.9, 0.992 were communication failures \lid{C7-05}.
+Over \emph{all} silent groups, no: calibration error 0.494, because almost all silent groups are small data
+losses, a base-rate mismatch \lid{P2D-09}. That is why the console calls it ``evidence strength'', not a
+probability of being right.
+
+\textbf{The log.} Each entry carries the hash of the previous one, so an edit or a deletion breaks the chain. The
+first chain did not detect a cut tail or a deleted log; format 2 adds the anchor, and the console's Reset archives
+the log instead of deleting it. The stored Phase 1 logs did not verify under the shipped verifier and were
+regenerated in format 2; the demo log now verifies \lid{C9-01}.
+
+% ======================================================================
+\subsection{\GIII\ Escalation: the authority table and policy v1.2}\label{sec:comp-escalate}
+\compcard
+{Decide who handles each verdict and when an open case is re-checked. The detector is unchanged; the policy only
+routes.}
+{The verdict record (cause, P(comms), number of meters, evidence, latency), the witness status, an integrity flag,
+and later the delivered readings of the silent meters.}
+{A route: rule ID, action text, handled by (HUMAN, AUTOMATED, WATCH), urgency (immediate, deferred, provisional),
+queue, and a re-check schedule.}
+{First match wins (Figure~\ref{fig:decision}): integrity $\rightarrow$ witness $\rightarrow$ incomplete
+$\rightarrow$ small-group watch $\rightarrow$ guard $\rightarrow$ provisional R3 with re-check $\rightarrow$
+version 1 table.}
+{\file{configs/escalation.yaml}: R1 outage of at least 20 meters; R2 outage with P at least 0.95; R3 comms with P
+at least 0.95 and at most 40 meters, re-check after 32 intervals. \file{configs/policy_v1_2.yaml}: guard $k$ 3;
+watch for groups under 3 meters, 4 intervals; backlog check: at least 2 readings, share 0.8, at most 0.005 kWh;
+console profile \texttt{v1\_2m}.}
+{\lid{P11-01} to \lid{P11-25}; \lid{TRD-01} to \lid{TRD-06}; \lid{CP10-T0} (the problem it fixes).}
+
+\begin{fig}
+\input{figs/fig06_decision}
+\captionof{figure}[Detection decision flow and policy v1.2 routing]{Detection decision flow and policy v1.2 routing. Left: the frozen detector decides only outside
+the band and waits up to four more intervals before abstaining. Right: the policy's first matching rule routes the
+verdict; only a confident communication verdict that passes the guard is handled automatically, and only
+provisionally. \emph{Say:} ``The detector may only say what the evidence supports; the policy decides who acts, and
+it never lets a possible outage close by itself.''}\label{fig:decision}
+\end{fig}
+
+\textbf{The version 1 table} (\file{configs/escalation.yaml}, first match wins):
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}
+\toprule
+Rule & Condition and action & Handled by\\
+\midrule
+R1-large-outage & \vout{} with at least 20 meters: alert the control room at once; a person decides any dispatch & person\\
+R2-confident-outage & \vout{} with P at least 0.95: outage alert with evidence; a person confirms before dispatch & person\\
+R3-confident-comms-provisional & \vcom{} with P at least 0.95 and at most 40 meters: provisional data-quality flag,
+communications ticket, no outage; re-check after 8 h (32 intervals) from onset & automatic, provisional\\
+R4-comms-other & any other \vcom: communications ticket, review within the shift & person\\
+R5-uncertain & \vunc: operator review with the evidence & person\\
+default & anything else: operator review & person\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{What policy v1.2 adds} (\file{shahid/policy.py}, protocol 11):
+\begin{itemize}
+\item \textbf{Guard G1-fits-neither.} With $u = \mathrm{sign}(M)\,R$, the guard fires if
+  $u < -3\,$sd\textsubscript{O} or $u > |M| + 3\,$sd\textsubscript{C}: the residual lies beyond both hypotheses. It
+  applies to verdicts that would otherwise be handled automatically and sends them to a person at once. $k = 3$ was
+  chosen by a registered rule on fault-free development data, where it fires on 0.0048 of silent groups
+  \lid{P11-15}; at $k=3$ the largest version 1 posterior at the guard boundary is 0.784 \lid{P11-03}.
+\item \textbf{Small-group watch.} Groups of fewer than 3 meters wait one hour for late readings before anyone is
+  asked; a small \vout{} closes only if every meter delivers a reading that shows energy.
+\item \textbf{Re-check from the onset.} R3 cases stay provisional. At onset + 32 intervals: E-closed if the backlog
+  arrived and shows energy; E1-backlog-missing if fewer than half of the meters delivered; E2-backlog-shows-no-power
+  if the delivered readings show no energy (\texttt{v1\_2m}: by majority). E1 and E2 go to a person as possible
+  outages.
+\item \textbf{Witness routes.} If the transformer meter is not fit to witness, the verdict is withheld
+  (U-witness-unsupported); if the transformer itself went silent with its meters, one upstream item is raised
+  (U-upstream).
+\item \textbf{Integrity.} A record flagged as an integrity violation goes to a person (A1-integrity, class H5); the
+  system takes no action.
+\end{itemize}
+
+\begin{fig}
+\input{figs/fig08_sequence}
+\captionof{figure}[Escalation sequence of a provisional communication verdict]{Escalation sequence of a confident communication verdict under policy v1.2. The verdict is
+handled provisionally; the re-check either confirms the data fault from the delivered backlog or hands the case to a
+person as a possible outage. \emph{Say:} ``Even when the system is sure it was only data, it checks again, and if
+the evidence does not arrive, a person gets the case.''}\label{fig:sequence}
+\end{fig}
+
+\textbf{The action catalogue} (\file{docs/ACTION_CATALOGUE.md}) names what the system may do alone for each class:
+H1 outage (alert with evidence; a person approves any dispatch), H2 planned load shedding (inform only), H3
+communication failure (provisional flag and ticket, no crew), H4 meter fault (lower trust, maintenance ticket), H5
+integrity violation (nothing but a human queue), H6 compound event (as H1 and H4; the guard sends a fits-neither case
+to a person), HU uncertain (abstain with the reason).
+\begin{design}
+H0 ``normal'' has no detector; H2 is only partly built (a transformer silent with its meters is one upstream item,
+and an announced planned-work entry can mark a group).
+\end{design}
+
+% ======================================================================
+\subsection{\GIII\ The operator console, outbox and operator log}\label{sec:comp-console}
+\compcard
+{Let a person review, approve, override, defer or escalate each item quickly, with the evidence in view.}
+{Stored replays of simulated days (\file{results/demo/*.json}), the decision logs, the operator log; on demand, a
+simulated day recomputed with an injected event (\file{shahid/live.py}).}
+{Chained operator-log entries (APPROVED, OVERRIDDEN, DEFERRED, ESCALATED, OPENED); tickets in the outbox
+(\texttt{concentrator\_ticket}, \texttt{maintenance\_ticket}, \texttt{human\_review}, \texttt{integrity\_queue}).}
+{Streamlit app replaying the frozen pipeline; queues by verdict class; lanes Provisional, Audit sample, Supervisor,
+Meter health; views Situation, Queues, Network, Trace, Audit, Trust, Collective, Evaluation.}
+{Profile \texttt{v1\_2m}; audit sample of automatic closures 20\%; approvals under 5 seconds flagged as fast;
+no ticket kind dispatches a crew or disconnects a customer.}
+{Headless render tests (\file{tests/test_ui_*}); a test checks that no operator view opens labels or truth. No
+operator has used the console.}
+
+\begin{fig}
+\includegraphics[width=\linewidth]{console_situation.png}
+\captionof{figure}[The operator console, Situation view]{The operator console, Situation view, on the constructed \texttt{showcase} day (\textsc{simulated},
+a constructed demonstration day, not a typical one). Verdict tiles, the grid-balance chart (``if only data were
+lost, the transformer tracks the dotted line; if power were lost, it tracks the grey line''), the event feed and the
+evidence strength of open items. \emph{Say:} ``Every item shows the energy evidence, a score that is not a promise,
+and who must act.''}\label{fig:console}
+\end{fig}
+
+\textbf{Demo scenarios} (\file{configs/demo_scenarios.yaml}; one simulated June day on the development network):
+\texttt{showcase} (constructed: five events so that every queue has items), \texttt{calm}, \texttt{feeder\_outage}
+(the F30 case: the guard sends it to a person), \texttt{feeder\_outage\_morning} (decided correctly),
+\texttt{concentrator\_comms} (decided correctly, closed by the re-check), \texttt{both\_at\_once} (the documented
+missed outage), \texttt{midday\_pv}, \texttt{small\_group}, \texttt{all\_paths} (constructed: every route fires once;
+a path, never a rate \lid{EXP-04}).
+
+% ======================================================================
+\subsection{\GIV\ Shared learning: bulletin, coordinator, tighten-only receipt}\label{sec:comp-share}
+\compcard
+{Let nodes learn from each other's calibration and confirmed events without sharing anything personal, and
+without letting a lying node make others less careful.}
+{Each node's fitted shape parameters and its operator-confirmed events.}
+{A signed bulletin per node (\file{schemas/bulletin.schema.json}, version \texttt{shahid-bulletin/1}); a
+coordinator log; an aggregate that each node takes tighten-only; peer event counts shown to a person as context.}
+{HMAC-SHA256 signature per node; closed-schema check; median of accepted bulletins, published only when 3 are
+accepted; tighten-only receipt: the two sigma-multiplier vectors and the gap autocorrelation taken as the larger of
+local and shared, the persistence vectors never.}
+{Shared: \texttt{rho\_by\_lead}, \texttt{sigma\_mult\_by\_lead}, \texttt{rho1\_by\_lead},
+\texttt{sigma1\_mult\_by\_lead}, \texttt{gap\_acf1}, and \texttt{events[]} (cause, lead, size class, confirmed).
+Local: readings, meter IDs, topology, verdicts, gap scale, onsets.}
+{\lid{P13-01} to \lid{P13-09} poisoning; \lid{P2D-10} cold-start sharing; the three-node run is a demonstration
+with no rate.}
+
+\begin{fig}
+\input{figs/fig09_sharing}
+\captionof{figure}[Shared-learning topology of the three-node simulation]{Shared-learning topology of the three-node simulation (\file{shahid/collective.py}). Only signed
+bulletins of shape parameters and coarse event counts leave a node; the coordinator logs every exclusion and
+publishes a median only from three accepted bulletins; each node takes it tighten-only. \emph{Say:} ``What
+customers consumed never leaves the substation. What travels is how noisy the world is, and a node only accepts
+advice that makes it more careful.''}\label{fig:sharing}
+\end{fig}
+
+\textbf{Why shape parameters and not thresholds or readings.} Readings are personal data. Thresholds are already
+frozen and transfer as they are: false outages stayed at zero on new networks \lid{P2C-01}. Shape parameters are
+dimensionless and describe how load forgets its past and how wide the noise is; they are what a new node lacks in
+its first days. The proof of concept measured a negligible gain: with one day of local data, interval coverage 0.978
+local and 0.96 shared on urban6 \lid{P2D-10}.
+
+\textbf{Signatures from operator decisions.} A node's confirmed events come from its own operator log, never from
+ground truth: an approval or an override with a replacement cause confirms; a fast approval confirms nothing; a
+later deferral withdraws (\file{shahid/signatures.py}). Peer counts are context for a person; they never change a
+verdict.
+
+\begin{design}
+Ed25519 public-key signatures (today: HMAC with demonstration keys), a network transport (today: a shared folder),
+and factory or microgrid nodes (\file{docs/SHARING_PROTOCOL.md} section 6) are designs, not built. The Tunisian
+personal-data law is deliberately not cited; a person must source it (section 5).
+\end{design}
+
+% ======================================================================
+\subsection{Engineering: ledger, checks and reproducibility}\label{sec:comp-eng}
+\compcard
+{Make every number traceable and every result regenerable, so that a judge can check any claim.}
+{Stamped result files (\file{results/}), each with the commit and configuration hash that produced it.}
+{The claims ledger (\file{docs/CLAIMS_LEDGER.md}); checker reports; the models manifest with hashes and model cards
+(\file{models/MANIFEST.yaml}).}
+{\texttt{check\_numbers}: every number in the judge-facing documents matches a ledger row or a tagged allowlist
+entry; \texttt{check\_tables}; fixed seeds; a reproduce command; a leak test.}
+{Python 3.11; pinned packages (\file{requirements.lock}); code MIT, dataset ODbL 1.0.}
+{A fresh-clone run reproduced 177 of 178 result files identically \lid{CP11-REPRO2}; one transformer-year of
+detection takes 13.32 s on one laptop core \lid{BUS-04}.}
+
+\begin{honest}
+The original git history was lost and rebuilt, so some commits cited by older stamps are missing; that set is frozen
+in a committed baseline (\file{docs/process/LOST_HISTORY.md}). Protocol order before runs is therefore unproven for
+Phase 1, and checked from git for Phase 2. The number checker is weaker for two-decimal rates \lid{CHK-01}.
+\end{honest}

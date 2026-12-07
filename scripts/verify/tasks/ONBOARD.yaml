@@ -1,0 +1,15 @@
+id: ONBOARD
+title: "ONBOARD: the pitcher's guide, one internal PDF (LaTeX source, ten TikZ figures) for a team member who joins only to pitch; every number cites a ledger row; per-file allowlist entries for sourced Tunisia facts and the commit id; documents only, no new number"
+kind: none
+results: []
+dod:
+  - $PY -m shahid.check_numbers
+  - "for f in docs/process/onboarding/sections/*.tex docs/process/onboarding/SHAHID_Pitcher_Guide.tex; do $PY -m shahid.check_numbers --doc \"$f\" | tail -1 | grep -q 'unmatched 0$' || { echo \"unmatched in $f\"; exit 1; }; done"
+  - test -s docs/process/onboarding/SHAHID_Pitcher_Guide.pdf
+  - grep -q 'process/onboarding/' docs/README.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ docs/CLAIMS_LEDGER.md proposal/ report/ pitch/
+allowed_paths:
+  - docs/process/onboarding/*
+  - docs/number_allowlist.yaml
+  - docs/README.md
+  - scripts/verify/tasks/ONBOARD.yaml

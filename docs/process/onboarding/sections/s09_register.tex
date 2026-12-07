@@ -1,0 +1,171 @@
+\section{Register of technical choices}\label{sec:register}
+
+One table per area. This is reference material: use it to answer ``what value did you use, and why?''. Every value
+is a design choice or an assumption unless a ledger ID says it was measured; the full list of assumptions is
+\file{docs/ASSUMPTIONS.md}.
+
+\newcommand{\reghead}{\toprule \textbf{Choice} & \textbf{Reason} & \textbf{Alternative considered} & \textbf{Values} &
+\textbf{File}\\ \midrule}
+\newcommand{\regfoot}{\midrule\multicolumn{5}{r}{\emph{continued on the next page}}\\}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}
+
+% ---------------------------------------------------------------- data
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Data model and simulation.}\label{tab:reg-data}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+Public LV networks & No utility data exist for us; the networks come ready for power flow & Utility data (none);
+synthetic topology & SimBench: development semiurb5 (104 loads), held-out urban6, untouched rural3, confirmatory
+rural2 and semiurb4 (both spent); scenario-1 variants & \file{configs/defaults.yaml},
+\file{results/cp1_simbench_facts.json}\\
+Load and PV profiles & Come with the networks; 15-minute resolution & Tunisian profiles (none public) & SimBench
+2016, 366 days & \file{dataset/}\\
+AC power flow & Energy conservation is what the method tests & Summing profiles without a flow & pandapower;
+truth balance within $6\times10^{-8}$ MW \lid{C1-05} & \file{shahid/world.py}\\
+Customer diversity & Real neighbours do not share one profile & Identical profiles & $d = 0.5$; $d$ from 0 to 1
+tested \lid{CP10-T7} & \file{configs/defaults.yaml} \texttt{world}\\
+Meter error & Real meters have gain, noise and resolution & Perfect meters & gain sd 0.005, relative noise 0.002,
+absolute 0.0005 kWh, resolution 1 Wh & \file{configs/defaults.yaml} \texttt{meter}\\
+Transformer meter error & The witness is a meter too & Perfect witness & gain sd 0.002, relative noise 0.001,
+resolution 0.01 kWh; gain sd 1\% and 2\% tested \lid{C6-04} & \file{configs/defaults.yaml} \texttt{tmeter}\\
+Data loss and delay & Silent meters are mostly ordinary loss & No loss & 1\% lost, 3\% late (mean 4 intervals),
+backlog after a concentrator failure; no last gasp, no outage backfill & \file{configs/defaults.yaml}
+\texttt{comms}\\
+Concentrators & One per feeder, as a design assumption & Random assignment & aligned; random tested
+\lid{C6-08} & \file{configs/defaults.yaml}\\
+Injected events & The four causes of a silent group & Outages only & 340 per scenario: outage 0.4, zone comms 0.3,
+concentrator comms 0.15, random-meter comms 0.15; 4 to 16 intervals (unsourced \lid{CAD-A4}); onsets on 15-minute
+boundaries \lid{CAD-L2} & \file{configs/cp5_episodes.yaml}\\
+Unmetered energy & Real feeders have it & None & constant or load-shaped, 1 to 10 kW, added after the power flow
+& \file{docs/anomaly_generation.md}\\
+Meter faults (protocol 12) & Biased and falsified readings & None & drift 0.5\% to 2\% per week; offset; gain 0.8
+to 1.2; under-reporting 30\% and 50\%; replayed days; frozen registers & \file{docs/anomaly_generation.md}\\
+Four stores and a label wall & The detector must not see the answer & One table & truth, observed, context,
+labels & \file{docs/data_contract.md}, \file{tests/test_no_leak.py}\\
+Splits & Honest evaluation & Random split & test weeks: week index mod 4 = 3; held-out seeds 301 to 303 &
+\file{docs/eval_protocol.md}\\
+Episode matching & Defines a correct call & Onset only & same onset and meter-set Jaccard at least 0.5 &
+\file{docs/eval_protocol.md}\\
+\end{longtable}
+
+% ---------------------------------------------------------------- signal
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Features and signal.}\label{tab:reg-signal}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+One signal: the energy gap & Physics: conservation at the transformer & Voltage, waveforms, many features &
+transformer energy minus reporting meters, per 15 minutes & \file{shahid/detect.py}, \file{docs/METHOD.md}\\
+Silent group & Single missed readings are common (1\% loss) & $K = 1$: unsafe, missed 0.623 at 30-minute readings
+\lid{CAD-7} & $K = 2$ intervals from one onset & \file{results/detector_params.json}\\
+Expected energy & Load repeats day to day; anchoring corrects today's level & 7 or 28 days of history: error
+0.211 and 0.200 against 0.204 \lid{C4-03} & same-slot mean of 14 days, anchored; persistence per lead fitted &
+\file{shahid/detect.py}\\
+Usual gap & Robust and recent & A constant & median over the previous day's fully reported intervals & gap window 1
+day\\
+Other missing meters & Random loss inside the window must not look like power & Ignore them & single-meter anchored
+estimate subtracted, its spread added & \texttt{rho1}, \texttt{sigma1} vectors\\
+Evidence window & Evidence accumulates; earlier verdicts when decisive & One interval & leads 0 to 4 &
+$L_{\max}$ 4\\
+Voltage & Recorded by meters & Use it for detection & not used by the detector; the neighbour test failed
+\lid{P2C-06} & \file{configs/defaults.yaml} \texttt{voltage}\\
+\end{longtable}
+
+% ---------------------------------------------------------------- detection
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Detection and decision.}\label{tab:reg-detect}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+Two-hypothesis test & Interpretable, physical, abstains & Classifiers, Isolation Forest (Section~\ref{sec:why-clf})
+& likelihood ratio with abstention band (\texttt{bayes}) & \file{shahid/detect.py}\\
+Heavy-tailed noise & The fault-free gap is skewed and heavy-tailed \lid{C5-01} & Gaussian & Student-t, 4 degrees of
+freedom, set by hand & \file{docs/LIMITATIONS.md} item 33\\
+Prior & Neutral between the causes & A size prior: not adopted, missed 0.1071 to 0.3214 \lid{P2D-01} & 0.5, set by
+hand & \file{results/detector_params.json}\\
+Selection rule v3 & Safety first, then coverage & Rules v1 and v2 \lid{C5-03, C5-04} & missed at most 0.05, false at
+most 0.05, fault-free at most 0.001 per meter-day; band 0.03 chosen & \file{results/detector_params.json}\\
+Sequential decision & Decide as soon as the evidence is decisive & Fixed lead & first lead in 0 to 4 that is not
+\vunc & \file{shahid/detect.py}\\
+Minimum expected energy & Selected with the band & 0.25 to 2.0 kWh & 0.0 kWh for \texttt{bayes} &
+\file{results/detector_params.json}\\
+Freeze & No tuning on held-out data & Refit per network & thresholds never refitted; only fault-free noise
+quantities refitted per network & \file{docs/eval_protocol.md}\\
+Version 2 evidence & Fix late readings and partial intervals & Adopt it & not adopted: missed 0.2568 against 0.1174
+\lid{P2C-05} & \file{shahid/detect_v2.py}\\
+\end{longtable}
+
+% ---------------------------------------------------------------- explain
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Confidence and explainability.}\label{tab:reg-explain}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+Evidence strength & A score, not a promise; no rounded 1.0 & Show the raw posterior & ``$>$0.999'', ``$<$0.001'',
+``---'' & \file{shahid/explain.py} \texttt{shown\_p}\\
+Display calibration (study) & Group-level calibration error comes from the base rate & Re-decide with it & logistic
+map on logit P, intercept 5.16, slope 1.30; never used to decide \lid{P14-08} & \file{results/p14/}\\
+Templates only & Faithful by construction (I6) & Generated text & 271 of 271 faithful \lid{P15-01} &
+\file{shahid/explain.py}\\
+Counterfactual & Tells the operator what would flip the call & None & present in 0.8 of decided entries
+\lid{P15-02} & \file{shahid/explain.py}\\
+Hash chain & Tamper evidence & Plain log & SHA-256, format 2 with an anchor; 2688 bytes per entry \lid{BUS-05} &
+\file{shahid/explain.py}\\
+Operator log & Accountability of people too & No log & chained; Reset archives & \file{ui/oplog.py}\\
+SHAP & Only where a black box exists & SHAP on the detector (it is already transparent) & group size: mean
+absolute SHAP 0.386 \lid{CLF-11} & \file{shahid/classifier_study.py}\\
+\end{longtable}
+
+% ---------------------------------------------------------------- escalate
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Escalation and governance.}\label{tab:reg-escalate}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+One authority table & One place to read and audit who acts & Rules inside code & R1 20 meters; R2 and R3
+0.95; R3 at most 40 meters; re-check 32 intervals & \file{configs/escalation.yaml}\\
+Guard & Catch evidence that fits neither cause (F30) & No guard & $k = 3$; fires on 0.0048 of fault-free groups
+\lid{P11-15} & \file{configs/policy_v1_2.yaml}\\
+Small-group watch & Most load comes from 1- and 2-meter silences & Close them (v1.1 closes real outages) & groups
+under 3 meters; 4 intervals; watch 2 and 4 h measured as a curve \lid{P11-17} & \file{configs/policy_v1_2.yaml}\\
+Re-check from the onset & A provisional closure must be confirmed & From the decision (CP11) & 32 intervals;
+1, 2, 4, 8 h curve \lid{TRD-01} & \file{configs/policy_v1_2.yaml}\\
+Backlog content rule E2 & A delivered backlog that shows no power means an outage & Any-meter rule & at least 2
+readings, share 0.8 at most 0.005 kWh; \texttt{v1\_2m} by majority: false outages on rural2 feeder events 0.2343
+$\rightarrow$ 0.0114 \lid{P11-14, P11-18} & \file{configs/policy_v1_2.yaml}\\
+Witness check & A broken witness must not testify & Trust it always & 8 frozen intervals, $k$ 3, 8 intervals
+before onset & \file{shahid/witness.py}\\
+Action catalogue & Say what may happen alone, per class & Free text & H0 to H6 and HU & \file{docs/ACTION_CATALOGUE.md}\\
+Hard limit I5 & Accountability stays with people & Automatic dispatch & never a crew, never a disconnection; no such
+outbox ticket & \file{shahid/outbox.py}, \file{tests/test_policy.py}\\
+Trust devices & Over-trust and under-trust & None & fast approval under 5 s; audit sample 20\%; flags on
+fits-neither approvals and strong-evidence overrides & \file{ui/oplog.py}, \file{ui/panels/trust.py}\\
+\end{longtable}
+
+% ---------------------------------------------------------------- share
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Shared learning.}\label{tab:reg-share}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+What is shared & Transferable and not personal & Readings; thresholds & 5 shape-parameter vectors and coarse
+event counts & \file{schemas/bulletin.schema.json}\\
+Signature & Integrity and origin of a bulletin & Ed25519 (design only) & HMAC-SHA256, demonstration key per node &
+\file{shahid/bulletin.py}\\
+Aggregation & Robust to a minority of liars & Mean or trimmed mean: break with 2 of 6 \lid{P13-02} & median,
+published only from 3 accepted bulletins & \file{shahid/collective.py}\\
+Receipt & A peer may only make a node more careful & Accept all & tighten-only: sigma vectors and gap
+autocorrelation as the larger of local and shared \lid{P13-06} & \file{shahid/sharing.py}\\
+Transport & Simple and auditable & A network (design only) & shared folder & \file{shahid/collective.py}\\
+Event signatures & A node has no ground truth & Labels & from operator decisions; fast approvals confirm nothing &
+\file{shahid/signatures.py}\\
+\end{longtable}
+
+% ---------------------------------------------------------------- engineering
+\begin{longtable}{@{}L{2.6cm} L{3.4cm} L{3.0cm} L{3.8cm} L{3.35cm}@{}}
+\caption{Engineering.}\label{tab:reg-eng}\\
+\reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
+Language and pins & Reproducible installs & Unpinned & Python 3.11; pinned lock files & \file{requirements.lock},
+\file{pyproject.toml}\\
+Claims ledger & Every number traceable & Numbers in prose only & one row per claim: result file, command, commit,
+config hash & \file{docs/CLAIMS_LEDGER.md}\\
+Number checker & Prose cannot drift from results & Manual review & LEVELs 1 to 4 & \file{shahid/check_numbers.py}\\
+Protocols before runs & Evaluation hygiene & Decide after seeing & registered protocols & \file{docs/process/protocols/}\\
+Fixed seeds & Bit-identical reruns & Random seeds & documented per study & \file{docs/eval_protocol.md}\\
+Models manifest & Fitted artefacts with hashes and cards & Loose files & SHA-256, loader, card per artefact &
+\file{models/MANIFEST.yaml}\\
+Runtime and storage & Will it run on a utility server? & -- & 13.32 s per transformer-year \lid{BUS-04}; 107.46 MB
+of readings per 1000 meter-years \lid{BUS-05} & \file{shahid/business_model.py}\\
+Licences & Reuse & -- & code MIT, dataset ODbL 1.0 & \file{LICENSE}, \file{dataset/LICENSE.md}\\
+\end{longtable}
+}

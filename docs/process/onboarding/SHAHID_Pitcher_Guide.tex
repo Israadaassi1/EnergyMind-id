@@ -1,0 +1,176 @@
+% SHAHID: onboarding and pitch guide for the team's pitcher (internal; docs/process/ is not in the judge export).
+% Build from this folder: pdflatex --disable-installer -interaction=nonstopmode SHAHID_Pitcher_Guide.tex (twice).
+% Every result number carries its ledger ID in square brackets (docs/CLAIMS_LEDGER.md); configuration values
+% name their file. Checked with: python -m shahid.check_numbers --doc <file> (see README.md here).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}   % Times; the Palatino fonts are incomplete on this TeX install
+\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,margin=2cm,top=2.3cm,bottom=2.2cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}   % no breakable/skins: pdfcol and tikzfill are not installed here
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../../../results/figs/}{../../../docs/figures/}{../../../results/studies/classifier_comparison/}%
+{../../../results/studies/reporting_interval/}{../../../results/tunisia/}{../../../docs/media/}}
+
+% ---------- layout ----------
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em, topsep=0.3em}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setcounter{tocdepth}{2}
+
+% ---------- colours (hex, so the number checker does not read them as numbers) ----------
+\definecolor{ink}{HTML}{21252A}
+\definecolor{muted}{HTML}{6C757D}
+\definecolor{gone}{HTML}{C0392B}    % goal 1 detection
+\definecolor{gtwo}{HTML}{1F6FB2}    % goal 2 confidence and explanation
+\definecolor{gthree}{HTML}{C87D10}  % goal 3 escalation and governance
+\definecolor{gfour}{HTML}{1E8449}   % goal 4 shared learning
+\definecolor{outred}{HTML}{C83C32}
+\definecolor{comblue}{HTML}{286EBE}
+\definecolor{uncamber}{HTML}{DC9614}
+\definecolor{paper}{HTML}{F8F9FA}
+\definecolor{line}{HTML}{ADB5BD}
+
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\sffamily\color{ink}}{\thesubsubsection}{0.6em}{}
+
+% ---------- small macros ----------
+\newcommand{\lid}[1]{\leavevmode{\footnotesize\sffamily\color{muted}[#1]}}   % ledger ID
+\newcommand{\file}[1]{{\small\path{#1}}}
+\DeclareRobustCommand{\goalchip}[2]{\tikz[baseline=(c.base)]\node[fill=#1,text=white,rounded corners=2pt,inner sep=2pt,font=\scriptsize\sffamily\bfseries](c){#2};}
+\newcommand{\GI}{\goalchip{gone}{G1}}
+\newcommand{\GII}{\goalchip{gtwo}{G2}}
+\newcommand{\GIII}{\goalchip{gthree}{G3}}
+\newcommand{\GIV}{\goalchip{gfour}{G4}}
+\newcommand{\vout}{\textcolor{outred}{\textsf{\textbf{OUTAGE}}}}
+\newcommand{\vcom}{\textcolor{comblue}{\textsf{\textbf{COMMS}}}}
+\newcommand{\vunc}{\textcolor{uncamber}{\textsf{\textbf{UNCERTAIN}}}}
+
+% ---------- diagram styles ----------
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  box/.style={draw=ink!70,rounded corners=2pt,fill=white,align=center,font=\sffamily\scriptsize,inner sep=3pt},
+  sbox/.style={box,font=\sffamily\tiny},
+  phys/.style={box,fill=gray!8},
+  data/.style={box,fill=comblue!6},
+  goalA/.style={box,fill=gone!10,draw=gone!80!black},
+  goalB/.style={box,fill=gtwo!10,draw=gtwo!80!black},
+  goalC/.style={box,fill=gthree!12,draw=gthree!80!black},
+  goalD/.style={box,fill=gfour!10,draw=gfour!80!black},
+  dec/.style={diamond,aspect=2.2,draw=ink!70,fill=paper,align=center,font=\sffamily\tiny,inner sep=1pt},
+  term/.style={rounded rectangle,draw=ink!70,align=center,font=\sffamily\tiny\bfseries,inner sep=3pt},
+  arr/.style={->,draw=ink!75,thick},
+  darr/.style={->,draw=ink!60,dashed},
+  lbl/.style={font=\sffamily\tiny,text=ink!80,align=center},
+  zone/.style={draw=#1!70,rounded corners=4pt,dashed,thick,inner sep=6pt},
+}
+
+% captions outside floats (no caption/float package here); figures float near where they are written,
+% so a large figure does not leave half a page empty
+\makeatletter
+\newcommand\captionof[1]{\def\@captype{#1}\caption}
+\makeatother
+\newenvironment{fig}{\begin{figure}[!htbp]\centering}{\end{figure}}
+\newenvironment{figh}{\par\medskip\noindent\begin{minipage}{\linewidth}\centering}{\end{minipage}\par\medskip}% fixed
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+% ---------- callouts ----------
+\tcbset{gbase/.style={boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=white,before skip=6pt,after skip=8pt}}
+\newtcolorbox{say}{gbase,colback=gtwo!5,colframe=gtwo!80!black,title={\faMicrophone\ Say on stage}}
+\newtcolorbox{keynum}{gbase,colback=gfour!6,colframe=gfour!80!black,title={\faHashtag\ Key numbers}}
+\newtcolorbox{hostile}{gbase,colback=gone!5,colframe=gone!80!black,title={\faExclamationTriangle\ Hostile question}}
+\newtcolorbox{defn}[1]{gbase,colback=paper,colframe=line!70!black,coltitle=ink,colbacktitle=line!35,title={\faBook\ Definition: #1}}
+\newtcolorbox{design}{gbase,colback=gray!6,colframe=gray!60,coltitle=ink,colbacktitle=gray!25,title={\faDraftingCompass\ Design only, not built}}
+\newtcolorbox{honest}{gbase,colback=gthree!6,colframe=gthree!85!black,title={\faBalanceScale\ Say it honestly}}
+\newtcolorbox{goalbox}[2]{gbase,colback=#1!5,colframe=#1!85!black,title={#2}}
+
+% ---------- header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\sffamily SHAHID: the pitcher's guide}
+\rhead{\small\sffamily\color{muted}Internal. Every result \textsc{simulated}}
+\cfoot{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\pdfstringdefDisableCommands{\def\GI{G1 }\def\GII{G2 }\def\GIII{G3 }\def\GIV{G4 }}
+\hypersetup{pdftitle={SHAHID: the pitcher's guide},pdfsubject={IEEE TSYP14 EnergyMind Tunisia}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\fontsize{44}{48}\selectfont\bfseries\sffamily SHAHID\par}
+\vspace{0.3cm}
+{\Large\sffamily When the meters go quiet, the transformer still talks\par}
+\vspace{1.2cm}
+{\LARGE The pitcher's guide\par}
+\vspace{0.3cm}
+{\large Everything you need to pitch SHAHID, answer the judges and defend every choice\par}
+\vspace{1.2cm}
+\begin{tikzpicture}
+\foreach \c/\t [count=\i] in {gone/{Detect},gtwo/{Explain},gthree/{Escalate},gfour/{Share}}{
+  \node[fill=\c,text=white,rounded corners=3pt,minimum width=3.1cm,minimum height=0.9cm,font=\sffamily\bfseries]
+  at (\i*3.4,0) {\t};}
+\end{tikzpicture}
+\vspace{1.2cm}
+
+{\large IEEE TSYP14 technical challenge: \emph{EnergyMind Tunisia, Architects of the Energy Noosphere}\par}
+\vfill
+\begin{tabular}{ll}
+Written for & the team's pitcher: new to the project, presenting in English\\
+State described & Sunday 6 December 2026, branch \texttt{phase2} at commit \texttt{1171340}\\
+Phase 2 deadline & Saturday 12 December 2026 (upload by a person)\\
+Every result & \textsc{simulated} on public SimBench networks; no utility data\\
+Status & internal working document; not part of the judge export\\
+\end{tabular}
+\vspace{0.8cm}
+
+\small When this guide and the repository disagree, the repository wins. Numbers come from
+\file{docs/CLAIMS_LEDGER.md}; the ID in grey brackets after a number, such as \lid{C7-01}, is its ledger row.
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+\input{sections/s00_howto}
+\input{sections/s01_exec}
+\input{sections/s02_problem}
+\input{sections/s03_goals}
+\input{sections/s04_trace}
+\input{sections/s05_arch}
+\input{sections/s06_components}
+\input{sections/s07_phases}
+\input{sections/s08_why}
+\input{sections/s09_register}
+\input{sections/s10_edge}
+\input{sections/s11_results}
+\input{sections/s12_pitch}
+\appendix
+\input{sections/sA_gaps}
+\input{sections/sB_sources}
+
+\end{document}

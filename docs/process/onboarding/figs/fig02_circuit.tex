@@ -1,0 +1,38 @@
+% Figure: the energy circuit of one LV transformer and its customers
+\begin{tikzpicture}[x=1cm,y=1cm]
+% MV side and transformer
+\node[phys,minimum width=1.8cm] (mv) at (0,0) {MV grid};
+\node[draw=ink!70,circle,minimum size=7mm,fill=white] (t1) at (2.2,0) {};
+\node[draw=ink!70,circle,minimum size=7mm,fill=white] (t2) at (2.7,0) {};
+\node[lbl,above=1mm of t1,xshift=2.5mm] {MV/LV transformer};
+\draw[thick] (mv) -- (t1);
+\node[draw=gone!80!black,fill=gone!10,rounded corners=2pt,font=\sffamily\tiny\bfseries,minimum width=8mm] (T) at (4.1,0) {T};
+\node[lbl,below=1mm of T,xshift=2mm] {transformer meter:\\all energy of the LV side};
+\draw[thick] (t2) -- (T);
+% bus and feeders
+\draw[very thick] (5.0,1.9) -- (5.0,-1.9);
+\draw[thick] (T) -- (5.0,0);
+\foreach \y/\n in {1.5/1,0/2,-1.5/3}{
+  \draw[thick] (5.0,\y) -- (14.6,\y);
+  \node[lbl,anchor=south west] at (5.05,\y) {feeder \n};
+}
+% houses on feeders
+\foreach \y in {1.5,0,-1.5}{
+  \foreach \x in {6.6,8.2,9.8,11.4,13.0}{
+    \draw[thin] (\x,\y) -- (\x,\y-0.35);
+    \node[draw=ink!60,fill=white,minimum width=5mm,minimum height=3.5mm,inner sep=0pt,font=\sffamily\tiny] at (\x,\y-0.55) {m};
+  }
+}
+% PV on some houses
+\foreach \x/\y in {8.2/1.5,11.4/0,6.6/-1.5}{
+  \node[fill=uncamber!70,minimum width=3mm,minimum height=1.5mm,inner sep=0pt] at (\x+0.38,\y-0.38) {};
+}
+% unmetered load
+\draw[thin,dashed] (14.2,0) -- (14.2,-0.35);
+\node[draw=ink!60,dashed,fill=gray!10,minimum width=5mm,minimum height=3.5mm,inner sep=0pt] at (14.2,-0.55) {};
+% legend and equation
+\node[lbl,anchor=north west,align=left] at (5.0,-2.4) {m = smart meter (net energy: consumption minus PV export)\quad
+  \textcolor{uncamber}{$\blacksquare$} = rooftop PV\\dashed = unmetered load (for example non-technical losses)};
+\node[draw=ink!50,fill=paper,rounded corners=2pt,font=\sffamily\scriptsize,align=left] at (1.7,-1.9)
+  {$T = \sum \text{meters} + \text{gap}$\\[1pt]{\tiny gap: line losses, unmetered load}};
+\end{tikzpicture}

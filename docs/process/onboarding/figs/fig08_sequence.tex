@@ -1,0 +1,39 @@
+% Figure: escalation sequence of a confident communication verdict under policy v1.2
+\begin{tikzpicture}[x=1cm,y=1cm,
+  life/.style={draw=ink!40,dashed},
+  head/.style={box,minimum width=2.1cm,minimum height=8mm,font=\sffamily\tiny\bfseries},
+  msg/.style={->,draw=ink!80,thick},
+  mlbl/.style={lbl,above,font=\sffamily\tiny}]
+\foreach \x/\n/\t/\s in {0/m/{meters and\\concentrator}/phys,2.45/t/{transformer\\meter}/phys,4.9/d/{detector\\(frozen v1)}/goalA,
+  7.35/p/{policy v1.2}/goalC,9.8/l/{decision log\\(hash chain)}/goalB,12.25/o/{operator\\(console)}/goalC,14.7/b/{outbox}/goalC}{
+  \node[head,\s] (h\n) at (\x,0) {\t};
+  \draw[life] (\x,-0.45) -- (\x,-10.4);
+}
+% 1 readings stop
+\node[box,fill=gray!12,font=\sffamily\tiny,text width=2.0cm] at (0,-1.0) {concentrator fails at onset t0; readings stop};
+% 2 transformer keeps reporting
+\draw[msg] (2.45,-1.55) -- node[mlbl]{energy, every interval} (4.9,-1.55);
+% 3 silent group
+\node[box,fill=gone!8,font=\sffamily\tiny,text width=2.1cm] at (4.9,-2.3) {t0 + 2: silent group; verdict at lead 0 to 4};
+% 4 verdict
+\draw[msg] (4.9,-3.0) -- node[mlbl]{COMMS, P $>$ 0.999} (7.35,-3.0);
+% 5 route logged
+\draw[msg] (7.35,-3.55) -- node[mlbl]{R3 provisional; re-check due t0 + 32} (9.8,-3.55);
+% 6 ticket
+\draw[msg] (7.35,-4.1) -- node[mlbl,pos=0.75]{concentrator ticket, if an outbox is set (never a crew)} (14.7,-4.1);
+% alt frame
+\draw[ink!50,rounded corners=2pt] (-1.1,-4.55) rectangle (15.85,-8.25);
+\node[fill=ink!10,font=\sffamily\tiny\bfseries,anchor=north west,inner sep=2pt] at (-1.1,-4.55) {re-check};
+% branch a: backlog arrives
+\node[lbl,anchor=west,text=comblue] at (-0.95,-5.05) {[backlog delivered, readings show energy]};
+\draw[msg] (0,-5.45) -- node[mlbl,pos=0.3]{stored readings arrive} (7.35,-5.45);
+\draw[msg] (7.35,-5.95) -- node[mlbl]{E-closed (logged)} (9.8,-5.95);
+\draw[ink!50,dashed] (-1.1,-6.3) -- (15.85,-6.3);
+% branch b: missing or no power
+\node[lbl,anchor=west,text=outred] at (-0.95,-6.65) {[fewer than half delivered by t0 + 32, or the delivered readings show no power]};
+\draw[msg] (7.35,-7.1) -- node[mlbl,pos=0.6]{E1 or E2: possible outage} (12.25,-7.1);
+\draw[msg] (7.35,-7.65) -- node[mlbl]{escalation logged} (9.8,-7.65);
+% operator acts
+\draw[msg] (12.25,-8.8) -- node[mlbl]{approve, override, defer, escalate (operator log)} (9.8,-8.8);
+\node[box,fill=gthree!10,font=\sffamily\tiny,text width=2.6cm] at (12.25,-9.75) {a person decides any crew dispatch, outside SHAHID (I5)};
+\end{tikzpicture}

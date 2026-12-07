@@ -1,0 +1,101 @@
+\section{Executive summary}\label{sec:exec}
+
+\begin{say}
+\Large\itshape When the meters go quiet, the transformer still talks.
+\end{say}
+
+\textbf{The one-sentence pitch.} SHAHID is a trust layer for a smart-metered neighbourhood: when a group of
+smart meters goes silent, it uses the transformer meter as an independent witness to decide whether the customers
+lost power or only their data, says how sure it is and why, acts alone only on reversible data problems, and
+hands everything that could be a real outage to a person.
+
+\subsection{What SHAHID is, in five facts}
+\begin{enumerate}
+\item \textbf{The slice of the grid.} One low-voltage (LV) distribution transformer and the smart-metered
+  neighbourhood it feeds: about a hundred customers on the simulated networks. This is the challenge's
+  ``smart-metered neighbourhood'' and ``simulated grid segment''.
+\item \textbf{The question it answers.} When meters stop reporting, is it an \emph{outage} (send a crew) or a
+  \emph{communication failure} (send a technician to the data path)? The challenge calls this telling a
+  ``genuine grid event'' from a ``data-quality problem''.
+\item \textbf{How.} Energy balance. The transformer still measures the energy of customers whose data stopped,
+  but not the energy of customers who lost power. The unexplained energy (the \emph{residual}) tells the two
+  apart. A fitted statistical test turns the residual into a probability and decides only when the evidence is
+  decisive; otherwise it abstains.
+\item \textbf{Who decides.} The system may only close data problems, and only provisionally, with an automatic
+  re-check. Anything that could be a real outage goes to a person. It never dispatches a crew and never
+  disconnects a customer (invariant I5, enforced in code and tests).
+\item \textbf{What is built.} A frozen detector (version 1, fixed before Phase 1), escalation policy v1.2, a
+  meter-health monitor, template explanations, a hash-chained decision log, an operator console that replays
+  simulated days, a three-node file-based sharing simulation, and a claims ledger that ties every number to the
+  command and commit that produced it.
+\end{enumerate}
+
+\begin{keynum}
+\begin{itemize}[leftmargin=1.2em]
+\item Held-out urban network: decided 0.723 of events \lid{CLF-03}; accuracy when deciding 0.995, false outage
+  0, missed outage 0.009 \lid{C7-01}.
+\item Pooled over the four networks not used for design: 2 of 391 outages missed (exact 95\% interval
+  0.0006--0.0184) \lid{P14-15}; 0 of 577 communication failures called outages \lid{P14-16}.
+\item Policy v1.2: 0 real outages closed with no person on 12 stored record families; version 1 closed 2 to 75
+  per family \lid{P11-01}.
+\item Explanations: 271 of 271 contain only numbers that trace to their own verdict record \lid{P15-01}.
+\item The promise we missed: 1.93 human items per transformer-day; v1.2 gives 4.5505 on the rural network
+  \lid{P11-09}.
+\end{itemize}
+\end{keynum}
+
+\subsection{The 60-second version}
+\begin{say}
+Thirty-eight smart meters go silent at once. Did those customers lose power, or only their data? A crew fixes one,
+a technician fixes the other, and a wrong call either wastes a truck or leaves people in the dark.
+
+SHAHID tells them apart from physics, not guesses. The meter at the transformer still sees the energy of
+customers whose data stopped, and stops seeing the energy of customers who lost power. A fitted statistical test
+compares the two and decides only when the evidence is decisive; otherwise a person decides.
+
+On a network it never saw during design, it decided 0.723 of events, made no false outage call and missed
+0.009 of outages. When we tested our own escalation rule, we found it could close real outages with no person, so
+we fixed it: now no real outage closes automatically on any family we tested. We also missed one promise, and we
+say so. Everything is simulated, and every number traces to our claims ledger.
+\end{say}
+
+\subsection{The 3-minute version}
+\begin{say}
+\textbf{The problem.} Tunisia's utility, STEG, is rolling out smart meters. When a group of them goes silent, the
+control room faces a question with two costly wrong answers: send a crew for an outage that is really a data
+fault, or treat a real outage as a data fault and leave customers in the dark. As automation takes more grid
+decisions, the challenge asks: can it be trusted, and who is accountable when it is wrong?
+
+\textbf{The idea.} The transformer is the witness. A meter on the low-voltage side of the transformer measures
+everything the neighbourhood draws. If the silent customers lost power, the transformer's energy falls to what the
+reporting meters explain. If only their data were lost, the transformer still carries their usual energy. We
+compute that unexplained energy every 15 minutes, compare it with what those customers normally use, and a fitted
+statistical test gives a probability of ``data only''.
+
+\textbf{Where the AI is.} The AI is that fitted test, with two refusals built in. It decides only when the
+probability is above 0.97 or below 0.03; otherwise it abstains. We trained classifiers too, after freezing the
+method: under the same safety limits they missed 0.089 to 0.250 of outages; our test missed 0.036.
+
+\textbf{Results.} The method was frozen before Phase 1 and then run once on networks it had never seen. Over the
+four networks not used for design, it missed 2 of 391 outages and called none of 577 data failures an outage.
+Beside every accuracy figure we show the share decided: on the held-out urban network, 0.723. The rest goes to a
+person.
+
+\textbf{We tested ourselves.} Our own Phase 1 rule let confident ``data only'' verdicts close alone. Testing it,
+we found it closed real outages: up to 1.8 percent normally, 24.1 percent with heavy unmetered load. Policy v1.2
+adds a guard and an 8-hour re-check. Now no real outage closes automatically on any family we tested.
+
+\textbf{The demo} shows it live: a silent feeder, the balance chart, the verdict, its explanation, the
+tamper-evident log and the operator's approve or override.
+
+\textbf{Honesty.} We promised at most 1.93 items per transformer-day for the operator. We got 4.5505, because we
+kept safety. Without a transformer meter, the method cannot answer. And everything is simulated.
+
+\textbf{The ask.} One question for STEG: do your substations have a meter on the low-voltage side of the
+transformer? That answer decides whether this works in Tunisia.
+\end{say}
+
+\begin{honest}
+Say ``simulated'' in your first sentence about results. Never say ``accuracy 0.995'' without ``when it decides'' and
+the share decided next to it. Never say ``deployed'', ``real-time'' or ``validated by operators'': none is true.
+\end{honest}

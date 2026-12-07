@@ -1,0 +1,101 @@
+\section{Architecture and end-to-end data flow}\label{sec:arch}
+
+This section follows one reading from a customer's meter to a decision, a log line and a shared bulletin.
+Figure~\ref{fig:pipeline} is the whole path; the figures after it zoom in.
+
+\begin{fig}
+\input{figs/fig01_pipeline}
+\captionof{figure}[End-to-end pipeline]{End-to-end pipeline; the numbers match the steps in Section~\ref{sec:steps}. Readings and
+transformer energy reach the head-end; silent groups are formed (1) and scored (2); the verdict gets a score and an
+explanation (3), a policy routes it (4), a person or the provisional automatic path acts (5), every action is
+chained in the log (6), and confirmed events feed the shared bulletin (7).
+\emph{Say:} ``Two independent measurements meet at the head-end: what the customers' meters say, and what the
+transformer delivered.''}\label{fig:pipeline}
+\end{fig}
+
+\subsection{The physical layer: one transformer and its customers}
+A medium-to-low-voltage (MV/LV) distribution transformer feeds a few low-voltage feeders; each feeder serves
+customers, each with a smart meter. Some customers have rooftop solar (PV), so their meter can read a
+\emph{negative} net energy when they export. Some energy reaches loads that no meter reports (unmetered load). A
+meter on the LV side of the transformer measures everything: energy is conserved, so the transformer's energy equals
+the sum of all meters plus a \emph{gap} made of line losses and unmetered load (Figure~\ref{fig:circuit}). In the
+simulation the truth balance closes to within $6\times10^{-8}$ MW on every network variant \lid{C1-05}.
+
+\begin{fig}
+\input{figs/fig02_circuit}
+\captionof{figure}[The energy circuit of one LV transformer]{The energy circuit of one LV transformer (schematic; the simulated networks have about a
+hundred customers). \emph{Say:} ``The transformer meter sees the whole neighbourhood at once, whether or not the
+customers' data get through.''}\label{fig:circuit}
+\end{fig}
+
+\begin{defn}{net energy, gap}
+\textbf{Net energy}: what a meter reports for one interval, consumption minus any PV export; it can be negative.
+\textbf{Gap}: transformer energy minus the sum of the meters that reported. On a normal day it is small and
+stable (line losses, unmetered load); its spread is fitted on fault-free data: a robust standard deviation of
+the change of 0.018 kWh per interval, lag-1 autocorrelation 0.35 \lid{C5-02}.
+\end{defn}
+
+\subsection{The data layer: meters, concentrators, head-end}
+Each meter's reading travels through a data concentrator to the head-end, the utility's central collection
+system. In the simulation (\file{configs/defaults.yaml}, every value an assumption listed in
+\file{docs/ASSUMPTIONS.md}):
+\begin{itemize}
+\item each concentrator serves one feeder (``aligned''); a random assignment of the same sizes was also tested
+  \lid{C6-08};
+\item 1\% of readings never arrive and 3\% arrive late (mean delay 4 intervals); in the fault-free baseline year,
+  1.006\% of readings never arrived \lid{C3-03};
+\item after a concentrator failure, the stored readings arrive later as a \emph{backlog};
+\item meters send no ``last gasp'' power-fail message, and upload no zero readings after a restored outage (both
+  switched off, so the detector cannot cheat with them).
+\end{itemize}
+The transformer meter's series is recorded beside the customers' readings. Whether STEG's substations have such a
+meter is not documented (unknown U3 in \file{docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md}); it is the one question we
+ask STEG.
+
+\begin{fig}
+\input{figs/fig03_balance}
+\captionof{figure}[The transformer as witness: comms failure against outage]{The transformer as witness. Left: a concentrator fails, the customers still draw power, so the
+transformer still carries their energy and the residual is close to what they usually use. Right: the supply is
+lost, the transformer no longer carries their energy, and the residual is close to zero. \emph{Say:} ``If the
+unexplained energy is near zero, power was lost. If it is near what those customers normally use, only the data
+were lost.''}\label{fig:balance}
+\end{fig}
+
+\subsection{Four data stores and the label wall}
+The simulator writes four stores (\file{docs/data_contract.md}): \texttt{truth/} (what really happened in the
+power flow), \texttt{observed/} (what the head-end receives: meter readings with arrival times, the transformer
+series), \texttt{context/} (which meters share a concentrator or a line section, installed PV) and
+\texttt{labels/} (the injected events). The product reads only \texttt{observed/} and \texttt{context/}, what an
+operator would have. Labels are read only on the evaluation side; a test enforces this
+(\file{tests/test_no_leak.py}), and a leak audit found no input column that overlaps truth or labels
+\lid{C7-06}. Figure~\ref{fig:dataflow} shows the four components as stages on top of this wall.
+
+\begin{fig}
+\input{figs/fig04_dataflow}
+\captionof{figure}[Data flow with the four goals as stages, and the label wall]{Data flow with the four goals as stages. Only observed readings and context cross into the
+product; truth and labels stay below the label wall, on the evaluation side. \emph{Say:} ``The detector sees only
+what a control room would see. Labels are used to grade it, never to run it.''}\label{fig:dataflow}
+\end{fig}
+
+\subsection{From ingestion to shared learning, step by step}\label{sec:steps}
+\begin{enumerate}
+\item \textbf{Ingestion} \GI. Meters that miss $K=2$ intervals from the same onset form one \emph{silent group}
+  (\file{shahid/detect.py}).
+\item \textbf{Detection} \GI. For the group, the detector computes the residual energy $R$ and the energy $M$ the
+  group would normally use, then scores the two causes (Section~\ref{sec:comp-detect}).
+\item \textbf{Confidence and explanation} \GII. The posterior probability becomes a verdict (\vout, \vcom, \vunc)
+  and a template explanation; the record is appended to the hash-chained decision log.
+\item \textbf{Escalation} \GIII. Policy v1.2 routes the record: to a person at once, to a watch, or to the
+  provisional automatic path with a re-check (Section~\ref{sec:comp-escalate}).
+\item \textbf{Operator and outbox} \GIII. A person approves, overrides, defers or escalates in the console; the
+  outbox writes a ticket for each routed item, carrying the hash of its log entry.
+\item \textbf{Governance log} \GII\,\GIII. Every operator action (approve, override, defer, escalate, open) is a
+  chained entry of the operator log, beside the chained decision log.
+\item \textbf{Shared learning} \GIV. A node's shape parameters and its operator-confirmed events become a signed
+  bulletin; what comes back can only widen the node's intervals (Section~\ref{sec:comp-share}).
+\end{enumerate}
+
+\begin{honest}
+Nothing here runs on live data. ``Live'' in the console means a simulated day recomputed on demand with an event the
+presenter injects (\file{shahid/live.py}); it is not real-time data and not a measurement.
+\end{honest}

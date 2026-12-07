@@ -1,0 +1,61 @@
+\section{Gaps, unverified claims and items to confirm}\label{app:gaps}
+
+This appendix lists what the sources do not settle. Nothing here is filled in by guessing. Each item says who can
+close it. The state is branch \texttt{phase2} at commit \texttt{1171340}, 6 December 2026.
+
+\subsection{Not documented anywhere in the sources}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{What the name SHAHID stands for.} No source explains it. ``Shahid'' is Arabic for ``witness'', which
+  fits the method, but no document says so. \emph{Team lead to confirm before anyone says it on stage.}
+\item \textbf{Whether Tunisian substations have a meter on the low-voltage side of the transformer.} The whole method
+  depends on it (\file{docs/LIMITATIONS.md} item 6). This is the question to STEG, not something to answer.
+\item \textbf{STEG's real reporting interval} and how readings are delivered (15 minutes, hourly, daily batches). Only
+  simulated modes are tested (TN-H1 to TN-H3).
+\item \textbf{Real communication-failure durations.} The re-check is tested only on simulated failures of 1--4 h
+  (\file{docs/LIMITATIONS.md} item 23).
+\item \textbf{The Tunisian personal-data law.} It is deliberately not cited; a person must source it
+  (\file{docs/SHARING_PROTOCOL.md} section 5).
+\item \textbf{Who is Driver and who is Voice} in the demo (\file{pitch/demo_script.md} names the roles, not the
+  people).
+\item \textbf{The cold-start rule is in the code only.} The detector scores no silent group before 14 days of history
+  (\file{shahid/detect.py}, the loop over silent groups); no protocol or method document states it. Say it as ``the
+  code skips the first two weeks'', and suggest a one-line note in \file{docs/METHOD.md}.
+\end{enumerate}
+
+\subsection{Unverified or open at the time of writing}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Which video is submitted.} The explainer is tracked (\file{docs/media/shahid_explainer.mp4}); the
+  short cut and the console fallback were built locally and are not tracked; the GUARDTAG fix (the guard card has no
+  \textsc{simulated} tag for a few seconds) is parked, not rendered. \emph{Team lead.}
+\item \textbf{The final report and deck PDFs} have not been rebuilt since the EVENTS change touched report sections
+  06, 08b and 10 and the deck source. \emph{Team lead.}
+\item \textbf{IEEE membership proof} for the bonus: the status file records 3 of 4 memberships held (PES, IES,
+  PES+IES; no YP), per the team lead; the proof is not yet in the report. \emph{Team lead.}
+\item \textbf{CI has not run} on the current code: nothing has been pushed since the CI fix. A push needs the team
+  lead's OK (invariant I8).
+\item \textbf{The demo's time budget} (3 minutes) comes from the rubric as read by the team; confirm the format with
+  the organisers before the day.
+\item \textbf{The test count.} It is recorded in the latest verification log entry
+  (\file{docs/process/verification_log.jsonl}), not in the ledger, so this guide quotes no test count.
+\item \textbf{Ed25519 signatures per node} are a design (today: HMAC with demonstration keys); adding them needs a new
+  package, a lead-only change.
+\end{enumerate}
+
+\subsection{Claims a judge may push on, and the honest status}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{``The AI.''} It is a fitted likelihood-ratio test with abstention. Two of its parameters (the Student-t
+  degrees of freedom and the prior) are set by hand, and the gap autocorrelation is fitted on more than the training
+  weeks (\file{docs/LIMITATIONS.md} item 33).
+\item \emph{``Explanations people understand.''} Not measured with people; the people study was cut (item 32).
+\item \emph{``Collective defence.''} Measured only on simulated peers and development data; the guard is post hoc;
+  failure signatures are built on files and have no measured benefit; the two other peers are placeholders.
+\item \emph{``Protocols before runs.''} Proven from git for Phase 2 only; the Phase 1 history was lost and rebuilt
+  (\file{docs/process/LOST_HISTORY.md}).
+\item \emph{``Drift detection.''} Not supported (P12-03). Meter health catches large under-reporting, not slow drift.
+\item \emph{SHAP} explanations exist only for the comparison classifiers (CLF-11), never for the product's verdicts.
+\item \emph{Insider forgery of the operator log}: the hash chain shows a changed entry; the sources do not discuss
+  someone who rewrites the whole chain together with its anchor, and \file{docs/LIMITATIONS.md} does not list this
+  case.
+\item \emph{The smoke demo's first log entry} is a wrong communication call at 0.996 (C9-01). It is shown on purpose;
+  never present that log as a clean run.
+\end{itemize}

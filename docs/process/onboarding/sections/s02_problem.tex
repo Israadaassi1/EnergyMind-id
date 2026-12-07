@@ -1,0 +1,69 @@
+\section{The problem}\label{sec:problem}
+
+\subsection{Tunisia's grid and the STEG smart-meter rollout}
+The Tunisian utility, STEG (Soci\'et\'e Tunisienne de l'\'Electricit\'e et du Gaz), is deploying smart meters.
+The facts below are sourced; none of them enters a result.
+\begin{itemize}
+\item Press reports of a STEG briefing put the count at about 80,000 low-voltage meters in pilot zones by the end
+  of March 2026, with a first phase of 450,000 electricity meters (sources in the Phase 1 proposal, bib keys
+  \texttt{africanmanager2026compteurs} and \texttt{webdo2026compteurs}).
+\item STEG serves about 4.7 million subscribers, most of them residential low-voltage customers (proposal, bib key
+  \texttt{lapresse2025steg}).
+\item In the summer of 2026 the network went through rotating power cuts during a heatwave (proposal, bib keys
+  \texttt{newarab2026heatwave}, \texttt{africanmanager2026heat}, \texttt{webdo2026delestages}).
+\item STEG's 2020 annual report lists 79,180 medium-to-low-voltage transformer substations and 4,213,725
+  low-voltage customers, about 53 customers per substation on average (our arithmetic;
+  \file{docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md}, rows N1 to N3). The simulated networks have about twice that.
+\end{itemize}
+
+The challenge names the pressures: seasonal peaks, fast-growing renewables, more smart meters and more connected
+devices. Each adds a point where a fault, a miscalibration or a biased reading can silently corrupt the data that
+automated systems act on.
+
+\subsection{The operational question: lost power, or lost data?}
+When a group of smart meters stops reporting at the same moment, the meter data alone cannot say why. Two causes
+look identical on the head-end screen:
+\begin{itemize}
+\item \textbf{Outage.} The customers lost power. A crew must go, and fast.
+\item \textbf{Communication failure.} The customers have power; a concentrator, a modem or a link failed. A
+  technician should fix the data path; no crew is needed.
+\end{itemize}
+Both wrong answers cost something, and they are not equal:
+\begin{itemize}
+\item Calling an outage when only data were lost sends a crew for nothing. One visit costs an estimated 34.96 to
+  105.1 Tunisian dinars \lid{BIZ-03} (an estimate from labour rates and fuel, not a STEG price).
+\item Calling a data fault when power was lost leaves customers in the dark while the system waits. This is the
+  dangerous error, and SHAHID counts it separately as the \emph{missed-outage rate}.
+\end{itemize}
+
+\subsection{Why automated verdicts cannot be trusted blindly}
+The challenge's core question is ``can it be trusted, and who is accountable when it is wrong?'' SHAHID's own
+history answers it with an example. The frozen detector, on a replayed simulated day, saw 38 meters go silent: a
+whole feeder that had lost power, plus one powered meter on another feeder whose readings were merely late. It
+called the group a communication failure with probability 0.9992 \lid{EXP-01}. Under the Phase 1 escalation
+table, a confident communication verdict was closed automatically. A real outage would have been closed with no
+person looking. We call this finding F30.
+
+A confident score is not a correct score. That is why SHAHID adds three things on top of the detector: a refusal
+to decide in the uncertain middle, a guard that catches evidence that fits neither cause, and a rule that the
+system can close only data problems, only provisionally, and only with an automatic re-check.
+
+\subsection{What breaks without a trust layer}
+\begin{itemize}
+\item \textbf{Count-based rules over-call outages.} A rule that calls an outage whenever the silent meters fill an electrical zone
+  (the count baseline) called 0.652 of held-out communication failures outages \lid{C7-04}.
+\item \textbf{Generic anomaly detectors see ``something'', not ``which''.} Isolation Forest separates events from
+  ordinary data loss well (AUC 0.95) but cannot tell outage from communication failure (AUC 0.41, worse than a
+  coin) \lid{CP10-T6}.
+\item \textbf{The operator drowns.} Even the frozen detector sends many small silences to a person: 10.23 human
+  items per transformer-day on the fault-free development year under the Phase 1 table \lid{CP10-T1}.
+\item \textbf{Records can be changed after the fact.} Without a tamper-evident log, nobody can later prove what
+  the system concluded and why.
+\end{itemize}
+
+\begin{hostile}
+\emph{``Isn't this just outage detection? Utilities already have that.''} Utilities detect that meters are
+silent. SHAHID decides \emph{why} they are silent, using a second, independent measurement (the transformer), and
+says when it cannot tell. The baseline that answers from the meters alone (the count rule) called 0.652 of
+communication failures outages \lid{C7-04}.
+\end{hostile}

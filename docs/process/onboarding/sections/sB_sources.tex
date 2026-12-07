@@ -1,0 +1,49 @@
+\section{Sources and how the numbers were checked}\label{app:sources}
+
+\subsection{What was read}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{5.6cm} L{11.1cm}@{}}
+\toprule \textbf{Source} & \textbf{Used for}\\ \midrule \endfirsthead
+\toprule \textbf{Source} & \textbf{Used for}\\ \midrule \endhead
+\bottomrule \endlastfoot
+\file{docs/CLAIMS_LEDGER.md} & Every number in this guide (the IDs in grey brackets).\\
+\file{docs/number_allowlist.yaml} & Configuration values, dates and sourced Tunisia facts that are not results.\\
+\file{configs/} (\file{escalation.yaml}, \file{policy_v1_2.yaml}, \file{defaults.yaml}, \file{p12_monitor.yaml},
+\file{cp5_episodes.yaml}) & Thresholds, rules and simulation parameters.\\
+\file{shahid/} (\file{detect.py}, \file{policy.py}, \file{baselines.py}, \file{signatures.py}) & What the code does,
+where the documents are silent.\\
+\file{results/} & The result files cited per section, and the reused figures (\file{results/figs/},
+\file{docs/figures/}).\\
+\file{docs/METHOD.md}, \file{docs/policy_v1_2.md}, \file{docs/SHARING_PROTOCOL.md},
+\file{docs/ACTION_CATALOGUE.md} & Method, routing, sharing and actions.\\
+\file{docs/LIMITATIONS.md}, \file{docs/ASSUMPTIONS.md} & Limits and assumptions, quoted by item number.\\
+\file{docs/BRIEF_COVERAGE.md} & The mapping from the challenge brief to the repository (Table~\ref{tab:trace}).\\
+\file{docs/PHASE2_STATUS.md}, \file{docs/process/SESSION_LOG.md} & The state of the work and the open items.\\
+\file{pitch/} (deck, speaker script, demo script, Q\&A, fallback kit) & The pitch kit.\\
+\file{docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md}, \file{report/references.bib} & Tunisia facts and their
+sources.\\
+The challenge brief, the Phase 1 proposal and the Engineering Handbook & The challenge wording, the rubric and
+the Phase 1 promises. The submitted proposal is the 10-page repository PDF, frozen (I1).\\
+\end{longtable}}
+
+\subsection{Precedence when sources disagree}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item The repository at the stated commit (code, configs and stamped results).
+\item The claims ledger.
+\item \file{docs/BRIEF_COVERAGE.md}.
+\item The session log and the status file (dated records, as written).
+\item Downloaded PDFs (audits, roadmaps): explanation only, never a number.
+\end{enumerate}
+
+\subsection{How the numbers in this guide were checked}
+Each section file was run through the repository's number checker,
+\texttt{python -m shahid.check\_numbers --doc <file>}, which matches every number against the ledger values (with
+their rounding and percentage forms) and against the tagged allowlist. Numbers that are configuration values, dates
+or sourced facts are allowlisted for this guide's files with a reason. The checker is weaker for two-decimal rates
+(ledger CHK-01): under its rounding tolerance most two-decimal numbers match some row, so every two-decimal rate here
+was also checked by hand against the row whose ID stands next to it.
+
+\subsection{How to rebuild this guide}
+From \file{docs/process/onboarding/}: run \texttt{pdflatex SHAHID\_Pitcher\_Guide.tex} twice. The figures are TikZ
+sources in \file{figs/}; the reused result figures are read from \file{results/figs/} and \file{docs/figures/}. The
+guide is internal: it is not part of the judge export.

@@ -1,0 +1,38 @@
+\section{How to use this guide}\label{sec:howto}
+
+You join the team as its pitcher. You did not build SHAHID, and you do not need to. You need to tell its story
+in five minutes, guide a three-minute live demo, and answer judges who will try to break it. This guide gives you
+the story, the reasons behind every choice, and the honest limits.
+
+\textbf{Reading order.} If you have one hour, read Sections~\ref{sec:exec}, \ref{sec:goals} and \ref{sec:pitch}.
+If you have one evening, read everything except the register (Section~\ref{sec:register}), which is for reference.
+Before the event, rehearse the questions in Section~\ref{sec:qa} out loud.
+
+\textbf{Conventions.}
+\begin{itemize}
+\item A grey ID in brackets after a number, such as \lid{C7-01}, is the row of
+  \file{docs/CLAIMS_LEDGER.md} that holds it: the claim, the result file, the command and the commit. If a judge
+  asks ``where does that number come from?'', the answer is that row.
+\item A configuration value names its file instead, for example \file{configs/escalation.yaml}.
+\item Every result is \textsc{simulated}: produced on public SimBench low-voltage networks with injected events.
+  No utility data were used. Say so first, every time.
+\item The four challenge goals have fixed colours throughout: \GI~detection, \GII~confidence and explanation,
+  \GIII~escalation and governance, \GIV~shared learning.
+\item Five boxes recur: \emph{Say on stage} (words you can use as they are), \emph{Key numbers},
+  \emph{Hostile question}, \emph{Definition}, and \emph{Say it honestly} (a limit you must not hide).
+\end{itemize}
+
+\textbf{Scope rule.} The body describes only what is built today, in Phase 1 and Phase 2. Results that are
+negative, cut or ``not met'' are facts about today and stay in. A few parts exist only as a written design; each
+gets one grey box labelled \emph{Design only, not built}, and nothing more.
+
+\begin{defn}{the words you will use most}
+\textbf{Smart meter}: the customer's meter; in our simulation it sends one energy reading every 15 minutes (one
+\emph{interval}); the real STEG interval is not documented.
+\textbf{Data concentrator}: the box that collects readings from many meters and forwards them.
+\textbf{Transformer meter}: a meter on the low-voltage side of the distribution transformer that measures the
+energy of everything the transformer feeds. \textbf{Silent group}: meters that stop reporting at the same
+moment. \textbf{Outage}: the customers lost power. \textbf{Communication failure (comms)}: the customers have
+power, only their data are missing. \textbf{Abstain}: the system declines to decide and sends the case to a
+person. \textbf{Verdict}: \vout, \vcom{} or \vunc.
+\end{defn}

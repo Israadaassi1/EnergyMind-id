@@ -1,0 +1,215 @@
+\section{Edge cases: what SHAHID does when the world is awkward}\label{sec:edge}
+
+Judges test a design at its corners. This section lists every awkward case the brief names, what it looks like
+physically, what SHAHID does, why that is the right behaviour, and the measurement behind it. Each behaviour is one of
+four words:
+\textbf{detects} (decides, and is right most of the time),
+\textbf{abstains} (says UNCERTAIN or withholds the verdict, and a person gets the case),
+\textbf{escalates} (sends the case to a person, at once or after a re-check), and
+\textbf{degrades} (keeps working, but measurably worse). Every number is \textsc{simulated}.
+
+Figure~\ref{fig:edgetree} gives the whole picture: a silent group passes six questions, and each edge case lands in
+one outcome. The red dashed line is the hardest case, the \emph{dual fault}: an outage and a communication failure
+start in the same interval, so their meters are judged as one group.
+
+\begin{figh}
+\resizebox{\linewidth}{!}{\input{figs/fig07_edgetree.tex}}
+\captionof{figure}[Edge-case decision tree with the dual-fault path]{Edge-case decision tree (policy v1.2 over the
+frozen detector). Grey: no verdict. Amber: a person decides. Red: a person is told of a possible outage. Blue: closed
+as a data fault. Right: which edge cases land in each outcome. Red dashed: the dual fault. The detector can call it a
+communication failure with confidence; the guard or the 8-hour re-check then sends it to a person, because the outage
+meters never deliver a backlog. \emph{Say:} ``Every road that ends with no person has to pass the physics twice: once
+at decision, once when the stored readings arrive.''}\label{fig:edgetree}
+\end{figh}
+
+\subsection{The edge-case table}
+
+\newcommand{\beh}[2]{{\sffamily\bfseries\color{#1}#2}}
+\newcommand{\bD}{\beh{gfour!70!black}{DETECTS}}
+\newcommand{\bA}{\beh{uncamber!80!black}{ABSTAINS}}
+\newcommand{\bE}{\beh{outred}{ESCALATES}}
+\newcommand{\bG}{\beh{gone!80!black}{DEGRADES}}
+\newcommand{\edgehead}{\toprule \textbf{Case} & \textbf{What it looks like physically} & \textbf{What SHAHID does} &
+\textbf{Why that is correct} & \textbf{Evidence}\\ \midrule}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{2.2cm} L{3.3cm} L{4.1cm} L{3.55cm} L{3.0cm}@{}}
+\caption{Edge cases. Behaviour words: detects, abstains, escalates, degrades.}\label{tab:edge}\\
+\edgehead\endfirsthead \edgehead\endhead
+\midrule\multicolumn{5}{r}{\emph{continued on the next page}}\\\endfoot \bottomrule\endlastfoot
+
+Communication failure (concentrator) &
+A concentrator's meters stop reporting together. Their customers still draw power, so the transformer meter still
+sees their energy: the residual $R$ is close to the expected energy $M$. &
+\bD{} COMMS when $P \ge 0.97$. Policy rule R3 makes it provisional (at most 40 meters): a concentrator ticket if an
+outbox is set, a re-check 32 intervals (8 h) after the onset, E-closed when half the meters deliver their backlog. &
+The transformer is a physical witness: energy that kept flowing cannot belong to customers without power. &
+Held-out comms recall 0.755 \lid{C7-01}; 0 of 577 comms failures called outages \lid{P14-16}; showcase 20 meters,
+posterior 1.0 \lid{EXP-02}.\\
+
+Comms failure with a load change &
+The silent customers change their consumption during the failure, so $M$ is off. &
+\bD{} Mostly correct; false outage 0.021. &
+$M$ is anchored on the last reported readings and carries its forecast spread. &
+\lid{C6-06}\\
+
+Packet loss (10\% random) &
+Random meters miss readings. Many small silent groups appear, and random-loss meters fall silent at the same onset as
+real outages and are merged with them. &
+\bG{} Missed 0.135 (58 episodes not grouped), abstention 0.510, false outage 0. Under v1.2, groups of fewer than 3
+meters are watched for 1 h instead of decided. &
+The physics still holds; the weak step is grouping by common onset. Most misses are groups whose meter set overlaps the
+outage by less than 0.5 (rural3 47 of 48). &
+\lid{C6-07}, \lid{TN-LOSS}; transfer fails at 10\% loss \lid{TN-H4}.\\
+
+\textcolor{outred}{\textbf{Dual fault}}: outage and comms at once &
+One silent group mixes customers without power and powered customers whose data is lost. $R$ lies between the two
+hypotheses. &
+Version 1 \bG{}: missed 0.373. Policy v1.2 \bE{}: the guard sends a fits-neither case to a person; otherwise the
+re-check finds the outage meters' backlog missing (E1) or showing no power (E2). &
+A confident COMMS verdict never closes a case alone; the stored readings are a second, physical test. &
+\lid{C6-06}; version 1 R3 auto-closed 8.3\% \lid{CP10-T0}; 0 real outages closed automatically on 12 stored
+families, the simultaneous cell among them \lid{P11-01}.\\
+
+Midday PV export &
+The silent group exports, so $M$ is negative and the gap goes below zero (\mbox{$-1.60$ kWh} on the showcase day).
+Outage and comms then sit on opposite sides of zero. &
+\bA{} more: abstention 0.472. A powered meter merged into an outage group gave a confident wrong COMMS (posterior
+0.9992, case F30); the v1.2 guard \bE{} it. &
+A negative gap at midday is expected physics. The guard flags any confident COMMS whose residual lies beyond the
+outage spread. &
+\lid{C6-06}, \lid{EXP-01}, \lid{EXP-03}; guard boundary 0.784 \lid{P11-03}.\\
+
+PV scaling (×0, ×2, ×3) &
+More rooftop PV makes the silent group's net energy smaller and harder to separate. &
+\bG{} gracefully: abstention 0.294 / 0.367 / 0.361. &
+Less separable evidence produces more UNCERTAIN, not more wrong calls. &
+\lid{C6-08}\\
+
+Low-load night &
+$M$ is tiny compared with the noise; both causes predict almost zero. &
+\bA{}: abstention 0.278. Under v1.2, E2 also fires on genuine comms failures at night (80 of 350 on rural2) because
+the backlog shows near-zero use; the development-only variant v1\_2m (majority rule) brings the false-outage rate to
+0.0114. &
+When there is no energy to see, the honest answer is ``cannot tell''. &
+\lid{C6-06}, \lid{P11-13}, \lid{P11-18}\\
+
+Concentrator equals zone &
+A concentrator serves exactly one feeder, so the topology cannot tell a feeder outage from a concentrator failure. &
+\bD{}: accuracy when decided 0.991; non-aligned concentrators 0.990. &
+SHAHID uses energy, not topology; the structure baseline answers UNCERTAIN here by design. &
+\lid{C6-06}, \lid{C6-08}\\
+
+Meter noise (×0, ×3, ×10) &
+Noisier customer readings widen the gap baseline. &
+\bG{} slightly: accuracy when decided 0.990 / 0.990 / 0.969. &
+Noise enters the spread sd$_O$ through the fitted gap variance. &
+\lid{C6-08}\\
+
+Transformer gain error (sd 0, 1\%, 2\%) &
+The witness itself reads high or low, which shifts $R$. &
+\bG{}: missed 0.013 / 0.021 / 0.046, false outage 0 / 0 / 0.019. Version 1 R3 auto-closed 4.6\% at 2\%; v1.2 re-checks
+those. A frozen or implausible transformer series withholds the verdict (U-witness-unsupported). &
+A small gain error is absorbed by the gap baseline; a broken witness is detected and not trusted. &
+\lid{C6-04}, \lid{CP10-T0}\\
+
+Meter drift &
+A customer meter slowly reads more or less (2\% per week). &
+Not detected: M1 finds 0.04 of drift episodes, the same as its no-injection baseline (0.04); H12b not supported.
+Half under-reporting is found (0.89; within 14 days 0.527). Meter-health flags are annotations only (T44). &
+Slow drift is hidden inside normal day-to-day variation; claiming it would be dishonest. &
+\lid{P12-02}, \lid{P12-03}; variant 0.82 / 0.34 \lid{P12-05}.\\
+
+Unmetered load, constant (2--10 kW) &
+A street light or a meterless connection adds a steady offset to the gap. &
+\bD{}: no effect (missed 0.013). &
+A constant offset sits in the gap baseline (median of the previous day). &
+\lid{C6-05}, \lid{AU-04}\\
+
+Unmetered load, load-shaped (2, 5, 10 kW) &
+Energy that follows the load shape (for example theft) grows when customers consume, so it imitates the energy of
+silent-but-powered meters. &
+\bG{}: missed 0.038 / 0.122 / 0.241. Policy v1.2 \bE{}: the guard catches 27 of 75 at decision; outages reach a
+person after a median 2.25 h in the 10 kW cell. Price: 45 comms failures go to a person. &
+This is the named weakness of any energy balance; v1.2 makes it slow, not silent. &
+\lid{C6-05}, \lid{AU-04}, \lid{P11-04}, \lid{P11-06}; fails transfer \lid{TN-H4}. Figure~\ref{fig:robust}.\\
+
+Missing data &
+Readings that never arrive (1.006\% in the fault-free year), or a transformer series that is missing or frozen. &
+\bA{}: the witness check withholds the verdict (U-witness-unsupported); if the transformer goes silent with its meters,
+U-upstream goes to a person. With no transformer series, UNSUPPORTED for 0.997 of episodes. &
+Without the witness there is no physics to apply; a guess would be the meter-only baseline. &
+\lid{C3-03}, \lid{TN-H2}\\
+
+Short history, cold start &
+A new installation has no same-slot history for $M$. &
+Not scored before 14 days of history (a code rule, \file{shahid/detect.py}; not written in the protocol).
+\bG{} with less history: 7 days abstention 0.429, coverage 0.565 against 0.593 at 14 days. &
+The anchored expectation needs history; abstaining is safer than guessing. &
+\lid{C4-03}, \lid{C6-08}, \lid{P14-12}; shared parameters, proof of concept \lid{P2D-10}.\\
+
+Single meter &
+One meter goes silent; its energy is small against the noise. &
+\bA{} or \bE{}: correct 0.23 for one meter, single-connection coverage 0.224; under v1.2 watched 1 h, then closed or
+sent to a person. Faults of a single meter (gain 0.5--1.5×) are detected at most 20\%. &
+One house's energy is below the resolution of a transformer balance. &
+\lid{AU-03}, \lid{CP10-T4}, \lid{C8-01}\\
+
+Held-out networks &
+Grids never used for design (urban6; rural2 and semiurb4 run once). &
+\bD{}: urban6 accuracy when decided 0.995, missed 0.009; rural2 missed 0.0093, false 0, abstention 0.3295. Pooled over
+four grids: 2 of 391 outages missed, 0 of 577 comms failures called outages. &
+The rule was frozen before these runs; nothing was tuned on them. &
+\lid{C7-01}, \lid{P2C-01}, \lid{P14-15}, \lid{P14-16}\\
+
+Calm operation &
+No fault at all; only ordinary data loss. &
+\bG{} in volume: version 1 gives 9.3 to 33.3 false outage verdicts per transformer-year, from 1--3-meter silent sets.
+Under the gate rows: 0.4986 (rural2) and 0.0 (semiurb4). &
+Rare deep-tail residuals times thousands of tiny groups is a base-rate effect; the gate watches tiny groups instead of
+alarming. &
+\lid{CP10-T2}, \lid{P14-04}, \lid{P2C-04}; precision at 1 outage per year 0.02 \lid{P14-05}.\\
+\end{longtable}}
+
+\begin{figh}
+\includegraphics[width=0.62\linewidth]{cp6_robustness.png}
+\captionof{figure}[Robustness cells of the frozen detector]{Robustness cells of the frozen detector
+(\textsc{simulated}, development grid). Blue dot: correct cause with its 95\% interval; grey square: abstention; red
+cross: missed outages. Only three cells push missed outages up: load-shaped unmetered energy, 10\% packet loss and the
+simultaneous outage and comms cell. \emph{Say:} ``We broke our own method on purpose. These three rows are where it
+bends, and each one has its answer in the policy.''}\label{fig:robust}
+\end{figh}
+
+\begin{hostile}
+\emph{``What happens when the meters lie?''} Three cases. A meter that stops talking is the main case: the
+transformer still sees its energy. A meter that reads wrong by half is caught by the health monitor in 0.89 of cases
+\lid{P12-02}, as an annotation for a person, never an action. A meter that drifts slowly is not caught, and we say so
+\lid{P12-03}. If both the customer meter and the transformer meter are falsified consistently, no energy balance can
+see it, ours included (limit 30 in \file{docs/LIMITATIONS.md}).
+\end{hostile}
+
+\subsection{Known limits}\label{sec:limits}
+
+These are the limits the pitcher must say before a judge finds them. The number in brackets is the item in
+\file{docs/LIMITATIONS.md}.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{All data is simulated, and the same team wrote the simulator and the detector} [1, 2]. Energy conservation
+  holds by construction in the simulator [3]; the profiles are German benchmark data [4].
+\item \textbf{The transformer meter is assumed} [6]. Whether Tunisian substations meter the low-voltage side is not
+  documented; it is the question we ask STEG.
+\item \textbf{Grouping by common onset} merges events that start together [10]. Packet loss and the dual fault both come
+  from this.
+\item \textbf{Small groups are often undecidable} [11]; false outage verdicts on tiny groups are a base-rate effect [24].
+\item \textbf{Confidently wrong comms verdicts happen} [12, 27]: the smoke demo and case F30. Policy v1.2 makes them
+  provisional and adds the guard; the confidence number itself is not trustworthy on those cases.
+\item \textbf{Load-shaped unmetered energy} hides outages [13]; single-meter faults and slow drift are not detected [14,
+  17].
+\item \textbf{The gate closes some real outages with no verdict and no human} [22]: whole-feeder events on feeders with
+  1--3 meters whose power returns within the 1 h watch.
+\item \textbf{The re-check is tested only on simulated failures of 1--4 h} [23].
+\item \textbf{The two-meter attack} defeats any balance check [30].
+\item \textbf{Frozen quirks and hand-set parameters} in detector version 1 [29, 33]: the Student-t degrees of freedom and
+  the prior are set by hand, and the gap autocorrelation is fitted on more than the training weeks.
+\item \textbf{Explanation usefulness was not measured with people} [32]; the value rules have no measured rates [34].
+\end{itemize}

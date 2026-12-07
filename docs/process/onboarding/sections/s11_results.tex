@@ -1,0 +1,194 @@
+\section{Results, each with its source}\label{sec:results}
+
+Every result here is \textsc{simulated} on SimBench networks. Each one gives its ledger ID (grey brackets) and its
+result file, so a judge's question ``where does that come from?'' has a one-line answer. Three labels matter on stage:
+\textbf{confirmatory} (protocol committed first, run once on grids never used for design), \textbf{post-hoc}
+(descriptive, after the fact, never used to select anything), and \textbf{development-only} (on design data). Say the
+label with the number.
+
+% ======================================================================
+\subsection{Detection: the frozen detector on five networks}\label{sec:res-detect}
+
+Table~\ref{tab:five} is the one table to know by heart. Detector version 1 was frozen in Phase 1 and run unchanged on
+every grid; the test weeks were never used to choose anything.
+
+\begin{center}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c c c c c c@{}}
+\toprule
+\textbf{Grid} & \textbf{Role} & \textbf{Coverage} & \textbf{Outage} & \textbf{Accuracy} & \textbf{Missed} &
+\textbf{False} & \textbf{Fault-free} & \textbf{Median}\\
+ & & & \textbf{recall} & \textbf{deciding} & \textbf{outage} & \textbf{outage} & \textbf{per tr.-yr} &
+\textbf{latency}\\ \midrule
+semiurb5 & development & 0.689 & 0.619 & 1.000 & 0.000 & 0.000 & 32.7 & 2\\
+urban6 & held out & 0.723 & 0.670 & 0.995 & 0.009 & 0.000 & 33.3 & 2\\
+rural3 & untouched in Phase 1 & 0.494 & 0.424 & 1.000 & 0.000 & 0.000 & 26.9 & 6\\
+rural2 & confirmatory (spent) & 0.667 & 0.602 & 1.000 & 0.009 & 0.000 & 14.6 & 2\\
+semiurb4 & confirmatory (spent) & 0.527 & 0.491 & 1.000 & 0.000 & 0.000 & 9.3 & 5\\
+\bottomrule
+\end{tabular}}
+\captionof{table}[The frozen detector on five networks]{The frozen detector on five networks, pooled test weeks
+(\textsc{simulated}, post-hoc description). Latency in 15-minute intervals. Coverage \lid{P14-01}, recall
+\lid{P14-02}, accuracy and error rates \lid{P14-03}, fault-free false outage verdicts per transformer-year
+\lid{P14-04}, latency \lid{P14-09}. Files: \file{results/p14/results_table.json}, \file{results/p14/latency.json}.}
+\label{tab:five}
+\end{center}
+
+\begin{keynum}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \textbf{Held-out urban6} (\file{results/cp7_heldout.json}): accuracy when deciding 0.995, abstention 0.277
+  (0.223--0.333), outage recall 0.670, comms recall 0.755, missed outages 0.009 (0--0.028), false outages 0, decision
+  after 2 intervals \lid{C7-01}.
+\item \textbf{Pooled over the four grids not used for design}: 2 of 391 outages missed, rate 0.0051 (exact 95\%
+  0.0006--0.0184) \lid{P14-15}; 0 of 577 communication failures called outages (0--0.0064) \lid{P14-16}.
+\item \textbf{Confirmatory, run once} (\file{results/p2/confirm.json}): rural2 missed 0.0093, false 0, abstention
+  0.3295; semiurb4 missed 0.0, abstention 0.4735 \lid{P2C-01}.
+\item \textbf{Worst case at p90}: 6 intervals (90 min) on all five grids \lid{P14-09}.
+\end{itemize}
+\end{keynum}
+
+\textbf{Against the baselines} (held-out urban6, \file{results/cp7_heldout.json}): the false-outage rate is 0.065 for
+the naive visible-share rule, 0.368 for the transformer-step rule, 0.652 for the meter-count rule and 0.394 for the
+topology rule, against 0 for SHAHID \lid{C7-04}. Without the energy balance (ablation A1,
+\file{results/p14/ablation.json}) the structure baseline's false-outage rate is 0.318 to 0.436 on the five grids; the
+count baseline's 0.604 to 0.673; version 1's 0.000 on all five \lid{P14-10}. The leak audit shows that the transformer
+carries the decision: with the transformer series shifted in time, outage recall falls to 0.103 and missed outages rise
+to 0.513 \lid{C7-06}.
+
+\begin{fig}
+\includegraphics[width=0.86\linewidth]{pack_5_example_day.png}
+\captionof{figure}[An outage on the held-out network]{An outage on the held-out network (\textsc{simulated}). Blue: the
+transformer meter. Orange: the sum of meters that reported on time. During the outage (shaded) the two lines stay
+together: the transformer sees no energy for the silent meters, so the verdict is OUTAGE, two intervals after the
+onset. \emph{Say:} ``When the two lines stay
+together through the silence, the power is gone. When a gap opens between them, only the data is gone.''}\label{fig:exampleday}
+\end{fig}
+
+\textbf{Calm operation and precision.} Even with no fault at all, ordinary data loss produces tiny silent groups, and
+version 1 calls some of them outages: 40.1 per transformer-year on held-out urban6 (19.2--73.8), all from silent sets
+of 1--3 meters \lid{CP10-T2}. With one real outage per transformer-year, an OUTAGE verdict is then right only 0.02 of
+the time; with 10, 0.17 \lid{P14-05}. This is why policy v1.2 watches groups of fewer than 3 meters instead of
+alarming. With the gate, the rural2 rate falls from 14.959 to 0.4986 per transformer-year and semiurb4's to 0.0
+\lid{P2C-04}.
+
+\textbf{Calibration.} On labelled episodes the posterior is close to honest: expected calibration error 0.030 to 0.065
+\lid{P14-06}; held-out episodes scored below 0.1 were comms in 0.013 of cases, those above 0.9 in 0.992 \lid{C7-05}.
+Over all silent groups it is not: ECE 0.494, H7 not supported \lid{P2D-09}, because almost every real silent group is a
+1--2-meter data loss while the prior is 50/50. The console may show a display calibration (intercept 5.16, slope 1.30,
+labelled ``given simulated base rates''); it never re-decides anything \lid{P14-08}.
+
+\begin{fig}
+\includegraphics[width=0.52\linewidth]{p14_reliability.png}
+\captionof{figure}[Reliability of the posterior]{Reliability of version 1's posterior on five networks
+(\textsc{simulated}). Solid: labelled episodes, near the diagonal. Dotted: all silent groups, far above it, because
+almost all of them are tiny data losses. \emph{Say:} ``On real events the probability is honest. Over every small
+data loss it is too cautious, and we show that rather than hide it.''}\label{fig:reliability}
+\end{fig}
+
+\textbf{The demo year} (not a held-out result): of the 340 labelled events of the development year, 200 are decided
+correctly, 139 abstained, 1 decided wrongly and 0 never detected \lid{DEMO-01} (\file{results/demo_summary.json}).
+
+% ======================================================================
+\subsection{Meter health and single-meter faults}\label{sec:res-health}
+
+Files: \file{results/p12/dev.json}, \file{results/p12/variant.json}, \file{results/p2/confirm.json}. Development-only
+unless stated.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{False alarms}: M1 7 of 1352 meter-weeks (0.0052), all rules together 13 of 1352 (0.0096)
+  \lid{P12-01}; on the scenario-1 variant with unchanged thresholds, 21 of 2912 and 43 of 2912; H12c supported
+  \lid{P12-04}.
+\item \textbf{What it catches}: under-reporting by half 0.89 (baseline 0.047); by 30\% 0.48 (M2 0.83); gain ×1.2
+  0.107; drift of 2\% per week 0.04, the same as the baseline \lid{P12-02}. H12a supported (0.527 within 14 days),
+  H12b not supported \lid{P12-03}; on the variant 0.82 and 0.34, so H12a is not supported there \lid{P12-05}.
+\item \textbf{Confirmatory single-meter test} (rural2): the per-meter gap regression detects gain ×0.5 in 0.3467;
+  neighbour voltage at most 0.0533; H3 not supported \lid{P2C-06}. Phase 1's rule found gain errors in at most 20\%
+  \lid{C8-01}.
+\item \textbf{Value rules (T43)}: built and tested, no detection or false-flag rate measured
+  (\file{docs/LIMITATIONS.md} item 34).
+\end{itemize}
+
+% ======================================================================
+\subsection{Explanations}\label{sec:res-explain}
+
+File: \file{results/p15/explain_quality.json} (protocol 15, development-only). All 271 log entries are faithful: every
+number traces to its record, route, frozen parameter or a stated constant \lid{P15-01}. Of 30 decided verdicts, 0.8
+state what would change the call; the 6 without one are net-export cases, where no counterfactual is given by design
+\lid{P15-02}. Reading ease (Flesch) has a median of 58.42, range 28.05 to 65.23 \lid{P15-03}. \textbf{Not measured:}
+usefulness to people. The registered people study was cut on 29 Nov 2026 because no outside participants could be
+recruited in time, so Phase 1 promise 2 is not delivered (\file{docs/LIMITATIONS.md} item 32).
+
+% ======================================================================
+\subsection{Escalation policy v1.2}\label{sec:res-policy}
+
+File: \file{results/p11/policy_eval.json}. Development-only and partly new (scenario-1 variants).
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Safety}: real outages closed automatically on 12 stored record families: 0 under v1.2, against 2 to 75 per
+  family for version 1 and 10 to 43 for the Phase 1 post-hoc v1.1 \lid{P11-01}; 0 on all 11 regenerated tables
+  \lid{P11-12}; 0 on the six variant families \lid{P11-19}. The ledger says it plainly: this holds by construction in
+  this simulator.
+\item \textbf{Time to a person} for outages that version 1 called COMMS: median 8.0 h (the re-check) on 7 of 8
+  development families; 2.25 h in the unmetered 10 kW cell, where the guard catches 27 of 75 at decision; held-out
+  urban6 4.25 h \lid{P11-04}.
+\item \textbf{Price}: 2 to 11 genuine comms failures per family go to a person because of the guard, 45 in the
+  unmetered 10 kW cell \lid{P11-06}. Policy-level false-outage rate on feeder events: 0.1143, 0.2343 and 0.0286
+  \lid{P11-14}; the development-only variant v1\_2m brings these to 0.0114, 0.0114 and 0.0171 \lid{P11-18}.
+\item \textbf{Workload, promise 1 not met}: human items per transformer-day on rural2 4.5505 (4.397--4.708) under v1.2
+  against the promised 1.93; version 1 9.7992; semiurb4 1.8005 \lid{P11-09}. Longer watches lower rural2 to 3.7131 at
+  4 h, still above 1.93 \lid{P11-17}. On the variants 4.9413 and 5.0806 \lid{P11-21}. Only v1.1 is lower, and it
+  closes real outages.
+\end{itemize}
+
+% ======================================================================
+\subsection{Sharing and poisoning}\label{sec:res-share}
+
+Files: \file{results/p13/poisoning.json}, \file{results/p13/tighten.json}, \file{results/p8/shared.json}.
+Development data, post-hoc for the guard.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Without the guard}: the NARROW attack breaks the mean and the trimmed mean at 2 poisoned peers of 6 and
+  the median at 3 \lid{P13-02}; at 3 of 6 every rule breaks, with 0.0014 fault-free outage verdicts per meter-day
+  \lid{P13-04}.
+\item \textbf{With tighten-only}: no (attack, f, rule) cell breaks up to 3 of 6, H13B supported \lid{P13-06};
+  fault-free outage verdicts stay at the local-only rate, 0.00042 per meter-day \lid{P13-07}. The cost with honest
+  peers: 0.0040 to 0.0043 of decisions move to UNCERTAIN \lid{P13-08}. The guard does not stop widening: WIDEN at
+  3 of 6 moves about 0.036 of decisions to UNCERTAIN, where a person decides \lid{P13-09}.
+\item \textbf{Cold start}: with one day of local data, interval coverage 0.978 local and 0.96 shared; fault-free
+  outage verdicts 4 local and 9 shared (proof of concept) \lid{P2D-10}.
+\item The three-node exchange in the console demonstrates the mechanism; it measures nothing and has no ledger row.
+\end{itemize}
+
+% ======================================================================
+\subsection{Other Phase 2 tests, including the negative ones}\label{sec:res-other}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Version 2 (any reporting interval)}: missed outages for onsets inside an interval 0.2568 against
+  0.1174 for version 1, worse, not supported \lid{P2C-05} (\file{results/p2/confirm.json}).
+\item \textbf{Size prior and learned combination}: no setting meets the safety rule (missed 0.1071 to 0.3214 against
+  the 0.05 limit); version 1 kept \lid{P2D-01} (\file{results/p1/p1_dev.json}).
+\item \textbf{Reporting interval}: coverage 0.629, 0.555, 0.421 at 15, 30, 60 min \lid{CAD-1}; missed 0.006, 0.036,
+  0.245 \lid{CAD-4} (\file{results/studies/reporting_interval/summary.json}).
+\item \textbf{Tunisian data modes}: a delayed transformer series changes no verdict, only the delay \lid{TN-H1}; with
+  no transformer series, UNSUPPORTED for 0.997 of episodes \lid{TN-H2}; frozen version 1 transfers in 15 of 24
+  families \lid{TN-H4} (\file{results/tunisia/tn_eval.json}).
+\end{itemize}
+
+% ======================================================================
+\subsection{Engineering and business case}\label{sec:res-business}
+
+\textbf{Engineering} (\file{results/business/business.json}, measured on one laptop): one transformer-year of
+detection takes 13.32 s on one core \lid{BUS-04}; a decision-log entry is 2688 bytes and meter readings take 107.46 MB
+per 1000 meter-years \lid{BUS-05}. A fresh clone reproduced 177 of 178 result files identically \lid{CP11-REPRO2}.
+
+\textbf{Business case} (\textsc{estimate} on \textsc{simulated} rates, same file; inputs in
+\file{configs/business.yaml}). For a district of 149 substations at 1\% data loss and 5 minutes per item:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item version 1 would need 121.7 operator hours per day on rural2 rates \lid{BUS-02}, 120486.23 TND per year at the
+  legal minimum wage \lid{BIZ-01};
+\item policy v1.2 costs 55951.44 TND (rural2) or 22138.69 TND (semiurb4) per year at that wage \lid{BIZ-07};
+\item one avoided crew visit is worth 34.96 to 105.1 TND \lid{BIZ-03};
+\item the first-year budget is 113214.56 to 353822.55 TND, not an upper bound \lid{BIZ-12}.
+\end{itemize}
+
+\begin{honest}
+Say ``estimate'' every time. The rates come from simulation, the meter price has no source, and the business case
+assumes every substation needs a meter.
+\end{honest}

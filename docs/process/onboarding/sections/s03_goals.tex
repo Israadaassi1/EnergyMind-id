@@ -1,0 +1,160 @@
+\section{The four goals}\label{sec:goals}
+
+The challenge says: ``The solution must address four goals.'' The judges will check each one. This section is the
+map; the coloured chips \GI~\GII~\GIII~\GIV{} mark where each goal reappears in the rest of the guide.
+
+\begin{fig}
+\input{figs/fig05_goals}
+\captionof{figure}[The four goals on SHAHID's architecture]{The four goals on SHAHID's architecture. Each colour is one challenge goal; each box is the
+part that answers it. \emph{Say:} ``Detection finds the silent group and weighs the transformer's evidence;
+every verdict carries a score, an explanation and a log line; a policy decides who acts; and nodes share what
+transfers, never what is personal.''}\label{fig:goals}
+\end{fig}
+
+% ---------------- G1 ----------------
+\begin{goalbox}{gone}{\GI\enspace Goal 1: Anomaly and bias detection}
+\textbf{What the challenge asks.} Monitor incoming grid data (voltage, current, power quality, smart-meter
+readings) and detect equipment faults, degraded sensors, biased readings and corrupted or falsified readings.
+Above all, \emph{distinguish a genuine grid event from a data-quality problem}, because they need different
+responses.
+
+\textbf{What SHAHID does.}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{The energy-balance detector} (frozen version 1, \file{shahid/detect.py}) takes each silent group of
+  meters and decides: \vout{} (genuine grid event), \vcom{} (data-quality problem) or \vunc{} (abstain).
+\item \textbf{The meter-health monitor} (protocol 12, \file{shahid/p12_meter_health.py}) looks for single meters
+  whose readings drift from what the transformer balance supports: under-reporting, gain errors, replayed days,
+  frozen registers. This covers biased, degraded and falsified readings.
+\item \textbf{The witness check} (\file{shahid/witness.py}) checks the transformer meter itself (missing,
+  frozen or implausible readings) before its evidence is used.
+\item \textbf{Value rules and a drift flag} (\file{shahid/hooks/t43_consistency.py}, \file{t44_drift.py}) flag
+  impossible values, such as negative energy on a meter without solar panels, for a person.
+\end{itemize}
+
+\textbf{The proving numbers.} On the held-out urban network: accuracy when deciding 0.995, false outage 0, missed
+outage 0.009, share decided 0.723 \lid{C7-01, CLF-03}. Over four networks not used for design: 2 of 391 outages
+missed \lid{P14-15}, 0 of 577 communication failures called outages \lid{P14-16}. The meter-health monitor catches
+a meter under-reporting by half in 0.89 of episodes against a 0.047 no-injection baseline \lid{P12-02}.
+
+\textbf{What it does not cover.} Current and power quality are not used; voltage is used only in a neighbour
+comparison that failed its test \lid{P2C-06}. Slow drift of 2\% per week is not detected \lid{P12-03}.
+
+\textbf{Stage line.} \emph{``When the meters go quiet, the transformer still talks: we compare what it delivered
+with what the meters report.''}
+\end{goalbox}
+
+% ---------------- G2 ----------------
+\begin{goalbox}{gtwo}{\GII\enspace Goal 2: Confidence scores and explainability}
+\textbf{What the challenge asks.} Every flagged event gets a verdict a person can understand and verify: a
+confidence score, a plain-language explanation, an auditable decision log that records what was detected, what was
+concluded and why. Prefer interpretable approaches (SHAP, LIME, rule-backed models, interpretable ensembles); avoid
+black-box scoring.
+
+\textbf{What SHAHID does.}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{A probability, not a black box.} The detector is a likelihood-ratio test: two hypotheses (outage,
+  communication failure), each with a fitted spread. Its output, the posterior probability of a communication
+  failure, is shown as \emph{evidence strength}, written ``$>$0.999'' or ``$<$0.001'' at the ends so that a rounded
+  1.0 never reads as certain (\file{shahid/explain.py}, \texttt{shown\_p}).
+\item \textbf{Template explanations.} Every sentence is a fixed template filled from the verdict record: no
+  language model writes product text (invariant I6). Where possible it adds a counterfactual: the residual energy
+  at which the call would change.
+\item \textbf{A tamper-evident log.} Each decision-log entry carries the SHA-256 hash of the previous one; an
+  anchor file holds the count and the last hash, so an edit, a deletion or a cut tail is detected.
+\item \textbf{SHAP} is used only where a black box exists: on the comparison classifiers, to show what they
+  relied on \lid{CLF-11}.
+\end{itemize}
+
+\textbf{The proving numbers.} 271 of 271 explanation texts contain only numbers that trace to their record
+\lid{P15-01}. Calibration error on labelled episodes 0.030 to 0.065 over five networks \lid{P14-06}. Of
+held-out episodes scored above 0.9, 0.992 were indeed communication failures \lid{C7-05}.
+
+\textbf{Stage line.} \emph{``Every verdict carries a score, a plain-language reason built from its own numbers,
+and a log line nobody can quietly change.''}
+\end{goalbox}
+
+% ---------------- G3 ----------------
+\begin{goalbox}{gthree}{\GIII\enspace Goal 3: Human--AI escalation and governance}
+\textbf{What the challenge asks.} Define what the AI can do alone and when a person must decide: thresholds for
+automatic corrective actions, situations that need human approval, an operator interface for rapid review,
+override or approval, and measures against both over-trust and under-trust.
+
+\textbf{What SHAHID does.}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{An authority table} (\file{configs/escalation.yaml}): five rules. Only one acts alone: a confident
+  communication verdict (probability at least 0.95, at most 40 meters) is handled provisionally, with a re-check.
+  Every outage and every uncertain case goes to a person.
+\item \textbf{Policy v1.2} (\file{shahid/policy.py}) wraps the table with a guard (evidence that fits neither
+  cause goes to a person at once), a watch for small groups, a witness check and an 8-hour re-check from the
+  silence onset.
+\item \textbf{An operator console} (\file{ui/app.py}) where a person approves, overrides, defers or escalates; every
+  action is itself logged. Against over-trust: the alternative cause shown with every verdict, a random audit
+  sample of automatic closures, and flags on approvals given in under 5 seconds or of an item that fits neither
+  cause. Against under-trust: a track record per verdict class, and overrides of strong evidence flagged and
+  counted. The effect of these devices is not measured.
+\item \textbf{A hard line in code}: the system never dispatches a crew and never disconnects a customer
+  (invariant I5); integrity cases (class H5) go to a person only.
+\end{itemize}
+
+\textbf{The proving numbers.} 0 real outages closed automatically under v1.2 on 12 stored record families, against
+2 to 75 per family under version 1 \lid{P11-01}. The price: 2 to 11 genuine communication failures per family now
+go to a person \lid{P11-06}, and the operator load is 4.5505 items per transformer-day, not the promised 1.93
+\lid{P11-09}.
+
+\textbf{Stage line.} \emph{``The AI may close only data problems, only provisionally, and only with a re-check.
+Anything that could be a real outage goes to a person.''}
+\end{goalbox}
+
+% ---------------- G4 ----------------
+\begin{goalbox}{gfour}{\GIV\enspace Goal 4: Shared learning across the noosphere}
+\textbf{What the challenge asks.} Design and document how several nodes (factories, neighbourhoods, microgrids)
+could share anomaly patterns, calibration insights and knowledge, and say what is shared, what stays local and
+why. A working single-node prototype is required; multi-node sharing may stay a documented design.
+
+\textbf{What SHAHID does.}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{A sharing protocol} (\file{docs/SHARING_PROTOCOL.md}) and a closed bulletin schema
+  (\file{schemas/bulletin.schema.json}). A node shares only \emph{shape parameters} (how fast the load forgets
+  its past, how wide the noise is) and coarse confirmed-event counts. Readings, meter IDs, topology and verdicts
+  stay local.
+\item \textbf{A three-node simulation} (\file{shahid/collective.py}): signed bulletins in a shared folder, a
+  coordinator that checks the schema and the signature, logs every exclusion and publishes a median only when
+  three bulletins are accepted.
+\item \textbf{Tighten-only receipt} (\file{shahid/sharing.py}): a node accepts shared values only if they make it
+  \emph{more} careful (wider intervals), never less.
+\item \textbf{A poisoning test} (protocol 13): what happens when some nodes lie.
+\end{itemize}
+
+\textbf{The proving numbers.} The mean breaks with 2 lying nodes of 6, the median with 3 \lid{P13-02}; with the
+tighten-only guard no tested cell breaks up to 3 of 6 \lid{P13-06}. Sharing gave a negligible gain for a new
+node with one day of data: interval coverage 0.96 shared against 0.978 local \lid{P2D-10}.
+
+\textbf{Stage line.} \emph{``Nodes share how uncertain the world is, never what customers consumed, and a node
+only accepts advice that makes it more careful.''}
+\end{goalbox}
+
+\begin{design}
+Not built: Ed25519 public-key signatures (the bulletins use HMAC-SHA256 with demonstration keys), a network
+transport between nodes (files only), and factory or microgrid nodes (described in \file{docs/SHARING_PROTOCOL.md}
+section 6 as a design).
+\end{design}
+
+\subsection{Where each goal is traced in this guide}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l Y Y Y Y@{}}
+\toprule
+& \GI~Detection & \GII~Confidence, explanation & \GIII~Escalation, governance & \GIV~Shared learning\\
+\midrule
+Requirement rows & Table~\ref{tab:trace}, rows D1--D6 & rows C1--C5 & rows E1--E5 & rows S1--S5\\
+Architecture & Fig.~\ref{fig:dataflow}, stage 1 & stage 2 & stage 3 & stage 4\\
+Components & Sec.~\ref{sec:comp-detect}, \ref{sec:comp-health} & Sec.~\ref{sec:comp-explain} &
+  Sec.~\ref{sec:comp-escalate}, \ref{sec:comp-console} & Sec.~\ref{sec:comp-share}\\
+Why this way & Sec.~\ref{sec:why-physics}, \ref{sec:why-clf} & Sec.~\ref{sec:why-physics} &
+  Sec.~\ref{sec:why-gate}, \ref{sec:why-hitl} & Sec.~\ref{sec:why-share}\\
+Edge cases & Table~\ref{tab:edge} & Table~\ref{tab:edge} & Fig.~\ref{fig:edgetree} & Sec.~\ref{sec:limits}\\
+Results & Sec.~\ref{sec:res-detect} & Sec.~\ref{sec:res-explain} & Sec.~\ref{sec:res-policy} &
+  Sec.~\ref{sec:res-share}\\
+\bottomrule
+\end{tabularx}
+\end{center}
