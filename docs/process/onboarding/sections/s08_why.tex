@@ -1,0 +1,181 @@
+\section{Why this approach}\label{sec:why}
+
+Judges score the technical approach at 20 points of the final 45. Expect ``why did you do it this way?'' on every
+choice. Each subsection gives the decision, the alternatives we rejected and why, how it fits the rubric, and what
+it costs us.
+
+\newcommand{\whycard}[4]{%
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{2.7cm} Y@{}}
+\toprule
+Decision & #1\\ Rejected & #2\\ Fit to the rubric & #3\\ Trade-off & #4\\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\subsection{\GI\,\GII\ Physics first, not deep learning}\label{sec:why-physics}
+\whycard
+{Decide from energy conservation at the transformer: a two-hypothesis likelihood-ratio test on one residual, with
+noise models fitted on fault-free data.}
+{An end-to-end learned model (deep network, autoencoder). There are no real labels to train it on; it would have to
+transfer between networks; its reasoning could not be shown to an operator; and the decisive information is one
+physical balance, not a high-dimensional pattern (\file{docs/METHOD.md}, ``Why not a trained classifier'').}
+{The challenge asks to tell a grid event from a data problem (\GI), and to prefer interpretable, rule-backed
+approaches over black-box scoring (\GII). Every number in a verdict is a kWh quantity an engineer can check.}
+{It needs a transformer meter: without that series every method of this kind answers ``unsupported'' for 0.997 of
+held-out episodes \lid{TN-H2}. It abstains often: 0.277 of held-out events go to a person \lid{C7-01}.}
+
+\textbf{The evidence that physics carries the decision.} Remove the energy balance and keep only the silent-set
+structure: the structure baseline calls 0.394 of held-out communication failures outages \lid{P14-10}. Replace the
+transformer series by a copy shifted by a week: outage recall falls to 0.103 \lid{C7-06}. The balance, not the
+pattern, is doing the work.
+
+\begin{hostile}
+\emph{``Why not just deep learning?''} ``We tested learned models after freezing our method, on the same simulated
+events and under the same safety limits. None met the limits on validation; the binding limit was missed outages:
+0.089 for logistic regression, 0.179 to 0.196 for gradient boosting, 0.232 to 0.250 for a neural network, against
+0.036 for our test \lid{CLF-02}. The models also learned the training set far better than new data: training AUC up
+to 0.999 against validation 0.907 to 0.935 \lid{CLF-12}. When labels are rare and the physics is known, a
+physical test with honest abstention is the safer choice.''
+\end{hostile}
+
+\subsection{\GI\ The detector against classifiers and baselines, Isolation Forest included}\label{sec:why-clf}
+\whycard
+{The likelihood-ratio test with an abstention band (\texttt{bayes}, also \texttt{lr\_band}).}
+{Four simple baselines (naive share, step, count, structure), three other balance rules (share threshold, z-test,
+plain likelihood ratio), Isolation Forest, and three trained classifiers.}
+{Detection precision and recall and the false-positive rate are the challenge's own metrics; we report all of them
+for every method on the same episodes.}
+{It decides less often than a classifier that guesses: a neural network decided 0.818 to 0.886 of held-out events
+but missed 0.165 to 0.229 of outages \lid{CLF-06}; our test decided 0.723 and missed 0.009 \lid{CLF-03}.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{4.2cm} Y L{2.4cm}@{}}
+\toprule
+\textbf{Method} & \textbf{What happened (held-out urban6 unless stated)} & \textbf{Ledger}\\
+\midrule
+Frozen detector (\texttt{bayes}) & decided 0.723, false outage 0.000, missed 0.009 & \lid{CLF-03}\\
+Naive share (0.5 threshold) & false outage 0.065; fault-free 0.0104 false outages per meter-day & \lid{C7-04}\\
+Step, count, structure & false outage 0.368, 0.652, 0.394 & \lid{C7-04}\\
+Isolation Forest & tells events from ordinary loss (AUC 0.95) but not outage from comms (AUC 0.41); comms recall
+0.077, false outage 0.923 & \lid{CP10-T6}\\
+Logistic regression & decided 0.307, missed 0.046 & \lid{CLF-04}\\
+Gradient boosting & decided 0.523 to 0.557, missed 0.064 to 0.073 & \lid{CLF-05}\\
+Neural network (MLP) & decided 0.818 to 0.886, missed 0.165 to 0.229 & \lid{CLF-06}\\
+Validation: which rules meet the limits at all & only \texttt{bayes} (coverage 0.663) and the z-test (0.602) &
+\lid{CP10-T5}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{fig}
+\includegraphics[width=0.78\linewidth]{coverage_vs_safety.png}
+\captionof{figure}[Coverage against safety on the held-out network]{Coverage against safety on the held-out urban
+network (\textsc{simulated}). Horizontal: share of episodes decided. Vertical: false-outage plus missed-outage rate.
+The frozen test (star) sits at the bottom: it decides most of the events with the fewest dangerous errors; the MLP
+decides more but errs much more. \emph{Say:} ``Lower is safer. The star is the only point that is both low and
+far to the right.''}\label{fig:clf}
+\end{fig}
+
+\begin{hostile}
+\emph{``The brief suggests Isolation Forest. Why didn't you use it?''} ``We did, as a baseline. It sees that
+something unusual happened, with AUC 0.95, but it cannot say which of the two causes: AUC 0.41 for outage against
+communication failure, worse than a coin, and on held-out data it called 0.923 of communication failures outages
+\lid{CP10-T6}. Anomaly detection answers `is this unusual?'; the operator needs `lost power or lost data?'.''
+\end{hostile}
+
+\subsection{\GI\,\GIII\ A safety gate with a false-alarm budget}\label{sec:why-gate}
+\whycard
+{Choose the abstention band by rule v3: missed outages at most 0.05, false outages at most 0.05, fault-free false
+outages at most 0.001 per meter-day, then abstain as little as possible. On top, policy v1.2's guard ($k = 3$) and
+small-group watch.}
+{Rule v1 without false-alarm control: 419 of 1051 fault-free silent groups called outages \lid{C5-03}. Rule v2 with
+the false-alarm budget only: missed outages 0.366 \lid{C5-04}. A gate that \emph{closes} small groups (CP11 v1.1):
+almost no human load, but it closes real outages, 10 to 43 per family \lid{P11-01}.}
+{The challenge asks for confidence-based routing and thresholds for automatic action (\GIII), and names the
+false-positive rate as an evaluation metric.}
+{Abstention: about a third of events go to a person. Operator load: 4.5505 items per transformer-day on rural2 under
+v1.2, so promise 1 (1.93) is not met \lid{P11-09}. The guard sends 2 to 11 genuine communication failures per family
+to a person \lid{P11-06}.}
+
+\begin{say}
+``A missed outage leaves people in the dark, so it gets its own limit. We let the system abstain rather than guess,
+and we count what that abstention costs the operator.''
+\end{say}
+
+\subsection{\GIII\ A person decides every possible outage}\label{sec:why-hitl}
+\whycard
+{The system may act alone only on reversible data-quality actions: a provisional communications ticket with a
+re-check, a lowered trust flag, a maintenance ticket. It never dispatches a crew and never disconnects a customer
+(I5). Outages, uncertain cases, integrity cases and anything that fits neither cause go to a person.}
+{Full automation: the Phase 1 rule R3 closed real outages, 0.9\% to 1.8\% normally and up to 24.1\% with heavy
+load-shaped unmetered energy \lid{CP10-T0}. Full manual review: every silent group to a person, which drowns the
+operator (10.23 items per transformer-day under the Phase 1 table, most of them 1- or 2-meter silences
+\lid{CP10-T1}).}
+{The challenge asks to define what the AI does alone and when a person must decide, and to address both
+over-trust and under-trust (\GIII).}
+{Response time for outages that version 1 called communication failures: a median of 8.0 h until a person sees them
+(the re-check horizon) \lid{P11-04}. Shorter horizons trade that time against load: re-check after 1, 2, 4 or 8 h
+gives a median time to a person of 1.0, 2.0, 4.0 and 8.0 h \lid{TRD-01}.}
+
+\begin{fig}
+\includegraphics[width=0.62\linewidth]{cp12_recheck_tradeoff.png}
+\captionof{figure}[The re-check timeout trade-off]{The re-check timeout trade-off on held-out whole-feeder events
+(\textsc{simulated}, post-hoc study CP12, before policy v1.2). Blue: share of genuine communication failures that still need a person;
+red: share of outages without real-time attention. A longer timeout lets more genuine data faults close themselves
+without adding unattended outages. \emph{Say:} ``Waiting longer before calling a person costs almost nothing in
+safety and saves most of the work.''}\label{fig:recheck}
+\end{fig}
+
+\subsection{Simulated data}\label{sec:why-sim}
+\whycard
+{Simulate: public SimBench LV networks and 2016 load and PV profiles, an AC power flow (pandapower), injected events,
+and four separate stores so that labels never reach the detector.}
+{Utility data: none exist for us, and we have no STEG contact (promise 6 not done). Synthetic data without a power
+flow: it would not conserve energy, which is the very thing the method tests.}
+{The challenge says ``real fault/anomaly-labeled grid data is rare, so simulation is expected'', and asks teams to
+document how anomalies were generated (\file{docs/anomaly_generation.md}).}
+{Every result is \textsc{simulated}. The networks and profiles are German; the simulator conserves energy by
+construction; meter, communication and unmetered-energy parameters are assumptions
+(\file{docs/LIMITATIONS.md} items 3, 4 and 8). The same team built the simulator and the detector.}
+
+\subsection{Reporting cadence}\label{sec:why-cadence}
+\whycard
+{Simulate 15-minute readings, and measure how the method degrades with coarser intervals.}
+{Assuming a STEG interval: none is documented (unknown U1).}
+{The challenge names response latency; the cadence sets it.}
+{At 15, 30 and 60 minutes: coverage 0.629, 0.555, 0.421 \lid{CAD-1}; missed outages 0.006, 0.036, 0.245; 15 minutes
+safe, 30 inconclusive, 60 unsafe \lid{CAD-4}; median decision delay 30, 60, 105 minutes \lid{CAD-2}. With daily batch
+delivery, communication failures shorter than the batch never form a silent group (comms recall 0.081)
+\lid{TN-H3}.}
+
+\begin{fig}
+\includegraphics[width=\linewidth]{cadence_summary.png}
+\captionof{figure}[Sensitivity to the reporting interval]{Sensitivity to the reporting interval (\textsc{simulated},
+post-hoc study, 95\% Wilson intervals). Left: where episodes go. Middle: communication failures called outages, by
+method. Right: decision delay. \emph{Say:} ``Every doubling of the interval costs coverage and time; at hourly
+readings a quarter of outages are missed, so the interval is the second question for STEG.''}\label{fig:cadence}
+\end{fig}
+
+\subsection{\GIV\ Share parameters, not data; trust no peer blindly}\label{sec:why-share}
+\whycard
+{Share dimensionless shape parameters and coarse confirmed-event counts in a signed bulletin; aggregate with the
+median; accept tighten-only.}
+{Sharing readings (personal data). Federated training of a model (there is no trained model to federate; the
+detector's thresholds are frozen and already transfer). The mean or trimmed mean as aggregator: both break with 2
+lying nodes of 6 \lid{P13-02}.}
+{The challenge asks what is shared, what stays local and why, and suggests lightweight multi-agent and federated
+concepts with a documented protocol (\GIV).}
+{The measured gain is negligible \lid{P2D-10}. The tighten-only guard was designed after seeing the poisoning result
+(post hoc), and it moves 0.0040 to 0.0043 of decisions to \vunc{} with honest peers \lid{P13-08}; it does not stop
+peers that \emph{widen} intervals \lid{P13-09}.}
+
+\subsection{Reproducibility first}\label{sec:why-repro}
+\whycard
+{Register each protocol before its run; keep held-out and confirmatory networks out of every choice; stamp every
+result file with its commit and configuration hash; trace every number to a ledger row; fix the seeds.}
+{Notebook-style exploration where the reported number is whatever the last run printed.}
+{``Quality and clarity of deliverables'' is 10 points; a judge can rerun any claim.}
+{Time, and a strict rule that bites: a spent network cannot be reused, so later method changes are development-only.
+The lost git history means protocol order before runs is unproven for Phase 1. A fresh-clone run reproduced 177 of
+178 result files identically \lid{CP11-REPRO2}.}

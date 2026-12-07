@@ -1,0 +1,30 @@
+% Figure: end-to-end pipeline, field side to governance and sharing
+\begin{tikzpicture}[node distance=4mm and 8mm]
+% row 1: field and data path
+\node[phys,minimum width=2.1cm,minimum height=10mm] (m) {smart meters\\one reading\\per 15 min};
+\node[data,minimum width=2.1cm,minimum height=10mm,right=of m] (c) {data\\concentrators};
+\node[data,minimum width=2.1cm,minimum height=10mm,right=of c] (he) {head-end\\(observed store)};
+\node[phys,minimum width=2.1cm,minimum height=8mm,below=5mm of c] (t) {transformer meter\\(LV side)};
+\node[goalA,minimum width=2.3cm,minimum height=10mm,right=of he] (ing) {ingestion:\\silent groups\\(K = 2)};
+\node[goalA,minimum width=2.3cm,minimum height=10mm,right=of ing] (det) {detection:\\energy balance,\\likelihood ratio};
+\draw[arr] (m) -- (c);
+\draw[arr] (c) -- (he);
+\draw[arr] (t.east) -| (he.south);
+\draw[arr] (he) -- (ing);
+\draw[arr] (ing) -- (det);
+% row 2: decision and governance (right to left)
+\node[goalB,minimum width=2.3cm,minimum height=10mm,below=20mm of det] (conf) {confidence and\\explanation};
+\node[goalC,minimum width=2.3cm,minimum height=10mm,left=of conf] (esc) {escalation:\\policy v1.2};
+\node[goalC,minimum width=2.1cm,minimum height=10mm,left=of esc] (op) {operator console\\and outbox};
+\node[goalB,minimum width=2.1cm,minimum height=10mm,left=of op] (log) {governance log\\(hash chain)};
+\node[goalD,minimum width=2.1cm,minimum height=10mm,left=of log] (share) {shared learning:\\signed bulletin};
+\draw[arr] (det) -- node[lbl,right]{verdict record} (conf);
+\draw[arr] (conf) -- (esc);
+\draw[arr] (esc) -- (op);
+\draw[arr] (op) -- (log);
+\draw[arr] (log) -- (share);
+% step numbers
+\foreach \n/\nd in {1/ing,2/det,3/conf,4/esc,5/op,6/log,7/share}{
+  \node[circle,fill=ink,text=white,font=\sffamily\tiny\bfseries,inner sep=1pt,minimum size=3.6mm] at (\nd.north west) {\n};
+}
+\end{tikzpicture}

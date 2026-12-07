@@ -1,0 +1,33 @@
+% Figure: evolution from Phase 1 to Phase 2
+\begin{tikzpicture}[x=1cm,y=1cm,
+  col/.style={draw=ink!60,rounded corners=3pt,minimum width=4.9cm,align=left,font=\sffamily\tiny,text width=4.6cm,inner sep=4pt}]
+\node[font=\sffamily\scriptsize\bfseries] at (2.6,0.55) {Phase 1 (submitted 15 Oct 2026, frozen)};
+\node[font=\sffamily\scriptsize\bfseries,text=outred] at (8.4,0.55) {What testing found};
+\node[font=\sffamily\scriptsize\bfseries] at (14.2,0.55) {Phase 2 (today)};
+\node[col,fill=gray!8,anchor=north] (p1) at (2.6,0.2) {
+\textbf{Detector v1} fitted, band chosen by rule v3, then frozen\\[2pt]
+\textbf{Escalation table R1--R5}: confident comms (R3) closed automatically\\[2pt]
+\textbf{Hash-chained log} (first format)\\[2pt]
+\textbf{Console preview} with trust devices\\[2pt]
+\textbf{Studies}: held-out urban6, robustness cells, classifiers, Isolation Forest, reporting interval, Tunisia modes\\[2pt]
+\textbf{Gate and re-check}: study code only\\[2pt]
+\textbf{Shared learning}: design + proof of concept\\[2pt]
+\textbf{Promises 1--6} for Phase 2};
+\node[col,fill=outred!6,draw=outred!70,anchor=north] (f) at (8.4,0.2) {
+\textbf{F30}: a 38-meter outage called comms at 0.9992; R3 would close it\\[2pt]
+R3 closed real outages: up to 1.8\% (24.1\% with 10 kW load-shaped unmetered)\\[2pt]
+Gate and re-check were not executed by the product code\\[2pt]
+First chain missed a cut tail; stored Phase 1 logs did not verify\\[2pt]
+Original git history lost and rebuilt\\[2pt]
+Mean aggregation of shared parameters breaks with 2 lying nodes of 6};
+\node[col,fill=gfour!6,draw=gfour!70,anchor=north] (p2) at (14.2,0.2) {
+\textbf{Same detector v1}, confirmed once on rural2 and semiurb4\\[2pt]
+\textbf{Policy v1.2}: guard, small-group watch, re-check from onset, witness and integrity routes; 0 real outages closed automatically\\[2pt]
+\textbf{Log format 2} with anchor; Reset archives\\[2pt]
+\textbf{Meter health} (protocol 12), value rules, drift flag, outbox\\[2pt]
+\textbf{Three-node exchange}, signed bulletins, tighten-only receipt\\[2pt]
+\textbf{Explanation quality} measured (protocol 15)\\[2pt]
+\textbf{Not met / not adopted}: promise 1 (4.5505 vs 1.93), version 2, drift detection, people study};
+\draw[arr,very thick] (p1.east) -- (f.west);
+\draw[arr,very thick] (f.east) -- (p2.west);
+\end{tikzpicture}

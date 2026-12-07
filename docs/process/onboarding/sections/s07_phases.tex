@@ -1,0 +1,96 @@
+\section{Phase 1 and Phase 2}\label{sec:phases}
+
+\textbf{Phase 1} (proposal, data and code) was submitted on 15 October 2026 and placed second; it is frozen, and
+the repository's copy of the submitted PDF is \file{SHAHID_Phase1_Proposal.pdf}. \textbf{Phase 2} (full solution,
+report, demo video, pitch) is due on Saturday 12 December 2026. The rubric differs: Phase 1 scored adherence,
+technical approach, deliverables and innovation (50 points); the final phase scores technical approach (20),
+prototype functionality (10), live presentation (5) and deliverables (10), plus up to 5 bonus points.
+
+\begin{fig}
+\input{figs/fig10_evolution}
+\captionof{figure}[Evolution from Phase 1 to Phase 2]{Evolution from Phase 1 to Phase 2. The detector did not
+change; testing our own Phase 1 design found where it could fail, and Phase 2 built the fixes, measured them, and
+kept every negative result. \emph{Say:} ``We tested our own rule against itself, found that it could close real
+outages, and fixed the policy, not the numbers.''}\label{fig:evolution}
+\end{fig}
+
+\subsection{What stayed the same}
+The detector (version 1) and its fitted parameters are unchanged since they were frozen before Phase 1. Phase 2 ran
+it once, as registered, on two networks never used before (rural2 and semiurb4): missed-outage rate 0.0093 and 0.0,
+false-outage rate 0.0 on both, abstention 0.3295 and 0.4735 \lid{P2C-01}. Those two networks are now spent: they
+cannot be used to choose anything again.
+
+\subsection{What changed, and why}
+These rows follow the report's ``Changes since Phase 1'' table (\file{report/sections/10_changes.tex}).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+\toprule
+\textbf{Phase 1 said} & \textbf{Phase 2 says} & \textbf{Why}\\
+\midrule
+Rule R3 can handle confident communication verdicts alone & R3 is provisional; a re-check from the onset escalates
+after 8 hours & F30: a 38-meter outage was called a communication failure at 0.9992 \lid{EXP-01}\\
+Re-check and gate belong to the design & Both run in policy v1.2; no real outage is closed automatically
+\lid{P11-01} & Review found the product code did not execute them\\
+At most 1.93 human items per transformer-day & Not met: 4.5505 on rural2 under v1.2 \lid{P11-09} & Safety was kept;
+the load of 1- and 2-meter silences remains\\
+The hash chain breaks on any edit or deletion & A cut tail and a deleted log were not detected by the first chain &
+Format 2 adds an anchor; Reset archives the log\\
+Stored Phase 1 logs verify & They did not; regenerated in format 2 \lid{C9-01} & Cause undetermined\\
+Cited commits resolve in git & Some are missing; the set is frozen in a baseline & The history was lost and
+rebuilt\\
+Coverage with the abstention convention (rural2 0.6705 \lid{RPT-01}) & Protocol 14 counts a missed episode as not covered
+(rural2 0.667) \lid{P14-01} & One convention for all five networks\\
+Review cost at the legal minimum wage only & Three labour rates \lid{BIZ-01}; minimum wage as the floor & One rate
+hid the range\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Every Phase 1 promise and what became of it}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{4.3cm} Y L{2.4cm}@{}}
+\toprule
+\textbf{Promise} & \textbf{Outcome} & \textbf{Evidence}\\
+\midrule
+1. At most 1.93 human items per transformer-day; operator trials & Not met: 4.5505 on rural2 under v1.2; no
+operator trials (no operator access) & \lid{P11-09}\\
+2. People study on the explanations & Registered (protocol 07b), 0 participants, not run; faithfulness is tested
+instead & none; \lid{P15-01}\\
+3. Fix evidence for late readings and onsets inside an interval & Version 2 not adopted: missed outages rose to
+0.2568 against 0.1174 in its confirmatory test & \lid{P2C-05}\\
+3. Load-dependent gap model & Cut: no unused confirmatory network was left & none\\
+4. Per-meter drift detection & Negative: 2\% per week not detected & \lid{P12-03, P12-05}\\
+4. Neighbour voltage comparison & Negative: at most 0.0533 detected & \lid{P2C-06}\\
+4. Field voltage data & Cut: no field data exist & none\\
+5. Shared learning through a bulletin & Delivered as a poisoning test of shape parameters, a bulletin schema and a
+three-node file exchange; signatures built from operator decisions as a demonstration & \lid{P13-02, P13-06}\\
+6. Retrospective test on one substation with STEG & Not done: no utility data, no STEG contact & none\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What Phase 2 added}
+\begin{itemize}
+\item \GIII\ \textbf{Policy v1.2} (protocol 11): guard, small-group watch, re-check from the onset with the backlog
+  content rule, witness and integrity routes; measured on stored record families and on scenario-1 variants
+  \lid{P11-01 to P11-25}.
+\item \GI\ \textbf{Meter health} (protocol 12), the \textbf{witness check}, \textbf{value rules} and a runtime
+  \textbf{drift flag}; the \textbf{outbox}.
+\item \GII\ \textbf{Explanation quality} (protocol 15) and \textbf{log format 2} with an anchor.
+\item \GIV\ \textbf{Poisoning test} (protocol 13), \textbf{tighten-only receipt}, \textbf{bulletin schema}, a
+  \textbf{three-node exchange} on files, \textbf{failure signatures} from operator decisions.
+\item \textbf{Confirmatory test} on two never-used networks (P2C rows) and the \textbf{consolidated tables} of
+  protocol 14 over five networks.
+\item \textbf{Console}: \texttt{all\_paths} day, Collective and Trust views, live injection of a simulated event,
+  meter-health lane.
+\item \textbf{Business case} with six cost labels \lid{BIZ-01 to BIZ-12}; a models manifest with model cards; a
+  judge-facing export.
+\end{itemize}
+
+\begin{hostile}
+\emph{``You changed the policy after seeing the results. Isn't that tuning on the test?''} The detector and its
+thresholds did not change. The guard's $k$ was chosen by a registered rule on fault-free \emph{development} data
+\lid{P11-15}. The policy's effect is reported as development-only, with its first independent check on scenario-1
+variants \lid{P11-19}. We say exactly that, and we report the price: more genuine communication failures go to a
+person \lid{P11-06}.
+\end{hostile}

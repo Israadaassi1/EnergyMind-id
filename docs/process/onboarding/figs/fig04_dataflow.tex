@@ -1,0 +1,28 @@
+% Figure: data flow with the four components as stages, and the label wall
+\begin{tikzpicture}[node distance=3mm and 4mm]
+% simulator and stores
+\node[phys,minimum width=2.6cm,minimum height=10mm] (sim) {simulator\\SimBench profiles\\+ AC power flow};
+\node[data,minimum width=2.1cm,right=8mm of sim,yshift=7mm] (obs) {\texttt{observed/}\\readings, arrival times};
+\node[data,minimum width=2.1cm,below=2mm of obs] (ctx) {\texttt{context/}\\concentrators, PV, zones};
+\node[box,fill=gray!15,minimum width=2.1cm,below=6mm of ctx] (tru) {\texttt{truth/} and\\\texttt{labels/}};
+\draw[arr] (sim.east) -- ++(0.3,0) |- (obs.west);
+\draw[arr] (sim.east) -- ++(0.3,0) |- (ctx.west);
+\draw[arr] (sim.east) -- ++(0.3,0) |- (tru.west);
+% stages
+\node[goalA,minimum width=2.05cm,minimum height=12mm,right=8mm of obs,yshift=-3mm] (s1) {\textbf{stage 1 (G1)}\\silent groups,\\energy balance,\\verdict};
+\node[goalB,minimum width=2.05cm,minimum height=12mm,right=of s1] (s2) {\textbf{stage 2 (G2)}\\evidence strength,\\template text,\\log entry};
+\node[goalC,minimum width=2.05cm,minimum height=12mm,right=of s2] (s3) {\textbf{stage 3 (G3)}\\policy v1.2 route,\\queue, re-check,\\operator action};
+\node[goalD,minimum width=2.05cm,minimum height=12mm,right=of s3] (s4) {\textbf{stage 4 (G4)}\\bulletin of shape\\parameters and\\event counts};
+\draw[arr] (obs.east) -- (s1.west |- obs.east);
+\draw[arr] (ctx.east) -- (s1.west |- ctx.east);
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+% evaluation side
+\node[box,fill=gray!15,minimum width=5cm,right=8mm of tru,yshift=-1mm] (ev) {evaluation only: scores verdicts against labels\\(the detector never reads these; \texttt{tests/test\_no\_leak.py})};
+\draw[arr] (tru) -- (ev);
+\draw[darr] (s1.south) -- node[lbl,right]{verdicts} (s1.south |- ev.north);
+% wall
+\draw[gone!80!black,very thick,dash pattern=on 4pt off 2pt] ($(tru.north west)+(-0.2,0.15)$) -- ($(tru.north west)+(12.6,0.15)$);
+\node[lbl,text=gone!80!black,anchor=south west] at ($(tru.north west)+(8.0,0.15)$) {label wall: product above, evaluation below};
+\end{tikzpicture}

@@ -1,0 +1,38 @@
+% Figure: two cases of a silent group; the transformer as witness and the residual
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \dx/\title/\case in {0/{Communication failure: power on, data lost}/comms,8.6/{Outage: power lost}/out}{
+  \begin{scope}[xshift=\dx cm]
+  \node[font=\sffamily\scriptsize\bfseries,anchor=west] at (-0.2,3.2) {\title};
+  % transformer meter
+  \node[phys,minimum width=1.4cm] (T\case) at (0.6,2.2) {transformer\\meter T};
+  % meters: 3 reporting, 3 silent
+  \foreach \i in {0,1,2}{
+    \node[draw=ink!60,fill=white,minimum width=6mm,minimum height=4mm,font=\sffamily\tiny,inner sep=0pt] (r\case\i) at (2.6+\i*0.9,2.2) {m};
+  }
+  \foreach \i in {0,1,2}{
+    \node[draw=ink!60,fill=gray!25,minimum width=6mm,minimum height=4mm,font=\sffamily\tiny,inner sep=0pt] (s\case\i) at (5.3+\i*0.9,2.2) {m};
+  }
+  \draw[thick] (T\case.east) -- (r\case0.west);
+  \draw[thick] (r\case2.east) -- (s\case0.west);
+  \node[lbl] at (3.5,1.65) {reporting};
+  \node[lbl] at (6.2,1.65) {silent group};
+  % concentrator
+  \node[data,minimum width=2.5cm] (c\case) at (6.2,0.75) {concentrator};
+  \draw[darr] (s\case1.south) -- (c\case.north);
+  \end{scope}
+}
+% markers: comms case concentrator dead, outage case power dead
+\node[text=comblue,font=\bfseries] at (7.6,0.75) {$\times$};
+\node[lbl,text=comblue] at (6.2,0.25) {link fails; the meters still draw power};
+\draw[outred,very thick] (8.6+4.75,2.55) -- (8.6+4.9,1.85);
+\node[lbl,text=outred] at (8.6+6.2,0.25) {supply lost; the meters draw nothing\\(the concentrator may still work)};
+% residual boxes
+\node[draw=comblue!80,fill=comblue!6,rounded corners=2pt,font=\sffamily\scriptsize,align=left,text width=6.9cm] at (3.6,-0.75)
+ {T still includes the silent meters' energy.\\
+  Residual $R = T - \text{arrived} - \text{gap} - \text{expected(other missing)}$\\
+  $R \approx M$, what the silent meters usually use $\Rightarrow$ \textbf{COMMS}};
+\node[draw=outred!80,fill=outred!6,rounded corners=2pt,font=\sffamily\scriptsize,align=left,text width=6.9cm] at (12.0,-0.75)
+ {T no longer includes them.\\
+  Same residual $R$\\
+  $R \approx 0$ $\Rightarrow$ \textbf{OUTAGE}};
+\end{tikzpicture}

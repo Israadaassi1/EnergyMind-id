@@ -1,0 +1,131 @@
+\section{From the challenge text to the code: traceability}\label{sec:trace}
+
+Each row takes one requirement of the challenge brief, quotes it briefly, says how SHAHID meets it, where the
+code or result lives, and which ledger row proves it. ``None'' in the evidence column means the item is built but no
+number measures it; the row says so. The repository's own, longer version of this table is
+\file{docs/BRIEF_COVERAGE.md}, with a command a judge can run for each row.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.4cm} L{2.9cm} L{5.0cm} L{3.5cm} L{2.0cm}@{}}
+\caption{Requirement $\rightarrow$ implementation traceability (SIMULATED system).}\label{tab:trace}\\
+\toprule
+\textbf{Requirement} & \textbf{Challenge wording (short)} & \textbf{How SHAHID satisfies it} & \textbf{Where} &
+\textbf{Evidence}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requirement} & \textbf{Challenge wording (short)} & \textbf{How SHAHID satisfies it} & \textbf{Where} &
+\textbf{Evidence}\\
+\midrule
+\endhead
+\midrule\multicolumn{5}{r}{\emph{continued on the next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{5}{@{}l}{\textbf{Scope, data and deliverables}}\\
+R1 Scope & ``a chosen part of the energy system: \ldots\ smart-metered neighborhood, simulated grid segment'' &
+One LV distribution transformer and the smart-metered customers it feeds, on public SimBench networks &
+\file{configs/defaults.yaml}, \file{dataset/} & \lid{C1-05}\\
+R2 Data & ``simulation is expected'' & SimBench 2016 load and PV profiles run through an AC power flow
+(pandapower); the truth balance closes to within $6\times10^{-8}$ MW & \file{shahid/world.py}, \file{shahid/grid.py} &
+\lid{C1-05}\\
+R3 Injected anomalies & ``inject synthetic faults, sensor drift, biased readings, falsified readings'' &
+Outages, concentrator and meter communication failures, random data loss and delays; per-meter drift, offset, gain,
+under-reporting, replayed days, frozen registers & \file{shahid/inject.py}, \file{shahid/episodes.py},
+\file{shahid/p12_meter_health.py} & \lid{C3-03, P12-02}\\
+R4 Generation documented & ``document how the anomalies were generated'' & One document lists every class, its
+parameters, and what is not modelled & \file{docs/anomaly_generation.md} & none\\
+R5 Single-node prototype & ``A working single-node prototype is required'' & A deterministic demo command and an
+operator console that replays simulated days through the frozen pipeline & \file{shahid/demo.py},
+\file{ui/app.py} & \lid{DEMO-01}\\
+R6 Repository & ``full solution code, trained models, application files'' & Code, tests, fitted artefacts with
+hashes, loaders and model cards; the console & \file{shahid/}, \file{models/MANIFEST.yaml}, \file{ui/} &
+\lid{CP11-REPRO2}\\
+R7 Report & ``complete workflow, escalation logic, collective-defense design'' & Report sections on the
+workflow, policy v1.2 and the sharing protocol & \file{report/sections/}, \file{docs/SHARING_PROTOCOL.md} & none\\
+R8 Demo video and pitch & ``Demo video'', ``5 min presentation, 3 min demo'' & Explainer video; a 10-slide deck
+with speaker script and a 3-minute demo script & \file{docs/media/}, \file{video/}, \file{pitch/} & none\\
+R9 Business scope (bonus) & ``budget, solution implementation, production, continuous training, integration and
+deployment cost'' & Six cost labels, each an estimate with its inputs; first-year budget 113214.56 to 353822.55 TND &
+\file{docs/BUSINESS_CASE.md}, \file{configs/business.yaml} & \lid{BIZ-08 to BIZ-12}\\
+\midrule
+\multicolumn{5}{@{}l}{\GI\enspace\textbf{Goal 1: anomaly and bias detection}}\\
+D1 Event or data problem & ``distinguish between genuine grid event \ldots\ \& data-quality problem'' &
+Likelihood-ratio test on the transformer energy balance, with abstention & \file{shahid/detect.py},
+\file{results/detector_params.json} & \lid{C7-01, P14-15, P14-16}\\
+D2 Equipment faults & ``Equipment faults'', ``Natural equipment failures'' & Detected as loss of supply (an
+\vout{} verdict); the fault's cause is not diagnosed & \file{shahid/detect.py} & \lid{CP12-T5}\\
+D3 Degraded sensors & ``Degraded sensors'' & Weekly meter-health monitor (rules M1, M2, R1, R2); witness check of the
+transformer meter & \file{shahid/p12_meter_health.py}, \file{shahid/witness.py} & \lid{P12-01, P12-02}; witness:
+none\\
+D4 Biased readings & ``Biased readings'' & Under-reporting caught by the balance regression; small gain and offset
+errors are not detected (negative result) & \file{shahid/p12_meter_health.py}, \file{shahid/cp8_single_meter.py} &
+\lid{P12-02, C8-01, P2C-06}\\
+D5 Corrupted or falsified & ``Corrupted or falsified readings'' & Missing and delayed readings form silent groups;
+replayed days go to an integrity person (H5), frozen registers to maintenance (H4); value rules flag impossible
+readings & \file{configs/p12_monitor.yaml}, \file{shahid/hooks/t43_consistency.py} & \lid{P12-02}; value rules:
+none\\
+D6 Signals & ``Voltage, Current, Power Quality, Smart-Meter Readings'' & Energy readings of every meter and of the
+transformer. Voltage only in a neighbour test that failed; current and power quality out of scope (15-minute
+energy carries no waveform) & \file{docs/data_contract.md} & \lid{P2C-06}\\
+\midrule
+\multicolumn{5}{@{}l}{\GII\enspace\textbf{Goal 2: confidence scores and explainability}}\\
+C1 Confidence score & ``Output a confidence score'' & Posterior probability of a communication failure, shown as
+evidence strength & \file{shahid/detect.py} (\texttt{score}), \file{shahid/explain.py} & \lid{C7-05, P14-06,
+P2D-09}\\
+C2 Explanation & ``Provide a plain-language explanation'' & Fixed templates filled from the verdict record, with a
+counterfactual & \file{shahid/explain.py} & \lid{P15-01, P15-02, P15-03}\\
+C3 Decision log & ``Maintain an auditable decision log'' & SHA-256 hash chain (format 2, with an anchor); a chained
+operator log & \file{shahid/explain.py}, \file{ui/oplog.py} & \lid{C9-01}\\
+C4 What and why & ``Record what was detected, concluded and why'' & The verdict record holds the evidence, the
+probability, the alternative cause, the abstention reason and the policy route & \file{shahid/explain.py},
+\file{shahid/policy.py} & \lid{C9-01}\\
+C5 Interpretable & ``SHAP, LIME, rule-backed models \ldots\ avoid black-box scoring'' & A two-hypothesis test on
+one energy balance; SHAP only on the comparison classifiers & \file{shahid/detect.py},
+\file{shahid/classifier_study.py} & \lid{CLF-02, CLF-11}\\
+\midrule
+\multicolumn{5}{@{}l}{\GIII\enspace\textbf{Goal 3: human--AI escalation and governance}}\\
+E1 Automatic thresholds & ``Define thresholds for automatic corrective actions'' & Only R3 acts alone: a
+communication verdict with probability at least 0.95 and at most 40 meters, provisional, re-checked after 32
+intervals (8 h) from the onset & \file{configs/escalation.yaml}, \file{configs/policy_v1_2.yaml} &
+\lid{P11-01}\\
+E2 Human approval & ``Define situations requiring human approval'' & Rules R1, R2, R4, R5, the guard, the
+small-group watch, integrity cases; the action catalogue H0 to H6 and HU & \file{configs/escalation.yaml},
+\file{docs/ACTION_CATALOGUE.md} & \lid{P11-09, P2C-04}\\
+E3 Operator interface & ``operator interface for rapid review, override or approval'' & Streamlit console: queues,
+item card with evidence, approve, override, defer, escalate; every action chained & \file{ui/app.py},
+\file{ui/oplog.py} & none (no operator has used it)\\
+E4 Trust & ``Address both over-trust and under-trust'' & Trust view: alternative cause, audit sample, fast-approval
+flag, track record, flagged overrides & \file{ui/panels/trust.py} & none (effect not measured)\\
+E5 Limits of autonomy & ``what the AI can do independently'' & Never dispatches a crew, never disconnects a
+customer (I5); the outbox has no such ticket kind & \file{shahid/outbox.py}, \file{tests/test_policy.py} &
+\lid{P11-12}\\
+\midrule
+\multicolumn{5}{@{}l}{\GIV\enspace\textbf{Goal 4: shared learning across the noosphere}}\\
+S1 What is shared & ``Anomaly patterns, Calibration insights, Relevant knowledge'' & Shape parameters of the
+noise model (calibration) and coarse confirmed-event counts (patterns) & \file{schemas/bulletin.schema.json},
+\file{shahid/signatures.py} & \lid{P2D-10}\\
+S2 Privacy & ``What is shared? What remains local? Why?'' & Readings, meter IDs, topology, verdicts, gap scale and
+onsets stay local; a bulletin carrying a meter ID is excluded & \file{docs/SHARING_PROTOCOL.md} sections 1 and 5 &
+none (demonstration)\\
+S3 Node types & ``Factories, Neighborhoods, Microgrids'' & Neighbourhood node built; factory and microgrid nodes are
+a written design & \file{docs/SHARING_PROTOCOL.md} section 6 & none (design)\\
+S4 Multi-node & ``Multi-node sharing may remain a documented design'' & Three simulated nodes exchange signed
+bulletins through a shared folder; a coordinator publishes a median & \file{shahid/collective.py} & none
+(demonstration)\\
+S5 Collective defense & ``Lightweight multi-agent concepts, Federated concepts, Documented sharing protocol'' &
+Federated-style parameter sharing with robust aggregation and tighten-only receipt, tested under poisoning &
+\file{shahid/p13_poisoning.py}, \file{shahid/sharing.py} & \lid{P13-02, P13-06}\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Evaluation named by the challenge}}\\
+V1 Precision and recall & ``Detection precision/recall'' & Recall per cause, always beside the share decided &
+\file{results/cp7_heldout.json} & \lid{C7-01}\\
+V2 False positives & ``False-positive rate'' & False-outage rate on labelled episodes; false outages per
+meter-day on fault-free years & \file{results/p2/confirm.json} & \lid{P2C-01}\\
+V3 Explanation quality & ``Explanation quality'' & Faithfulness, counterfactual share, readability; usefulness not
+measured & \file{results/p15/explain_quality.json} & \lid{P15-01 to P15-03}\\
+V4 Latency & ``Response latency'' & Intervals from silence to verdict: median 2 (30 min) & \file{results/p14/} &
+\lid{C7-01, P14-09}\\
+\end{longtable}
+}

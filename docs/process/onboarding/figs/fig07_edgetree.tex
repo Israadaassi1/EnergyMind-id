@@ -1,0 +1,52 @@
+% Figure: edge-case decision tree; the dual-fault path (outage and comms at once) drawn red and dashed
+\begin{tikzpicture}[x=1cm,y=1cm,
+  q/.style={box,fill=paper,minimum width=4.0cm,minimum height=7mm},
+  o/.style={box,minimum width=3.9cm,minimum height=7mm},
+  c/.style={lbl,anchor=west,align=left,text width=5.0cm},
+  dual/.style={->,>=Stealth,draw=outred,line width=1.4pt,dashed}]
+% questions (the spine)
+\node[goalA,minimum width=4.0cm,minimum height=7mm] (s) at (2.5,0) {meters go silent together};
+\node[q] (q1) at (2.5,-1.3) {does the transformer series\\support a balance?};
+\node[q] (q2) at (2.5,-2.6) {at least 14 days of history?};
+\node[q] (q3) at (2.5,-3.9) {fewer than 3 meters?};
+\node[q] (q4) at (2.5,-5.5) {what does the posterior say?};
+\node[q] (q5) at (2.5,-7.1) {COMMS: does the evidence\\fit neither cause (guard)?};
+\node[q] (q6) at (2.5,-8.5) {provisional: by onset + 8 h, a\\backlog from half, showing power?};
+% outcomes
+\node[o,fill=gray!12] (o1) at (8.0,-1.3) {withheld: a person (upstream)\\or UNSUPPORTED};
+\node[o,fill=gray!12] (o2) at (8.0,-2.6) {not scored (cold start)};
+\node[o,fill=uncamber!12] (o3) at (8.0,-3.9) {watched 1 h, then closed\\or sent to a person};
+\node[o,fill=outred!12] (o4a) at (8.0,-5.05) {OUTAGE: a person (R1, R2)};
+\node[o,fill=uncamber!20] (o4b) at (8.0,-5.95) {UNCERTAIN: a person (R5)};
+\node[o,fill=outred!12] (o5) at (8.0,-7.1) {G1: a person at once};
+\node[o,fill=comblue!12] (o6) at (8.0,-8.5) {E-closed: data fault};
+\node[o,fill=outred!12] (o7) at (8.0,-9.75) {E1 or E2: a person,\\possible outage};
+% spine arrows
+\draw[arr] (s) -- (q1);
+\draw[arr] (q1) -- node[lbl,right]{yes} (q2);
+\draw[arr] (q2) -- node[lbl,right]{yes} (q3);
+\draw[arr] (q3) -- node[lbl,right]{no} (q4);
+\draw[arr] (q4) -- node[lbl,right]{$P \ge 0.97$} (q5);
+\draw[arr] (q5) -- node[lbl,right]{no} (q6);
+% branches
+\draw[arr] (q1) -- node[lbl,above]{no} (o1);
+\draw[arr] (q2) -- node[lbl,above]{no} (o2);
+\draw[arr] (q3) -- node[lbl,above]{yes} (o3);
+\draw[arr] (q4.east) -- node[lbl,above,sloped]{$P \le 0.03$} (o4a.west);
+\draw[arr] (q4.east) -- node[lbl,below,sloped]{in band} (o4b.west);
+\draw[arr] (q5) -- node[lbl,above]{yes} (o5);
+\draw[arr] (q6) -- node[lbl,above]{yes} (o6);
+\draw[arr] (q6.south) |- node[lbl,above,pos=0.75]{no} (o7.west);
+% which edge cases land where
+\node[c] at (10.15,-1.3) {transformer series missing or frozen; transformer silent with its meters};
+\node[c] at (10.15,-2.6) {new installation, short history};
+\node[c] at (10.15,-3.9) {packet loss, a single silent meter};
+\node[c] at (10.15,-5.05) {large or confident outage};
+\node[c] at (10.15,-5.95) {midday PV export, low-load night, small groups};
+\node[c] at (10.15,-7.1) {a late powered meter merged into an outage group (F30)};
+\node[c] at (10.15,-8.5) {concentrator or zone communication failure};
+\node[c] at (10.15,-9.75) {\textcolor{outred}{\textbf{dual fault}}: outage merged with a comms failure; a backlog that shows no power};
+% dual-fault path: confident COMMS, then the guard or the re-check
+\draw[dual] (0.25,-0.35) -- (0.25,-9.75) -- (o7.west);
+\node[lbl,text=outred,rotate=90,anchor=south] at (0.15,-4.6) {dual fault: outage + comms at once};
+\end{tikzpicture}
