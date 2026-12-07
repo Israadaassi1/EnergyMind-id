@@ -95,8 +95,8 @@ more held-out events but missed 0.165 to 0.229. A classifier also gives no physi
 check.}{\lid{CLF-02, CLF-06}}
 
 \qa{\hq Q2. Is this real data?}{No. Every reading, outage and communication failure is simulated on SimBench
-networks with German 2016 profiles. We have no STEG data, and no operator has used the console. A pilot would start by
-replaying real STEG history through the frozen method.}{\lid{LIMITATIONS 1, 4, 26}}
+networks with German 2016 profiles. We have no STEG data, and no operator has used the console. (Design only, not built:
+a pilot would start by replaying real STEG history through the frozen method.)}{\lid{LIMITATIONS 1, 4, 26}}
 
 \qa{\hq Q3. What happens when the meters lie?}{A silent meter is the main case: the transformer still sees its energy.
 A meter reading half is flagged in 0.89 of cases, as a note for a person. Slow drift is not caught. A falsified
@@ -217,9 +217,10 @@ Policy v1.2, v1\_2m & The Phase 2 routing over the frozen detector: witness chec
 v1\_2m is the console profile with a majority rule, development-only.\\
 CP11 v1.1 & A Phase 1 post-hoc study policy; it closes real outages, so it was not shipped.\\
 Guard (G1) & Sends a confident verdict whose evidence fits neither cause to a person, with $k = 3$.\\
-Gate, watch & Groups of fewer than 3 meters are watched for 1 h, then closed or sent to a person.\\
+Gate, watch & Groups of fewer than 3 meters are watched for 1 h, then closed if their backlog arrives and shows
+power, else sent to a person.\\
 Provisional, re-check & A confident comms verdict (rule R3) waits; 8 h after the onset it closes if half the meters
-delivered a backlog (E-closed), else a person gets it (E1, E2).\\
+delivered a backlog that shows power (E-closed), else a person gets it (E1, E2).\\
 Witness check & Withholds the verdict if the transformer series is missing, frozen or implausible.\\
 Meter health (M1, M2) & Weekly flags for under-reporting and drift; annotations for a person only.\\
 Held out, confirmatory & Held out: never used for design. Confirmatory: protocol committed first, run once.\\

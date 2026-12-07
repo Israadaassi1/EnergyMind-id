@@ -38,10 +38,13 @@ the Phase 1 promises. The submitted proposal is the 10-page repository PDF, froz
 \subsection{How the numbers in this guide were checked}
 Each section file was run through the repository's number checker,
 \texttt{python -m shahid.check\_numbers --doc <file>}, which matches every number against the ledger values (with
-their rounding and percentage forms) and against the tagged allowlist. Numbers that are configuration values, dates
-or sourced facts are allowlisted for this guide's files with a reason. The checker is weaker for two-decimal rates
-(ledger CHK-01): under its rounding tolerance most two-decimal numbers match some row, so every two-decimal rate here
-was also checked by hand against the row whose ID stands next to it.
+their rounding and percentage forms) and against the tagged allowlist; every file gives 0 unmatched. Only the
+sourced Tunisia facts of Section~\ref{sec:problem} and the commit id needed allowlist entries for this guide's files.
+That checker matches against the whole ledger and is weak for two-decimal rates (ledger CHK-01): under its rounding
+tolerance most two-decimal numbers match some row. So a second, stricter check was run: every number written before a
+ledger ID was matched against the rows of that ID only (exact, or rounded to the decimals written). Each miss was
+reviewed by hand. It found three wrong citations, now corrected. The remaining misses are configuration values (their
+file is named nearby), counts and ordinals, and numbers whose row is cited elsewhere in the same table row.
 
 \subsection{How to rebuild this guide}
 From \file{docs/process/onboarding/}: run \texttt{pdflatex SHAHID\_Pitcher\_Guide.tex} twice. The figures are TikZ

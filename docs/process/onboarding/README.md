@@ -42,8 +42,13 @@ python -m shahid.check_numbers --doc docs/process/onboarding/SHAHID_Pitcher_Guid
 
 All 15 section files and the main file give 0 unmatched. The few numbers that are not results (sourced Tunisia facts
 in section 2 and the commit id) have per-file entries in `docs/number_allowlist.yaml`. For the figures, TikZ
-coordinates were stripped before checking, and every number in the visible text matched. The checker is weak for
-two-decimal rates (ledger CHK-01), so every two-decimal rate was also checked by hand against the row cited next to
-it.
+coordinates were stripped before checking, and every number in the visible text matched.
+
+The checker matches against the whole ledger and is weak for two-decimal rates (ledger CHK-01). So a second, stricter
+check was run (a scratch script, not in the repository). Every number written before a `\lid{ID}` was matched against
+the rows of that ID only: exact, or rounded to the decimals written. Each miss was reviewed by hand. The check found
+three wrong citations, which are corrected. The remaining misses are configuration values (their file is named
+nearby), counts and ordinals, and numbers whose row is cited elsewhere in the same table row. When the guide
+changes, check each new number against its cited row in the same way.
 
 When a cited number changes, update the guide and rebuild the PDF. Appendix A lists what the sources do not settle.
