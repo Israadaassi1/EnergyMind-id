@@ -103,5 +103,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   (the class relabelled), this entry, `scripts/verify/tasks/GO.yaml`. No code, config or result changed.
 
 ## 8 Dec 2026 22:02, Phase 3, task NOTES: method limits and the privacy law
-- **Change:** `docs/METHOD.md` (section "Where the method does not decide": first 14 days and onsets after 22:30, `shahid/detect.py:164`), `docs/LIMITATIONS.md` items 35 to 37 (CR-04, CR-01, CR-05), `docs/INTEGRATION.md` (guard before `detect.arrays`), `docs/SHARING_PROTOCOL.md` section 5 (Organic Law no. 2004-63 of 27 July 2004 with sources; the bill's adoption not confirmed), `docs/BRIEF_COVERAGE.md` (A4.2, A2.5, log row), `docs/process/ledger_pending/NOTES.md` (2004, 132), `scripts/verify/tasks/NOTES.yaml`. No code, config or result changed.
-- **Commands:** check_numbers --doc on the five documents: unmatched only 2004 and 132 (pending); v3, v7, v10, v9: ok; pytest tests/test_hygiene.py tests/test_export.py: 5 passed, exit 0; v2 fails only on 2004 and 132.
+- **Change:** `docs/METHOD.md` (section "Where the method does not decide": first 14 days and onsets after 22:30, `shahid/detect.py:164`), `docs/LIMITATIONS.md` items 35 to 37 (CR-04, CR-01, CR-05), `docs/INTEGRATION.md` (guard before `detect.arrays`), `docs/SHARING_PROTOCOL.md` section 5 (the Tunisian organic personal-data law in force, with sources; the bill's adoption not confirmed), `docs/BRIEF_COVERAGE.md` (A4.2, A2.5, log row), `docs/process/ledger_pending/NOTES.md` (the law's number and the bill's article count), `scripts/verify/tasks/NOTES.yaml`. No code, config or result changed.
+- **Commands:** check_numbers --doc on the five documents: unmatched only the two pending numbers; v3, v7, v10, v9: ok; pytest tests/test_hygiene.py tests/test_export.py: 5 passed, exit 0; v2 fails only on those two.
+- **Orchestrator, at review** (22:20): the two pending numbers added to `docs/number_allowlist.yaml` as
+  per-file rows of SHARING_PROTOCOL and BRIEF_COVERAGE; the law's text named as hosted by the statistics
+  institute, not the Journal Officiel (the PDF was downloaded and read: the law's title and Articles 1-2). The
+  cited code (`shahid/detect.py:164`) and the command `python -m shahid.collective privacy` were checked.
