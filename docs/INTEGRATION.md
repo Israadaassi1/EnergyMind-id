@@ -38,6 +38,19 @@ Ticket kinds, as the action catalogue allows them:
 | `integrity_queue` | a case flagged as an integrity violation (H5) | an investigator only |
 | `maintenance_ticket` | meter faults (H4); no detector writes it yet | a meter technician |
 
+## Guard before `detect.arrays`
+
+`detect.arrays` looks every reading's `interval_start` up in the transformer index and every `meter_id` in the
+meter list with `get_indexer`. An unknown value gives -1, and the reading is then written into the last row or
+the last column (`shahid/detect.py:46-51`) without an error. Simulated input always matches, so no result in
+this repository is affected ([LIMITATIONS.md](LIMITATIONS.md) item 36, CR-01). A real head-end feed can contain a
+meter that is not in `context/meters.parquet` or a timestamp outside the transformer series. Detector v1 is
+frozen, so the integration must add the guard before the call:
+
+1. Reject, or drop and log, every reading whose `meter_id` is not in the meter context.
+2. Reject, or drop and log, every reading whose `interval_start` is not in the transformer series.
+3. Stop the run if either happens often enough to suggest a mapping error, instead of scoring it.
+
 ## How an outage-management system reads the outbox
 
 `shahid.outbox.write(folder, record, route)` writes `<ticket_id>.json` atomically (a temporary file, then a

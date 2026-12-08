@@ -160,3 +160,20 @@ Read these before any number in this repository.
     declared one-sigma errors, not worst cases, so a correct reading (a low-load meter without PV, or a transformer
     gain error beyond one sigma) can be flagged
     (`shahid/hooks/t43_consistency.py`).
+35. **No silent group is decided in the first 14 days of a feeder's history, or after the last onset of a day
+    (CR-04).** The detector skips a silent group whose onset lies in the first 14 days of the supplied series
+    (the history it needs for the expected energy) or too close to the end of the series to collect its evidence
+    (`shahid/detect.py:164`; `history_days`, `K` and `L_max` in `results/detector_params.json`). With `K = 2` and
+    `L_max = 4`, a day-long window decides no onset after 22:30 (interval index above 96 - K - L_max). The group is
+    not scored, not abstained on and not routed, so SHAHID tells nobody about a silence in those windows; a person
+    must cover them by other means. This holds in every replay and in the console, whose live injection refuses
+    such events. See [METHOD.md](METHOD.md), section "Where the method does not decide".
+36. **`detect.arrays` can silently mis-file a reading whose interval or meter id is unknown (CR-01).** It looks
+    both up with `get_indexer`, which returns -1 for an unknown value, so the reading is written into the last
+    row or column (`shahid/detect.py:46-51`). Simulated input always matches, so no result here is affected; a
+    real head-end feed may not. Detector v1 is frozen (I1), so the guard belongs at the integration boundary:
+    [INTEGRATION.md](INTEGRATION.md), section "Guard before `detect.arrays`".
+37. **The decision log's head anchor is not signed and sits next to the log (CR-05).** The log is hash-chained and
+    its anchor (entry count and head hash) is a file beside it (`shahid/explain.py:451-470`). Anyone who can
+    write both files can truncate the tail of the log undetected. This is enough for a replay; a deployment
+    needs the anchor in a separate, access-controlled store, or signed.

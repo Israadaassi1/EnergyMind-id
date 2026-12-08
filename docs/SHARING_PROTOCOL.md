@@ -138,9 +138,32 @@ result, not a confirmed defence.
 ## 5. Legal note
 
 Meter readings and customer identifiers are treated as personal data and never leave the node, which is
-the conservative reading under any personal-data regime. Tunisia's organic personal-data law is deliberately not cited: the official pages (inpdp.tn, legislation.tn) could not be opened from
-the work environment on 25 Nov 2026, and under I4 an unsourced legal statement is not made. A human must
-source it before the report cites it.
+the conservative reading under any personal-data regime. This note is a statement of sources, not legal advice.
+
+**Law in force.** *Loi organique n° 2004-63 du 27 juillet 2004, portant sur la protection des données à
+caractère personnel* (Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data). Article 4
+defines personal data as information that identifies a person directly or indirectly, and Article 2 applies the
+law to automated and non-automated processing by natural or legal persons. Source read on 8 Dec 2026: the
+French text of the law on the site of the Tunisian National Institute of Statistics (a government site, not the
+Journal Officiel),
+<https://www.ins.tn/sites/default/files/2020-04/Loi%2063-2004%20Fr.pdf>. The national authority is the INPDP
+(Instance nationale de protection des données personnelles), <https://www.inpdp.tn>. The INPDP site could not be
+opened from the work environment on 8 Dec 2026, so its own statement of the law is not confirmed. The Journal
+Officiel de la République Tunisienne issue and page of the law are not confirmed.
+
+**Bill.** The proposal (reference [22]) cites a bill of 132 articles heard before the Commission des droits et
+libertés of the Assemblée des représentants du peuple on 17 February 2026
+(<https://businessnews.com.tn/?p=1388983>, a press report of 18 February 2026, secondary). The report says the
+committee had begun its detailed review of the first chapter. A later press report shows the committee still
+examining it on 20 May 2026 (<https://fr.allafrica.com/stories/202605210089.html>, secondary). Adoption: not
+confirmed. No primary source (the Assembly's site or the Journal Officiel) was reachable, and we found no report
+of a plenary vote. We therefore state that Organic Law 2004-63 is the law in force until a primary source says
+otherwise.
+
+**What this means for the design.** Readings and meter identifiers stay on the node, and a bulletin carrying a
+meter identifier is excluded by the coordinator (`python -m shahid.collective privacy`). We have not assessed
+whether the 2004 law requires a prior declaration to the INPDP for a utility deployment; a lawyer or the utility's
+data-protection officer must decide that. SHAHID does not claim compliance.
 
 ## 6. Node types: neighbourhoods, factories, microgrids (design, PROPOSED)
 
