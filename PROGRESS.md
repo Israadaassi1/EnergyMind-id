@@ -135,3 +135,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   per-file rows of SHARING_PROTOCOL and BRIEF_COVERAGE; the law's text named as hosted by the statistics
   institute, not the Journal Officiel (the PDF was downloaded and read: the law's title and Articles 1-2). The
   cited code (`shahid/detect.py:164`) and the command `python -m shahid.collective privacy` were checked.
+
+## 8 Dec 2026 22:30, Phase 3, task REPORTPDF (PLAN.md T3): the report PDF builds
+
+- **Where:** worktree `../shahid-wt-REPORTPDF`, branch `p2/REPORTPDF` from `1356814`; no commit on it.
+- `latexmk -pdf -interaction=nonstopmode main.tex` in `report/` (pdflatex with the MiKTeX installer disabled): exit 0,
+  14 pages; `report/main.log`: no undefined reference or citation, no overfull box. Contact sheet of every page read
+  for layout: tables and figures inside their columns, no empty page. Nothing to fix in `report/`.
+- The PDF is git-ignored (`.gitignore:48`) and stays uncommitted (D6). The page-by-page reading against GAPS.md moves
+  to T9's rebuild, after T6 has changed the report's numbers.
+- **Records:** verification-log lines for GO, VIDPICK and NOTES appended with this entry.
