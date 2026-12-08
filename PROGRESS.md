@@ -108,11 +108,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   ID `VIDPICK`, not `VIDEO`: the branch `p2/VIDEO` exists. Done before T6, not after it (PLAN.md section 6):
   T6 has not started and branches from `phase2` after this merge, so the files are still written in sequence.
 - **The file (D5):** `video/build/shahid_demo_short_subtitled.mp4`, sha256 `5afdfffd...` (in full in
-  `video/README.md`), the same as the copy in the team lead's video backup. `ffprobe`: Full HD, 175.5 s.
-- **Label check (I4):** one frame per second (175 frames, `ffmpeg -vf fps=1`), the tag-orange pixels of the top
-  band counted by a script outside the repository, then the frames without them read by eye: seconds 1-58 and
-  133-164 carry the scene tag, 60-132 the console's header chip, 59 is the crossfade (both tags fading), 165-175
-  the closing card, whose footer line says SIMULATED. The GUARDTAG problem is not in this cut.
+  `video/README.md`), the same as the copy in the team lead's video backup. `ffprobe`: Full HD, the 2:55 of the
+  table in `video/README.md`.
+- **Label check (I4):** one frame per second over the whole cut (`ffmpeg -vf fps=1`), the tag-orange pixels of the
+  top band counted by a script outside the repository, then the frames without them read by eye: the Manim scenes
+  carry the scene tag, the console scene its header chip; one frame is the crossfade between them (both tags
+  fading); the closing card's last seconds have no tag, but its footer line says SIMULATED. The GUARDTAG problem is
+  not in this cut.
 - **Numbers on screen** (frames read by eye): 0.723 / 0.000 / 0.009 and 72.3% / 27.7% (C7-01, CLF-03), 4.6 against
   9.8 and 1.93 (P11 rows), 34 meters at 18:00 and M and R (C9-01). None comes from the files D2 withdraws (TN-*,
   CAD-*, TBL-03). The storyboard row "one limit: hourly readings" described an older version of the scene: corrected.
