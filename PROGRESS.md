@@ -45,3 +45,21 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Phase 0 discrepancies** found and corrected in the files: CLAUDE.md, table "Reconciliation, 8 Dec".
   Open for the team lead: DECISIONS W2 (the meaning of "current" in invariant 4) and W8 (freeze 10 Dec
   14:00 against the brief's 12 Dec deadline).
+
+## 8 Dec 2026, Phase 1, task GAPS: gap analysis
+
+- **Read, in order:** the brief, the submitted proposal (the 10-page repository copy), the Engineering
+  Handbook (text extracted with page markers, outside the repository), then the code and the results.
+- **Code review of the hot paths** (`/engineering:code-review`): `shahid/policy.py`, `shahid/detect.py`,
+  `shahid/explain.py` (log chain), `shahid/live.py`, `shahid/runtime_hooks.py`, `shahid/bulletin.py`,
+  `shahid/demo_day.py`, `ui/app.py`, `ui/state.py`, `ui/oplog.py`. Findings CR-01 to CR-07 are rows of GAPS.md.
+- **CR-02 confirmed by run** in a scratch clone at `3ee5d0f`, `python -m shahid.live calm <event>`, each exit 0:
+  - `outage:feeder=3@22:30+4`: the 37-meter OUTAGE group at 22:30.
+  - `outage:feeder=3@22:45+4` and `outage:feeder=3@23:00+4`: no group of the injected meters.
+  - `outage:feeder=3@10:00+1`: no group of the 37 meters; the one-meter 10:00 group of `calm` becomes a
+    two-meter COMMS_FAILURE group.
+  - `comms:concentrator=2@14:00+1`: no group of the injected meters.
+- **Staleness audit** of the tracked results JSON: a script outside the repository reads each stamp and runs
+  `git diff --name-only <stamp commit> HEAD` over the producer's import closure and the configs and data it
+  names; each candidate was then read. Method and classes in GAPS.md.
+- **Change:** GAPS.md, this entry and `scripts/verify/tasks/GAPS.yaml`. No code, config or result changed.
