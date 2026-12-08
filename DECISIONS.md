@@ -66,3 +66,15 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Choice:** plan to the team lead's date (feature freeze 10 Dec 14:00 Africa/Tunis, submission that day).
 - **Rejected:** plan to the brief's "Phase 2 Final Submission Deadline: 12/12/2026".
 - **Tradeoff:** about two days less work time; a late failure still has room before the real deadline.
+
+## W9 (8 Dec 21:50, GO): the team lead approves PLAN.md with D1-D7 as recommended
+- **Choice:** D1 clause (c) of invariant 4 ("current by reading the diff") for the 70 files GAPS.md lists so;
+  D2 the numbers of the five non-regenerable files (TN-*, CAD-*, TBL-03) leave the report and pitch, the
+  findings stay in words; D3 the reproduction records are cited as dated records, plus this window's
+  fresh-clone run; D4 freeze Thu 10 Dec 14:00; D5 the console short cut is the demo video; D6 the report and
+  deck PDFs are uploaded, not committed, with their sha256 recorded; D7 the team lead uploads the membership
+  proof. This supersedes W2 (now with clause (c), written into CLAUDE.md invariant 4) and confirms W8.
+- **Rejected:** regenerate all 70 files before the freeze (W2's rejected alternative, about 17 h of compute).
+- **Tradeoff:** clause (c) relies on reading diffs. It is held to one spot regeneration
+  (`cp8_single_meter.json`, in the value check started 21:11): if that file differs by value, (c) is
+  suspended and the team lead is asked; if `p2/confirm.json` (P2C-01) differs, the same.

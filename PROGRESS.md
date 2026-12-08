@@ -85,3 +85,19 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   now "UNCHANGED BY READING, not yet current", pending PLAN.md D1.
 - **Change:** PLAN.md, GAPS.md (that class and row G39), this entry, `scripts/verify/tasks/PLAN.yaml`. No code,
   config or result changed.
+
+## 8 Dec 2026 21:50, GO, task GO: the team lead's answers recorded
+
+- **GO:** the team lead approved PLAN.md with D1 to D7 as recommended, and chose this session as the
+  orchestrator for Phase 3 (the other open sessions stay idle).
+- **Known-good tag:** `known-good-1796763076` on `46f2703` (the `phase2` head at GO). Local only (I8).
+- **Where:** worktree `../shahid-wt-GO`, branch `p2/GO` from `46f2703`.
+- **Value check** (`SHAHID_stale_check`, started 21:11): still running at 21:47, on its first step
+  (`p2cache`). It writes `stale_run.log`, `stale_result.json` and `stale_task_exit.txt` in the scratch folder
+  of the session that started it; it compares with the files of the main checkout, so nothing that changes
+  `results/` is merged into `phase2` before it ends. Its scripts were copied to this session's scratch folder.
+- **Compute:** commit headroom 9.6 GB, under the 10 GB needed to run a check beside the value check. Heavy
+  checks wait until it ends.
+- **Change:** CLAUDE.md (window status, invariant 4 with clause (c), the reconciliation row), PLAN.md (GO
+  record, task IDs REPORTPDF, DECKPDF, VIDPICK, T6 scope adds the pitcher's guide), DECISIONS.md W9, GAPS.md
+  (the class relabelled), this entry, `scripts/verify/tasks/GO.yaml`. No code, config or result changed.
