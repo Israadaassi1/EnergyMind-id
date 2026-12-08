@@ -59,9 +59,9 @@ Random meters miss readings. Many small silent groups appear, and random-loss me
 real outages and are merged with them. &
 \bG{} Missed 0.135 (58 episodes not grouped), abstention 0.510, false outage 0. Under v1.2, groups of fewer than 3
 meters are watched for 1 h instead of decided. &
-The physics still holds; the weak step is grouping by common onset. Most misses are groups whose meter set overlaps the
-outage by less than 0.5 (rural3 47 of 48). &
-\lid{C6-07}, \lid{TN-LOSS}; transfer fails at 10\% loss \lid{TN-H4}.\\
+The physics still holds; the weak step is grouping by common onset. In the Tunisia study most misses were groups whose meter
+set overlapped the outage by less than 0.5 (its code is lost: no count quoted). &
+\lid{C6-07}; transfer fails at 10\% loss (Tunisia study, code lost).\\
 
 \textcolor{outred}{\textbf{Dual fault}}: outage and comms at once &
 One silent group mixes customers without power and powered customers whose data is lost. $R$ lies between the two
@@ -134,14 +134,14 @@ silent-but-powered meters. &
 \bG{}: missed 0.038 / 0.122 / 0.241. Policy v1.2 \bE{}: the guard catches 27 of 75 at decision; outages reach a
 person after a median 2.25 h in the 10 kW cell. Price: 45 comms failures go to a person. &
 This is the named weakness of any energy balance; v1.2 makes it slow, not silent. &
-\lid{C6-05}, \lid{AU-04}, \lid{P11-04}, \lid{P11-06}; fails transfer \lid{TN-H4}. Figure~\ref{fig:robust}.\\
+\lid{C6-05}, \lid{AU-04}, \lid{P11-04}, \lid{P11-06}; fails transfer (Tunisia study, code lost). Figure~\ref{fig:robust}.\\
 
 Missing data &
 Readings that never arrive (1.006\% in the fault-free year), or a transformer series that is missing or frozen. &
 \bA{}: the witness check withholds the verdict (U-witness-unsupported); if the transformer goes silent with its meters,
-U-upstream goes to a person. With no transformer series, UNSUPPORTED for 0.997 of episodes. &
+U-upstream goes to a person. With no transformer series, \texttt{U-witness-unsupported} sends it to a person. &
 Without the witness there is no physics to apply; a guess would be the meter-only baseline. &
-\lid{C3-03}, \lid{TN-H2}\\
+\lid{C3-03}, \file{docs/policy_v1_2.md}\\
 
 Short history, cold start &
 A new installation has no same-slot history for $M$. &

@@ -55,7 +55,7 @@ between them, and 0.5 s of air. A scene whose animation outruns its narration st
 | A transformer draws itself; five feeders grow out of it; 54 meters pop onto them and pulse as they report. 34 meters on feeders 2–4 fade to grey rings, one by one; an amber dashed box and a "?" mark them. | `18:00 · 34 meters silent` · `illustration` (corner) · SIMULATED tag | Every fifteen minutes, smart meters report what their customers used. At six in the evening, thirty-four of them go silent at once. Did those customers lose power, or did only their data stop? |
 
 Sources: 34 meters, onset 18:00: `results/decision_log_demo.jsonl` line 2 (`record.evidence.n_meters`,
-`record.onset`), C9-01. 15-minute readings: `docs/data_contract.md`, CAD-4. The network is an
+`record.onset`), C9-01. 15-minute readings: `docs/data_contract.md`. The network is an
 illustration, labelled as such.
 
 ## Scene 2: Context (MANIM + CARD)
@@ -124,7 +124,7 @@ Sources: 0.723, 0.000, 0.009 and the plane: read at render time from
 `models.*.seeds.*.urban6`), equal to the registered values of C7-01 (`results/cp7_heldout.json`) as
 CLF-03 states; classifiers CLF-04, CLF-05. 72.3% / 27.7% = coverage 0.723 / abstention 0.277 (C7-01).
 Baselines (coverage, error): naive (0.871, 0.092), step (1.0, 0.615), count (1.0, 0.826), structure
-(0.765, 0.568). 0.006 and 0.245: CAD-4. 0.241: C6-05, AU-04. Policy v1.2 (beat 5c): items 9.7992 and 4.5505, rural2 fault-free year at 1% loss, P11-09; no real outage closed automatically, P11-01; median 8.0 h to a person for outages that version 1 called COMMS, P11-04; the 1.93 promise is the submitted proposal's promise 1 (P11-09 states it is not met). Limit 0.05: the go/no-go safety limits
+(0.765, 0.568). 0.006 and 0.245: CAD-4 (withdrawn from the report and pitch, DECISIONS W9: the code that produced them is lost; this summary cut is not shown as it stands). 0.241: C6-05, AU-04. Policy v1.2 (beat 5c): items 9.7992 and 4.5505, rural2 fault-free year at 1% loss, P11-09; no real outage closed automatically, P11-01; median 8.0 h to a person for outages that version 1 called COMMS, P11-04; the 1.93 promise is the submitted proposal's promise 1 (P11-09 states it is not met). Limit 0.05: the go/no-go safety limits
 (`docs/BUSINESS_CASE.md` §2). "72 percent" = 0.723; "under one percent" = 0.009; "about a quarter" =
 0.241 and 0.245.
 
@@ -153,7 +153,7 @@ Sources, read at render time: 149 substations: `configs/business.yaml`
 (`facts.douz_transformer_substations`), BUS-02. 13.3 s = 13.32 s per transformer-year
 (`results/business/business.json` `compute.seconds_per_transformer_year`), BUS-04. 120486.23 (BIZ-01)
 TND per district-year, rural2 rates, 1% loss, 5 min per item, minimum wage: BUS-06
-(`results/business/business.json`); shown rounded down so "≥" stays true. Policy v1.2 share: P11-09 (4.5505 / 9.7992). Prerequisite: TN-H2.
+(`results/business/business.json`); shown rounded down so "≥" stays true. Policy v1.2 share: P11-09 (4.5505 / 9.7992). Prerequisite: `docs/BUSINESS_CASE.md` §1 (without a transformer meter there is no witness).
 
 ## Scene 8: How we work (CARD)
 
@@ -290,7 +290,7 @@ to our claims ledger. SHAHID: the witness layer.
 
 | Number | Scene | Source |
 |---|---|---|
-| 15-minute readings; 34 meters; 18:00 | 1 | as in the summary: `docs/data_contract.md`, CAD-4; `results/decision_log_demo.jsonl` line 2, C9-01 |
+| 15-minute readings; 34 meters; 18:00 | 1 | as in the summary: `docs/data_contract.md`; `results/decision_log_demo.jsonl` line 2, C9-01 |
 | M and R of the demo case, kWh over two readings | 2 | `results/decision_log_demo.jsonl` line 2; C9-01 |
 | p > 0.999 (recomputed above 0.999; logged 1.0) | 2 | same line with `shahid/detect.py` `score()` |
 | band 0.03–0.97 | 2 | `results/detector_params.json` `thresholds.bayes.abstain_band` |
@@ -300,7 +300,7 @@ to our claims ledger. SHAHID: the witness layer.
 | 72 percent (0.723), no false outages (0.000), under one percent missed (0.009), 72.3% / 27.7% | 4 | C7-01; CLF-03; `results/studies/classifier_comparison/summary.json` `frozen.urban6` |
 | policy 1.2: no real outage closed automatically | 4 | P11-01 |
 | 4.6 against 9.8 items for a person per transformer and day (4.5505 / 9.7992; rural2, fault-free year, 1% loss, named on the card); promised 1.93, not met | 4 | P11-09; the 1.93 promise is the submitted proposal's promise 1 |
-| prerequisite: a meter at each transformer | 5 | TN-H2; `docs/BUSINESS_CASE.md` §1 |
+| prerequisite: a meter at each transformer | 5 | `docs/BUSINESS_CASE.md` §1 |
 
 On screen in scene 4: `0.723`, `0.000`, `0.009`, `decided 72.3%`, `to a person 27.7%`, then the policy v1.2
 card (`9.8`, `4.6`, `promised 1.93: not met`, its two-line note), SIMULATED tag and footnote. Scene 3 is the same live console
@@ -349,7 +349,7 @@ witness layer.
 
 | Number | Scene | Source |
 |---|---|---|
-| 15-minute readings; 34 meters; 18:00 | 1 | `docs/data_contract.md`, CAD-4; `results/decision_log_demo.jsonl` line 2, C9-01 |
+| 15-minute readings; 34 meters; 18:00 | 1 | `docs/data_contract.md`; `results/decision_log_demo.jsonl` line 2, C9-01 |
 | M and R of the demo case; spreads 0.16 / 0.68 on screen | 2 | `results/decision_log_demo.jsonl` line 2; C9-01 |
 | curve shape, t-distribution with 4 degrees of freedom | 2 | `results/detector_params.json` `fitted.t_df` |
 | p > 0.999 (recomputed above 0.999; logged 1.0) | 2 | same line with `shahid/detect.py` `score()` |
@@ -357,7 +357,7 @@ witness layer.
 | 72 percent (0.723), no false outages (0.000), under one percent missed (0.009), 72.3% / 27.7% | 3 | C7-01; CLF-03; `results/studies/classifier_comparison/summary.json` `frozen.urban6` |
 | policy 1.2: no real outage closed automatically | 3 | P11-01 |
 | 4.6 against 9.8 items for a person per transformer and day (4.5505 / 9.7992; rural2, fault-free year, 1% loss, named on the card); promised 1.93, not met | 3 | P11-09; the 1.93 promise is the submitted proposal's promise 1 |
-| prerequisite: a meter at each transformer | 4 | TN-H2; `docs/BUSINESS_CASE.md` §1 |
+| prerequisite: a meter at each transformer | 4 | `docs/BUSINESS_CASE.md` §1 |
 | length: not quoted (rebuilt 5 Dec, after the number freeze) | README | `ffprobe` of `docs/media/shahid_explainer.mp4` |
 
 ---
@@ -405,7 +405,7 @@ integrated in two passes (ffmpeg `loudnorm`). Subtitles at most two lines.
 | Number | Scene | Source |
 |---|---|---|
 | 34 meters, 18:00 | 1 | `results/decision_log_demo.jsonl` line 2; C9-01 |
-| 15-minute readings | 1 | `docs/data_contract.md`; CAD-4 |
+| 15-minute readings | 1 | `docs/data_contract.md` |
 | 80,000 LV meters (end of March 2026); 450,000 reported first phase | 2 | paper refs [1], [2] |
 | rotating cuts, summer 2026 | 2 | paper refs [4]–[6] |
 | M and R of the demo case, kWh, spreads 0.16 / 0.68, 2 readings | 3 | `results/decision_log_demo.jsonl` line 2; C9-01 |
@@ -414,7 +414,7 @@ integrated in two passes (ffmpeg `loudnorm`). Subtitles at most two lines.
 | band 0.03 (0.03–0.97) | 3 | `results/detector_params.json` `thresholds.bayes.abstain_band` |
 | coverage 0.723, false outage 0.000, missed outage 0.009, abstention 0.277 | 5 | C7-01; CLF-03; `results/studies/classifier_comparison/summary.json` |
 | baseline and classifier points | 5 | `results/studies/classifier_comparison/summary.json`; CLF-03 to CLF-05 |
-| missed 0.006 (15 min), 0.245 (60 min) | 5 | CAD-4 |
+| missed 0.006 (15 min), 0.245 (60 min) | 5 | CAD-4 (withdrawn from the report and pitch, DECISIONS W9: the code that produced them is lost) |
 | missed 0.241 (load-shaped unmetered 10 kW) | 5 | C6-05, AU-04 |
 | limit 0.05 | 5 | go/no-go limits, `docs/BUSINESS_CASE.md` §2 |
 | 8 meters, M 2.31, R 1.27, spreads 0.13 / 0.74, p 0.996, true cause outage | 6 | `results/decision_log_demo.jsonl` line 1; C9-01; `docs/LIMITATIONS.md` item 12 |

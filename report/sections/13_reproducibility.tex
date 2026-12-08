@@ -1,7 +1,8 @@
 \section{Reproducibility}\label{sec:repro}
 Every reported number has a row in the claims ledger that names the result file, the command and the commit.
 Seeds are fixed. A fresh-clone reproduction gave 177 of 178 result files identical; the one difference only added
-rows (CP11-REPRO2). Commands, run in the project folder:
+rows (CP11-REPRO2). That run was made on 10 October 2026, at commit 5ecffc9: a dated record of that run. For the current code, the quickstart
+check passed in a fresh clone on 8 December 2026 (full test suite, number check, demonstration, console). Commands, run in the project folder:
 \begin{itemize}
 \item \texttt{python -m pytest -q} runs the test suite, including the leak test.
 \item \texttt{python -m shahid.demo} runs the deterministic demonstration on the committed dataset.

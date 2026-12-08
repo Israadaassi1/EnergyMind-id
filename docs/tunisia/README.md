@@ -1,6 +1,9 @@
 # Tunisia study (simulated sensitivity and deployment modes)
 
 **Status.**
+- **Withdrawn from the report and pitch (8 Dec 2026, DECISIONS W9).** The code that produced these numbers is lost, so
+  they cannot be reproduced; they stay here as a dated record, and the report and pitch state the findings in
+  words only.
 - **SIMULATED on German SimBench grids.** Every scenario value is an ASSUMPTION
   ([TUNISIA_PARAMETER_PROVENANCE.md](TUNISIA_PARAMETER_PROVENANCE.md)). Nothing here was measured on
   STEG equipment or data, and nothing is reshaped to look Tunisian.

@@ -22,8 +22,8 @@ transfer between networks; its reasoning could not be shown to an operator; and 
 physical balance, not a high-dimensional pattern (\file{docs/METHOD.md}, ``Why not a trained classifier'').}
 {The challenge asks to tell a grid event from a data problem (\GI), and to prefer interpretable, rule-backed
 approaches over black-box scoring (\GII). Every number in a verdict is a kWh quantity an engineer can check.}
-{It needs a transformer meter: without that series every method of this kind answers ``unsupported'' for 0.997 of
-held-out episodes \lid{TN-H2}. It abstains often: 0.277 of held-out events go to a person \lid{C7-01}.}
+{It needs a transformer meter: without that series there is no witness, and policy v1.2 sends the silence to a
+person (route \texttt{U-witness-unsupported}). It abstains often: 0.277 of held-out events go to a person \lid{C7-01}.}
 
 \textbf{The evidence that physics carries the decision.} Remove the energy balance and keep only the silent-set
 structure: the structure baseline calls 0.394 of held-out communication failures outages \lid{P14-10}. Replace the
@@ -144,10 +144,10 @@ construction; meter, communication and unmetered-energy parameters are assumptio
 {Simulate 15-minute readings, and measure how the method degrades with coarser intervals.}
 {Assuming a STEG interval: none is documented (unknown U1).}
 {The challenge names response latency; the cadence sets it.}
-{At 15, 30 and 60 minutes: coverage 0.629, 0.555, 0.421 \lid{CAD-1}; missed outages 0.006, 0.036, 0.245; 15 minutes
-safe, 30 inconclusive, 60 unsafe \lid{CAD-4}; median decision delay 30, 60, 105 minutes \lid{CAD-2}. With daily batch
-delivery, communication failures shorter than the batch never form a silent group (comms recall 0.081)
-\lid{TN-H3}.}
+{A post-hoc reporting-interval study found quarter-hour readings safe, half-hour inconclusive and hourly unsafe,
+with longer decision delays; with daily batch delivery, communication failures shorter than the batch never form a
+silent group. The code of both studies is lost, so their numbers are withdrawn (D2): say the findings in words
+only (\file{docs/process/LOST_HISTORY.md}).}
 
 \begin{fig}
 \includegraphics[width=\linewidth]{cadence_summary.png}
@@ -178,4 +178,4 @@ result file with its commit and configuration hash; trace every number to a ledg
 {``Quality and clarity of deliverables'' is 10 points; a judge can rerun any claim.}
 {Time, and a strict rule that bites: a spent network cannot be reused, so later method changes are development-only.
 The lost git history means protocol order before runs is unproven for Phase 1. A fresh-clone run reproduced 177 of
-178 result files identically \lid{CP11-REPRO2}.}
+178 result files identically (on 10 October, a dated record; on 8 December the quickstart check passed in a fresh clone) \lid{CP11-REPRO2}.}

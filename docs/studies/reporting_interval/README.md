@@ -4,6 +4,9 @@
 detector's ability to tell a physical outage from a communication failure?
 
 **Status:**
+- **Withdrawn from the report and pitch (8 Dec 2026, DECISIONS W9).** The code that produced these SIMULATED numbers is lost, so
+  they cannot be reproduced; they stay here as a dated record, and the report and pitch state the findings in
+  words only.
 - **Post-hoc and simulated.** It ran on three SimBench low-voltage networks that earlier work had
   already examined, so it is a sensitivity study, not a confirmatory test. It contains no Tunisian
   data.

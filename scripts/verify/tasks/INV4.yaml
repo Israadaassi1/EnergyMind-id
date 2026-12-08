@@ -1,0 +1,25 @@
+id: INV4
+title: "INV4 (PLAN.md T6): invariant 4 applied to the report and the pitch: the numbers of the 24 rows whose code is lost (TN-*, CAD-*, TBL-03, RPT-02) withdrawn or rephrased (D2), the rows marked, the reproduction records cited as dated records with this window's fresh-clone check (D3); documents only"
+kind: none
+results: []
+dod:
+  - "! grep -rn -E '\\b(TN-H[0-9]|TN-LOSS|TN-SAFE|CAD-[0-9]+|CAD-L[0-9]|TBL-03|RPT-02)\\b' report/sections pitch READ_ME_FIRST.md README.md docs/process/onboarding/sections"
+  - "! grep -rn -E '0\\.997|0\\.245|0\\.332|0\\.629|0\\.555|0\\.421|47 of 48|15 of 24|0\\.081|0\\.623|0\\.0518' report/sections pitch READ_ME_FIRST.md README.md docs/process/onboarding/sections"
+  - 'test "$(grep -c ''NOT REPRODUCIBLE: code lost'' docs/CLAIMS_LEDGER.md)" -eq 24'
+  - grep -q 'Withdrawn from the report and pitch' docs/tunisia/README.md && grep -q 'Withdrawn from the report and pitch' docs/studies/reporting_interval/README.md
+  - grep -q '10 October 2026, at commit 5ecffc9' report/sections/13_reproducibility.tex
+  - "! grep -n 'Co-Authored-By' PROGRESS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ models/ dataset/ docs/process/onboarding/SHAHID_Pitcher_Guide.pdf
+allowed_paths:
+  - report/sections/*
+  - pitch/*
+  - READ_ME_FIRST.md
+  - video/README.md
+  - video/STORYBOARD.md
+  - docs/process/onboarding/sections/*
+  - docs/CLAIMS_LEDGER.md
+  - docs/tunisia/README.md
+  - docs/studies/reporting_interval/README.md
+  - PROGRESS.md
+  - scripts/verify/tasks/INV4.yaml

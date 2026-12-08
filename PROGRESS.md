@@ -145,3 +145,34 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - The PDF is git-ignored (`.gitignore:48`) and stays uncommitted (D6). The page-by-page reading against GAPS.md moves
   to T9's rebuild, after T6 has changed the report's numbers.
 - **Records:** verification-log lines for GO, VIDPICK and NOTES appended with this entry.
+
+## 8 Dec 2026 23:10, Phase 3, task INV4 (PLAN.md T6): invariant 4 applied to the report and the pitch
+
+- **Where:** worktree `../shahid-wt-INV4`, branch `p2/INV4` from `93016de` (tag `known-good-1796764788`).
+- **Rows withdrawn (D2):** every ledger row that cites one of the five files whose code is lost (TBL-03, CAD-*,
+  TN-*), plus RPT-02, which `shahid/report_numbers.py` computes from the reporting-interval study's
+  `summary.json`. The rows stay, marked "NOT REPRODUCIBLE: code lost ... withdrawn from the report and pitch,
+  DECISIONS W9" (the date is in W9: a date in the claim cell would be checked against the result file).
+- **How the occurrences were found:** two scripts outside the repository. One classifies each number of the target
+  files by the rows it matches (withdrawn rows only, or also kept rows) and lists every line that cites a withdrawn
+  row by ID; the other searches the distinctive values of the withdrawn rows as text. Every hit was read: most were
+  coincidences (0.036 is CLF-02, 0.996 is C9-01, the 34 meters are C9-01, rehearsal minutes, slide numbers, TikZ
+  coordinates). "rural3 47 of 48" in the guide is TN-LOSS and was missed by the first script: the second found it.
+- **Rephrased, finding kept in words:** report sections 09 (reporting interval), 11 (no transformer meter: the
+  policy route `U-witness-unsupported`, which the current code has; the Tunisia transfer finding; the item on the
+  two lost studies now says their numbers are not reported), 12 (prerequisites); `pitch/deck.md`, `pitch/qa.md`
+  (Q6, Q7, Q28, Q29), `pitch/speaker_script.md` (slide 9), `pitch/slides/deck.tex` (limits table),
+  `pitch/FALLBACK_KIT.md`, `READ_ME_FIRST.md` (limits table); the pitcher's guide sources (s08, s09, s10, s11, s12,
+  sA). `video/STORYBOARD.md` and `video/README.md`: the short cut and the explainer show none of these numbers; the
+  summary cut (not submitted) shows two of CAD-4 and is marked "not shown as it stands". The two study READMEs say
+  their numbers are withdrawn.
+- **D3:** the reproduction record CP11-REPRO2 is cited as a dated record (10 Oct 2026, commit `5ecffc9`) beside this
+  window's fresh-clone quickstart check (8 Dec, PROGRESS.md GOV entry) in report section 13, READ_ME_FIRST, qa.md and
+  the guide.
+- **Not changed:** `docs/RESULTS.md`, `docs/LIMITATIONS.md`, `docs/EXTENDED_REPORT.md` and the study folders keep the
+  numbers as records (invariant 4 covers the report and the pitch). `pitch/demo_script.md` had no hit (task LIVE edits
+  it). The guide PDF is not rebuilt here (T9).
+- **Checks:** `check_numbers` LEVEL 1-3 unmatched 0, LEVEL 4 NEW 0; `check_tables` unmatched 0; `check_numbers --doc`
+  on every changed file unmatched 0; greps for the withdrawn IDs and distinctive values in the report, pitch,
+  READMEs and guide sources: none. `latexmk` of the report: exit 0, no overfull box, no undefined reference;
+  the guide compiles (two pdflatex passes, exit 0, no overfull box).

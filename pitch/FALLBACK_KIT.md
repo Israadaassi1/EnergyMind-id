@@ -19,8 +19,8 @@ Two copies of everything: the USB key and a second laptop that has already run t
 
 **Cheat sheet (one page).** The one sentence: "When the meters go quiet, the transformer still talks." Say
 SIMULATED in the first 20 seconds. Never say "validated" or "deployed". The AI never dispatches. Promise 1 not
-met, and why (ledger P11-09). Ask STEG one question: does the low-voltage side of the transformer have a meter
-(TN-H2). Switch rule: 10 seconds late means switch to the video.
+met, and why (ledger P11-09). Ask STEG one question: does the low-voltage side of the transformer have a meter?
+(Without it SHAHID has no witness.) Switch rule: 10 seconds late means switch to the video.
 
 ## 2. Check the console starts offline (before the slot, 30 minutes ahead)
 
