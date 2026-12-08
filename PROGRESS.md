@@ -32,3 +32,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   does not have; its child session runs with every hook disabled, which would switch off the git guardrail
   (I8); and it writes its own PLAN.md, which would collide with this window's.
 - **Documents-only checks for GOV:** run on the commit; result in the next entry.
+
+## 8 Dec 2026, Phase 0, task GOV: checks and merge
+
+- **Commits on `p2/GOV`:** `c8b28a6` "chore: agent governance files"; `588d977` fixes the one failure (V9:
+  SKILLS.md has a table but did not say SIMULATED; one line added).
+- **Documents-only checks** on `588d977`, base `3ee5d0f`: V2, V3, V7, V9 and V10 exit 0 (`bash
+  scripts/verify/v2_numbers.sh GOV`, `v3_hygiene.sh`, `v7_doc_numbers.sh`, `python
+  scripts/verify/v9_simulated_labels.py GOV`, `v10_dod.sh`); `pytest tests/test_hygiene.py
+  tests/test_export.py` exit 0. V3 and the DoD diff check confirm no code, config or result changed.
+- **Merged** `--no-ff` into `phase2` as `0ddaad2`. Not pushed (I8).
+- **Phase 0 discrepancies** found and corrected in the files: CLAUDE.md, table "Reconciliation, 8 Dec".
+  Open for the team lead: DECISIONS W2 (the meaning of "current" in invariant 4) and W8 (freeze 10 Dec
+  14:00 against the brief's 12 Dec deadline).
