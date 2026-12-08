@@ -176,3 +176,12 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   on every changed file unmatched 0; greps for the withdrawn IDs and distinctive values in the report, pitch,
   READMEs and guide sources: none. `latexmk` of the report: exit 0, no overfull box, no undefined reference;
   the guide compiles (two pdflatex passes, exit 0, no overfull box).
+
+## 9 Dec 2026 00:55, Phase 3, task DECKPDF (PLAN.md T4): the deck PDF builds
+
+- **Where:** worktree `../shahid-wt-DECKPDF`, branch `p2/DECKPDF` from `0c45d01`; no commit on it.
+- `latexmk -pdf` in `pitch/slides/` (pdflatex with the MiKTeX installer disabled): exit 0, 11 pages, no undefined
+  reference. The log has three small overfull boxes (two vertical, one horizontal at a frame end, a few points
+  each); the contact sheet of every page shows nothing cut or overlapping, so nothing to fix in `pitch/slides/`.
+- The PDF stays uncommitted (D6); T9 rebuilds it at the submission tag and records its sha256.
+- **Records:** the INV4 verification-log line appended with this entry.
