@@ -41,6 +41,19 @@ These steps make up the four components of the proposal: a **learned consumption
 a **learned noise model** (step 3), **probabilistic reasoning with a physical constraint** (step 4)
 and **selective prediction** (step 5).
 
+## Where the method does not decide
+
+Two windows get no verdict at all. A silent group is skipped when its onset is in the first 14 days of the
+supplied series, because the expected energy needs 14 days of same-slot history (`shahid/detect.py:164`,
+`history_days` in `results/detector_params.json`). It is also skipped when too few intervals remain after the
+onset to collect the evidence, that is fewer than `K + L_max` (same line). With `K = 2` and `L_max = 4`, in a
+day-long window the last onset that can be decided is 22:30 (interval index 90; anything above 96 - K - L_max is
+skipped).
+
+For a person this means: a silence that starts in those windows is not scored, not abstained on and not
+routed. SHAHID tells nobody about it; the operator must cover it by other means. The console's live injection
+refuses such events, so the demo cannot show a verdict there ([LIMITATIONS.md](LIMITATIONS.md) item 35).
+
 ## What the detector may read
 
 Only what an operator would have: the `observed/` readings with their arrival times and the

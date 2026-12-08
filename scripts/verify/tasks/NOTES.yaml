@@ -1,0 +1,22 @@
+id: NOTES
+title: "NOTES (PLAN T5): cold-start and end-of-day limits (CR-04), detect.arrays guard (CR-01), unsigned log anchor (CR-05), Tunisian personal-data law and its source (G22, A4.2); documents only"
+kind: none
+results: []
+dod:
+  - grep -q 'Where the method does not decide' docs/METHOD.md
+  - grep -q 'CR-04' docs/LIMITATIONS.md
+  - grep -q 'Guard before `detect.arrays`' docs/INTEGRATION.md
+  - grep -q 'CR-05' docs/LIMITATIONS.md
+  - grep -q '2004-63' docs/SHARING_PROTOCOL.md
+  - grep -q '2004-63' docs/BRIEF_COVERAGE.md
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ proposal/ report/ pitch/
+allowed_paths:
+  - docs/METHOD.md
+  - docs/LIMITATIONS.md
+  - docs/INTEGRATION.md
+  - docs/SHARING_PROTOCOL.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md
+  - docs/process/ledger_pending/NOTES.md
+  - PROGRESS.md
