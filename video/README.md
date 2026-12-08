@@ -11,6 +11,14 @@ subtitles. Everything shown is SIMULATED; [STORYBOARD.md](STORYBOARD.md) traces 
 
 The short cut's length is the render of 4 Dec (`ffprobe` of `build/shahid_demo_short.mp4`). The explainer was rebuilt on 5 Dec from the current narration; its new length is not quoted, since it came after the number freeze (`ffprobe` of `docs/media/shahid_explainer.mp4` gives it). The summary's was measured on earlier text; the narration has since grown (summary 947 words, short 403, explainer 217; the summary is about 6:19 of speech at 2.5 words/s, an estimate). The voice run (WP-10) re-measures it.
 
+**The submitted demo video** (the team lead's decision D5, 8 Dec, `DECISIONS.md` W9) is the short cut with
+subtitles, `video/build/shahid_demo_short_subtitled.mp4`, assembled again on 5 Dec with the items-card fix
+(same length), sha256 `5afdfffdedceb96dff180e09e4fc074782117203e9b5c0496c2949ffe31970b3` (the copy in the
+team lead's video backup has the same hash). It is uploaded with the submission and not committed, like the
+report and deck PDFs (D6). Checked on 8 Dec at one frame per second: every frame carries SIMULATED (the scene
+tag, the console's header chip, or the closing card's footer line). The guard card drawn without the tag
+(GUARDTAG, parked) is in the explainer and the summary, not in this cut.
+
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled
 video at 720p, a silent preview loop and a poster frame.

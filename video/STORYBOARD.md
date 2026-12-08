@@ -247,7 +247,7 @@ business and work-process scenes are left out. Timecodes: shot list below (measu
 | 1 | `S01Hook` (reused; beat a compressed to fit) | MANIM | 31 | 34 meters go silent at 18:00 |
 | 2 | `SIdeaShort` | MANIM | 99 | the witness; M against R with the two worlds; p > 0.999 on the band |
 | 3 | `S04Console` | CONSOLE | 180 | replay to 14:15; comms evidence card; outage approved; 12:30 case escalated; audit view with the fast-approval caption; tamper test |
-| 4 | `SResultsShort` | MANIM | 67 | 0.723 / 0.000 / 0.009 and the decided/person bar; one limit: hourly readings |
+| 4 | `SResultsShort` | MANIM | 67 | 0.723 / 0.000 / 0.009 and the decided/person bar; then policy v1.2: 4.6 items against 9.8, the promised 1.93 not met |
 | 5 | `SCloseShort` | CARD | 26 | prerequisite and title |
 | | | | **403** | |
 
