@@ -137,4 +137,4 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   - `$SHAHID_PY -m pytest -q -p no:cacheprovider tests/test_live.py -k "validate or spec or fifth"`: 13 passed (the 6 simulating tests deselected), exit 0
   - `git diff HEAD --quiet -- results/ shahid/detect.py shahid/policy.py configs/ ui/panels/`: exit 0
   - `$SHAHID_PY -m shahid.check_numbers --doc ui/README.md`: unmatched 0, exit 0; same for `pitch/demo_script.md`: unmatched 0, exit 0
-  - `VERIFY_FAST=1 bash scripts/verify/run_all.sh LIVE` on `a7f27d9`: verdict PASS, exit 0 (its fast subset of 6 test files, 92 passed, 1 skipped, ran test_live.py including its simulating tests); re-run on the final commit below.
+  - `VERIFY_FAST=1 bash scripts/verify/run_all.sh LIVE` on `a7f27d9`: verdict PASS, exit 0 (its fast subset of 6 test files, 92 passed, 1 skipped, ran test_live.py including its simulating tests); re-run on `c214474`: verdict PASS (V1 to V10 all exit 0), exit 0.
