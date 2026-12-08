@@ -1,6 +1,7 @@
 # Skill routing — SHAHID / EnergyMind
 Invoke by name; do not re-litigate mid-run. If routing is wrong, fix this table in
 the same commit. CLAUDE.md wins over this file.
+Every result a skill touches is SIMULATED on SimBench (CLAUDE.md I4).
 
 | Situation | Skill |
 |---|---|
