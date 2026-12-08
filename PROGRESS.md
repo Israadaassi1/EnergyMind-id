@@ -101,3 +101,30 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Change:** CLAUDE.md (window status, invariant 4 with clause (c), the reconciliation row), PLAN.md (GO
   record, task IDs REPORTPDF, DECKPDF, VIDPICK, T6 scope adds the pitcher's guide), DECISIONS.md W9, GAPS.md
   (the class relabelled), this entry, `scripts/verify/tasks/GO.yaml`. No code, config or result changed.
+
+## 8 Dec 2026 22:05, Phase 3, task LIVE: the live injection accepts only what the detector can show
+
+- **Why:** CR-02 and CR-03 (GAPS.md, PLAN.md T2, D10, D11). On the `calm` day an outage injected at 22:45 or
+  23:00, or any one-interval event, gave no group; and an exception of `live.run` other than ValueError or OSError
+  would reach the console page as a traceback.
+- **`shahid/live.py`:** `detector_limits()` reads K and L_max the way the detector does (`detect.DEFAULTS` overridden
+  by `results/detector_params.json` "fitted"; path in `live.PARAMS`) and returns K, the last start (96 - K - L_max,
+  that is 22:30 with the frozen values) and K + L_max. `validate` refuses an event shorter than K intervals and one
+  that starts after the last start, each with one plain sentence; the start check now comes before the "end within
+  the day" check, so 22:45 with the form's default duration names the real limit.
+- **`ui/app.py`:** `live_inject` validates first (a refusal is shown as one sentence), then runs inside
+  `except Exception`: one fixed sentence on the page, `traceback.print_exc()` to stderr (D11), the stored days and
+  the open scenario unchanged.
+- **Tests:** `tests/test_live_validate.py` (no simulation: limits read from the file, accepted and refused cases for
+  an outage, a concentrator and a meter, spec form), `tests/test_ui_live_guard.py` (`live.run` mocked: RuntimeError
+  survived, traceback on stderr, limit sentence shown, no simulation), `tests/test_live.py` (two refusal cases
+  added; the old 23:30 case now names the start limit, a 22:00 start of 4 h keeps the "end within" case).
+- **Documents:** `ui/README.md` (limits and the failure sentence), `pitch/demo_script.md` (optional live-injection
+  section). `check_numbers --doc` on both: unmatched 0. Not changed, outside the allowed paths: `docs/BRIEF_COVERAGE.md:68`,
+  `READ_ME_FIRST.md:53`, `docs/process/guide/g6_limits.tex:54` (they describe live injection without the limits;
+  none states a wrong limit), `docs/process/onboarding/` (the orchestrator rebuilds it).
+- **Replays unchanged:** `validate` and the console guard are only called on the live path (`live.run`, the console
+  form); `shahid/demo_day.py`, `detect.py`, `policy.py`, `configs/` and `results/` are not touched, and the five stored
+  replays are written by `shahid.demo_day`, which never calls `live.validate`.
+- **Commands:** targeted tests, no simulation (compute hold). See the report of the task for exit codes.
+

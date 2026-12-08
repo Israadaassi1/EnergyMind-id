@@ -8,6 +8,7 @@ not a deployed or real-time system; not validated with operators.
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import streamlit as st
@@ -24,6 +25,8 @@ from theme import BANNER, CSS, VIEWS, chip, fmt_hm, fmt_int, fmt_num  # noqa: E4
 
 OPLOG = Path(os.environ.get("SHAHID_OPLOG") or ROOT / "ui" / "operator_log.jsonl")  # the variable is for tests
 SPEEDS = [0.5, 1.0, 2.0, 4.0]  # seconds per interval (A-UI-SPEED)
+LIVE_FAILED = ("The live day could not be computed. The stored days are unchanged: pick another event, "
+               "or open a stored day.")
 
 st.set_page_config(page_title="SHAHID console", page_icon=":material/bolt:", layout="wide")
 st.html(CSS)
@@ -128,11 +131,17 @@ def live_inject():
     from shahid import live as live_mod  # imported on first use: it loads the simulator
     events = ss.live_events or [live_event()]
     try:
+        live_mod.validate(ss.live_base, events)  # a plain sentence a presenter can act on
+    except ValueError as err:
+        ss.live_error = str(err)[:1].upper() + str(err)[1:].rstrip(".") + "."
+        return
+    try:
         with st.spinner("Recomputing the simulated day with the injected events: a few seconds once warm, "
                         "the first run after start takes longer"):
             live_mod.run(ss.live_base, events, out=state.LIVE)
-    except (ValueError, OSError) as err:
-        ss.live_error = str(err)
+    except Exception:  # the console boundary: no traceback on the projector; the stored days stay usable (D11)
+        traceback.print_exc()  # catching everything may hide a bug, so the traceback goes to stderr, never lost
+        ss.live_error = LIVE_FAILED
         return
     ss.live_error, ss.live_events = None, list(events)
     ss.scenario = state.LIVE_NAME

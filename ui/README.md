@@ -147,5 +147,17 @@ event, under a LIVE INJECTION · SIMULATED banner.
   simulated event.
 - The first injection after the console starts loads the simulator and takes longer; later ones take a few
   seconds. Without `cache/` (a fresh clone) the first one also builds the simulated world.
+- **What the console accepts.** An event must last at least 2 intervals (30 minutes) and start at 22:30 or
+  earlier. The frozen detector decides no group for a shorter event, and none for an onset later than 22:30, because
+  a decision needs 6 intervals of readings after the onset (K = 2 and L_max = 4 in `results/detector_params.json`,
+  which `shahid.live.validate` reads; nothing is typed in). Without this guard the day would show nothing. An event
+  outside the limits is refused with one sentence under the form, for example "The detector decides no event that
+  starts after 22:30 on the replayed day (it needs 6 intervals of readings from the start of an event to the end of
+  the day): start the event at 22:30 or earlier." or "The event must last at least 2 intervals (30 minutes): a
+  shorter silence is not a silent group, so the detector would show nothing."; nothing is simulated. The limit is
+  a limit of the frozen detector (`shahid/detect.py`), not of the network.
+- **If the computation fails** (`shahid.live.run` raises for any reason), the console shows "The live day could not
+  be computed. The stored days are unchanged: pick another event, or open a stored day." and stays usable; the
+  traceback is printed to the terminal that started the console (stderr), so a bug is not hidden (`tests/test_ui_live_guard.py`).
 - The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
   (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).

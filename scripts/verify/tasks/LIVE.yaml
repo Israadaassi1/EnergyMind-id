@@ -1,0 +1,18 @@
+id: LIVE
+title: "LIVE: the live injection accepts only what the detector can show (CR-02, CR-03, G33); no results"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_live_validate.py tests/test_ui_live_guard.py
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py
+  - git diff --quiet "$BASE" HEAD -- results/ shahid/detect.py shahid/policy.py configs/ ui/panels/
+allowed_paths:
+  - scripts/verify/tasks/LIVE.yaml
+  - shahid/live.py
+  - ui/app.py
+  - "tests/test_live*.py"
+  - "tests/test_ui_*.py"
+  - ui/README.md
+  - pitch/demo_script.md
+  - docs/process/ledger_pending/LIVE.md
+  - PROGRESS.md
