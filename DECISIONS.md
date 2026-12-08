@@ -1,0 +1,68 @@
+# DECISIONS.md — final window (from 8 Dec 2026)
+
+One entry per decision: the choice, the one alternative rejected, the tradeoff. Dated; entries stay as
+written (a later decision supersedes by number). Earlier decisions: D1-D8 in `docs/PHASE2_PLAN.md` and
+`docs/process/SESSION_LOG.md`; method records in `docs/process/decisions/`.
+
+## W1 (8 Dec, Phase 0): merge the 8 Dec rule text into CLAUDE.md, keep the project rules
+- **Choice:** CLAUDE.md = the 8 Dec text (corrected where the repository differs, see its Reconciliation
+  table) followed by the earlier rules that do not contradict it: I1-I8, commands, compute limits, the
+  oh-my-claudecode restrictions, worktree naming, gates.
+- **Rejected:** replace CLAUDE.md with the 8 Dec text only.
+- **Tradeoff:** a longer file, but tests, logs and documents cite I3, I5 and I7 by label, and the compute
+  and plugin limits were each learnt from a failure (SESSION_LOG 25-29 Nov).
+
+## W2 (8 Dec, Phase 0): what "current" means for a number (invariant 4) — TEAM LEAD TO CONFIRM
+- **Choice:** a number may reach the report or pitch only from a CURRENT results file: (a) regenerated in
+  this window from the current code, and committed or found equal by value to the committed file; or
+  (b) stamped at a commit after which neither its producing code (the module and the `shahid/` modules it
+  imports) nor its config changed. A file that is neither is STALE and listed in GAPS.md; each stale file
+  feeding a report or pitch number is regenerated (then (a)) or its number removed. Example: the five
+  scenario replays are stamped `a28029b`, `shahid/demo_day.py` changed after it (SEAM, FOLLOWUP, REVIEW2,
+  REVIEW3), and their regeneration on 8 Dec equals them by value: current under (a).
+- **Rejected:** regenerate every result in this window. The 26-28 Nov restamp spent more than eight hours
+  each in `cp5_compare` and `cp6_sweep` (`docs/process/SESSION_LOG.md`); with one heavy job at a time
+  that would hold the only compute slot until about the freeze and leave nothing for tests and scenarios.
+- **Tradeoff:** relies on a dependency reading of the producer; a change outside `shahid/` that alters a
+  result (a package version, the SimBench data) is not caught. `requirements.lock`, `requirements-ui.lock`
+  and `requirements.txt` are unchanged since 25 Nov (`a1b707f`) and the regenerated scenario replays
+  matched (PROGRESS.md, 8 Dec), which limits that risk.
+
+## W3 (8 Dec, Phase 0): `phase2` is the branch that always runs; `main` is not touched
+- **Choice:** invariant 1 names `phase2`; `main` (`240f646`, 14 Nov) stays as it is.
+- **Rejected:** merge `phase2` into `main` now so that the text holds as written.
+- **Tradeoff:** a reader of `origin` sees the old `main` by default; moving `main` is a push-level decision
+  for the team lead (I8), and the judges get the one-commit export, not either branch.
+
+## W4 (8 Dec, Phase 0): a scenario passes when it reproduces its committed replay
+- **Choice:** pass = in a scratch clone, `demo_day` and `demo_eval` exit 0, the regenerated replay, log and
+  evaluation equal the committed files by value (commit-carrying fields stripped), and the log verifies.
+- **Rejected:** pass = a correct verdict.
+- **Tradeoff:** the gate does not prove the detector is right; it proves nothing changed. `feeder_outage`
+  and `both_at_once` are wrong on purpose (documented failures, I4); a correctness gate would push an agent
+  to hide them or to revert an honest change. Correctness stays with the evaluations and the ledger.
+
+## W5 (8 Dec, Phase 0): the gate runs scenarios in a scratch clone, never in place
+- **Choice:** regenerate in a clone of the commit under test and compare with the committed files.
+- **Rejected:** run `demo_day` in the worktree and read `git diff`.
+- **Tradeoff:** a clone costs about a minute and disk; in place, the run rewrites tracked stamped files
+  (I7) and a careless `git add` commits them.
+
+## W6 (8 Dec, Phase 0): the four root state files are current; the older ones are history
+- **Choice:** GAPS.md, PLAN.md, PROGRESS.md and DECISIONS.md hold the state from 8 Dec;
+  `docs/PHASE2_STATUS.md`, `docs/PHASE2_PLAN.md` and `docs/process/SESSION_LOG.md` stay as written.
+  `docs/process/verification_log.jsonl` keeps its one JSON line per verifier report.
+- **Rejected:** keep writing SESSION_LOG and PHASE2_STATUS alongside.
+- **Tradeoff:** a resuming session reads two places for older context; two live logs would drift.
+
+## W7 (8 Dec, Phase 0): governance changes go through a worktree too
+- **Choice:** branch `p2/GOV`, documents-only checks, `git merge --no-ff` into `phase2`.
+- **Rejected:** commit the governance files directly on `phase2`.
+- **Tradeoff:** a few minutes; the direct commit would break invariant 1 in the commit that writes it.
+  Only exception, for every task: the orchestrator appends records (PROGRESS.md, verification log) on
+  `phase2` after a merge.
+
+## W8 (8 Dec, Phase 0): the team freeze is Thu 10 Dec 14:00; the brief's 12 Dec is buffer
+- **Choice:** plan to the team lead's date (feature freeze 10 Dec 14:00 Africa/Tunis, submission that day).
+- **Rejected:** plan to the brief's "Phase 2 Final Submission Deadline: 12/12/2026".
+- **Tradeoff:** about two days less work time; a late failure still has room before the real deadline.

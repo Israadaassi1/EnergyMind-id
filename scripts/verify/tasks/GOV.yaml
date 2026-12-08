@@ -1,0 +1,18 @@
+id: GOV
+title: "GOV: agent governance files (CLAUDE.md rewritten for the final window, AGENTS.md, SKILLS.md) and the root state files PROGRESS.md and DECISIONS.md; checked against the repository; documents only, no number"
+kind: none
+results: []
+dod:
+  - test -s CLAUDE.md && test -s AGENTS.md && test -s SKILLS.md && test -s PROGRESS.md && test -s DECISIONS.md
+  - "for n in calm feeder_outage feeder_outage_morning concentrator_comms both_at_once; do grep -q \"^  $n:\" configs/demo_scenarios.yaml || { echo \"scenario $n missing\"; exit 1; }; grep -q \"$n\" CLAUDE.md || { echo \"$n not in CLAUDE.md\"; exit 1; }; done"
+  - test -f scripts/check_quickstart.sh && grep -q 'check_quickstart.sh' CLAUDE.md && grep -q 'check_quickstart.sh' AGENTS.md
+  - "! grep -n 'Co-Authored-By' CLAUDE.md AGENTS.md SKILLS.md PROGRESS.md DECISIONS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ docs/ proposal/ report/ pitch/ video/ models/ dataset/
+allowed_paths:
+  - CLAUDE.md
+  - AGENTS.md
+  - SKILLS.md
+  - PROGRESS.md
+  - DECISIONS.md
+  - scripts/verify/tasks/GOV.yaml
