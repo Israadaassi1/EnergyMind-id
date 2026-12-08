@@ -20,3 +20,4 @@ allowed_paths:
   - docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md
   - docs/process/ledger_pending/NOTES.md
   - PROGRESS.md
+  - docs/number_allowlist.yaml

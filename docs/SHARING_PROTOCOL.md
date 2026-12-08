@@ -144,7 +144,8 @@ the conservative reading under any personal-data regime. This note is a statemen
 caractère personnel* (Organic Law no. 2004-63 of 27 July 2004 on the protection of personal data). Article 4
 defines personal data as information that identifies a person directly or indirectly, and Article 2 applies the
 law to automated and non-automated processing by natural or legal persons. Source read on 8 Dec 2026: the
-official French text hosted by the Tunisian National Institute of Statistics,
+French text of the law on the site of the Tunisian National Institute of Statistics (a government site, not the
+Journal Officiel),
 <https://www.ins.tn/sites/default/files/2020-04/Loi%2063-2004%20Fr.pdf>. The national authority is the INPDP
 (Instance nationale de protection des données personnelles), <https://www.inpdp.tn>. The INPDP site could not be
 opened from the work environment on 8 Dec 2026, so its own statement of the law is not confirmed. The Journal
