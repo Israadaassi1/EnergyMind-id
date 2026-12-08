@@ -36,8 +36,8 @@ rural2 \lid{P11-09}. & Do not soften it. Only a policy that closes real outages 
 8 & 0:42 & Collective defence: share what transfers, not what is personal. & 0.96 shared against 0.978 local
 \lid{P2D-10}; mean breaks at 2 of 6, median at 3 \lid{P13-02}. & The guard is post hoc and development-only; no
 robustness claimed at half the peers.\\
-9 & 0:24 & We measured where it fails and say so first. & 0.997 unsupported with no transformer meter \lid{TN-H2};
-0.245 missed at hourly readings \lid{CAD-4}; 0.122 at 5 kW load-shaped \lid{C6-05}; drift monitor failed
+9 & 0:24 & We measured where it fails and say so first. & no transformer meter: no witness, a person decides;
+hourly readings unsafe (no number: code lost); 0.122 at 5 kW load-shaped \lid{C6-05}; drift monitor failed
 \lid{P12-03}. & ``No operator has used the console.''\\
 10 & 0:36 & Cost, prerequisites and the ask. & 120486.23 TND per district-year under v1, 55951.44 under v1.2
 \lid{BIZ-01, BIZ-07}. & End on the question to STEG, then the one sentence.\\
@@ -111,8 +111,8 @@ P11-04}}
 
 \qa{\hq Q5. Does it scale beyond Tunisia?}{Nothing in the method is Tunisian. It needs a transformer meter on the
 low-voltage side, quarter-hour readings and two weeks of history. Frozen thresholds kept false outages at zero on
-networks never used for design, and transferred in 15 of 24 validation and held-out families of the Tunisia study. Compute is 13.32 s per
-transformer-year; human review is the real limit. Larger networks are untested.}{\lid{P2C-01, TN-H4, BUS-04,
+networks never used for design. Compute is 13.32 s per
+transformer-year; human review is the real limit. Larger networks are untested.}{\lid{P2C-01, BUS-04,
 LIMITATIONS 18}}
 
 \qa{\hq Q6. Did you tune on the test set?}{No. The detector was frozen before its test weeks, and the two
@@ -142,12 +142,13 @@ strength, not a frequency.}{\lid{P14-06, P2D-09}}
 weeks the test decided 0.723 with 0.995 accuracy and no false outage; the naive rule had 0.065 false
 outages.}{\lid{CLF-03, C7-04}}
 
-\qa{\hq Q13. What if STEG has no transformer meter?}{Then every energy-balance method answers UNSUPPORTED for 0.997
-of episodes, and SHAHID says so instead of guessing. Whether STEG substations have one is not documented; it is our
-question.}{\lid{TN-H2}}
+\qa{\hq Q13. What if STEG has no transformer meter?}{Then SHAHID has no witness and says so: policy v1.2 sends the
+silence to a person with that reason instead of guessing. Whether STEG substations have one is not documented; it is our
+question.}{\file{docs/policy_v1_2.md}}
 
-\qa{Q14. What if readings come hourly?}{Unsafe in simulation: missed outages rise from 0.006 at 15 minutes to 0.245
-at 60; 30 minutes is inconclusive at 0.036. We ask for quarter-hour readings.}{\lid{CAD-4}}
+\qa{Q14. What if readings come hourly?}{Unsafe in simulation: a post-hoc study found hourly readings missed far more
+outages than quarter-hour ones, and half-hour readings were inconclusive. Its code is lost, so we no longer quote
+its numbers. We ask for quarter-hour readings.}{\file{docs/process/LOST_HISTORY.md}}
 
 \qa{\hq Q15. Tunisia has theft and high losses. Does it survive?}{Partly. Constant unmetered energy of 2 to 10 kW
 changes nothing. Energy that follows the load shape does: missed outages 0.122 at 5 kW and 0.241 at 10 kW. Policy
@@ -164,7 +165,8 @@ customer, in code and in tests. Every action enters a hash-chained log.}{\lid{I5
 TND a year under v1.2. First-year budget 113214.56 to 353822.55 TND, not an upper bound.}{\lid{BIZ-07, BIZ-12}}
 
 \qa{\hq Q19. Your Phase 1 history was lost. Why trust the numbers?}{The history is lost and rebuilt, and we say so. A
-fresh clone reproduced 177 of 178 result files identically, and every number in the documents is checked against the
+fresh clone reproduced 177 of 178 result files identically on 10 October (a dated record; on 8 December the
+quickstart check passed in a fresh clone of the current code), and every number in the documents is checked against the
 claims ledger.}{\lid{CP11-REPRO2, LOST\_HISTORY.md}}
 
 \qa{Q20. Why an 8-hour re-check?}{A design choice, not an optimum. A misrouted outage waits a median 8.0 h. Our

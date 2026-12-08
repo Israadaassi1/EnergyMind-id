@@ -85,8 +85,8 @@ The console runs profile v1_2m, the policy we propose (development-only: P11-16,
 
 | Limit | Measured | Ledger |
 |---|---|---|
-| No transformer energy meter | every energy-balance method answers "unsupported" for 0.997 of events; whether STEG substations have one is not public | TN-H2 |
-| Hourly readings | missed outages 0.006, 0.036 and 0.245 at 15, 30 and 60 minutes | CAD-4 |
+| No transformer energy meter | the method has no witness: policy v1.2 sends the silence to a person (route `U-witness-unsupported`); whether STEG substations have one is not public | `docs/policy_v1_2.md` |
+| Hourly readings | unsafe in a post-hoc study, half-hour inconclusive; its code is lost, so no number is quoted | `docs/process/LOST_HISTORY.md` |
 | Small silent groups | below an SNR of 6.1 it abstains; on fault-free days version 1 still gives 9.3 to 33.3 false outage verdicts per transformer-year | CP10-T3, P14-04 |
 | Operator load | 4.5505 human items per transformer-day on rural2 under v1.2, against the Phase 1 promise of 1.93: not met | P11-09 |
 | Load-shaped unmetered energy | breaks the balance; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) item 13 | CP10-T0 |
@@ -101,4 +101,5 @@ file, the command and the commit. Other numbers carry a reason in [docs/number_a
 `python -m shahid.check_numbers` checks documents against the ledger and the ledger against the result files.
 The original git history of Phase 1 is lost, so the order of the earlier runs cannot be proven from git
 ([docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md)); a fresh clone reproduced 177 of 178 result
-files identically (CP11-REPRO2).
+files identically on 10 Oct 2026 (CP11-REPRO2, a dated record of commit 5ecffc9); on 8 Dec 2026
+`scripts/check_quickstart.sh` passed in a fresh clone of the current code.

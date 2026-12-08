@@ -164,11 +164,10 @@ Development data, post-hoc for the guard.
   0.1174 for version 1, worse, not supported \lid{P2C-05} (\file{results/p2/confirm.json}).
 \item \textbf{Size prior and learned combination}: no setting meets the safety rule (missed 0.1071 to 0.3214 against
   the 0.05 limit); version 1 kept \lid{P2D-01} (\file{results/p1/p1_dev.json}).
-\item \textbf{Reporting interval}: coverage 0.629, 0.555, 0.421 at 15, 30, 60 min \lid{CAD-1}; missed 0.006, 0.036,
-  0.245 \lid{CAD-4} (\file{results/studies/reporting_interval/summary.json}).
-\item \textbf{Tunisian data modes}: a delayed transformer series changes no verdict, only the delay \lid{TN-H1}; with
-  no transformer series, UNSUPPORTED for 0.997 of episodes \lid{TN-H2}; frozen version 1 transfers in 15 of 24
-  families \lid{TN-H4} (\file{results/tunisia/tn_eval.json}).
+\item \textbf{Reporting interval and Tunisian data modes}: two post-hoc studies whose code is lost
+  (\file{docs/process/LOST_HISTORY.md}), so their numbers are withdrawn (D2, 8 Dec). In words only: quarter-hour
+  readings are safe and hourly ones are not; a delayed transformer series changes no verdict, only the delay;
+  without one there is no witness; frozen version 1 does not transfer to every simulated Tunisian condition.
 \end{itemize}
 
 % ======================================================================
@@ -176,7 +175,7 @@ Development data, post-hoc for the guard.
 
 \textbf{Engineering} (\file{results/business/business.json}, measured on one laptop): one transformer-year of
 detection takes 13.32 s on one core \lid{BUS-04}; a decision-log entry is 2688 bytes and meter readings take 107.46 MB
-per 1000 meter-years \lid{BUS-05}. A fresh clone reproduced 177 of 178 result files identically \lid{CP11-REPRO2}.
+per 1000 meter-years \lid{BUS-05}. A fresh clone reproduced 177 of 178 result files identically (on 10 October, a dated record; on 8 December the quickstart check passed in a fresh clone) \lid{CP11-REPRO2}.
 
 \textbf{Business case} (\textsc{estimate} on \textsc{simulated} rates, same file; inputs in
 \file{configs/business.yaml}). For a district of 149 substations at 1\% data loss and 5 minutes per item:

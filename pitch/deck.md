@@ -155,8 +155,8 @@ fails.
 
 | Limit | Measure | Ledger |
 |---|---|---|
-| No transformer meter | every energy-balance method answers UNSUPPORTED for 0.997 of episodes | TN-H2 |
-| Slower readings | missed outage 0.006, 0.036, 0.245 at 15, 30, 60 min | CAD-4 |
+| No transformer meter | the method has no witness: policy v1.2 sends the silence to a person (route `U-witness-unsupported`) | `docs/policy_v1_2.md` |
+| Slower readings | hourly readings unsafe, half-hour inconclusive (post-hoc study; its code is lost, so no number is quoted) | `docs/process/LOST_HISTORY.md` |
 | Unmetered load that follows the load shape | missed outage 0.122 at 5 kW | C6-05 |
 | Meter-drift monitor | H12b not supported (2% per week drift never detected in 8 weeks) | P12-03 |
 
@@ -180,5 +180,5 @@ fails.
 ## Number trace (for the checker and the jury)
 
 Used in this file: BIZ-03, C5-05, CLF-02, CLF-03, CP11-T2f, P2C-01, RPT-01, CP10-T0, P11-01, P11-04, P11-06,
-P11-09, P11-12, P11-17, P11-18, P11-19, P11-20, P11-21, P2D-10, P13-01, P13-02, P13-04, TN-H2, CAD-4,
+P11-09, P11-12, P11-17, P11-18, P11-19, P11-20, P11-21, P2D-10, P13-01, P13-02, P13-04,
 C6-05, P12-03, BUS-02, BIZ-01, BIZ-07, P14-15, P14-16.

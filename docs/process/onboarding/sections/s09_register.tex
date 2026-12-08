@@ -34,8 +34,8 @@ backlog after a concentrator failure; no last gasp, no outage backfill & \file{c
 Concentrators & One per feeder, as a design assumption & Random assignment & aligned; random tested
 \lid{C6-08} & \file{configs/defaults.yaml}\\
 Injected events & The four causes of a silent group & Outages only & 340 per scenario: outage 0.4, zone comms 0.3,
-concentrator comms 0.15, random-meter comms 0.15; 4 to 16 intervals (unsourced \lid{CAD-A4}); onsets on 15-minute
-boundaries \lid{CAD-L2} & \file{configs/cp5_episodes.yaml}\\
+concentrator comms 0.15, random-meter comms 0.15; 4 to 16 intervals (unsourced); onsets on 15-minute
+boundaries & \file{configs/cp5_episodes.yaml}\\
 Unmetered energy & Real feeders have it & None & constant or load-shaped, 1 to 10 kW, added after the power flow
 & \file{docs/anomaly_generation.md}\\
 Meter faults (protocol 12) & Biased and falsified readings & None & drift 0.5\% to 2\% per week; offset; gain 0.8
@@ -54,8 +54,8 @@ Episode matching & Defines a correct call & Onset only & same onset and meter-se
 \reghead\endfirsthead \reghead\endhead \regfoot\endfoot \bottomrule\endlastfoot
 One signal: the energy gap & Physics: conservation at the transformer & Voltage, waveforms, many features &
 transformer energy minus reporting meters, per 15 minutes & \file{shahid/detect.py}, \file{docs/METHOD.md}\\
-Silent group & Single missed readings are common (1\% loss) & $K = 1$: unsafe, missed 0.623 at 30-minute readings
-\lid{CAD-7} & $K = 2$ intervals from one onset & \file{results/detector_params.json}\\
+Silent group & Single missed readings are common (1\% loss) & $K = 1$: unsafe in the post-hoc reporting-interval study
+(code lost, no number quoted) & $K = 2$ intervals from one onset & \file{results/detector_params.json}\\
 Expected energy & Load repeats day to day; anchoring corrects today's level & 7 or 28 days of history: error
 0.211 and 0.200 against 0.204 \lid{C4-03} & same-slot mean of 14 days, anchored; persistence per lead fitted &
 \file{shahid/detect.py}\\

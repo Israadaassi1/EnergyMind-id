@@ -21,10 +21,10 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** Correct. SimBench profiles are German, 2016, and do not represent Tunisian load or PV. We claim nothing about Tunisian consumption. A pilot would start by replaying real STEG history. [docs/LIMITATIONS.md items 1 and 4]
 
 **Q6. What if STEG has no transformer meter?**
-**A:** Then every energy-balance method answers UNSUPPORTED for 0.997 of episodes, and SHAHID says so instead of guessing. Whether STEG substations have one is unknown. It is our question to STEG. [TN-H2]
+**A:** Then SHAHID has no witness and says so: policy v1.2 sends the silence to a person with that reason instead of guessing. Whether STEG substations have one is unknown. It is our question to STEG. [docs/policy_v1_2.md, route U-witness-unsupported]
 
 **Q7. Would daily delivery do?**
-**A:** No. With daily batches coverage fell to 0.332, and short communication failures never form a silent group. We ask for quarter-hour readings and claim nothing for daily ones. [TN-H3]
+**A:** No. With daily delivery, a communication failure shorter than the batch never forms a silent group, and a simulated Tunisia study found coverage fell sharply; that study's code is lost, so we quote no number. We ask for quarter-hour readings and claim nothing for daily ones. [docs/process/LOST_HISTORY.md]
 
 **Q8. Could a last-gasp message from the meter help?**
 **A:** It might, for one or two silent meters. The simulator can emit one, but it is off by default and no reported result uses it. We measured nothing, so we claim nothing. [configs/defaults.yaml]
@@ -60,7 +60,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** Compute is not the limit: 13.32 seconds per simulated transformer-year on one laptop. Human review is: 121.7 hours a day for 149 substations under the Phase 1 table. Other sizes are untested. [BUS-04, BUS-02]
 
 **Q19. Your Phase 1 repository history was lost. Why trust the numbers?**
-**A:** The history is lost and rebuilt, so Phase 1 protocol order cannot be proven from git. A fresh clone reproduced 177 of 178 result files. Phase 2 protocols are checked against git order. [docs/process/LOST_HISTORY.md, CP11-REPRO2]
+**A:** The history is lost and rebuilt, so Phase 1 protocol order cannot be proven from git. A fresh clone reproduced 177 of 178 result files on 10 October (a dated record), and the quickstart check passed in a fresh clone of the current code on 8 December. Phase 2 protocols are checked against git order. [docs/process/LOST_HISTORY.md, CP11-REPRO2]
 
 **Q20. You changed the policy after your property tests. Is that selection?**
 **A:** No threshold was selected. Tests on synthetic records showed weak evidence could confirm a communication failure; addendum E sends those cases to a person. Development-only, safe direction. [protocol 11 addendum E, P11-21]
@@ -87,10 +87,10 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** It may be: limitation 2. Frozen v1, run once on two never-used grids, gave false outage 0.0 and missed 0.0093 and 0.0. Real data could still break it. [docs/LIMITATIONS.md item 2, P2C-01]
 
 **Q28. Why does this matter for Tunisia?**
-**A:** STEG's smart-meter rollout (secondary press) will make silent meters common. But the method needs a transformer meter and quarter-hour readings. We claim no fit until STEG answers. [report/references.bib, TN-H2]
+**A:** STEG's smart-meter rollout (secondary press) will make silent meters common. But the method needs a transformer meter and quarter-hour readings. We claim no fit until STEG answers. [report/references.bib, docs/policy_v1_2.md]
 
 **Q29. What if readings come hourly, not every 15 minutes?**
-**A:** Unsafe in simulation: missed outages rose from 0.006 at 15 minutes to 0.245 at 60. Thirty minutes was inconclusive at 0.036. We ask for quarter-hour readings. [CAD-4]
+**A:** Unsafe in simulation: a post-hoc study found hourly readings missed far more outages than quarter-hour ones, and half-hour readings were inconclusive. Its code is lost, so we no longer quote its numbers. We ask for quarter-hour readings. [docs/process/LOST_HISTORY.md]
 
 **Q30. Does your meter-drift monitor work?**
 **A:** Partly. Half under-reporting was caught within 14 days in 0.527 of episodes. Drift of 2% per week was never detected in 8 weeks: that hypothesis was not supported. [P12-03]

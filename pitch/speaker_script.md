@@ -64,8 +64,8 @@ sites out of six break the mean. The median holds to two. At three, we claim not
 
 ### Slide 9. Limits and Tunisia (about 24 s)
 
-We measured where it fails. Without a transformer meter, every method of this kind answers unsupported for 0.997 of
-cases. With hourly readings, 0.245 of outages are missed. Unmetered load that follows the load shape misses 0.122 at
+We measured where it fails. Without a transformer meter, SHAHID has no witness and hands the silence to a person.
+With hourly readings it is unsafe: an earlier study showed it, and its code is lost. Unmetered load that follows the load shape misses 0.122 at
 five kilowatts. Our drift monitor failed its test. No operator has used the console.
 
 ### Slide 10. Cost and what we ask (about 36 s)
