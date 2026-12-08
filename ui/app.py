@@ -128,12 +128,16 @@ def live_clear():
 def live_inject():
     """Recompute the base day with the injected events (shahid.live: the stored pipeline, SIMULATED), then open it.
     Runs in the callback, before the widgets of the next run exist, so the bound scenario and cursor can be set."""
-    from shahid import live as live_mod  # imported on first use: it loads the simulator
     events = ss.live_events or [live_event()]
     try:
+        from shahid import live as live_mod  # imported on first use: it loads the simulator
         live_mod.validate(ss.live_base, events)  # a plain sentence a presenter can act on
     except ValueError as err:
         ss.live_error = str(err)[:1].upper() + str(err)[1:].rstrip(".") + "."
+        return
+    except Exception:  # an unreadable parameter file or a failed import: the same boundary as the run below
+        traceback.print_exc()
+        ss.live_error = LIVE_FAILED
         return
     try:
         with st.spinner("Recomputing the simulated day with the injected events: a few seconds once warm, "

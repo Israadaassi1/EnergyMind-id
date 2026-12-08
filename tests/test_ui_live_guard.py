@@ -62,3 +62,11 @@ def test_console_shows_the_limit_as_one_sentence_and_does_not_simulate(console, 
     console.run()
     _inject(console)
     assert any("at least 2 intervals" in e.value for e in console.error) and not called
+
+
+def test_console_survives_an_unreadable_parameter_file(console, monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(live, "PARAMS", tmp_path / "missing.json")  # validate raises OSError, outside live.run
+    _inject(console)
+    assert not console.exception, [e.value for e in console.exception]
+    assert any(e.value.startswith("The live day could not be computed") for e in console.error)
+    assert "Traceback" in capsys.readouterr().err

@@ -126,5 +126,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Replays unchanged:** `validate` and the console guard are only called on the live path (`live.run`, the console
   form); `shahid/demo_day.py`, `detect.py`, `policy.py`, `configs/` and `results/` are not touched, and the five stored
   replays are written by `shahid.demo_day`, which never calls `live.validate`.
-- **Commands:** targeted tests, no simulation (compute hold). See the report of the task for exit codes.
-
+- **Console guard, second pass:** the import of `shahid.live` and `validate` sit in their own `try`: a refusal is
+  one sentence; any other exception (an unreadable `detector_params.json`, a failed import) gets the same fixed
+  sentence and a stderr traceback (test `test_console_survives_an_unreadable_parameter_file`).
+- **Why not `demo_day.frozen_params()`:** it reads `results/detector_params.json` relative to the working
+  directory; `live.PARAMS` is the same file, found from the module, and the test can point it elsewhere. K and
+  L_max are the same in both (both take the "fitted" block over `detect.DEFAULTS`).
+- **Commands (compute hold: no simulation of mine):**
+  - `$SHAHID_PY -m pytest -q -p no:cacheprovider tests/test_live_validate.py tests/test_ui_live_guard.py tests/test_hygiene.py`: 43 passed, exit 0
+  - `$SHAHID_PY -m pytest -q -p no:cacheprovider tests/test_live.py -k "validate or spec or fifth"`: 13 passed (the 6 simulating tests deselected), exit 0
+  - `git diff HEAD --quiet -- results/ shahid/detect.py shahid/policy.py configs/ ui/panels/`: exit 0
+  - `$SHAHID_PY -m shahid.check_numbers --doc ui/README.md`: unmatched 0, exit 0; same for `pitch/demo_script.md`: unmatched 0, exit 0
+  - `VERIFY_FAST=1 bash scripts/verify/run_all.sh LIVE` on `a7f27d9`: verdict PASS, exit 0 (its fast subset of 6 test files, 92 passed, 1 skipped, ran test_live.py including its simulating tests); re-run on the final commit below.

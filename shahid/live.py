@@ -30,7 +30,7 @@ NAME = "live"
 MAX_EVENTS = 4          # DESIGN CHOICE (A-LIVE-MAX): a presenter's day stays readable
 MAX_DURATION = 16       # intervals (4 h); DESIGN CHOICE (A-LIVE-MAX)
 LEAD = 6                # intervals after the first injected onset where the console opens (the decision is due by then)
-DAY = 96                # intervals in the replayed day (the same literal bound as the detector's: shahid/detect.py:164)
+DAY = 96                # intervals in the replayed day, the last day of the series, so detect.py:164 (t0 + K + L_max > len(T)) bounds the start
 
 
 def detector_limits():
