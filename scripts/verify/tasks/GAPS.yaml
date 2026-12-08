@@ -1,0 +1,14 @@
+id: GAPS
+title: "GAPS: gap analysis (GAPS.md), requirement against implementation for the brief's four components, the deliverables and the Phase 1 promises, with the code-review findings and the staleness audit of results/; documents only"
+kind: none
+results: []
+dod:
+  - test -s GAPS.md && grep -q 'SIMULATED' GAPS.md
+  - "for c in G01 G21 G29 G39 CR-01 CR-07; do grep -qF \"**$c**\" GAPS.md || { echo \"row $c missing\"; exit 1; }; done"
+  - "! grep -n 'Co-Authored-By' GAPS.md PROGRESS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ docs/ proposal/ report/ pitch/ video/ models/ dataset/
+allowed_paths:
+  - GAPS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/GAPS.yaml
