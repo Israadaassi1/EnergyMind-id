@@ -1,0 +1,19 @@
+id: GO
+title: "GO: the team lead's answers D1-D7 recorded (invariant 4 clause (c), task IDs, T6 scope, compute hold); documents only"
+kind: none
+results: []
+dod:
+  - "grep -q 'status: GO' PLAN.md && grep -q 'REPORTPDF' PLAN.md && grep -q 'VIDPICK' PLAN.md"
+  - grep -q '^## W9' DECISIONS.md
+  - grep -q 'current by reading the' CLAUDE.md && ! grep -q 'Team lead to confirm' CLAUDE.md
+  - grep -q 'CURRENT BY READING THE DIFF' GAPS.md && ! grep -q 'not yet current' GAPS.md
+  - "! grep -n 'Co-Authored-By' CLAUDE.md PLAN.md DECISIONS.md GAPS.md PROGRESS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ docs/ proposal/ report/ pitch/ video/ models/ dataset/
+allowed_paths:
+  - CLAUDE.md
+  - PLAN.md
+  - DECISIONS.md
+  - GAPS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/GO.yaml

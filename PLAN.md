@@ -1,4 +1,16 @@
-# PLAN: final window, 8 to 10 Dec 2026 (status: waiting for GO)
+# PLAN: final window, 8 to 10 Dec 2026 (status: GO, Phase 3 running)
+
+**GO** (team lead, Tue 8 Dec 21:50): D1 to D7 as recommended in section 1 (`DECISIONS.md` W9). This session is
+the orchestrator; the other open sessions stay idle. Changes made at GO:
+- Task IDs: T3 is `REPORTPDF`, T4 `DECKPDF`, T8 `VIDPICK`, because the branches `p2/REPORT`, `p2/DECK` and
+  `p2/VIDEO` already exist. The others keep their names (GATE, LIVE, NOTES, INV4, STALE, SUBMIT, SPLIT).
+- T6 also covers the pitcher's guide (`docs/process/onboarding/`): the pitcher reads its numbers aloud. The
+  guide is rebuilt once in T9, at the submission commit.
+- D1 rests on the spot regeneration of `cp8_single_meter.json` in the value check now running. If that file
+  differs by value, clause (c) is suspended and the team lead is asked, as for P2C-01.
+- No heavy job (full pytest, scenario suite, quickstart, `demo_day`) runs until the value check ends: commit
+  headroom is 9.6 GB, under the 10 GB the side-by-side exception needs. Workers run targeted tests and
+  `VERIFY_FAST=1` only until then.
 
 Written for the team lead, who approves it, and for every agent of Phase 3. Internal: the judge export's allow-list
 leaves root records out. Everything measured is SIMULATED on SimBench. Gap and finding IDs are rows of GAPS.md;

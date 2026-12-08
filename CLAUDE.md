@@ -14,7 +14,8 @@ same day; after the freeze only verification and submission packaging. The brief
 12/12/2026 ("Phase 2 Final Submission Deadline"); the days after the freeze are buffer, not plan. Upload by a
 human. A smaller product that runs beats an ambitious one that half-runs.
 Window phases: 0 governance files · 1 `GAPS.md` · 2 `PLAN.md`, then STOP for the team lead's GO · 3 execute
-`PLAN.md` · 4 submission bundle, before the freeze.
+`PLAN.md` · 4 submission bundle, before the freeze. GO given Tue 8 Dec 21:50, with the seven recommended
+answers D1-D7 (`DECISIONS.md` W9); Phase 3 runs.
 
 ## Invariants — violating any is a failure, not a tradeoff
 1. `phase2` always runs. It is the integration branch (the team lead pushes it to `origin`); `main` is the
@@ -29,12 +30,16 @@ Window phases: 0 governance files · 1 `GAPS.md` · 2 `PLAN.md`, then STOP for t
    failures that must stay reproducible. A task meant to change a replay regenerates it in its own commit,
    states the diff in PROGRESS.md, and the gate then compares against the new files. Other gate failures
    (a number, a document, lint) get at most one fix round.
-4. Every number reaching the report or pitch comes from a current `results/` file: regenerated in this
-   window from the current code (committed, or equal by value to the committed file), or stamped at a
-   commit after which neither its producing code nor its config changed. Stale JSON is a disqualifying
-   error; GAPS.md lists the stale files. (8 Dec: "regenerated in this window" alone cannot be met: the headline stages
-   took about 8.3 h (`cp5_compare`) and 8.4 h (`cp6_sweep`) in the 26-28 Nov restamp,
-   `docs/process/SESSION_LOG.md`, with one heavy job at a time. Team lead to confirm, `DECISIONS.md` W2.)
+4. Every number reaching the report or pitch comes from a current `results/` file: (a) regenerated in this
+   window from the current code (committed, or equal by value to the committed file), or (b) stamped at a
+   commit after which neither its producing code nor its config changed, or (c) current by reading the
+   diff: every change to its producer and config since its stamp was read and cannot change the file (the
+   files GAPS.md lists in that class). Stale JSON is a disqualifying error; GAPS.md lists the stale files.
+   ("Regenerated in this window" alone cannot be met: the headline stages took about 8.3 h (`cp5_compare`)
+   and 8.4 h (`cp6_sweep`) in the 26-28 Nov restamp, `docs/process/SESSION_LOG.md`, with one heavy job at a
+   time. Clause (c) confirmed by the team lead at GO, 8 Dec, `DECISIONS.md` W9; it rests on the spot
+   regeneration of `cp8_single_meter.json`: if that file differs by value, (c) is suspended and the team
+   lead is asked.)
 5. Never edit submitted Phase 1 artifacts (I1). Additive only.
 6. No claim without `file:line` or a results path. "No evidence found" is a valid answer; inference stated
    as fact is not.
@@ -217,7 +222,7 @@ when a finding changes the plan.
 | "`main` always runs" | `main` = `240f646` (14 Nov, Phase 1 layout), 652 commits behind `phase2`; `phase2` is the integration branch, also on `origin` | `phase2` always runs; `main` untouched |
 | Verify gate = five scenarios + fresh-clone repro | all five exist (`configs/demo_scenarios.yaml`) with committed replays in `results/demo/`; no single command runs them; the existing gate is `run_all.sh` V1-V10 | three-part gate above; scenario "pass" = value-identical replay, not a correct verdict |
 | "a passing scenario" | two of the five are wrong on purpose (`feeder_outage`, `both_at_once`: `configs/demo_scenarios.yaml` `shows:`) | "breaks" = no longer reproduces its committed replay |
-| numbers from JSON "regenerated in this window" | headline stages about 17 h of compute; numbers frozen at G3 (`a7da254`) | "current" = regenerated, or producer and config unchanged since its stamp; team lead to confirm |
+| numbers from JSON "regenerated in this window" | headline stages about 17 h of compute; numbers frozen at G3 (`a7da254`) | "current" = regenerated, or producer and config unchanged since its stamp, or (c) unchanged by reading the diff; confirmed at GO (`DECISIONS.md` W9) |
 | fresh-clone repro check | `scripts/check_quickstart.sh` is real; `results/repro_check_fresh_clone.json` is a 10 Oct Phase 1 record | the quickstart check, run with `QUICKSTART_PY`; passed at `3ee5d0f` on 8 Dec (PROGRESS.md) |
 | deadline 2026-12-10 | brief: "Phase 2 Final Submission Deadline: 12/12/2026" | 10 Dec 14:00 is the team freeze; 12 Dec is buffer |
 | GAPS/PLAN/PROGRESS/DECISIONS | older state in `docs/PHASE2_STATUS.md`, `docs/PHASE2_PLAN.md`, `docs/process/SESSION_LOG.md` | root files current from 8 Dec; older ones history |
