@@ -63,3 +63,25 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `git diff --name-only <stamp commit> HEAD` over the producer's import closure and the configs and data it
   names; each candidate was then read. Method and classes in GAPS.md.
 - **Change:** GAPS.md, this entry and `scripts/verify/tasks/GAPS.yaml`. No code, config or result changed.
+
+## 8 Dec 2026, Phase 2, task PLAN: the plan for the window
+
+- **CR-02, more cases** (scratch clone at `3ee5d0f`, `python -m shahid.live calm <event>`, each exit 0):
+  `comms:concentrator=2@14:00+2` and `+3` give the 22-meter COMMS_FAILURE group (route R3);
+  `outage:feeder=3@10:00+2` gives a 38-meter COMMS_FAILURE group, route G1-fits-neither (the outage merges with
+  the one-meter 10:00 group of `calm`); `comms:meter=5@12:00+2` and `+3` give a one-meter group. Two intervals
+  suffice for every kind of event: the limit is K.
+- **Which results files reach the report or the pitch** (a value search by a script outside the repository;
+  an upper bound, since a coincident value counts): 46 of the 70 "by reading" files; 4 of the 12 that need a
+  value check (`p2/confirm.json`, `p2/v2_select.json`, `p2/v2_dev.json`, `diagnostics/export_groups.json`);
+  5 of the 15 unverifiable ones (`cp5_gap.json` and four reproduction records); all 5 not-regenerable ones.
+- **Value check started** at 21:11 as the one-shot scheduled task `SHAHID_stale_check` (hidden window), in a
+  cold scratch clone of `08d94eb` outside the repository, `SHAHID_WORKERS=2`: `p2cache`, `p2_v2 select`, `p2_v2
+  diagnose`, `p2_confirm simulate`, `p2_confirm evaluate`, `diag_export`, `cp8_single_meter`, `refit_check`,
+  `cp10`, then `demo_day` and `demo_eval` of the four other demo days; then every rewritten tracked file is
+  compared with the committed one through `same` (replay JSON without `detector_version`). It writes nothing in
+  the repository. Result: in a later entry.
+- **GAPS.md corrected:** the class "CURRENT by reading the diff" met neither (a) nor (b) of invariant 4; it is
+  now "UNCHANGED BY READING, not yet current", pending PLAN.md D1.
+- **Change:** PLAN.md, GAPS.md (that class and row G39), this entry, `scripts/verify/tasks/PLAN.yaml`. No code,
+  config or result changed.
