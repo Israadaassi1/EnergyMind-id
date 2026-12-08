@@ -101,3 +101,7 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Change:** CLAUDE.md (window status, invariant 4 with clause (c), the reconciliation row), PLAN.md (GO
   record, task IDs REPORTPDF, DECKPDF, VIDPICK, T6 scope adds the pitcher's guide), DECISIONS.md W9, GAPS.md
   (the class relabelled), this entry, `scripts/verify/tasks/GO.yaml`. No code, config or result changed.
+
+## 8 Dec 2026 22:02, Phase 3, task NOTES: method limits and the privacy law
+- **Change:** `docs/METHOD.md` (section "Where the method does not decide": first 14 days and onsets after 22:30, `shahid/detect.py:164`), `docs/LIMITATIONS.md` items 35 to 37 (CR-04, CR-01, CR-05), `docs/INTEGRATION.md` (guard before `detect.arrays`), `docs/SHARING_PROTOCOL.md` section 5 (Organic Law no. 2004-63 of 27 July 2004 with sources; the bill's adoption not confirmed), `docs/BRIEF_COVERAGE.md` (A4.2, A2.5, log row), `docs/process/ledger_pending/NOTES.md` (2004, 132), `scripts/verify/tasks/NOTES.yaml`. No code, config or result changed.
+- **Commands:** check_numbers --doc on the five documents: unmatched only 2004 and 132 (pending); v3, v7, v10, v9: ok; pytest tests/test_hygiene.py tests/test_export.py: 5 passed, exit 0; v2 fails only on 2004 and 132.
