@@ -10,7 +10,8 @@ Two copies of everything: the USB key and a second laptop that has already run t
 | Item | Source | Check |
 |---|---|---|
 | Recorded console fallback (the live demo, same beats, SIMULATED tag) | `video/build/`, made by T10 | plays from a local player, no network, sound off works |
-| Short video cut (the explainer) | `docs/media/shahid_explainer.mp4` | plays offline |
+| Demo video, the submitted file (the console short cut, subtitled, SIMULATED) | `video/build/shahid_demo_short_subtitled.mp4` (not tracked; sha256 in `video/README.md`) | sha256 matches; plays offline |
+| Explainer (a second video, no console) | `docs/media/shahid_explainer.mp4` | plays offline |
 | Deck as PDF (10 slides) | exported from `pitch/deck.md` | opens in two viewers, fonts embedded |
 | One-page cheat sheet | below | printed twice |
 | Repository checkout and `.venv` | the Phase 2 commit used for the finals | `python -m shahid.models verify` exits 0 |

@@ -1,0 +1,21 @@
+id: VIDPICK
+title: "VIDPICK (PLAN.md T8): the submitted demo video named (the console short cut, subtitled; D5): README, video README with its sha256, fallback kit, storyboard row, the pitcher's guide source; documents only"
+kind: none
+results: []
+dod:
+  - "! grep -n 'not finished' README.md"
+  - grep -q 'shahid_demo_short_subtitled.mp4' video/README.md && grep -q '5afdfffdedceb96dff180e09e4fc074782117203e9b5c0496c2949ffe31970b3' video/README.md
+  - grep -q 'shahid_demo_short_subtitled.mp4' pitch/FALLBACK_KIT.md
+  - "! grep -n 'Short video cut (the explainer)' pitch/FALLBACK_KIT.md"
+  - "! grep -n 'one limit: hourly readings' video/STORYBOARD.md"
+  - "! grep -n 'Co-Authored-By' README.md video/README.md pitch/FALLBACK_KIT.md PROGRESS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ models/ dataset/ docs/media/
+allowed_paths:
+  - README.md
+  - pitch/FALLBACK_KIT.md
+  - video/README.md
+  - video/STORYBOARD.md
+  - docs/process/onboarding/sections/*
+  - PROGRESS.md
+  - scripts/verify/tasks/VIDPICK.yaml

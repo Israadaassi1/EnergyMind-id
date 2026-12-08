@@ -101,3 +101,29 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Change:** CLAUDE.md (window status, invariant 4 with clause (c), the reconciliation row), PLAN.md (GO
   record, task IDs REPORTPDF, DECKPDF, VIDPICK, T6 scope adds the pitcher's guide), DECISIONS.md W9, GAPS.md
   (the class relabelled), this entry, `scripts/verify/tasks/GO.yaml`. No code, config or result changed.
+
+## 8 Dec 2026 22:02, Phase 3, task VIDPICK (PLAN.md T8): the submitted demo video named
+
+- **Where:** worktree `../shahid-wt-VIDPICK`, branch `p2/VIDPICK` from `1ed4bed` (tag `known-good-1796763392`).
+  ID `VIDPICK`, not `VIDEO`: the branch `p2/VIDEO` exists. Done before T6, not after it (PLAN.md section 6):
+  T6 has not started and branches from `phase2` after this merge, so the files are still written in sequence.
+- **The file (D5):** `video/build/shahid_demo_short_subtitled.mp4`, sha256 `5afdfffd...` (in full in
+  `video/README.md`), the same as the copy in the team lead's video backup. `ffprobe`: Full HD, the 2:55 of the
+  table in `video/README.md`.
+- **Label check (I4):** one frame per second over the whole cut (`ffmpeg -vf fps=1`), the tag-orange pixels of the
+  top band counted by a script outside the repository, then the frames without them read by eye: the Manim scenes
+  carry the scene tag, the console scene its header chip; one frame is the crossfade between them (both tags
+  fading); the closing card's last seconds have no tag, but its footer line says SIMULATED. The GUARDTAG problem is
+  not in this cut.
+- **Numbers on screen** (frames read by eye): 0.723 / 0.000 / 0.009 and 72.3% / 27.7% (C7-01, CLF-03), 4.6 against
+  9.8 and 1.93 (P11 rows), 34 meters at 18:00 and M and R (C9-01). None comes from the files D2 withdraws (TN-*,
+  CAD-*, TBL-03). The storyboard row "one limit: hourly readings" described an older version of the scene: corrected.
+- **Change:** `README.md:10-11` (the console video exists and is uploaded; not in the repository),
+  `video/README.md` (the submitted file, its sha256, the label check), `pitch/FALLBACK_KIT.md` (the demo video and
+  the explainer as two rows), `video/STORYBOARD.md` (short-cut scene 4 row), the pitcher's guide source (`s04_trace`
+  row R8, `sA_gaps` first item). The guide PDF is not rebuilt here: T9 rebuilds it once at the submission commit.
+- **For T9's guide rebuild:** the guide still says the cold start is in no method document (T5 fixes that), has no
+  demo limit for late or short events (T2), gives 12 Dec as the deadline (D4: freeze 10 Dec 14:00), and quotes
+  Tunisia-study numbers (T6).
+- `check_numbers --doc` on each changed file: unmatched 0 (README 55 numbers, FALLBACK_KIT 40, video README 29,
+  STORYBOARD 508, sA_gaps 20, s04_trace 24).

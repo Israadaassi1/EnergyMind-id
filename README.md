@@ -7,8 +7,10 @@ Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documen
 
 [![Explainer: the transformer meter as witness, the two hypotheses and the verdict](docs/media/shahid_explainer_preview.webp)](docs/media/shahid_explainer.mp4)
 
-Explainer (simulated data). The console demo video is not finished yet; until it is, run the console
-yourself (Quickstart below) and follow the walkthrough in [ui/README.md](ui/README.md).
+Explainer (simulated data). The demo video of the working console is the short cut (Full HD, subtitled,
+SIMULATED throughout), uploaded with the submission: it is built from source by `video/build.py --cut short`
+and not stored in the repository ([video/README.md](video/README.md) gives its sha256). To run the console
+yourself, follow the Quickstart below and the walkthrough in [ui/README.md](ui/README.md).
 
 ## What it does
 
