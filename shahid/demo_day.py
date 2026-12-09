@@ -8,8 +8,7 @@ Only the observed and context tables reach the detector (cp5_compare.inputs_of).
                                       known at that replay time), arrival and voltage per meter,
                                       every silent group with its evidence and posterior at each
                                       lead, expected energy per interval, verdict, explanation, policy v1.2
-                                      route (explain.DEMO_PROFILE), the split note (shahid.split, protocol 16,
-                                      development-only; not logged); arrival and delivered energy per meter
+                                      route (explain.DEMO_PROFILE); arrival and delivered energy per meter
   results/demo/<scenario>_log.jsonl   hash-chained decision log, same format as shahid.explain.demo: one entry
                                       per silent group, then one kind "recheck" entry per re-check that closed
                                       or escalated by the end of the replayed day, then one kind "meter_health"
@@ -26,7 +25,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from shahid import detect, explain, p12_meter_health, policy, runtime_hooks, scenario, split, witness
+from shahid import detect, explain, p12_meter_health, policy, runtime_hooks, scenario, witness
 from shahid.cp5_compare import inputs_of
 from shahid.stamp import git_commit, stamp, write_json
 from shahid.world import grid_meta
@@ -182,9 +181,7 @@ def replay(inputs, params, day0, version="bayes", ctx=None):
     w = np.arange(day0, len(T))  # replayed rows; the witness check reads these series, the same ones the trace stores
     ontime = np.where(A[w] <= w[:, None] + 1, E[w], np.nan)  # readings arrived by the end of the next interval
     reporting = np.nansum(ontime, 1)
-    pcfg = policy.load_config(profile=explain.DEMO_PROFILE)
-    wcfg = pcfg["witness"]
-    sctx = split.context(inputs, meters)  # F1 SPLIT (protocol 16): blocks from the context tables only
+    wcfg = policy.load_config(profile=explain.DEMO_PROFILE)["witness"]
     groups, log = [], []
     for g, (_, row) in zip(table, verdicts.iterrows()):
         leads = []
@@ -201,13 +198,11 @@ def replay(inputs, params, day0, version="bayes", ctx=None):
         text = runtime_hooks.explain(rec, rule, explain.explain_policy(rec, rule))
         log.append((rec, text, rule))
         idx = [meters.index(m) for m in g["meters"]]
-        L = int(row.latency_intervals) - p["K"]  # F1 SPLIT (protocol 16, development-only): a note at the decided lead,
-        note = split.note(E, A, T, g["t0"], idx, L, g["evs"][L], sctx, p, pcfg["guard"]["k"])  # not a route, never logged
         groups.append({"onset": str(g["onset"]), "t0": int(g["t0"]), "n_meters": g["n_meters"],
                        "expected_kwh": expected_series(E, A, T, g["t0"], idx, p),
                        "meters": g["meters"], "leads": leads, "decided_lead": int(row.latency_intervals) - p["K"],
                        "verdict": row.verdict, "posterior_comms": row.p_comms, "gap0": float(row["gap0"]), "record": rec,
-                       "explanation": text, "escalation": rule, "split": note})
+                       "explanation": text, "escalation": rule})
     trace = [{"interval_start": str(index[t]), "transformer_kwh": float(T[t]),
               "reporting_meters_kwh": float(reporting[i]), "meters_reporting": int(np.isfinite(ontime[i]).sum()),
               "gap_kwh": float(T[t] - reporting[i]), **s}

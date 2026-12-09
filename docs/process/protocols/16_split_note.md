@@ -107,3 +107,23 @@ Implementation changes ordered by the orchestrator, recorded here because the te
 - **Truth cross-check.** `all_paths` has no `results/demo/all_paths_eval.json` (the constructed route tour has no
   evaluation file). Its three groups are judged from the event reading alone, without the label-file
   cross-check; the other eight days are cross-checked as registered.
+
+## Addendum B (9 Dec 2026, after the one run): NO-GO, the feature is dropped
+The run of section "The run" was made once, at `2df1f8a`, by the orchestrator: `python -m shahid.demo_day` (all
+nine days), `python -m shahid.demo_eval` (the eight days with an evaluation file), then `pytest
+tests/test_split.py`. Apart from the new `split` key, every regenerated replay, log, anchor and evaluation file
+equals the committed one by value (stamps and the commit-carrying `detector_version` ignored), so the field
+changed nothing else.
+- **Condition 1 fails.** The `feeder_outage` 10:00 group (38 meters; two blocks: feeder 2 with one meter, feeder 3
+  with 37) gets `status: cannot_split`, reason "no assignment clearly best". Its best assignment is the true one
+  (feeder 3 lost power, feeder 2 lost data), score 0.9355, but it beats the next assignment with 0.9467, below the
+  1 - band = 0.97 the rule registers.
+- **Condition 2 holds.** No group on the nine days gets `status: split`, so none is split confidently and wrongly.
+- **Counts** (the registered measure; nine days on one grid, no rate): of the 12 groups with 2 to 4 blocks (the
+  07:45 two-meter group on six days, `all_paths` 07:45, 10:00 and 18:00, `both_at_once` 11:00, `midday_pv` 13:00,
+  `feeder_outage` 10:00), confident and right 0, confident and wrong 0, cannot split 12, all for "no assignment
+  clearly best".
+- **Applied as registered:** NO-GO. The regenerated replays are restored (`git checkout -- results/demo`), the
+  replay field and the module are not merged (`shahid/demo_day.py` and `tests/test_no_leak.py` back to `phase2`,
+  `shahid/split.py` and `tests/test_split.py` removed in the branch's last commit; the code that produced this
+  result stays in the history at `2df1f8a`), and the rule is not revised. Finding 17 records the result.

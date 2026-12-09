@@ -32,14 +32,6 @@ def test_detector_source_never_names_truth_or_labels():
     assert "truth" not in src and "label" not in src
 
 
-def test_split_note_source_never_names_truth_or_labels_and_opens_no_file():
-    """F1 SPLIT (protocol 16): the split note reads only the arrays and context tables its caller passes."""
-    from shahid import split
-    src = inspect.getsource(split).lower()
-    assert "truth" not in src and "label" not in src
-    assert "read_parquet" not in src and "open(" not in src and "np.load" not in src
-
-
 def test_detector_reads_only_observed_and_context(scen, monkeypatch):
     seen = []
 

@@ -178,3 +178,19 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `pytest -q tests/test_split.py` for the go/no-go and a by-value comparison with the previous files without the
   `split` key; on GO the replays and logs in their own commit, on NO-GO `git checkout -- results/demo`, addendum B
   and finding 17.
+
+## 9 Dec 2026 19:45, Phase 3, task SPLIT (PLAN.md F1): the go/no-go run gave NO-GO; the feature is dropped
+
+- **The run** (orchestrator, as a hidden scheduled task beside the combined gate GL; commit headroom 17.7 GB):
+  at `2df1f8a`, `python -m shahid.demo_day` (the nine days), `python -m shahid.demo_eval` (the eight days with an
+  evaluation file), `pytest -q tests/test_split.py`, and a by-value comparison with the committed files with the new
+  `split` key removed. `demo_day` and `demo_eval` exit 0; every regenerated replay, log, anchor and evaluation file
+  equals the committed one apart from that key. `tests/test_split.py`: `test_go_no_go` fails, the other tests pass.
+- **NO-GO, as registered** (protocol 16, addendum B): condition 1 fails, because the `feeder_outage` 10:00 group is
+  `cannot_split` (its best assignment is the true one, but it does not beat the next by the band); condition 2 holds
+  (no group on the nine days is split, so none wrongly). The rule is not revised.
+- **Change:** the replays are restored; `shahid/demo_day.py` and `tests/test_no_leak.py` back to their `phase2`
+  version, `shahid/split.py` and `tests/test_split.py` removed, so the branch's net change is documents only:
+  protocol 16 with addenda A and B, finding 17, `docs/LIMITATIONS.md` item 38 (the negative result in words), the
+  pending ledger note (no row) and this manifest. The code that produced the result stays in the history at
+  `2df1f8a`, reachable from `phase2` after the merge.
