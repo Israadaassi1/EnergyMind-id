@@ -1,0 +1,13 @@
+id: STALE
+title: "STALE (PLAN T7): the value check applied to GAPS.md: 13 files regenerated equal by value (a), cp10.json current by reading the diff (c), no file stale; records only"
+kind: none
+results: []
+dod:
+  - grep -q 'CURRENT, regenerated 9 Dec in a cold clone (T7)' GAPS.md
+  - "! grep -q '^| NEEDS A VALUE CHECK' GAPS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ proposal/ report/ pitch/ docs/
+allowed_paths:
+  - GAPS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/STALE.yaml

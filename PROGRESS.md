@@ -203,3 +203,26 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   in `READ_ME_FIRST.md` and `docs/BRIEF_COVERAGE.md` follow LIVE's merge. `docs/LIMITATIONS.md` (NOTES) already
   says the console's live injection refuses events it cannot decide: that is true only once LIVE is merged.
 - **Checks:** `check_numbers --doc` on each changed file unmatched 0.
+
+## 9 Dec 2026 17:50, Phase 3, task STALE (PLAN.md T7): the value check applied
+
+- **Where:** worktree `../shahid-wt-STALE`, branch `p2/STALE` from `8045bbb`; GAPS.md only.
+- **The run:** a cold clone of `08d94eb` (no results, code or config change from there to `8045bbb`), started
+  8 Dec 21:11 as a hidden scheduled task. The laptop restarted overnight after `refit_check`; the rest was resumed
+  9 Dec 13:05 in the same clone and ended 17:32 (the laptop was in standby for most of the afternoon; a keep-awake
+  task now holds it awake on AC until the freeze). Every step exited 0 except `cp10`.
+- **Equal by value** (`shahid.restamp.same`; `detector_version` dropped from replay JSON): `p2/confirm.json`
+  (P2C-01: clause (c) stands), `p2/v2_dev.json`, `p2/v2_select.json`, `p2/v2_params.json`,
+  `diagnostics/export_groups.json`, `cp8_single_meter.json` (the spot file of clause (c)), the four other replay
+  days with their evaluation files, logs and anchors; `refit_check`: the refit equals `detector_params.json`
+  exactly. `cp5_gap.json` (C5-01), regenerated in the same clone afterwards: equal by value.
+- **`cp10.json`:** its run stopped before writing: `base_rates` reads `results/records/ff_semiurb5__groups.parquet`,
+  which is gitignored and written only by `python -m shahid.records` (a stage the value check did not include).
+  Read instead (clause (c)): of `shahid/explain.py`, cp10 calls only `load_escalation` and `escalate`, identical at
+  its stamp `9c990cf` and at HEAD as syntax trees; `configs/escalation.yaml` is unchanged; the `scenario.py` and
+  `inject.py` change is the default-off `witness_fault`, set only in `configs/demo_scenarios.yaml`; every result
+  file it reads differs from its stamp-time version in stamp fields only (`commit`, `date`, `python`,
+  `platform`). So it moves to the clause (c) class; no value of it was found different.
+- **GAPS.md:** the value-check row becomes "CURRENT, regenerated 9 Dec in a cold clone (T7)"; `cp10.json` joins the
+  clause (c) row; `cp5_gap.json` and `p2/v2_params.json` leave the unverifiable row; G39 closed. No file is stale,
+  so nothing is regenerated in the repository and no ledger row changes.
