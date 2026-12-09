@@ -226,3 +226,52 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **GAPS.md:** the value-check row becomes "CURRENT, regenerated 9 Dec in a cold clone (T7)"; `cp10.json` joins the
   clause (c) row; `cp5_gap.json` and `p2/v2_params.json` leave the unverifiable row; G39 closed. No file is stale,
   so nothing is regenerated in the repository and no ledger row changes.
+
+## 9 Dec 2026 12:15, Phase 3, task SPLIT (PLAN.md F1): the split note, code and tests; go/no-go run not yet done
+
+- **Where:** worktree `../shahid-wt-SPLIT`, branch `p2/SPLIT` from `93016de` (rollback tag `known-good-1796764788`).
+- **Order (I3):** task manifest `8631a0e`, then protocol 16 `369c8f7` (`docs/process/protocols/16_split_note.md`,
+  development-only, rule and go/no-go registered) before any code; addendum A `8c4952f` before any run (template
+  location, console cut, the `all_paths` cross-check); then the code.
+- **Change:** `shahid/split.py` (new: blocks from the context zones and concentrators, every assignment scored with
+  the frozen detector's terms, the registered rule, the template `split.explain`); `shahid/demo_day.py`: one new
+  group field `split` (the note and its filled sentence `text`); `tests/test_split.py` (new);
+  `tests/test_no_leak.py` (a source test for `shahid/split.py`); `docs/process/ledger_pending/SPLIT.md` (no row
+  before the run). Not changed: `shahid/detect.py`, `shahid/policy.py`, `shahid/explain.py` (orchestrator: its
+  importers' results are being certified), `configs/`, every `results/` file. Verdict, route, logged explanation
+  and decision log are unchanged.
+- **Console line cut, PLAN.md section 7** (first cut item; the schedule lost more than four hours): `ui/` is at
+  `phase2`. F1 ships as the replay field, the module, its template and its tests.
+- **Equivalence (PLAN.md F1):** with one block the split's log-odds and score equal `detect.score`'s
+  likelihood ratio plus prior and posterior with `==`, on a synthetic grid and on every stored lead of the nine
+  committed replays (`test_one_block_is_the_detector_exactly_*`).
+- **Commands** (compute hold: nothing simulated):
+  - `pytest -q tests/test_split.py`: `16 passed, 2 skipped`, exit `0`. The two skipped are the go/no-go tests,
+    which wait for replays that carry the field.
+  - `pytest -q tests/test_no_leak.py -k source`: `2 passed`, exit `0`.
+  - `scripts/verify/` V2, V4, V5, V7, V8, V9, V10 for SPLIT: each exit `0`. Not run (they simulate or start the
+    console): V1 (its fast subset runs all of `test_no_leak.py`), V3 (the same file), V6 (the UI tests), so no
+    `run_all.sh`.
+- **Readers of the replay group:** each reads named keys; `tests/test_schemas.py` validates only
+  `record` and `escalation` against `schemas/verdict.schema.json`, and `split` is in neither, so the new key is
+  tolerated.
+- **Next (orchestrator's compute queue):** `python -m shahid.demo_day` (the nine days) in this worktree, then
+  `pytest -q tests/test_split.py` for the go/no-go and a by-value comparison with the previous files without the
+  `split` key; on GO the replays and logs in their own commit, on NO-GO `git checkout -- results/demo`, addendum B
+  and finding 17.
+
+## 9 Dec 2026 19:45, Phase 3, task SPLIT (PLAN.md F1): the go/no-go run gave NO-GO; the feature is dropped
+
+- **The run** (orchestrator, as a hidden scheduled task beside the combined gate GL; commit headroom 17.7 GB):
+  at `2df1f8a`, `python -m shahid.demo_day` (the nine days), `python -m shahid.demo_eval` (the eight days with an
+  evaluation file), `pytest -q tests/test_split.py`, and a by-value comparison with the committed files with the new
+  `split` key removed. `demo_day` and `demo_eval` exit 0; every regenerated replay, log, anchor and evaluation file
+  equals the committed one apart from that key. `tests/test_split.py`: `test_go_no_go` fails, the other tests pass.
+- **NO-GO, as registered** (protocol 16, addendum B): condition 1 fails, because the `feeder_outage` 10:00 group is
+  `cannot_split` (its best assignment is the true one, but it does not beat the next by the band); condition 2 holds
+  (no group on the nine days is split, so none wrongly). The rule is not revised.
+- **Change:** the replays are restored; `shahid/demo_day.py` and `tests/test_no_leak.py` back to their `phase2`
+  version, `shahid/split.py` and `tests/test_split.py` removed, so the branch's net change is documents only:
+  protocol 16 with addenda A and B, finding 17, `docs/LIMITATIONS.md` item 38 (the negative result in words), the
+  pending ledger note (no row) and this manifest. The code that produced the result stays in the history at
+  `2df1f8a`, reachable from `phase2` after the merge.

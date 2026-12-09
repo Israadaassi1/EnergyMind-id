@@ -177,3 +177,9 @@ Read these before any number in this repository.
     its anchor (entry count and head hash) is a file beside it (`shahid/explain.py:451-470`). Anyone who can
     write both files can truncate the tail of the log undetected. This is enough for a replay; a deployment
     needs the anchor in a separate, access-controlled store, or signed.
+38. **A mixed silence is not split between its blocks.** When a silent group spans several feeders or
+    concentrators, SHAHID does not say which part lost power. A note that scored every split of the blocks with
+    the frozen detector's own terms was built and tested once on the replay days (development-only, protocol
+    `16_split_note.md`). It never reached a confident split, not even where its best guess was the true one, so
+    by its registered rule it was dropped (finding `17_split_note.md`). The operator sees the frozen verdict,
+    its route and the evidence, and decides.

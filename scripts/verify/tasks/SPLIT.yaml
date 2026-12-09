@@ -1,0 +1,19 @@
+id: SPLIT
+title: "F1 SPLIT (PLAN.md section 4, D12): the split note for a mixed silent group, development-only (protocol 16); the go/no-go run gave NO-GO (addendum B, finding 17), so only the protocol, the finding and the limitation are merged; the code stays in the history at 2df1f8a"
+kind: development-only
+protocol: docs/process/protocols/16_split_note.md
+results: []
+dod:
+  - grep -q 'Addendum B' docs/process/protocols/16_split_note.md
+  - test -s docs/process/findings/17_split_note.md
+  - grep -q 'A mixed silence is not split between its blocks' docs/LIMITATIONS.md
+  - test ! -e shahid/split.py
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ docs/CLAIMS_LEDGER.md
+allowed_paths:
+  - docs/process/protocols/16_split_note.md
+  - docs/process/findings/17_split_note.md
+  - docs/process/ledger_pending/SPLIT.md
+  - docs/LIMITATIONS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/SPLIT.yaml
