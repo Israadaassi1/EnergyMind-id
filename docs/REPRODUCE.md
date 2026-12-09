@@ -32,6 +32,16 @@ Each stage is a Python entry point that writes a stamped JSON (commit, config ha
 Times are an ESTIMATE from watching runs on one laptop, not measured benchmarks, except where a ledger row
 is cited. The environment variable `SHAHID_WORKERS` caps parallelism (default 4).
 
+## Scenario gate: do the five replay days still reproduce? (task GATE)
+
+```
+bash scripts/verify/scenarios.sh
+```
+
+This is part 2 of the Verify gate (CLAUDE.md). It clones the committed HEAD into a scratch folder outside the repository (`VERIFY_SCRATCH`, else a temporary folder; it stops with exit 2 and a message when the drive has less than 7 GB free), runs `python -m shahid.demo_day` and `python -m shahid.demo_eval` there for `calm`, `feeder_outage`, `feeder_outage_morning`, `concentrator_comms` and `both_at_once`, and compares every regenerated `results/demo/<name>.json`, `<name>_log.jsonl` and `<name>_eval.json` with the committed file by value (`shahid.restamp.same`: stamps and the hash chain are ignored, and `groups[].record.detector_version` is dropped from the replay JSON because it carries the commit). It also runs `shahid.explain.verify_log` on each regenerated log. It prints one JSON line (per scenario and file: equal or not, with the first differing leaves) and exits 0 only if everything matches, 1 otherwise. Expected runtime: about 5 minutes on this laptop (ESTIMATE; the first run at the task head will measure it). The clone is deleted at the end (`VERIFY_KEEP=1` keeps it); your checkout is never written, because `demo_day` rewrites tracked stamped files (I7). Only the committed HEAD is tested: commit first.
+
+What it proves: nothing changed, that is, each replay day still reproduces its committed replay value for value. It does not prove that a verdict is right: `feeder_outage` (a confident wrong verdict) and `both_at_once` (the outage is missed) are documented failures that must stay reproducible, and a passing scenario means "same as committed", not "correct" (DECISIONS W4). `demo_day` exits 0 even when values drift, so the comparison, not the exit code, is the evidence. A task that is meant to change a replay regenerates it in its own commit and states the diff in PROGRESS.md; the gate then compares against the new files. `bash scripts/verify/selftest.sh` checks that the gate fails when one verdict of a committed replay is changed. Everything is SIMULATED.
+
 ## What has been verified in a fresh clone
 
 | Stage | Fresh-clone status | Evidence |

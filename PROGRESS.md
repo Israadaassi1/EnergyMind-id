@@ -203,3 +203,29 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   in `READ_ME_FIRST.md` and `docs/BRIEF_COVERAGE.md` follow LIVE's merge. `docs/LIMITATIONS.md` (NOTES) already
   says the console's live injection refuses events it cannot decide: that is true only once LIVE is merged.
 - **Checks:** `check_numbers --doc` on each changed file unmatched 0.
+
+## 8 Dec 2026 22:08, Phase 3, task GATE: one command for gate part 2
+
+- **Change:** `scripts/verify/scenarios.sh` (with its helper `scripts/verify/scenarios_compare.py`) runs Verify gate
+  part 2 in one command: a cheap local clone of the committed HEAD in a scratch folder outside the repository
+  (`VERIFY_SCRATCH`, else `mktemp -d`; exit 2 with a message under 7 GB free; the clone is removed at the end),
+  `shahid.demo_day` then `shahid.demo_eval` for the five scenarios, the committed `results/demo/<name>.json`,
+  `<name>_log.jsonl` and `<name>_eval.json` compared with the regenerated ones through `shahid.restamp.same` (the
+  replay JSON first loses `groups[].record.detector_version`; `shahid/restamp.py` unchanged, PLAN.md D9), then
+  `shahid.explain.verify_log` on each log. The regenerated files are deleted in the clone before the run, so a
+  command that wrote nothing cannot look equal. One JSON line on stdout (per scenario and file: equal, first
+  differing leaves); exit 0 only if everything matches, 1 on a difference or a failed command, 2 blocked.
+  `scripts/verify/selftest.sh` gains one break (a verdict of the committed `calm` replay changed; expects exit 1 and
+  the leaf `groups[0].verdict` in the line). `docs/REPRODUCE.md` names the command and what it proves (nothing
+  changed, not that a verdict is right; DECISIONS W4). Manifest `scripts/verify/tasks/GATE.yaml`.
+- **Not run (compute hold, value check still running):** `scenarios.sh` end to end, `selftest.sh`, `demo_day`,
+  `demo_eval`. They are queued by the orchestrator after the value check.
+- **Commands and exit codes:** `bash -n scripts/verify/scenarios.sh` and `selftest.sh` 0;
+  `VERIFY_MIN_FREE_GB=99999 bash scripts/verify/scenarios.sh` 2 (BLOCKED line, nothing created);
+  light check of the comparison on the committed `calm` and `feeder_outage` files (itself: equal, exit 0;
+  `detector_version` changed: equal; one verdict changed: differs at `groups[0].verdict`, exit 1; tampered log:
+  `verify_log` rejects, exit 1; failed command exit: exit 1) 0; `python -m shahid.check_numbers` LEVELs 1-3 0
+  unmatched; `VERIFY_FAST=1 bash scripts/verify/run_all.sh GATE` exit 0, PASS at `550ee30`.
+- **Change in files:** `scripts/verify/scenarios.sh`, `scripts/verify/scenarios_compare.py`,
+  `scripts/verify/selftest.sh`, `scripts/verify/tasks/GATE.yaml`, `docs/REPRODUCE.md`, this entry. No product code,
+  config or result changed.
