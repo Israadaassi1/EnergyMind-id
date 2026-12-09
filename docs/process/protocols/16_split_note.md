@@ -95,3 +95,15 @@ One run: `python -m shahid.demo_day` (all nine days) at the commit that adds the
 and logs go in their own commit; the diff is stated in PROGRESS.md: one new key `split` per group, and the
 commit-carrying `detector_version` fields; every other value identical (checked by comparing with the
 previous commit's files with those keys removed).
+
+## Addendum A (9 Dec 2026, before any run of the split on a scenario; the rule is unchanged)
+Implementation changes ordered by the orchestrator, recorded here because the text above names them:
+- **Template location.** The template line is `shahid/split.py` `explain(note)`, a fixed template filled from
+  the note only (I6). `shahid/explain.py` is not edited (its importers' certified results stay current,
+  invariant 4). `shahid.split.note` stores the filled sentence in the field as `text` (`""` when the note does
+  not apply), so the field is the one new key per replay group.
+- **Console line cut** (PLAN.md section 7, first cut item: the schedule lost more than four hours). `ui/` is not
+  changed. F1 ships as the replay field, the module, its template and `tests/test_split.py`.
+- **Truth cross-check.** `all_paths` has no `results/demo/all_paths_eval.json` (the constructed route tour has no
+  evaluation file). Its three groups are judged from the event reading alone, without the label-file
+  cross-check; the other eight days are cross-checked as registered.
