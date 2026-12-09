@@ -1,5 +1,5 @@
 id: SPLIT
-title: "F1 SPLIT (PLAN.md section 4, D8, D12): a note on which feeder and concentrator blocks of a mixed silent group lost power, scored with the frozen detector's own terms (shahid/split.py); a replay group field and a template line; verdict, route and decision log unchanged; development-only, no rate claimed (protocol 16)"
+title: "F1 SPLIT (PLAN.md section 4, D8, D12): a note on which feeder and concentrator blocks of a mixed silent group lost power, scored with the frozen detector's own terms (shahid/split.py); a replay group field holding the note and its template sentence (console line cut, PLAN.md section 7); verdict, route and decision log unchanged; development-only, no rate claimed (protocol 16)"
 kind: development-only
 protocol: docs/process/protocols/16_split_note.md
 results:
@@ -15,14 +15,12 @@ results:
 dod:
   - $PY -m pytest -q -p no:cacheprovider tests/test_split.py
   - $PY -m pytest -q -p no:cacheprovider tests/test_no_leak.py -k "source"
-  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py shahid/restamp.py configs/ results/detector_params.json docs/CLAIMS_LEDGER.md docs/number_allowlist.yaml proposal/
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py shahid/restamp.py configs/ results/detector_params.json docs/CLAIMS_LEDGER.md docs/number_allowlist.yaml proposal/ shahid/explain.py ui/
   - test -s docs/process/protocols/16_split_note.md
   - test -s docs/process/ledger_pending/SPLIT.md
 allowed_paths:
   - shahid/split.py
   - shahid/demo_day.py
-  - shahid/explain.py
-  - ui/panels/detail.py
   - tests/test_split.py
   - tests/test_no_leak.py
   - docs/process/protocols/16_split_note.md
