@@ -10,7 +10,8 @@ Non-negotiables, repeated for tools that read only this file:
 - Before any edit: `git tag known-good-$(date +%s)` on the commit you start from (CLAUDE.md, invariant 2).
 - Verify gate before merge, exit 0: `bash scripts/verify/run_all.sh <id>`, the five named scenarios
   (calm, feeder_outage, feeder_outage_morning, concentrator_comms, both_at_once) value-identical in a
-  scratch clone, and the fresh-clone check `scripts/check_quickstart.sh`. Exact procedure: CLAUDE.md.
+  scratch clone (`bash scripts/verify/scenarios.sh`), and the fresh-clone check `scripts/check_quickstart.sh`.
+  Exact procedure: CLAUDE.md.
 - Revert on regression; never patch forward.
 - Cite file:line or a results path for every factual claim.
 - Record changes in PROGRESS.md, decisions in DECISIONS.md.

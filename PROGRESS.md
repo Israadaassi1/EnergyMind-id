@@ -266,3 +266,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   - `git diff HEAD --quiet -- results/ shahid/detect.py shahid/policy.py configs/ ui/panels/`: exit 0
   - `$SHAHID_PY -m shahid.check_numbers --doc ui/README.md`: unmatched 0, exit 0; same for `pitch/demo_script.md`: unmatched 0, exit 0
   - `VERIFY_FAST=1 bash scripts/verify/run_all.sh LIVE` on `a7f27d9`: verdict PASS, exit 0 (its fast subset of 6 test files, 92 passed, 1 skipped, ran test_live.py including its simulating tests); re-run on `c214474`: verdict PASS (V1 to V10 all exit 0), exit 0.
+
+## 9 Dec 2026 13:25, Phase 3, combined gate GL: GATE and LIVE verified together
+
+- **Where:** worktree `../shahid-wt-GL`, branch `p2/GL` from `8045bbb`: `p2/GATE` and `p2/LIVE` merged into it (the
+  PROGRESS.md conflicts resolved by keeping both entries), then the orchestrator's follow-ups in one commit. One
+  full Verify gate runs on this head; if it passes, `p2/GATE` and `p2/LIVE` are merged into `phase2` in the same
+  order and the merged tree is checked equal to the tested one.
+- **Governance (GATE):** CLAUDE.md gate part 2 names `bash scripts/verify/scenarios.sh`, the commands block lists
+  it, the reconciliation row says it exists since task GATE; AGENTS.md names it in the gate line.
+- **Documents (LIVE):** `READ_ME_FIRST.md`, `docs/BRIEF_COVERAGE.md` and the pitcher's guide architecture section say
+  the live injection accepts only events the frozen detector can decide and refuses the others with one sentence.
+  With this merge `docs/LIMITATIONS.md` item on the no-verdict windows (NOTES) is true of the console too.
+- **Correction:** the LIMITS entry above is timed 13:40; it was written at about 13:10.
+- **Checks so far:** `check_numbers --doc` on each edited document unmatched 0.

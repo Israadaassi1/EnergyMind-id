@@ -97,5 +97,6 @@ what a control room would see. Labels are used to grade it, never to run it.''}\
 
 \begin{honest}
 Nothing here runs on live data. ``Live'' in the console means a simulated day recomputed on demand with an event the
-presenter injects (\file{shahid/live.py}); it is not real-time data and not a measurement.
+presenter injects (\file{shahid/live.py}); it is not real-time data and not a measurement. It accepts only events the
+frozen detector can decide (at least 30 minutes long, starting by 22:30) and refuses the others with one sentence.
 \end{honest}
