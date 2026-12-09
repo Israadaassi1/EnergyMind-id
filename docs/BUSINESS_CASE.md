@@ -52,7 +52,9 @@ level decides the rest of the budget.
 - **Monitoring.** Daily: share of transformers with a current fit, human items per transformer-day,
   fault-free false outages per meter-day (the drift KPI, §4).
 - **Audit-log retention.** Decision and operator logs are append-only and hash-chained; one entry is
-  about 2688 bytes (BUS-05; decision-log format 2). The retention period is a legal decision for STEG.
+  about 2688 bytes (BUS-05; decision-log format 2). The retention period is a legal decision for STEG. The
+  log's head anchor is not signed yet and sits beside the log, so a deployment keeps it in a separate,
+  access-controlled store or signs it ([LIMITATIONS.md](LIMITATIONS.md) item 37).
 - **Role separation.** The detector annotates data and opens tickets only. Crew dispatch and customer
   contact always need a person (`configs/escalation.yaml`). Whoever maintains thresholds is not the
   person approving verdicts.
@@ -79,7 +81,7 @@ level decides the rest of the budget.
 | Transformer LV meter | in | 15-min energy series |
 | GIS | in | line and zone register |
 | Outage management or ticketing | out | outage alerts for approval, communication tickets, abstentions with evidence |
-| Audit store | out | hash-chained decision and operator logs |
+| Audit store | out | hash-chained decision and operator logs, with the head anchor kept apart or signed |
 
 ## 6. Deployment cost
 

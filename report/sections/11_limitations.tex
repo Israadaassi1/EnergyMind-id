@@ -50,6 +50,13 @@ frozen version 1 does not transfer to every simulated Tunisian condition.
 are counted in the known energy while the expected energy still counts the whole group. A meter with no same-slot
 history adds zero to the expected energy. Version 1 stays frozen; policy v1.2 watches one- and two-meter silences
 instead (\texttt{docs/policy\_v1\_2.md}).
+\item \textbf{Two windows get no verdict.} The detector skips a silent group whose onset falls in the first 14 days of
+a feeder's history or too late in the supplied series to collect its evidence: in a day-long window, any onset after
+22:30 (\texttt{shahid/detect.py}; \texttt{docs/METHOD.md}). Such a group is neither scored nor routed, so nobody is
+told; a person must cover these windows by other means.
+\item \textbf{The decision log's anchor is not signed.} The log is hash-chained, but its head anchor is a file beside
+it, so anyone who can write both can cut the tail undetected. A deployment keeps the anchor in a separate,
+access-controlled store, or signs it.
 \item \textbf{The two-meter attack defeats any balance check.} Anyone who falsifies a customer meter and the
 transformer meter consistently leaves the balance intact. The physical security of the transformer meter is an
 assumption. Only one-meter under-reporting (P12-06) and the sharing attack (P13-04) were tested.

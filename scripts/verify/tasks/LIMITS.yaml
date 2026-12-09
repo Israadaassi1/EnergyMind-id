@@ -1,0 +1,20 @@
+id: LIMITS
+title: "LIMITS (NOTES follow-up): the no-verdict windows (CR-04) and the unsigned log anchor (CR-05) in the report's limitations and the business case; the pitcher's guide follows; documents only"
+kind: none
+results: []
+dod:
+  - grep -q 'Two windows get no verdict' report/sections/11_limitations.tex
+  - grep -q 'anchor is not signed' report/sections/11_limitations.tex
+  - grep -q 'head anchor kept apart or signed' docs/BUSINESS_CASE.md
+  - '! grep -q "no method document states" docs/process/onboarding/sections/s10_edge.tex'
+  - '! grep -q "no protocol or method document states" docs/process/onboarding/sections/sA_gaps.tex'
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ proposal/ pitch/
+allowed_paths:
+  - report/sections/11_limitations.tex
+  - docs/BUSINESS_CASE.md
+  - docs/process/onboarding/SHAHID_Pitcher_Guide.tex
+  - docs/process/onboarding/sections/s10_edge.tex
+  - docs/process/onboarding/sections/sA_gaps.tex
+  - scripts/verify/tasks/LIMITS.yaml
+  - PROGRESS.md

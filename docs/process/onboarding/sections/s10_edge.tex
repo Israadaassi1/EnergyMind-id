@@ -211,9 +211,10 @@ These are the limits the pitcher must say before a judge finds them. The number 
   16 of 350 whole-feeder outages under its ``gate-close'' row, feeders with 1--3 meters whose power returned within the
   1 h watch \lid{P2D-02}. Policy v1.2 closes a watched group only when its backlog arrives and shows power, and closed
   no real outage automatically \lid{P11-01}; whether real feeders are that small is unknown.
-\item \textbf{The first 14 days of a new installation are not covered.} The detector scores no silent group before 14
-  days of history (\file{shahid/detect.py}; a code rule that no method document states), so nobody is told of a
-  silence in that window.
+\item \textbf{The first 14 days of a new installation are not covered, nor late onsets.} The detector scores no silent
+  group before 14 days of history, nor one whose onset is too late in the series to collect its evidence (after 22:30
+  in a day-long window), so nobody is told of a silence in those windows (\file{shahid/detect.py};
+  \file{docs/METHOD.md}, section ``Where the method does not decide''; \file{docs/LIMITATIONS.md} item 35).
 \item \textbf{The re-check is tested only on simulated failures of 1--4 h} [23].
 \item \textbf{The two-meter attack} defeats any balance check [30].
 \item \textbf{Frozen quirks and hand-set parameters} in detector version 1 [29, 33]: the Student-t degrees of freedom and

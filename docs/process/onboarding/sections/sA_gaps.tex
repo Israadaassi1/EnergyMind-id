@@ -17,9 +17,11 @@ close it. The state is branch \texttt{phase2} at commit \texttt{1171340}, 6 Dece
   (\file{docs/SHARING_PROTOCOL.md} section 5).
 \item \textbf{Who is Driver and who is Voice} in the demo (\file{pitch/demo_script.md} names the roles, not the
   people).
-\item \textbf{The cold-start rule is in the code only.} The detector scores no silent group before 14 days of history
-  (\file{shahid/detect.py}, the loop over silent groups); no protocol or method document states it. Say it as ``the
-  code skips the first two weeks'', and suggest a one-line note in \file{docs/METHOD.md}.
+\item \textbf{The no-verdict windows are stated, not covered.} The detector scores no silent group before 14 days of
+  history, nor an onset after 22:30 in a day-long window (\file{shahid/detect.py}); since 8 Dec
+  \file{docs/METHOD.md} (section ``Where the method does not decide''), \file{docs/LIMITATIONS.md} item 35 and the
+  report's limitations state it. Say it as ``the code skips the first two weeks and the last hour and a half of a
+  day''.
 \end{enumerate}
 
 \subsection{Unverified or open at the time of writing}

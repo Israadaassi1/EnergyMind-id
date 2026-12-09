@@ -185,3 +185,21 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   each); the contact sheet of every page shows nothing cut or overlapping, so nothing to fix in `pitch/slides/`.
 - The PDF stays uncommitted (D6); T9 rebuilds it at the submission tag and records its sha256.
 - **Records:** the INV4 verification-log line appended with this entry.
+
+## 9 Dec 2026 13:40, Phase 3, task LIMITS: the NOTES limits reach the report, the business case and the pitcher's guide
+
+- **Where:** worktree `../shahid-wt-LIMITS`, branch `p2/LIMITS` from `74e1d48`; documents only.
+- **Report** (`report/sections/11_limitations.tex`): two items after the frozen quirks. The no-verdict windows (the
+  first two weeks of a feeder's history; late onsets in a day-long window; CR-04, `docs/METHOD.md`), and the
+  unsigned head anchor of the decision log (CR-05). The report still builds without an overfull box or an undefined
+  reference, and keeps its page count.
+- **Business case** (`docs/BUSINESS_CASE.md`): the audit-log bullet and the audit-store row say the anchor must be
+  kept apart or signed, citing the LIMITATIONS item.
+- **Pitcher's guide sources:** the edge-case item and the gaps item no longer say that no method document states the
+  cold-start rule (false since NOTES); the title table adds the team freeze (D4). The guide compiles (two passes,
+  no overfull box); its PDF is restored to the committed one and rebuilt in T9.
+- **Not changed:** the Phase 2 working guide (`docs/process/guide/`) describes the state of 25 Nov on its title
+  page, so it stays as written, like the other dated records. Its live-injection line and the live-injection lines
+  in `READ_ME_FIRST.md` and `docs/BRIEF_COVERAGE.md` follow LIVE's merge. `docs/LIMITATIONS.md` (NOTES) already
+  says the console's live injection refuses events it cannot decide: that is true only once LIVE is merged.
+- **Checks:** `check_numbers --doc` on each changed file unmatched 0.
