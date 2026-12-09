@@ -39,7 +39,7 @@ In the console, open the scenario `feeder_outage_morning`.
 | Repository | this one; map in [README.md](README.md); documents in [docs/README.md](docs/README.md); the judge export is a one-commit copy built by `scripts/export_submission.sh --build` |
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
-| Video | explainer `docs/media/shahid_explainer.mp4`; storyboard [video/README.md](video/README.md) |
+| Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
 | Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
