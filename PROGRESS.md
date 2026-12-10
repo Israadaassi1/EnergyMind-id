@@ -275,3 +275,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   protocol 16 with addenda A and B, finding 17, `docs/LIMITATIONS.md` item 38 (the negative result in words), the
   pending ledger note (no row) and this manifest. The code that produced the result stays in the history at
   `2df1f8a`, reachable from `phase2` after the merge.
+
+## 10 Dec 2026 05:24, task DEMO3 (not in PLAN.md; asked by the user): 3-minute demo video, pass 1 of 5
+
+- **Where:** worktree `../shahid-wt-DEMO3`, branch `p2/DEMO3` from `4554608` (tag `known-good-1796854930`).
+- **Change:** `video/demo3/SHOTLIST.md`: script and shot list for approval. Nothing captured or rendered. Eight
+  shots in 170 s; nine brief items the repository cannot show, each with the real screen proposed instead
+  (SHAP, EN/FR/AR, meter trust states and history, grey abstain, the baseline comparison on the replay, a reduction
+  rate, `report_numbers.json` headline numbers, "fusion"); five decisions for the user (background images, sound,
+  end card identity, D5 go/no-go, the HyperFrames usage note). Checked while writing: the Collective "tampered"
+  exchange publishes no median (fewer than `MIN_PEERS` 3 accepted, `shahid/collective.py:37`, `:128-131`).
+- **Commands:** `check_numbers --doc video/demo3/SHOTLIST.md`: checked 111 numbers, unmatched 0, exit 0;
+  `pytest -q tests/test_hygiene.py`: 3 passed, exit 0.
+- **Timing:** written at 05:24; the feature freeze is 14:00 today. D5 (the short cut) stays the submitted video
+  unless the user decides otherwise.
