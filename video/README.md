@@ -26,7 +26,7 @@ differently: a scripted walk records the real console (`video/demo3/capture.py`)
 take with motion graphics, burned-in captions tagged G1 to G4 and recorded UI sounds (`video/demo3/build_hf.py`,
 project `video/demo3/hf/`). [demo3/SHOTLIST.md](demo3/SHOTLIST.md) is its script, shot list and caption sheet,
 with every value's source. Render of 10 Dec: `video/build/demo3/shahid_demo_3min.mp4`, 2:50, −16.0 LUFS,
-sha256 `87a16b9b9e2754a89a03c4c1844037b6f8aaf99d74af6269ea205c761c4d571c`; every frame at one per second carries
+sha256 `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4`; every frame at one per second carries
 the SIMULATED chip. Shot 7c alone, 20 s and silent, for the deck: `video/build/demo3/shahid_compare_20s_silent.mp4`
 (project `video/demo3/hf-deck/`). Neither file is committed (D6).
 

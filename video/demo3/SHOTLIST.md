@@ -156,6 +156,8 @@ The cut follows section 2, with these changes, each made because the take showed
   stopped on locators (two buttons named Override, the dropdowns), on a timed approval measured from the G2 opening
   (30.8 s, so not flagged fast; G3 now starts a new console session) and on the injection above.
 - **Every beat avoids a bright frame of the take** (a page load): `build_hf.py` reads the take's per-frame luma.
+- **Click sounds sit on the press**, 0.10 s after each click mark: the delay measured on take 11 (12 clicks,
+  the frame where the cursor's press and ripple first show).
 
 ### Caption sheet
 

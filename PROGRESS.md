@@ -315,3 +315,19 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   chip moment; `check_numbers --doc video/demo3/SHOTLIST.md`: checked 159 numbers, unmatched 0;
   `check_numbers --doc video/README.md`: checked 34 numbers, unmatched 0. The capture's own check: the operator log
   has the approval flagged fast and the override.
+
+## 10 Dec 2026 20:10, task DEMO3: click sounds on the press; re-render
+
+- **Change:** `video/demo3/build_hf.py` places each click sound 0.10 s after its mark (`PRESS_LAG`), the delay from a
+  click mark to the frame that first shows the press, measured on take 11 (12 clicks; 3 outliers from the glide set
+  aside); before, the sound led the press by about 0.07 s. Re-rendered; supersedes the render in the entry above.
+- **Output:** `video/build/demo3/shahid_demo_3min.mp4`, sha256
+  `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4` (`video/README.md` updated).
+- **Checks:** HyperFrames `check --json` ok true; `ffprobe` 170.000000 s, 1920x1080, 30/1, h264 + aac 48 kHz stereo;
+  `ebur128` I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip on 170 of 170 frames at one per second.
+- **Finding (not fixed: code after the tag is the team lead's call):** the take-6 live injection failed, not hung.
+  `shahid/explain.py:469` (`os.replace` of the log anchor) raised during `demo_day.write_day`, leaving
+  `ui/live/live_log.jsonl.anchor.tmp`; the console then shows `LIVE_FAILED` (`ui/app.py:28`, `:148`, `:243`). The
+  likely cause, not confirmed (the console's stderr was discarded), is a transient Windows sharing violation on the
+  anchor or its temporary file. For the pitch: if "Inject and decide" fails, pressing it again is the expected
+  remedy; a retry around that `os.replace` would remove it.

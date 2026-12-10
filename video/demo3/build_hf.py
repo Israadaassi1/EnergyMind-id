@@ -18,6 +18,7 @@ HF = HERE / "hf"
 DECK = HERE / "hf-deck"
 TAKE = REPO / "video" / "build" / "demo3"
 W, H = 1920, 1080
+PRESS_LAG = 0.10  # s from a click mark to the frame that shows the press and ripple
 SYNC = 0.15  # s: the page is created a little before the recorder's first frame; marks are shifted by this
 
 # ---- the film: (scene id, start, duration) -------------------------------------------------------------------
@@ -307,8 +308,8 @@ def overlay(plans, take):
             for x in take["marks"]:  # every real click or keystroke inside the seconds this beat shows
                 if x["seg"] == b["seg"] and b["t0"] <= x["t"] < b["t1"]:
                     ft = starts[s] + b["at"] + (x["t"] - b["t0"]) + 1 / 30
-                    if x["kind"] == "click":
-                        sfx.append((ft, "click-soft", 0.9, None))
+                    if x["kind"] == "click":  # the press shows 0.10 s after the mark (measured on take 11, 12 clicks)
+                        sfx.append((ft - 1 / 30 + PRESS_LAG, "click-soft", 0.9, None))
                     elif x["kind"] == "type" and len(x.get("text", "")) <= 3:  # a digit or two: one key each
                         sfx.extend((ft + 0.15 * j, "key-press", 0.6, None) for j in range(len(x.get("text", ""))))
                     elif x["kind"] == "type":
