@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; font-family: Inter, sans-serif; color: #e2e8f0; overflow: hidden; }
+    #c-cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #c-title { position: absolute; left: 140px; top: 70px; font: 700 48px Inter, sans-serif; letter-spacing: -0.01em; }
+    #c-sub { position: absolute; left: 140px; top: 136px; font: 500 28px Inter, sans-serif; color: #94a3b8; }
+    #c-legend { position: absolute; right: 140px; top: 86px; font: 600 28px Inter, sans-serif; color: #94a3b8; }
+    #c-legend i { display: inline-block; width: 26px; height: 18px; border-radius: 3px; margin: 0 10px 0 30px; vertical-align: -2px; }
+    .c-row { position: absolute; left: 140px; width: 1640px; height: 200px; }
+    .c-lab { font: 700 34px Inter, sans-serif; }
+    .c-lab small { font: 500 28px Inter, sans-serif; color: #94a3b8; margin-left: 14px; }
+    .c-track { position: absolute; left: 0; width: 1240px; height: 46px; background: #111a2e; border-radius: 6px; }
+    .c-bar { position: absolute; left: 0; top: 0; height: 46px; border-radius: 6px; transform-origin: 0 50%; }
+    .c-naive { background: #64748b; } .c-shahid { background: #e2e8f0; }
+    .c-val { position: absolute; left: 1270px; font: 700 40px "JetBrains Mono", monospace; line-height: 46px; }
+    .c-val.n { color: #94a3b8; }
+    .c-ax { position: absolute; left: 0; top: 156px; width: 1240px; font: 500 26px "JetBrains Mono", monospace; color: #94a3b8; }
+    .c-ax span:last-child { position: absolute; right: 0; }
+    #c-note { position: absolute; left: 140px; top: 800px; font: 600 30px Inter, sans-serif; color: #e2e8f0; }
+  </style>
+  <div id="root" data-composition-id="s7c-compare" data-width="1920" data-height="1080">
+    <div id="c-cam">
+      <div id="c-title">A naive rule against SHAHID</div>
+      <div id="c-sub">The same held-out episodes · urban network, test weeks · SIMULATED</div>
+      <div id="c-legend"><i style="background:#64748b"></i>naive share rule<i style="background:#e2e8f0"></i>SHAHID</div>
+      <div class="c-row" id="c-r1" style="top:212px">
+        <div class="c-lab">Decides on its own<small>share of events</small></div>
+        <div class="c-track" style="top:56px"><div class="c-bar c-naive" id="c-b1n" style="width:1080px"></div></div>
+        <div class="c-track" style="top:108px"><div class="c-bar c-shahid" id="c-b1s" style="width:896px"></div></div>
+        <div class="c-val n" style="top:56px">87.1%</div><div class="c-val" style="top:108px">72.3%</div>
+        <div class="c-ax"><span>0</span><span>100%</span></div>
+      </div>
+      <div class="c-row" id="c-r2" style="top:410px">
+        <div class="c-lab">False-outage rate<small>a crew sent for lost data</small></div>
+        <div class="c-track" style="top:56px"><div class="c-bar c-naive" id="c-b2n" style="width:806px"></div></div>
+        <div class="c-track" style="top:108px"><div class="c-bar c-shahid" id="c-b2s" style="width:0px"></div></div>
+        <div class="c-val n" style="top:56px">6.5%</div><div class="c-val" style="top:108px">0.0%</div>
+        <div class="c-ax"><span>0</span><span>10%</span></div>
+      </div>
+      <div class="c-row" id="c-r3" style="top:608px">
+        <div class="c-lab">Missed-outage rate<small>an outage called lost data</small></div>
+        <div class="c-track" style="top:56px"><div class="c-bar c-naive" id="c-b3n" style="width:347px"></div></div>
+        <div class="c-track" style="top:108px"><div class="c-bar c-shahid" id="c-b3s" style="width:112px"></div></div>
+        <div class="c-val n" style="top:56px">2.8%</div><div class="c-val" style="top:108px">0.9%</div>
+        <div class="c-ax"><span>0</span><span>10%</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#c-cam", { scale: 1.0 }, { scale: 1.03, duration: 20, ease: "none" }, 0);
+    tl.fromTo(["#c-title", "#c-sub", "#c-legend"], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.12, ease: "power3.out" }, 0.1);
+    ["1", "2", "3"].forEach((r, i) => {
+      const t = 0.7 + i * 0.75;
+      tl.fromTo("#c-r" + r, { opacity: 0 }, { opacity: 1, duration: 0.3 }, t);
+      tl.fromTo(["#c-b" + r + "n", "#c-b" + r + "s"], { scaleX: 0 }, { scaleX: 1, duration: 0.6, stagger: 0.15, ease: "power3.out" }, t + 0.1);
+    });
+    window.__timelines["s7c-compare"] = tl;
+  </script>
+</template>
