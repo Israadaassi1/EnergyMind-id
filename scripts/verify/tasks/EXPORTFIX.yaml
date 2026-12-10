@@ -1,0 +1,14 @@
+id: EXPORTFIX
+title: "EXPORTFIX (PLAN T9, documents only, 10 Dec): video/QUEUE.md, which the judge export carries, names no local folder; the four absolute paths become placeholders or descriptions"
+kind: none
+results: []
+dod:
+  - "! grep -nE '[A-Za-z]:[/\\\\](Study|Users)|shahid-video-backup' video/QUEUE.md"
+  - grep -q '<video environment>/Scripts/python.exe' video/QUEUE.md
+  - $PY -m shahid.check_numbers --doc video/QUEUE.md
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ scripts/export_submission.sh
+allowed_paths:
+  - video/QUEUE.md
+  - scripts/verify/tasks/EXPORTFIX.yaml
+  - PROGRESS.md

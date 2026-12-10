@@ -10,12 +10,12 @@ being built. Set once:
 
 ```
 export SHAHID_PY="<main checkout>/.venv/Scripts/python.exe" PYTHONIOENCODING=utf8 SHAHID_WORKERS=2
-export SHAHID_VIDEO_PY="C:/Study/shahid-wt-T10/video/.venv/Scripts/python.exe"   # see the note on environments
+export SHAHID_VIDEO_PY="<video environment>/Scripts/python.exe"   # see the note on environments
 V="$SHAHID_VIDEO_PY"
 ```
 
 Environments: the pinned video environment is expected at `video/.venv`, but on this laptop it lives in the
-T10 worktree (`C:/Study/shahid-wt-T10/video/.venv`, same pins: manim, av, pycairo, numpy as in
+T10 worktree (`<T10 worktree>/video/.venv`, same pins: manim, av, pycairo, numpy as in
 `video/requirements.lock`); point `SHAHID_VIDEO_PY` at it. `measure_beats.py` runs with `$SHAHID_PY` (it needs
 psutil) and starts Manim with `$SHAHID_VIDEO_PY`; every other step runs with `$V`.
 
@@ -53,7 +53,7 @@ budget per process). If that is stopped too, rerun with `--quality 720p` (for `m
 explainer in `docs/media/` and tell the team lead. Step 1 may be skipped once step 0 passes, at the cost of
 finding a problem only in the full-HD run.
 
-**Render of 4 Dec (queue log in `C:/Study/shahid-video-backup/queue/`):** the console take finished, with
+**Render of 4 Dec (queue log in the team's video backup, outside the repository):** the console take finished, with
 beats 2, 3 and 6 printed as overrun by under two seconds each (the walk then waits for the next absolute
 mark, so the lag does not add up; judge it on the assembled cut). Step 1 with `--chunk-frames 30` finished:
 every chunk drawn, every scene joined at its planned frame count. `seams` then stopped the queue on nine
@@ -68,7 +68,7 @@ before step 2.
 The rerun that evening, with the fix: step 1 passed (`seams`: no `JUMP`), step 2 passed after its text
 cache was warmed (below; again no `JUMP`, every scene at its planned frame count), and `assemble` wrote the
 short cut: Full HD, 30 fps, 2:55, -16.1 LUFS integrated, 41 subtitles; copies in
-`C:/Study/shahid-video-backup/short_4dec/`. The crossfade mix inside `assemble` ran at about one frame a
+the team's video backup, outside the repository. The crossfade mix inside `assemble` ran at about one frame a
 second and took about an hour; the subtitle burn after it ran faster than real time. Looking through the
 frames: every count-up clean, but the results header ("Phase 1 policy · held-out urban network · method
 frozen · evaluated once") ran into the SIMULATED tag. `caption()` in `style.py` now scales a header that
