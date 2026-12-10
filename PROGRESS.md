@@ -388,10 +388,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 
 - **Candidate:** `7c58b79` (the EXPORTFIX merge). Final checks as one hidden scheduled task, 05:49 to 08:03, nothing
   else heavy alongside, laptop on AC, 19 GB free at the end.
-  - Judge export: `bash scripts/export_submission.sh --build <scratch dir>` exit 0, 853 files, one commit, no
-    remote. A scan of the export for local absolute paths finds one line, the EXPORTFIX manifest's own search
-    pattern, no path. Then `bash <dir>/scripts/check_quickstart.sh` in it: QUICKSTART PASS (pytest 761 passed, 5
-    skipped, 2 xfailed in 35 min; check_numbers; demo; console HTTP 200), exit 0.
+  - Judge export: `bash scripts/export_submission.sh --build <scratch dir>` exit 0:
+    `853 files, one commit, no remote`. A scan of the export for local absolute paths finds one line, the
+    EXPORTFIX manifest's own search pattern, no path. Then `bash <dir>/scripts/check_quickstart.sh` in it:
+    QUICKSTART PASS (pytest `761 passed, 5 skipped, 2 xfailed` in 35 min; check_numbers; demo; console HTTP
+    200), exit 0.
   - Fresh-clone check of the repository: `QUICKSTART_PY="$SHAHID_PY" bash scripts/check_quickstart.sh` cloned
     `7c58b79`: QUICKSTART PASS (the same pytest counts, in 95 min; check_numbers; demo; console HTTP 200), exit 0.
   - The first run, on `f5d243d`, was stopped after five minutes for EXPORTFIX (entry above); its outputs are
