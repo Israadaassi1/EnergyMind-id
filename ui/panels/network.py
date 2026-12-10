@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import COLORS, SHORT, TEXT, chip
+from theme import COLORS, ROUND, SHORT, TEXT, chip, section
 
 
 def topology(meta):
@@ -67,7 +67,7 @@ def render(ctx, topo, sel=None):
     m["shown"] = [SHORT.get(x, "Reporting") for x in m.state]
     names = [SHORT.get(k, "Reporting") for k in keys]
     ax = dict(axis=None, scale=alt.Scale(zero=False))
-    lines = alt.Chart(topo["edges"]).mark_rule(color=COLORS["LINE"], strokeWidth=1.5).encode(
+    lines = alt.Chart(topo["edges"]).mark_rule(color=COLORS["LINE"], strokeWidth=1.5, **ROUND).encode(
         x=alt.X("x:Q", **ax), y=alt.Y("y:Q", **ax), x2="x2:Q", y2="y2:Q")
     layers = [lines]
     if sel is not None:
@@ -90,11 +90,12 @@ def render(ctx, topo, sel=None):
     if topo["transformer"]:
         tr = pd.DataFrame([{"x": topo["transformer"][0], "y": topo["transformer"][1]}])
         layers.append(alt.Chart(tr).mark_square(size=260, color=COLORS["TRANSFORMER"]).encode(x="x:Q", y="y:Q"))
-    st.html(legend_html())
-    ev = st.altair_chart(alt.layer(*layers).properties(height=460).configure_view(stroke=None), on_select="rerun",
-                         key=f"net_{ctx['name']}", alt="LV network with meters coloured by state")
-    st.caption("Lines and bus positions from the SimBench grid. Click a silent meter to select its group; "
-               "only the selected group glows.")
+    with st.container(key="card_network"):
+        st.html(section("LV network", "hub") + legend_html())
+        ev = st.altair_chart(alt.layer(*layers).properties(height=460).configure_view(stroke=None), on_select="rerun",
+                             key=f"net_{ctx['name']}", alt="LV network with meters coloured by state")
+        st.caption("Lines and bus positions from the SimBench grid. Click a silent meter to select its group; "
+                   "only the selected group glows.")
     hit = [p.get("group") for p in ev.selection.get("pick", []) if p.get("group") is not None] if ev and ev.selection else []
     if hit:
         g = next((x for x in ctx["scn"]["groups"] if x["index"] == int(hit[0])), None)

@@ -10,7 +10,10 @@ redColor = "#ef4444"
 orangeColor = "#f59e0b"
 blueColor = "#3b82f6"
 baseRadius = "small"
-font = "sans-serif"
+# Inter (variable) for text, JetBrains Mono for code; loaded from Google Fonts when the browser is online. Offline the
+# names after the first fall back to system fonts (Segoe UI on Windows), never to a serif.
+font = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif:https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap"
+codeFont = "'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..600&display=swap"
 
 [server]
 # the console is a local demo: bind to this machine only

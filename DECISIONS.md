@@ -78,3 +78,14 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Tradeoff:** clause (c) relies on reading diffs. It is held to one spot regeneration
   (`cp8_single_meter.json`, in the value check started 21:11): if that file differs by value, (c) is
   suspended and the team lead is asked; if `p2/confirm.json` (P2C-01) differs, the same.
+
+## W10 (10 Dec, after the freeze, branch `p2/UIPOLISH`, not merged): console fonts come through `.streamlit/config.toml`
+- **Choice:** Inter and JetBrains Mono are named in `theme.font` and `theme.codeFont` with their Google Fonts URL;
+  the rest of the visual polish is one stylesheet in `ui/theme.py`, scoped to keyed containers.
+- **Rejected:** an `@import` of the fonts inside the stylesheet (it styles the HTML text but cannot reach the
+  canvas-drawn tables or the Vega charts, so two typefaces would mix); self-hosting the font files in the
+  repository (licence files, binary size, and a static-file route for a change made after the freeze).
+- **Tradeoff:** the console fetches the fonts from Google when the machine is online. Offline it falls back to the
+  system font and the bundled icon font, checked with the Google Fonts host blocked. This is a visual-only branch
+  made after the feature freeze; merging it changes what judges see against the recorded video, so it waits for
+  the team lead.

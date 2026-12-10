@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import COLORS, GLYPH, SHORT, fmt_int, fmt_pct, icon
+from theme import AXIS, COLORS, GLYPH, SHORT, empty_state, fmt_int, fmt_pct, section, tile
 
 
 def outcomes():
@@ -64,26 +64,27 @@ def render(ctx):
         if evaluation:
             with st.container(key="card_track"):
                 tr = track_record(oc)
-                st.html('<div class="micro">Track record per verdict class · all replayed scenarios · EVALUATION ONLY</div>' + "".join(
-                    f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span>{icon(GLYPH[r.verdict], COLORS[r.verdict])} '
+                st.html(section("Track record per verdict class", "verified", note="all replayed scenarios · EVALUATION ONLY") + "".join(
+                    f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span style="display:inline-flex;align-items:center;gap:8px">{tile(GLYPH[r.verdict], COLORS[r.verdict])} '
                     f'{SHORT[r.verdict]}</span><div class="bar"><i style="width:{0 if r.share_confirmed is None else 100 * r.share_confirmed}%;'
                     f'background:{COLORS[r.verdict]}"></i></div><b>{fmt_int(r.confirmed)} confirmed of {fmt_int(r.decided)}</b></div>'
                     for r in tr.itertuples()))
                 st.caption(EVAL_LABEL + "; " + CAPTION)
         else:
             with st.container(key="card_track"):
-                st.markdown(":material/lock: **Track record is hidden.**")
-                st.caption("It compares verdicts with simulated truth, which an operator never has. Switch on the evaluation "
-                           "view above to see it; " + EVAL_LABEL + ".")
+                st.html(section("Track record per verdict class", "verified")
+                        + empty_state("lock", "Track record is hidden.",
+                                      "It compares verdicts with simulated truth, which an operator never has. Switch on the "
+                                      "evaluation view above to see it; " + EVAL_LABEL + "."))
         with st.container(key="card_overrides"):
             acts = [e for e in ctx["log"] if e["action"] in ("APPROVED", "OVERRIDDEN")]
             ov = [e for e in acts if e["action"] == "OVERRIDDEN"]
-            st.html('<div class="micro" style="margin-top:10px">Overrides this session</div>'
-                    f'<div class="railcard">{fmt_pct(len(ov), len(acts)) + " of approve or override actions" if acts else "no approve or override action yet"}'
+            st.html(section("Overrides this session", "swap_horiz")
+                    + f'<div class="railcard">{fmt_pct(len(ov), len(acts)) + " of approve or override actions" if acts else "no approve or override action yet"}'
                     '</div>')
             flagged = {f: sum(e.get("flag") == f for e in ctx["log"]) for f in ("override_strong", "approved_fits_neither")}
-            st.html('<div class="micro" style="margin-top:10px">Trust flags this session (counted from the operator log)</div>'
-                    f'<div class="railcard">{fmt_int(flagged["override_strong"])} override(s) of strong evidence (strength '
+            st.html(section("Trust flags this session", "flag", note="counted from the operator log")
+                    + f'<div class="railcard">{fmt_int(flagged["override_strong"])} override(s) of strong evidence (strength '
                     '&gt;0.999 or &lt;0.001, or a balance beyond the measured resolution) · '
                     f'{fmt_int(flagged["approved_fits_neither"])} approval(s) of an item that fits neither cause</div>')
             if ov:
@@ -99,18 +100,21 @@ def render(ctx):
         with st.container(key="card_fast"):
             secs = pd.DataFrame([{"seconds": e["seconds"], "fast": e.get("fast", False)} for e in ctx["log"]
                                  if e["action"] == "APPROVED" and "seconds" in e], columns=["seconds", "fast"])
-            st.html(f'<div class="micro">Approval time · under {fmt_int(ctx["fast_seconds"])} s flagged</div>')
+            st.html(section("Approval time", "timer", note=f"under {fmt_int(ctx['fast_seconds'])} s flagged"))
             if len(secs):
-                st.altair_chart(alt.Chart(secs).mark_bar().encode(
-                    x=alt.X("seconds:Q", bin=alt.Bin(maxbins=20), title="seconds from opening the item to approval"),
-                    y=alt.Y("count()", title=None),
+                st.altair_chart(alt.Chart(secs).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+                    x=alt.X("seconds:Q", bin=alt.Bin(maxbins=20), title="seconds from opening the item to approval",
+                            axis=alt.Axis(**AXIS)),
+                    y=alt.Y("count()", title=None, axis=alt.Axis(**AXIS)),
                     color=alt.condition("datum.fast", alt.value(COLORS["OUTAGE"]), alt.value(COLORS["REPORTING"]))
-                ).properties(height=140), alt="Approval-time distribution")
+                ).properties(height=140).configure_view(stroke=None), alt="Approval-time distribution")
                 st.caption(f"Fast approvals: {fmt_pct(int(secs.fast.sum()), len(secs))}")
             else:
-                st.caption("No approval yet in this session.")
+                st.html(empty_state("timer", "No approval yet in this session."))
         with st.container(key="card_auditq"):
             q = state.queues(ctx["scn"], ctx["c"], ctx["log"])
-            st.html(f'<div class="micro">Random audit sample · {fmt_pct(state.AUDIT_SHARE)} of automatic closures (comms verdicts handled automatically, re-check and watch closures)</div>'
-                    f'<div class="railcard">{fmt_int(len(q["AUDIT"]))} pending at this replay time</div>')
+            st.html(section("Random audit sample", "fact_check",
+                            note=f"{fmt_pct(state.AUDIT_SHARE)} of automatic closures (comms verdicts handled automatically, "
+                                 "re-check and watch closures)")
+                    + f'<div class="railcard">{fmt_int(len(q["AUDIT"]))} pending at this replay time</div>')
             st.button("Open audit sample", icon=":material/fact_check:", on_click=ctx["goto"], args=("Queues",))

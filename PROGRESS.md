@@ -489,3 +489,18 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `757 passed, 9 skipped, 2 xfailed`, number and table integrity, the demo, and `run_all.sh baseline` PASS
   (V1 to V10 exit 0). This confirms VIDTEST on machines without ffmpeg.
 - **Not done (team lead's choice, 10 Dec):** publishing the judge export as a public repository (D8).
+
+## 10 Dec 2026 23:30, after the freeze, UIPOLISH (branch `p2/UIPOLISH`, not merged)
+
+- **Asked by:** the user, a visual-only polish of the operator console (no behaviour, data or logic change). Made
+  after the feature freeze, in worktree `shahid-wt-UIPOLISH` from `7697bd7`; rollback tag `known-good-1796941046`.
+- **Change:** `ui/theme.py` rewritten (type scale, elevation and glass as CSS variables in the one stylesheet;
+  section-header, icon-tile, empty-state and monospace helpers; shared axis and stroke settings for the charts);
+  `.streamlit/config.toml` loads Inter and JetBrains Mono (DECISIONS W10); the panels use the shared section header
+  and empty state; the inline presentation style of `ui/app.py` moved into the stylesheet; the top bar is a keyed,
+  sticky glass container. The verdict glow selector never matched the hero card key before; it now marks decided
+  verdict cards only. All `st.key` names, texts read by the video pipeline, and formatters are unchanged.
+  `ui/README.md` describes the design.
+- **Checks:** console UI, signature, hygiene and video console-walk and beats tests: `210 passed`, exit 0. Driven in
+  a browser on the worktree console (every view, the showcase and all-paths days, the Present switch, offline
+  fonts). The full Verify gate was not run: no merge is proposed before the team lead decides.
