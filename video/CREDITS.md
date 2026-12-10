@@ -3,6 +3,12 @@
 No music, no stock footage, no images from outside this repository. Every visual is drawn by the build
 (Manim scenes, Pillow overlays) or recorded from this repository's own console.
 
+The 3-minute demo cut (`video/demo3/`) adds seven sound effects and nothing else from outside: `click-soft`,
+`key-press`, `typing`, `impact-bass-1`, `impact-bass-2`, `chime` and `error`, in `video/demo3/hf/assets/sfx/`.
+They come from Pixabay, bundled with the HyperFrames media skill, under the Pixabay Content License (free use,
+modification and redistribution in derived works; no attribution required). HyperFrames (HeyGen) composes and
+renders that cut; its graphics are HTML drawn with `ui/theme.py`'s tokens, beside the recorded console.
+
 ## Tools
 
 | Tool | Use | Licence |
