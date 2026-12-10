@@ -24,27 +24,56 @@ SCENES = [("s1-cold", 0, 10), ("s2-arch", 10, 16), ("s3-g1", 26, 30), ("s4-g2", 
           ("s6-g4", 118, 18), ("s7a-fail", 136, 16), ("s7c-compare", 152, 8), ("s8-close", 160, 10)]
 TOTAL = 170
 
-# ---- captions (SHOTLIST.md, section 2), each with its goal tag; times are film seconds --------------------------
+# ---- captions (SHOTLIST.md, section 2), each with its goal tag ---------------------------------------------------
+# A caption starts at a film time (motion-graphic scenes) or at a beat of a footage scene, (scene, beat label, n,
+# offset s), so it sits over the seconds that show its claim whatever the take's timing. It ends 0.35 s before the
+# next caption, and never past its own scene.
 CAPTIONS = [
-    (0.6, 9.2, "", "37 meters go silent at 06:15. A dead feeder, or a dead concentrator? Same alarm, opposite answers."),
-    (10.6, 15.0, "", "SHAHID: the trust layer between meter data and action."),
-    (27.0, 10.0, "G1", "37 silent meters become one item for a person. Decided 30 min after the silence began."),
-    (38.0, 8.0, "G1", "A data concentrator fails: 20 meters, a communication failure."),
-    (47.0, 8.5, "G1", "A meter replaying old readings is flagged for an investigator; its silent groups go to integrity review."),
-    (57.0, 12.5, "G2", "Every verdict says why, in numbers an engineer can check."),
-    (70.0, 13.5, "G2", "The alternative is named, and so is what would change the call."),
-    (85.0, 6.0, "G3", "An outage never sends a crew by itself: a person approves."),
-    (91.5, 9.5, "G3", "Too close to call: the system abstains, and a person decides, with a reason."),
-    (101.5, 5.5, "G3", "A communication failure stays provisional: re-check 8 h after the silence."),
-    (107.5, 5.0, "G3", "Approvals under 5 s are flagged. Every action is hash-chained."),
-    (113.0, 4.6, "G3", "The AI never dispatches a crew or disconnects a customer."),
-    (118.6, 5.4, "G4", "Nodes share signed patterns, never readings or meter ids."),
-    (124.5, 5.5, "G4", "A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit."),
-    (130.5, 5.0, "G4", "Three simulated nodes, on files: a demonstration, not a measurement."),
-    (136.5, 8.0, "", "Where it fails. A confident wrong verdict: the guard catches it, the detector does not."),
-    (145.0, 6.6, "", "Two events at once: the outage is missed. It reaches a person only as a comms item."),
-    (152.6, 7.0, "", "The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person."),
+    (0.6, "", "37 meters go silent at 06:15. A dead feeder, or a dead concentrator? Same alarm, opposite answers."),
+    (10.6, "", "SHAHID: the trust layer between meter data and action."),
+    (("s3-g1", "Next event", 0, 0.4), "G1", "37 silent meters become one item for a person. Decided 30 min after the silence began."),
+    (("s3-g1", "jump 10:15", 0, 0.0), "G1", "A data concentrator fails: 20 meters, a communication failure."),
+    (("s3-g1", "Meter health", 0, 0.0), "G1", "A meter replaying old readings is flagged for an investigator; its silent groups go to integrity review."),
+    (("s4-g2", "row 06:15", 0, 0.4), "G2", "Every verdict says why, in numbers an engineer can check."),
+    (("s4-g2", "alternative", 0, 0.0), "G2", "The alternative is named, and so is what would change the call."),
+    (("s5-g3", "row 06:15", 0, 0.3), "G3", "An outage never sends a crew by itself: a person approves."),
+    (("s5-g3", "jump 14:15", 0, 0.0), "G3", "The AI never dispatches a crew or disconnects a customer."),
+    (("s5-g3", "row 12:30", 0, 0.0), "G3", "Too close to call: the system abstains, and a person decides, with a reason."),
+    (("s5-g3", "jump 10:15", 0, 0.0), "G3", "A communication failure stays provisional: re-check 8 h after the silence."),
+    (("s5-g3", "Audit", 0, 0.0), "G3", "Approvals under 5 s are flagged. Every action is hash-chained."),
+    (("s5-g3", "one digit changed", 0, 0.0), "G3", "One digit changed in a copy of the log: verification fails."),
+    (("s6-g4", "Collective", 0, 0.3), "G4", "Nodes share signed patterns, never readings or meter ids."),
+    (("s6-g4", "Run exchange", 0, 0.3), "G4", "A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit."),
+    (("s6-g4", "exchange log", 0, 0.0), "G4", "Three simulated nodes, on files: a demonstration, not a measurement."),
+    (("s7a-fail", "Live injection", 0, 0.3), "", "Where it fails. A confident wrong verdict: the guard catches it, the detector does not."),
+    (("s7a-fail", "row 11:00", 0, 0.0), "", "Two events at once: the outage is missed. It reaches a person only as a comms item."),
+    (152.6, "", "The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person."),
 ]
+
+
+def caption_times(plans):
+    """(start, duration, tag, text) in film seconds; warns when a caption is held shorter than 0.5 s + 0.3 s a word."""
+    starts = {s: (a, d) for s, a, d in SCENES}
+    t = []
+    for anchor, tag, text in CAPTIONS:
+        if isinstance(anchor, tuple):
+            s, label, n, off = anchor
+            hits = [b for b in plans[s] if b["label"] == label]
+            if len(hits) <= n:
+                sys.exit(f"[build_hf] caption anchor {anchor} has no beat")
+            a = starts[s][0] + hits[n]["at"] + off
+        else:
+            a = anchor
+        t.append([round(a, 3), tag, text])
+    out = []
+    for i, (a, tag, text) in enumerate(t):
+        scene_end = next(s0 + d for s, (s0, d) in starts.items() if s0 <= a < s0 + d)
+        end = min(t[i + 1][0] - 0.35 if i + 1 < len(t) else TOTAL, scene_end - 0.15)
+        need = 0.5 + 0.3 * len(text.split())
+        if end - a < need:
+            print(f"[build_hf] WARNING caption held {end - a:.1f} s, needs {need:.1f} s: {text[:50]}")
+        out.append((a, round(end - a, 3), tag, text))
+    return out
 
 # ---- the edit: per footage scene, beats on the take; each beat shows [t0, t1) of the take ---------------------
 # A beat names a mark (segment, label, n-th occurrence) and the seconds shown before and after it ("pre", "post").
@@ -76,6 +105,7 @@ EDL = {
               dict(seg="g3", label="replacement cause", pre=0.4, post=1.1, cam="box2"),
               dict(seg="g3", label="Outage", pre=0.2, post=0.6, cam="box2"),
               dict(seg="g3", label="Override", n=1, pre=0.5, post=1.2, chip="Override", cam="box2"),
+              dict(seg="g3", label="jump 10:15", pre=0.8, post=1.0, chip="Jump to 10:15"),
               dict(seg="g3", label="re-check due", pre=0.6, post=2.0, cam="box2"),
               dict(seg="g3", label="Audit", pre=0.3, post=1.4, chip=True),
               dict(seg="g3", label="Verify chain", pre=0.6, post=1.8, chip=True, cam="box2"),
@@ -241,14 +271,14 @@ def overlay(plans, take):
                 text = b["chip"] if isinstance(b["chip"], str) else mk["label"]
                 cid = f"ov-k{k}"; k += 1
                 els.append(f'<div id="{cid}" class="clip ov-key" data-start="{round(at - 0.1, 3)}" data-duration="1.8" '
-                           f'data-track-index="2"><b>⏎</b> {text}</div>')
-                tw.append(f'tl.fromTo("#{cid}", {{ opacity: 0, y: 10 }}, {{ opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }}, {round(at - 0.1, 3)});')
+                           f'data-track-index="2"><div class="ov-key-in" id="{cid}-in"><b>⏎</b> {text}</div></div>')
+                tw.append(f'tl.fromTo("#{cid}-in", {{ opacity: 0, y: 10 }}, {{ opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }}, {round(at - 0.1, 3)});')
             if b.get("compress"):
                 w0 = find(take["marks"], "live", "injection running")["t"]
                 w1 = find(take["marks"], "live", "injection done")["t"]
                 cid = f"ov-c{k}"; k += 1
                 els.append(f'<div id="{cid}" class="clip ov-comp" data-start="{round(at + 0.4, 3)}" data-duration="2.4" '
-                           f'data-track-index="3">Time compressed: the injection ran {w1 - w0:.0f} s, cut here</div>')
+                           f'data-track-index="3"><div class="ov-comp-in">Time compressed: the injection ran {w1 - w0:.0f} s, cut here</div></div>')
         con = [b for b in beats if b["seg"] in ("g1", "g2", "g3", "mh")]
         if con:  # showcase and all_paths are constructed days
             a0 = starts[s]
@@ -265,11 +295,14 @@ def overlay(plans, take):
               color: #0b1220; font: 700 22px Inter, sans-serif; letter-spacing: 0.06em; }}
     .ov-con {{ position: absolute; right: 48px; top: 952px; padding: 6px 14px; border-radius: 6px; background: #111a2e;
               border: 2px solid #f59e0b; color: #f59e0b; font: 700 20px Inter, sans-serif; letter-spacing: 0.05em; }}
-    .ov-key {{ position: absolute; left: 50%; top: 48px; transform: translateX(-50%); padding: 12px 24px; border-radius: 10px;
+    .ov-key, .ov-comp {{ position: absolute; left: 0; right: 0; display: flex; justify-content: center; }}
+    .ov-key {{ top: 48px; }}
+    .ov-comp {{ top: 120px; }}
+    .ov-key-in {{ padding: 12px 24px; border-radius: 10px;
               background: #16233a; border: 2px solid #334155; color: #e2e8f0; font: 600 30px Inter, sans-serif;
               box-shadow: 0 6px 0 #0b1220; white-space: nowrap; }}
-    .ov-key b {{ font-family: "JetBrains Mono", monospace; color: #94a3b8; margin-right: 8px; }}
-    .ov-comp {{ position: absolute; left: 50%; top: 120px; transform: translateX(-50%); padding: 10px 20px; border-radius: 8px;
+    .ov-key-in b {{ font-family: "JetBrains Mono", monospace; color: #94a3b8; margin-right: 8px; }}
+    .ov-comp-in {{ padding: 10px 20px; border-radius: 8px;
                background: #111a2e; border: 2px dashed #94a3b8; color: #e2e8f0; font: 600 28px Inter, sans-serif; white-space: nowrap; }}
   </style>
   <div id="root" data-composition-id="overlay" data-width="1920" data-height="1080">
@@ -285,9 +318,9 @@ def overlay(plans, take):
 """
 
 
-def captions():
+def captions(times):
     els, tw = [], []
-    for i, (a, d, tag, text) in enumerate(CAPTIONS):
+    for i, (a, d, tag, text) in enumerate(times):
         cid = f"cap{i}"
         tag_html = f'<span class="cap-tag">{tag}</span>' if tag else ""
         els.append(f'<div id="{cid}" class="clip cap" data-start="{a}" data-duration="{d}" data-track-index="0">'
@@ -371,7 +404,10 @@ def main():
             (HF / "compositions" / f"{s}.html").write_text(footage_scene(s, d, plans[s]), encoding="utf8")
     sfx, ov = overlay(plans, take)
     (HF / "compositions" / "overlay.html").write_text(ov, encoding="utf8")
-    (HF / "compositions" / "captions.html").write_text(captions(), encoding="utf8")
+    times = caption_times(plans)
+    (HF / "compositions" / "captions.html").write_text(captions(times), encoding="utf8")
+    (HF / "captions.json").write_text(json.dumps([dict(start=a, duration=d, frames=[round(a * 30), round((a + d) * 30) - 1],
+                                                    tag=g, text=x) for a, d, g, x in times], indent=1), encoding="utf8")
     (HF / "index.html").write_text(root(sfx), encoding="utf8")
     edl = {s: [dict(label=b["label"], seg=b["seg"], at=b["at"], len=b["len"], take_from=round(b["t0"], 3)) for b in bs]
            for s, bs in plans.items()}

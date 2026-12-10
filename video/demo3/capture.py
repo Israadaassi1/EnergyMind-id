@@ -189,6 +189,12 @@ def main():
 
             def hover(loc, label, hold=1500):
                 loc = loc.filter(visible=True).first
+                try:  # a hover only aims the camera: a missing target is reported, not fatal
+                    loc.wait_for(timeout=5000)
+                except PlaywrightTimeout:
+                    print(f"[miss] hover target not found: {label}", flush=True)
+                    pg.wait_for_timeout(hold)
+                    return
                 bb = box_of(loc)
                 glide(bb["x"] + min(bb["width"] / 2, 180), bb["y"] + bb["height"] / 2, 0.7)
                 mark("hover", label, bb)
@@ -223,7 +229,7 @@ def main():
                     mark("click", f"row {onset}", {"x": GRID_X - 60, "y": y - 16, "width": 420, "height": 32})
                     pg.mouse.click(GRID_X, y)
                     try:
-                        card.first.wait_for(timeout=6000)
+                        card.first.wait_for(timeout=15000)
                         settle(pg, 700)
                         return
                     except PlaywrightTimeout:
@@ -233,6 +239,7 @@ def main():
             def jump(hhmm):
                 box = pg.get_by_placeholder("m042 · 7 · 10:15")
                 click(box, "jump search", 300)
+                box.press("Control+a")  # the box keeps its last text (key="jump"): replace it
                 typed(hhmm, f"jump {hhmm}", 110)
                 box.press("Enter")
                 mark("key", "Enter")
@@ -285,8 +292,10 @@ def main():
             pg.wait_for_timeout(3500)
 
             # Shot 5 (G3): approve, override with a reason, provisional, audit, tamper test
+            # a new page is a new console session: the approval is timed from this opening (app.py select()),
+            # not from the G2 opening of the same item
+            open_at("showcase", "10:15", "Queues", 900)
             seg("g3")
-            view("inbox", "Queues")
             tab("Outages awaiting approval", "Outages awaiting approval")
             row("Outages awaiting approval", "06:15", 0)
             click(pg.get_by_role("button", name="Approve"), "Approve", 1500, chip="Approve")
@@ -296,27 +305,28 @@ def main():
             n = int(re.search(r"(\d+)\s*$", t.inner_text()).group(1))
             row("Uncertain", "12:30", n - 1)
             hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), "evidence strength", 1800)
-            click(pg.get_by_role("button", name="Override"), "Override", 1200, chip="Override: reason required")
+            click(pg.get_by_role("button", name=re.compile(r"Override$")), "Override", 1200, chip="Override: reason required")
             hover(pg.get_by_text("an override needs a reason"), "an override needs a reason", 2200)
             reason = pg.get_by_role("textbox", name="Reason", exact=True)
             click(reason, "Reason", 300)
             typed(OVERRIDE_REASON, "reason", 45)
             reason.press("Enter")
             settle(pg, 600)
-            sel = pg.get_by_label("Override: replacement cause")
+            sel = pg.get_by_role("combobox", name="Override: replacement cause", exact=True)
             click(sel, "replacement cause", 900)
             opt = pg.get_by_role("option", name="Outage", exact=True)
             pg.wait_for_timeout(700)
             click(opt, "Outage", 700)
-            click(pg.get_by_role("button", name="Override"), "Override", 1600, chip="Override")
+            click(pg.get_by_role("button", name=re.compile(r"Override$")), "Override", 1600, chip="Override")
             top()
+            jump("10:15")  # the 09:45 item is provisional until its stored readings arrive (13:00); at 14:15 it is closed
             tab(r"Provisional \(re-check pending\)", "Provisional")
-            row("Provisional (re-check pending)", "09:45")
+            row("Provisional (re-check pending)", "09:45", 1)
             hover(pg.get_by_text(re.compile("Re-check due at")), "re-check due", 2400)
             view("receipt_long", "Audit")
             pg.wait_for_timeout(2600)
             click(pg.get_by_role("button", name="Verify chain"), "Verify chain", 2400, chip="Verify chain")
-            click(pg.get_by_text("Tamper test"), "Tamper test", 1200, chip="Tamper test")
+            click(pg.get_by_text("Tamper test").first, "Tamper test", 1200, chip="Tamper test")
             ta = pg.locator("textarea").first
             bb = ta.bounding_box()
             glide(bb["x"] + 300, bb["y"] + 30)
@@ -327,41 +337,59 @@ def main():
             click(pg.get_by_role("button", name="Verify edited copy"), "Verify edited copy", 2600, chip="Verify edited copy")
 
             # Shot 6 (G4): the exchange with a bulletin that carries a meter id
+            open_at("showcase", None, "Queues", 900)  # a new session: the exchange does not depend on the G3 state
             seg("g4")
             view("share", "Collective")
             pg.wait_for_timeout(1500)
-            click(pg.get_by_label("Exchange"), "Exchange", 900)
+            cb = pg.get_by_role("combobox", name="Exchange", exact=True)
+            click(cb, "Exchange", 900)
+            opt = pg.get_by_role("option", name="One bulletin carries a meter id")
+            try:
+                opt.wait_for(timeout=4000)
+            except PlaywrightTimeout:  # a rerun closed the list: open it again, recorded as its own click
+                print("[miss] the Exchange list closed; opening it again", flush=True)
+                click(cb, "Exchange again", 900)
+                opt.wait_for(timeout=10000)
             pg.wait_for_timeout(600)
-            click(pg.get_by_role("option", name="One bulletin carries a meter id"), "One bulletin carries a meter id", 700)
+            click(opt, "One bulletin carries a meter id", 700)
             click(pg.get_by_role("button", name="Run exchange"), "Run exchange", 2500, chip="Run exchange")
             hover(pg.get_by_text(re.compile("meter_id|meter id", re.I)).last, "excluded: meter id", 3000)
             hover(pg.get_by_text(re.compile("Hash-chained, one entry per bulletin")), "exchange log", 2400)
 
             # Shot 7a (honesty): live injection of the stored feeder_outage event into the calm day
-            seg("live")
-            open_at("calm", None, None, 1200)
-            exp = pg.get_by_text("Live injection").first
-            click(exp, "Live injection", 1200)
-            hover(pg.get_by_text("Base day"), "base day calm", 1200)
-            hover(pg.get_by_text("Outage of a feeder"), "outage of a feeder", 1200)
-            click(pg.get_by_role("button", name="Inject and decide"), "Inject and decide", 300, chip="Inject and decide")
-            mark("wait", "injection running")
-            pg.get_by_text(re.compile("LIVE INJECTION")).first.wait_for(timeout=600000)
-            settle(pg, 1500)
-            mark("wait", "injection done")
-            view("inbox", "Queues")
-            tab("Outages awaiting approval", "Outages awaiting approval")
-            row("Outages awaiting approval", "10:00")
-            hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), "evidence strength", 2000)
-            hover(pg.get_by_text(re.compile("fits neither cause", re.I)), "fits neither cause", 3200)
+            def shot_live():
+                seg("live")
+                open_at("calm", None, None, 1200)
+                exp = pg.get_by_text("Live injection").first
+                click(exp, "Live injection", 1200)
+                hover(pg.get_by_text("Base day"), "base day calm", 1200)
+                hover(pg.get_by_text("Outage of a feeder"), "outage of a feeder", 1200)
+                click(pg.get_by_role("button", name="Inject and decide"), "Inject and decide", 300, chip="Inject and decide")
+                mark("wait", "injection running")
+                pg.get_by_text(re.compile("LIVE INJECTION")).first.wait_for(timeout=600000)
+                settle(pg, 1500)
+                mark("wait", "injection done")
+                view("inbox", "Queues")
+                tab("Outages awaiting approval", "Outages awaiting approval")
+                row("Outages awaiting approval", "10:00")
+                hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), "evidence strength", 2000)
+                hover(pg.get_by_text(re.compile("fits neither cause", re.I)), "fits neither cause", 3200)
 
             # Shot 7b (honesty): both events at once, the merged group
-            seg("both")
-            open_at("both_at_once", "12:00", "Queues", 1200)
-            tab("Comms unconfirmed", "Comms unconfirmed")
-            row("Comms unconfirmed", "11:00")
-            hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), "evidence strength", 2400)
-            hover(pg.get_by_text(re.compile("R4-comms-other|communications ticket", re.I)), "rule R4", 2400)
+            def shot_both():
+                seg("both")
+                open_at("both_at_once", "12:00", "Queues", 1200)
+                tab("Comms unconfirmed", "Comms unconfirmed")
+                row("Comms unconfirmed", "11:00")
+                hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), "evidence strength", 2400)
+                hover(pg.get_by_text(re.compile("R4-comms-other|communications ticket", re.I)), "rule R4", 2400)
+
+            for name, shot in (("live", shot_live), ("both", shot_both)):
+                try:  # the last two shots fail alone: the take up to them is kept (build_hf then stops on a missing mark)
+                    shot()
+                except (Exception, SystemExit) as err:
+                    print(f"[miss] segment {name} failed: {str(err)[:300]}", flush=True)
+                    mark("fail", name)
             seg("end")
             pg.wait_for_timeout(800)
             video = pg.video.path()
@@ -371,10 +399,7 @@ def main():
         srv.terminate()
     log = [json.loads(l) for l in OPLOG.read_text(encoding="utf8").splitlines() if l.strip()]
     acts = [(e.get("action"), e.get("fast")) for e in log]
-    if not any(a == "APPROVED" and f for a, f in acts):
-        sys.exit("[capture] the approval was not flagged as fast: the caption says approvals under 5 s are flagged; retake")
-    if not any(a == "OVERRIDDEN" for a, _ in acts):
-        sys.exit("[capture] the override is not in the operator log; retake")
+    # the take is written first, then judged: a take that fails a check is kept for inspection
     ff = shutil.which("ffmpeg") or "ffmpeg"
     subprocess.run([ff, "-y", "-v", "error", "-i", video, "-vf", "fps=30,scale=1920:1080,format=yuv420p", "-an",
                     "-c:v", "libx264", "-crf", "16", "-preset", "medium", str(OUT / "console.mp4")], check=True)
@@ -382,6 +407,10 @@ def main():
                                                 "note": "t: seconds from the take's first frame (page creation; "
                                                         "about 0.1-0.3 s early). SIMULATED replays."}, indent=1),
                                     encoding="utf8")
+    if not any(a == "APPROVED" and f for a, f in acts):
+        sys.exit("[capture] the approval was not flagged as fast: the caption says approvals under 5 s are flagged; retake")
+    if not any(a == "OVERRIDDEN" for a, _ in acts):
+        sys.exit("[capture] the override is not in the operator log; retake")
     print(f"[capture] {OUT / 'console.mp4'} and marks.json; {len(marks)} marks")
 
 
