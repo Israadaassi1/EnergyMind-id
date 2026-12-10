@@ -21,6 +21,15 @@ tag, the console's header chip, or the closing card's footer line). The guard ca
 reporting-interval study (CAD-4), withdrawn under D2 because the code that produced them is lost: it is not shown as it
 stands. The short cut and the explainer show none of them.
 
+**The 3-minute cut** (task DEMO3, 10 Dec; not the submitted video unless the team lead replaces D5) is built
+differently: a scripted walk records the real console (`video/demo3/capture.py`), and HyperFrames composes the
+take with motion graphics, burned-in captions tagged G1 to G4 and recorded UI sounds (`video/demo3/build_hf.py`,
+project `video/demo3/hf/`). [demo3/SHOTLIST.md](demo3/SHOTLIST.md) is its script, shot list and caption sheet,
+with every value's source. Render of 10 Dec: `video/build/demo3/shahid_demo_3min.mp4`, 2:50, −16.0 LUFS,
+sha256 `87a16b9b9e2754a89a03c4c1844037b6f8aaf99d74af6269ea205c761c4d571c`; every frame at one per second carries
+the SIMULATED chip. Shot 7c alone, 20 s and silent, for the deck: `video/build/demo3/shahid_compare_20s_silent.mp4`
+(project `video/demo3/hf-deck/`). Neither file is committed (D6).
+
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled
 video at 720p, a silent preview loop and a poster frame.

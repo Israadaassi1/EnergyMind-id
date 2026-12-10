@@ -41,7 +41,8 @@ addEventListener('DOMContentLoaded', () => {
     @keyframes hfrip{to{transform:scale(4.4);opacity:0}}
     .hfpress{transform:scale(.965)!important}
     .hfhalo{box-shadow:0 0 0 3px rgba(59,130,246,.55)!important;transition:box-shadow .25s ease-out!important}
-    input:focus,textarea:focus{outline:2px solid #3b82f6!important;outline-offset:1px!important}`;
+    input:focus,textarea:focus{outline:2px solid #3b82f6!important;outline-offset:1px!important}
+    [data-testid=stMainBlockContainer],.block-container{padding-bottom:520px!important}`;  // room below the page, so a target at its end can be scrolled above the caption band (layout only)
   document.head.appendChild(st);
   const c = document.createElement('div'); c.id = 'hfcur';
   c.innerHTML = '<svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3 L4 23 L9.5 18 L13.5 26.5 L17 25 L13.2 16.8 L21 16.8 Z" fill="#f8fafc" stroke="#0b1220" stroke-width="1.7" stroke-linejoin="round"/></svg>';
@@ -126,14 +127,10 @@ def main():
                 w.wait_for_timeout(500)
             else:
                 sys.exit("[capture] Reset session did not clear the operator log")
-            for name in ("all_paths", "both_at_once", "calm", "showcase"):
+            for name in ("all_paths", "both_at_once", "feeder_outage", "showcase"):
                 w.goto(f"http://localhost:{PORT}/?scenario={name}")
                 w.get_by_text("Present", exact=True).wait_for(timeout=120000)
                 settle(w, 300)
-            w.get_by_text("Live injection").first.click()  # loads the simulator once (the first injection is slow)
-            w.get_by_role("button", name="Inject and decide").click()
-            w.get_by_text(re.compile("LIVE INJECTION")).first.wait_for(timeout=600000)
-            settle(w, 500)
             w.close()
             print("[capture] warm-up done", flush=True)
 
@@ -176,7 +173,16 @@ def main():
 
             def box_of(loc):
                 loc.scroll_into_view_if_needed()
-                return loc.bounding_box()
+                bb = loc.bounding_box()
+                if bb["y"] + bb["height"] > 740:  # low on the page: bring it to the middle, above the caption band
+                    loc.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'smooth'})")
+                    for _ in range(12):  # measure once the smooth scroll has stopped
+                        pg.wait_for_timeout(200)
+                        nb = loc.bounding_box()
+                        if abs(nb["y"] - bb["y"]) < 1:
+                            break
+                        bb = nb
+                return bb
 
             def click(loc, label, after=900, chip=None):
                 bb = box_of(loc)
@@ -334,7 +340,8 @@ def main():
                                          t.setSelectionRange(i, i + 1); return t.value[i] === '7' ? '8' : '7'; }""")
             typed(new, "one digit changed", 150)
             pg.wait_for_timeout(500)
-            click(pg.get_by_role("button", name="Verify edited copy"), "Verify edited copy", 2600, chip="Verify edited copy")
+            click(pg.get_by_role("button", name="Verify edited copy"), "Verify edited copy", 1200, chip="Verify edited copy")
+            hover(pg.get_by_text(re.compile("Verification fails")), "verification fails", 2600)
 
             # Shot 6 (G4): the exchange with a bulletin that carries a meter id
             open_at("showcase", None, "Queues", 900)  # a new session: the exchange does not depend on the G3 state
@@ -353,23 +360,14 @@ def main():
             pg.wait_for_timeout(600)
             click(opt, "One bulletin carries a meter id", 700)
             click(pg.get_by_role("button", name="Run exchange"), "Run exchange", 2500, chip="Run exchange")
-            hover(pg.get_by_text(re.compile("meter_id|meter id", re.I)).last, "excluded: meter id", 3000)
-            hover(pg.get_by_text(re.compile("Hash-chained, one entry per bulletin")), "exchange log", 2400)
+            hover(pg.get_by_text(re.compile("meter_id|meter id", re.I)).last, "excluded: meter id", 4500)
+            # not the exchange-log line: it prints the log's absolute local path
 
-            # Shot 7a (honesty): live injection of the stored feeder_outage event into the calm day
+            # Shot 7a (honesty): the stored feeder_outage replay, the 10:00 outage of feeder 3. (A live injection of the
+            # same event was tried in take 6 on 10 Dec: the console recomputed the day but did not open it; not shown.)
             def shot_live():
                 seg("live")
-                open_at("calm", None, None, 1200)
-                exp = pg.get_by_text("Live injection").first
-                click(exp, "Live injection", 1200)
-                hover(pg.get_by_text("Base day"), "base day calm", 1200)
-                hover(pg.get_by_text("Outage of a feeder"), "outage of a feeder", 1200)
-                click(pg.get_by_role("button", name="Inject and decide"), "Inject and decide", 300, chip="Inject and decide")
-                mark("wait", "injection running")
-                pg.get_by_text(re.compile("LIVE INJECTION")).first.wait_for(timeout=600000)
-                settle(pg, 1500)
-                mark("wait", "injection done")
-                view("inbox", "Queues")
+                open_at("feeder_outage", "11:30", "Queues", 1200)
                 tab("Outages awaiting approval", "Outages awaiting approval")
                 row("Outages awaiting approval", "10:00")
                 hover(pg.get_by_text(re.compile("Evidence strength for a communication failure", re.I)), "evidence strength", 2000)

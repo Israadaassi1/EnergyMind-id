@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .cap { position: absolute; left: 192px; right: 192px; bottom: 120px; display: flex; justify-content: center; }
+    .cap-in { max-width: 1536px; padding: 16px 28px; border-radius: 10px; background: rgba(11,18,32,0.92);
+              border: 2px solid #1e293b; display: flex; align-items: baseline; gap: 18px; }
+    .cap-tag { font: 700 26px "JetBrains Mono", monospace; color: #0b1220; background: #94a3b8; padding: 2px 10px;
+               border-radius: 5px; flex: none; }
+    .cap-t { font: 600 36px Inter, sans-serif; color: #f8fafc; line-height: 1.3; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+        <div id="cap0" class="clip cap" data-start="0.6" data-duration="9.25" data-track-index="0"><div class="cap-in" id="cap0-in"><span class="cap-t">37 meters go silent at 06:15. A dead feeder, or a dead concentrator? Same alarm, opposite answers.</span></div></div>
+    <div id="cap1" class="clip cap" data-start="10.6" data-duration="15.25" data-track-index="0"><div class="cap-in" id="cap1-in"><span class="cap-t">SHAHID: the trust layer between meter data and action.</span></div></div>
+    <div id="cap2" class="clip cap" data-start="26.4" data-duration="16.79" data-track-index="0"><div class="cap-in" id="cap2-in"><span class="cap-tag">G1</span><span class="cap-t">37 silent meters become one item for a person. Decided 30 min after the silence began.</span></div></div>
+    <div id="cap3" class="clip cap" data-start="43.54" data-duration="6.751" data-track-index="0"><div class="cap-in" id="cap3-in"><span class="cap-tag">G1</span><span class="cap-t">A data concentrator fails: 20 meters, a communication failure.</span></div></div>
+    <div id="cap4" class="clip cap" data-start="50.641" data-duration="5.209" data-track-index="0"><div class="cap-in" id="cap4-in"><span class="cap-tag">G1</span><span class="cap-t">A replaying meter is flagged for an investigator; its silent groups go to integrity review.</span></div></div>
+    <div id="cap5" class="clip cap" data-start="56.4" data-duration="13.742" data-track-index="0"><div class="cap-in" id="cap5-in"><span class="cap-tag">G2</span><span class="cap-t">Every verdict says why, in numbers an engineer can check.</span></div></div>
+    <div id="cap6" class="clip cap" data-start="70.492" data-duration="13.358" data-track-index="0"><div class="cap-in" id="cap6-in"><span class="cap-tag">G2</span><span class="cap-t">The alternative is named, and so is what would change the call.</span></div></div>
+    <div id="cap7" class="clip cap" data-start="84.3" data-duration="5.386" data-track-index="0"><div class="cap-in" id="cap7-in"><span class="cap-tag">G3</span><span class="cap-t">A person approves every outage: the AI never dispatches a crew or disconnects a customer.</span></div></div>
+    <div id="cap8" class="clip cap" data-start="90.036" data-duration="12.834" data-track-index="0"><div class="cap-in" id="cap8-in"><span class="cap-tag">G3</span><span class="cap-t">Too close to call: the system abstains, and a person decides, with a reason.</span></div></div>
+    <div id="cap9" class="clip cap" data-start="103.22" data-duration="4.274" data-track-index="0"><div class="cap-in" id="cap9-in"><span class="cap-tag">G3</span><span class="cap-t">A communication failure stays provisional: re-check 8 h after the silence.</span></div></div>
+    <div id="cap10" class="clip cap" data-start="107.844" data-duration="3.974" data-track-index="0"><div class="cap-in" id="cap10-in"><span class="cap-tag">G3</span><span class="cap-t">Approvals under 5 s are flagged. Every action is hash-chained.</span></div></div>
+    <div id="cap11" class="clip cap" data-start="112.168" data-duration="5.682" data-track-index="0"><div class="cap-in" id="cap11-in"><span class="cap-tag">G3</span><span class="cap-t">One digit changed in a copy of the log: verification fails.</span></div></div>
+    <div id="cap12" class="clip cap" data-start="118.3" data-duration="6.858" data-track-index="0"><div class="cap-in" id="cap12-in"><span class="cap-tag">G4</span><span class="cap-t">Nodes share signed patterns, never readings or meter ids.</span></div></div>
+    <div id="cap13" class="clip cap" data-start="125.508" data-duration="6.192" data-track-index="0"><div class="cap-in" id="cap13-in"><span class="cap-tag">G4</span><span class="cap-t">A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit.</span></div></div>
+    <div id="cap14" class="clip cap" data-start="132.05" data-duration="3.6" data-track-index="0"><div class="cap-in" id="cap14-in"><span class="cap-tag">G4</span><span class="cap-t">Three simulated nodes, on files: a demonstration, not a measurement.</span></div></div>
+    <div id="cap15" class="clip cap" data-start="136.0" data-duration="9.418" data-track-index="0"><div class="cap-in" id="cap15-in"><span class="cap-t">Where it fails. A confident wrong verdict: the guard catches it, the detector does not.</span></div></div>
+    <div id="cap16" class="clip cap" data-start="145.768" data-duration="6.082" data-track-index="0"><div class="cap-in" id="cap16-in"><span class="cap-t">Two events at once: the outage is missed. It reaches a person only as a comms item.</span></div></div>
+    <div id="cap17" class="clip cap" data-start="152.6" data-duration="7.25" data-track-index="0"><div class="cap-in" id="cap17-in"><span class="cap-t">The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person.</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#cap0-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 0.6);
+    tl.fromTo("#cap1-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 10.6);
+    tl.fromTo("#cap2-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 26.4);
+    tl.fromTo("#cap3-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 43.54);
+    tl.fromTo("#cap4-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 50.641);
+    tl.fromTo("#cap5-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 56.4);
+    tl.fromTo("#cap6-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 70.492);
+    tl.fromTo("#cap7-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 84.3);
+    tl.fromTo("#cap8-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 90.036);
+    tl.fromTo("#cap9-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 103.22);
+    tl.fromTo("#cap10-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 107.844);
+    tl.fromTo("#cap11-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 112.168);
+    tl.fromTo("#cap12-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 118.3);
+    tl.fromTo("#cap13-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 125.508);
+    tl.fromTo("#cap14-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 132.05);
+    tl.fromTo("#cap15-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 136.0);
+    tl.fromTo("#cap16-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 145.768);
+    tl.fromTo("#cap17-in", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 152.6);
+    tl.to({}, { duration: 0.01 }, 169.98);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

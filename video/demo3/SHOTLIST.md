@@ -1,4 +1,4 @@
-# SHAHID 3-minute demo video: pass 1, script and shot list (DRAFT for approval)
+# SHAHID 3-minute demo video: script, shot list and caption sheet
 
 Everything shown is SIMULATED. Target 2:50 (170 s), hard limit 3:00. 1920x1080, 30 fps, H.264, no voice-over,
 burned-in captions, each tagged with the goal it shows (G1 to G4). Console footage is recorded from this
@@ -90,7 +90,7 @@ typical days, and their verdicts are not results: `ui/README.md:56-57`). Times a
 | 4 | 0:56-1:24 | G2 | Console. Open the 06:15 item: the evidence card fills the frame (push-in, then hold). Highlight in turn: expected 4.42 kWh against visible 0.0 kWh; spreads 0.11 and 1.25 kWh; the evidence strength 0.003 on its band; the alternative considered; "what would change the call". Pull back to Trace: transformer, reporting meters and the dotted "if only data were lost" line, gap shaded. | G2 · Every verdict says why, in numbers an engineer can check. / The alternative is named, and so is what would change the call. | 4.42, 0.0, 0.11, 1.25, 0.003, 0.32, 0.27, 1.17 (`showcase.json`, group 06:15, `explanation`, `record.evidence`); band 0.03-0.97 | SIM, CON | — |
 | 5 | 1:24-1:58 | G3 | Console. Click **Approve** on the 06:15 outage (key chip "Approve"). Queues → Uncertain: the 12:30 card, amber, evidence strength 0.145 inside the band. Click **Override** with an empty reason: the console's warning "an override needs a reason" (key chip "Override: reason required"). Type the reason per character with a caret (proposed: "Seven meters went silent together at midday: treat as outage", only what the card shows); the replacement-cause dropdown opens and "Outage" lands; **Override**. Jump back to 10:15 (by 14:15 the 09:45 item's stored readings have arrived, 13:00, and it has left the queue); Provisional tab: 09:45 item, "Re-check due 17:45". Audit: the approval carries the fast-approval flag; **Verify chain** → green "chain intact"; tamper test: one digit changed in a copy → "verification fails" at that entry. | G3 · An outage never sends a crew by itself: a person approves. / Too close to call: the system abstains, and a person decides, with a reason. / A communication failure stays provisional: re-check 8 h after the silence. / Approvals under 5 s are flagged. Every action is hash-chained. / One digit changed in a copy of the log: verification fails. ("The AI never dispatches a crew or disconnects a customer." runs over the jump to 14:15, after the approval.) | 0.145, band 0.03-0.97, 7 meters, 12:30 (`showcase.json` group 12:30); due 17:45 (`escalation.recheck.due_at`, group 09:45); 5 s (`ui/oplog.py:19`); warning text `ui/oplog.py:28` | SIM, CON | click on each press; confirm tone on chain verified |
 | 6 | 1:58-2:16 | G4 | Console, Collective. Dropdown opens on "One bulletin carries a meter id" (it answers the brief's "what is shared, what stays local" directly; "One bulletin is altered after it was signed" is the alternative); **Run exchange**. The coordinator excludes that bulletin with its reason (the closed schema forbids the field). Two bulletins remain, fewer than the three needed, so no median is published and every node keeps its local fit (`shahid/collective.py:37`, `:128-131`). The exchange log is hash-chained. Side legend from the view's own caption: shared = signed noise-shape parameters, anonymous failure signatures (cause, decision lead, size class); stays local = readings, meter ids, verdicts. | G4 · Nodes share signed patterns, never readings or meter ids. / A bulletin carrying a meter id is refused. / No aggregate this round: fewer than three bulletins accepted, so every node keeps its own fit. / Three simulated nodes, on files: a demonstration, not a measurement. | the four exchange names (`ui/panels/collective.py:12-17`); the legend text (`ui/panels/collective.py:44-46`, `ui/README.md:72-77`) | SIM | tick on exclusion |
-| 7 | 2:16-2:40 | honesty | (a) Console, sidebar "Live injection": base day `calm`, outage of feeder 3 (line 58, 37 meters) at 10:00 for 8 intervals, the stored `feeder_outage` event (`configs/demo_scenarios.yaml:31`); **Inject and decide**; a "time compressed" tag over the wait. The new group: 38 meters, "Comms failure", evidence strength 0.999: wrong (the simulated event is an outage of 37 meters). The policy v1.2 guard routes it to a person: "evidence fits neither cause". (b) `both_at_once`, 11:00: one 52-meter group, communication failure above 0.999; in the simulation an outage of 34 meters and a concentrator failure of 22 at once. (c) Motion graphic: the comparison plane. | Where it fails. A confident wrong verdict: the guard catches it, the detector does not. / Two events at once: the outage is missed. It reaches a person only as a comms item. / The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person. (The numbers are on the screen: 87.1% / 6.5% / 2.8% against 72.3% / 0.0% / 0.9%, each row on its own axis.) | 38, 0.999, rule G1-fits-neither (`feeder_outage.json`, group 10:00; live run reproduces it, `tests/test_live.py`); 37 (`feeder_outage_eval.json`, `episodes`); 52, >0.999, R4 (`both_at_once.json` group 11:00); 34, 22 (`both_at_once_eval.json`); 0.871 / 0.065 / 0.028 (CLF-07) against 0.723 / 0.000 / 0.009 (CLF-03) | SIM | low tone on "wrong" |
+| 7 | 2:16-2:40 | honesty | (a) [As built: the stored `feeder_outage` replay, section 4.] Console, sidebar "Live injection": base day `calm`, outage of feeder 3 (line 58, 37 meters) at 10:00 for 8 intervals, the stored `feeder_outage` event (`configs/demo_scenarios.yaml:31`); **Inject and decide**; a "time compressed" tag over the wait. The new group: 38 meters, "Comms failure", evidence strength 0.999: wrong (the simulated event is an outage of 37 meters). The policy v1.2 guard routes it to a person: "evidence fits neither cause". (b) `both_at_once`, 11:00: one 52-meter group, communication failure above 0.999; in the simulation an outage of 34 meters and a concentrator failure of 22 at once. (c) Motion graphic: the comparison plane. | Where it fails. A confident wrong verdict: the guard catches it, the detector does not. / Two events at once: the outage is missed. It reaches a person only as a comms item. / The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person. (The numbers are on the screen: 87.1% / 6.5% / 2.8% against 72.3% / 0.0% / 0.9%, each row on its own axis.) | 38, 0.999, rule G1-fits-neither (`feeder_outage.json`, group 10:00; live run reproduces it, `tests/test_live.py`); 37 (`feeder_outage_eval.json`, `episodes`); 52, >0.999, R4 (`both_at_once.json` group 11:00); 34, 22 (`both_at_once_eval.json`); 0.871 / 0.065 / 0.028 (CLF-07) against 0.723 / 0.000 / 0.009 (CLF-03) | SIM | low tone on "wrong" |
 | 8 | 2:40-2:50 | — | Motion graphic. Three counters land: 72.3% decided, false-outage rate 0.000, missed-outage rate 0.009; the line "held-out events, urban network, method frozen, evaluated once, SIMULATED". Not "0 false outages": the same row counts 10 fault-free false outages in 91 transformer-days (CLF-03). Then the end card (decision 1b.3). | SHAHID: Arabic for "witness". It asks the transformer. | 0.723, 0.000, 0.009 (C7-01, CLF-03) | — | riser into the end card, once |
 
 Total 170 s. Cuts at 2-4 s rhythm inside each segment; the replay clock chip shows every jump in time.
@@ -131,3 +131,70 @@ Total 170 s. Cuts at 2-4 s rhythm inside each segment; the replay clock chip sho
 
 Compute: the capture and the render are heavy jobs and queue behind any job already running (one at a time,
 `SHAHID_WORKERS=2`).
+
+## 4. As built (passes 2 to 5, 10 Dec)
+
+The cut follows section 2, with these changes, each made because the take showed something the plan had not:
+
+- **Shot 7a uses the stored `feeder_outage` replay** (cursor 11:30, Outages awaiting approval, the 10:00 group), not a
+  live injection. In take 6 the console recomputed the injected day (`ui/live/live.json` was rewritten) but did not
+  open it within 10 minutes; the cause was not diagnosed before the freeze. This is the fallback section 3 names.
+  The stored group carries the same values as the live recomputation of the warm-up run: 38 meters, comms failure
+  0.9992, rule G1-fits-neither, queue outage, decided 10:30. Nothing in the cut says "live".
+- **The Provisional beat jumps back to 10:15.** At 14:15 the 09:45 item has left the queue (its stored readings
+  arrive at 13:00); at 10:15 it shows "Re-check due at 2016-06-09 17:45:00".
+- **G3 captions.** "An outage never sends a crew by itself" and "The AI never dispatches a crew or disconnects a
+  customer" became one caption over the approval ("A person approves every outage: the AI never dispatches a crew or
+  disconnects a customer."), so each caption is held at least 0.5 s plus 0.3 s a word; the tamper test has its own
+  caption ("One digit changed in a copy of the log: verification fails."), over the console's red result.
+- **G4 stops before the exchange-log line**: that line prints the log's absolute local path.
+- **Both-at-once**: the rule-R4 line was not found on the card in the take; the beat holds on the evidence strength.
+- **Capture aids, layout only**: the walk draws the cursor, ripple and focus ring on real events, and adds empty room
+  below the page so a target at its end (Approve, Verify edited copy) can be scrolled above the caption band. No
+  console text or value is changed.
+- **Takes.** Eleven takes on 10 Dec; take 11 is the cut (`video/build/demo3/console.mp4`, 4 min). Earlier takes
+  stopped on locators (two buttons named Override, the dropdowns), on a timed approval measured from the G2 opening
+  (30.8 s, so not flagged fast; G3 now starts a new console session) and on the injection above.
+- **Every beat avoids a bright frame of the take** (a page load): `build_hf.py` reads the take's per-frame luma.
+
+### Caption sheet
+
+Times are the film clock. The exact frame range of each caption (30 fps) is in `hf/captions.json`, which
+`build_hf.py` writes with the captions themselves.
+
+| Time | Goal | Caption |
+|---|---|---|
+| 0:00.6-0:09.8 | — | 37 meters go silent at 06:15. A dead feeder, or a dead concentrator? Same alarm, opposite answers. |
+| 0:10.6-0:25.9 | — | SHAHID: the trust layer between meter data and action. |
+| 0:26.4-0:43.2 | G1 | 37 silent meters become one item for a person. Decided 30 min after the silence began. |
+| 0:43.5-0:50.3 | G1 | A data concentrator fails: 20 meters, a communication failure. |
+| 0:50.6-0:55.8 | G1 | A replaying meter is flagged for an investigator; its silent groups go to integrity review. |
+| 0:56.4-1:10.1 | G2 | Every verdict says why, in numbers an engineer can check. |
+| 1:10.5-1:23.9 | G2 | The alternative is named, and so is what would change the call. |
+| 1:24.3-1:29.7 | G3 | A person approves every outage: the AI never dispatches a crew or disconnects a customer. |
+| 1:30.0-1:42.9 | G3 | Too close to call: the system abstains, and a person decides, with a reason. |
+| 1:43.2-1:47.5 | G3 | A communication failure stays provisional: re-check 8 h after the silence. |
+| 1:47.8-1:51.8 | G3 | Approvals under 5 s are flagged. Every action is hash-chained. |
+| 1:52.2-1:57.9 | G3 | One digit changed in a copy of the log: verification fails. |
+| 1:58.3-2:05.2 | G4 | Nodes share signed patterns, never readings or meter ids. |
+| 2:05.5-2:11.7 | G4 | A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit. |
+| 2:12.1-2:15.7 | G4 | Three simulated nodes, on files: a demonstration, not a measurement. |
+| 2:16.0-2:25.4 | — | Where it fails. A confident wrong verdict: the guard catches it, the detector does not. |
+| 2:25.8-2:31.8 | — | Two events at once: the outage is missed. It reaches a person only as a comms item. |
+| 2:32.6-2:39.8 | — | The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person. |
+
+The SIMULATED chip (motion graphics) or SIMULATED REPLAY chip (console footage) is on every frame; CONSTRUCTED
+DEMONSTRATION DAY is on every `showcase` and `all_paths` beat. Shot 8 has no caption: its text is on the end card.
+
+### Rebuild (10 Dec, about 20 minutes)
+
+1. `<main>/video/.venv/Scripts/python video/demo3/capture.py` with `SHAHID_PY` set to the project venv's Python:
+   the take and its marks in `video/build/demo3/` (about 5 min). A failed step before shot 7 stops it with nothing
+   written; a missing hover target or a failed shot 7 is reported and the take kept. It then checks the operator
+   log for the fast approval and the override.
+2. `python video/demo3/build_hf.py`: the footage scenes, overlay, captions and root of `video/demo3/hf/`, the deck
+   clip's composition in `video/demo3/hf-deck/`; it warns on any caption held under 0.5 s plus 0.3 s a word.
+3. In `video/demo3/hf/`: HyperFrames `check --json`, then `render --fps 30 --quality delivery --workers 2`
+   (about 7 min); the same in `video/demo3/hf-deck/` for the 20 s clip.
+4. Audio to −16 LUFS with ffmpeg `loudnorm` (two passes, true peak −1.5 dBTP), video stream copied; then the
+   checks: `ffprobe` (length, 1920x1080, 30 fps), `ebur128`, and the SIMULATED chip at one frame per second.

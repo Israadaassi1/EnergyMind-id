@@ -1,0 +1,182 @@
+[
+ {
+  "start": 0.6,
+  "duration": 9.25,
+  "frames": [
+   18,
+   295
+  ],
+  "tag": "",
+  "text": "37 meters go silent at 06:15. A dead feeder, or a dead concentrator? Same alarm, opposite answers."
+ },
+ {
+  "start": 10.6,
+  "duration": 15.25,
+  "frames": [
+   318,
+   775
+  ],
+  "tag": "",
+  "text": "SHAHID: the trust layer between meter data and action."
+ },
+ {
+  "start": 26.4,
+  "duration": 16.79,
+  "frames": [
+   792,
+   1295
+  ],
+  "tag": "G1",
+  "text": "37 silent meters become one item for a person. Decided 30 min after the silence began."
+ },
+ {
+  "start": 43.54,
+  "duration": 6.751,
+  "frames": [
+   1306,
+   1508
+  ],
+  "tag": "G1",
+  "text": "A data concentrator fails: 20 meters, a communication failure."
+ },
+ {
+  "start": 50.641,
+  "duration": 5.209,
+  "frames": [
+   1519,
+   1674
+  ],
+  "tag": "G1",
+  "text": "A replaying meter is flagged for an investigator; its silent groups go to integrity review."
+ },
+ {
+  "start": 56.4,
+  "duration": 13.742,
+  "frames": [
+   1692,
+   2103
+  ],
+  "tag": "G2",
+  "text": "Every verdict says why, in numbers an engineer can check."
+ },
+ {
+  "start": 70.492,
+  "duration": 13.358,
+  "frames": [
+   2115,
+   2515
+  ],
+  "tag": "G2",
+  "text": "The alternative is named, and so is what would change the call."
+ },
+ {
+  "start": 84.3,
+  "duration": 5.386,
+  "frames": [
+   2529,
+   2690
+  ],
+  "tag": "G3",
+  "text": "A person approves every outage: the AI never dispatches a crew or disconnects a customer."
+ },
+ {
+  "start": 90.036,
+  "duration": 12.834,
+  "frames": [
+   2701,
+   3085
+  ],
+  "tag": "G3",
+  "text": "Too close to call: the system abstains, and a person decides, with a reason."
+ },
+ {
+  "start": 103.22,
+  "duration": 4.274,
+  "frames": [
+   3097,
+   3224
+  ],
+  "tag": "G3",
+  "text": "A communication failure stays provisional: re-check 8 h after the silence."
+ },
+ {
+  "start": 107.844,
+  "duration": 3.974,
+  "frames": [
+   3235,
+   3354
+  ],
+  "tag": "G3",
+  "text": "Approvals under 5 s are flagged. Every action is hash-chained."
+ },
+ {
+  "start": 112.168,
+  "duration": 5.682,
+  "frames": [
+   3365,
+   3535
+  ],
+  "tag": "G3",
+  "text": "One digit changed in a copy of the log: verification fails."
+ },
+ {
+  "start": 118.3,
+  "duration": 6.858,
+  "frames": [
+   3549,
+   3754
+  ],
+  "tag": "G4",
+  "text": "Nodes share signed patterns, never readings or meter ids."
+ },
+ {
+  "start": 125.508,
+  "duration": 6.192,
+  "frames": [
+   3765,
+   3950
+  ],
+  "tag": "G4",
+  "text": "A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit."
+ },
+ {
+  "start": 132.05,
+  "duration": 3.6,
+  "frames": [
+   3962,
+   4069
+  ],
+  "tag": "G4",
+  "text": "Three simulated nodes, on files: a demonstration, not a measurement."
+ },
+ {
+  "start": 136.0,
+  "duration": 9.418,
+  "frames": [
+   4080,
+   4362
+  ],
+  "tag": "",
+  "text": "Where it fails. A confident wrong verdict: the guard catches it, the detector does not."
+ },
+ {
+  "start": 145.768,
+  "duration": 6.082,
+  "frames": [
+   4373,
+   4555
+  ],
+  "tag": "",
+  "text": "Two events at once: the outage is missed. It reaches a person only as a comms item."
+ },
+ {
+  "start": 152.6,
+  "duration": 7.25,
+  "frames": [
+   4578,
+   4795
+  ],
+  "tag": "",
+  "text": "The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person."
+ }
+]

@@ -293,3 +293,25 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `pytest -q tests/test_hygiene.py`: 3 passed, exit 0.
 - **Timing:** written at 05:24; the feature freeze is 14:00 today. D5 (the short cut) stays the submitted video
   unless the user decides otherwise.
+
+## 10 Dec 2026 12:35, task DEMO3: 3-minute demo video, passes 2 to 5 (capture, cut, sound and captions, export)
+
+- **Where:** worktree `../shahid-wt-DEMO3`, branch `p2/DEMO3`; not merged. After the tag `submission-2026-12-10`,
+  commits on `phase2` are records and status lines only, so merging this cut, or replacing D5 with it, is the team
+  lead's call.
+- **Change:** `video/demo3/capture.py` (the scripted console walk; eleven takes, take 11 used),
+  `video/demo3/build_hf.py` (scenes, overlay, captions anchored to the beats that show their claims, beats kept
+  off page-load frames), the HyperFrames projects `video/demo3/hf/` and `video/demo3/hf-deck/`,
+  `video/demo3/SHOTLIST.md` section 4 (what changed from the plan and why, the caption sheet, the rebuild steps),
+  `video/README.md` (the 3-minute cut, not the submitted video). Shot 7a uses the stored `feeder_outage` replay:
+  the live injection inside the take recomputed the day but did not open it (not diagnosed).
+- **Outputs (not committed, D6):** `video/build/demo3/shahid_demo_3min.mp4`, sha256
+  `87a16b9b9e2754a89a03c4c1844037b6f8aaf99d74af6269ea205c761c4d571c`; `shahid_compare_20s_silent.mp4`, sha256
+  `0d60651a083e7f2c69416b82fa0383c7488c27368c96f2fba2767031d28a544e`.
+- **Checks:** HyperFrames `check --json` ok true (warnings: dense timelines, scene-local media times, camera
+  overflow by design); `ffprobe`: 170.000000 s, 1920x1080, 30/1, h264 + aac 48 kHz stereo; deck clip 20.000000 s,
+  video only; `ebur128` after `loudnorm`: I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip present on 170 of 170
+  frames at one per second (amber pixels in the chip's corner, minimum 8271); snapshots read at every caption and
+  chip moment; `check_numbers --doc video/demo3/SHOTLIST.md`: checked 159 numbers, unmatched 0;
+  `check_numbers --doc video/README.md`: checked 34 numbers, unmatched 0. The capture's own check: the operator log
+  has the approval flagged fast and the override.

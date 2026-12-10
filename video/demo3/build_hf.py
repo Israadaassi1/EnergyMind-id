@@ -9,12 +9,13 @@ Reads video/build/demo3/marks.json (capture.py) and the edit below (EDL); writes
 Every console frame is the real take; a cut only chooses which seconds are shown and where the camera looks.
   python video/demo3/build_hf.py
 """
-import json, shutil, sys
+import json, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 HF = HERE / "hf"
+DECK = HERE / "hf-deck"
 TAKE = REPO / "video" / "build" / "demo3"
 W, H = 1920, 1080
 SYNC = 0.15  # s: the page is created a little before the recorder's first frame; marks are shifted by this
@@ -33,19 +34,18 @@ CAPTIONS = [
     (10.6, "", "SHAHID: the trust layer between meter data and action."),
     (("s3-g1", "Next event", 0, 0.4), "G1", "37 silent meters become one item for a person. Decided 30 min after the silence began."),
     (("s3-g1", "jump 10:15", 0, 0.0), "G1", "A data concentrator fails: 20 meters, a communication failure."),
-    (("s3-g1", "Meter health", 0, 0.0), "G1", "A meter replaying old readings is flagged for an investigator; its silent groups go to integrity review."),
+    (("s3-g1", "Meter health", 0, -0.2), "G1", "A replaying meter is flagged for an investigator; its silent groups go to integrity review."),
     (("s4-g2", "row 06:15", 0, 0.4), "G2", "Every verdict says why, in numbers an engineer can check."),
     (("s4-g2", "alternative", 0, 0.0), "G2", "The alternative is named, and so is what would change the call."),
-    (("s5-g3", "row 06:15", 0, 0.3), "G3", "An outage never sends a crew by itself: a person approves."),
-    (("s5-g3", "jump 14:15", 0, 0.0), "G3", "The AI never dispatches a crew or disconnects a customer."),
+    (("s5-g3", "row 06:15", 0, 0.3), "G3", "A person approves every outage: the AI never dispatches a crew or disconnects a customer."),
     (("s5-g3", "row 12:30", 0, 0.0), "G3", "Too close to call: the system abstains, and a person decides, with a reason."),
     (("s5-g3", "jump 10:15", 0, 0.0), "G3", "A communication failure stays provisional: re-check 8 h after the silence."),
     (("s5-g3", "Audit", 0, 0.0), "G3", "Approvals under 5 s are flagged. Every action is hash-chained."),
     (("s5-g3", "one digit changed", 0, 0.0), "G3", "One digit changed in a copy of the log: verification fails."),
     (("s6-g4", "Collective", 0, 0.3), "G4", "Nodes share signed patterns, never readings or meter ids."),
-    (("s6-g4", "Run exchange", 0, 0.3), "G4", "A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit."),
-    (("s6-g4", "exchange log", 0, 0.0), "G4", "Three simulated nodes, on files: a demonstration, not a measurement."),
-    (("s7a-fail", "Live injection", 0, 0.3), "", "Where it fails. A confident wrong verdict: the guard catches it, the detector does not."),
+    (("s6-g4", "One bulletin carries a meter id", 0, 1.0), "G4", "A bulletin carrying a meter id is refused. No aggregate this round: every node keeps its own fit."),
+    (("s6-g4", "excluded: meter id", 0, 0.9), "G4", "Three simulated nodes, on files: a demonstration, not a measurement."),
+    (("s7a-fail", "Outages awaiting approval", 0, 0.0), "", "Where it fails. A confident wrong verdict: the guard catches it, the detector does not."),
     (("s7a-fail", "row 11:00", 0, 0.0), "", "Two events at once: the outage is missed. It reaches a person only as a comms item."),
     (152.6, "", "The same held-out episodes: the naive rule decides more and errs more; SHAHID hands the rest to a person."),
 ]
@@ -110,22 +110,19 @@ EDL = {
               dict(seg="g3", label="Audit", pre=0.3, post=1.4, chip=True),
               dict(seg="g3", label="Verify chain", pre=0.6, post=1.8, chip=True, cam="box2"),
               dict(seg="g3", label="one digit changed", pre=1.2, post=0.6),
-              dict(seg="g3", label="Verify edited copy", pre=0.4, post=2.0, chip=True, cam="box2")],
+              dict(seg="g3", label="Verify edited copy", pre=0.4, post=0.9, chip=True, cam="box2"),
+              dict(seg="g3", label="verification fails", pre=0.2, post=2.2, cam="box2")],
     "s6-g4": [dict(seg="g4", label="Collective", pre=0.3, post=1.6, chip=True),
               dict(seg="g4", label="Exchange", pre=0.5, post=0.9),
               dict(seg="g4", label="One bulletin carries a meter id", pre=0.2, post=0.8),
               dict(seg="g4", label="Run exchange", pre=0.5, post=2.4, chip=True),
-              dict(seg="g4", label="excluded: meter id", pre=0.3, post=2.8, cam="box2"),
-              dict(seg="g4", label="exchange log", pre=0.3, post=2.4, cam="box2")],
-    "s7a-fail": [dict(seg="live", label="Live injection", pre=0.6, post=0.8),
-                 dict(seg="live", label="Inject and decide", pre=0.6, post=0.8, chip=True, compress=True),
-                 dict(seg="live", label="injection done", pre=0.2, post=0.4),
+              dict(seg="g4", label="excluded: meter id", pre=0.3, post=4.4, cam="box2")],
+    "s7a-fail": [dict(seg="live", label="Outages awaiting approval", pre=1.2, post=0.6),
                  dict(seg="live", label="row 10:00", pre=0.3, post=0.8),
                  dict(seg="live", label="evidence strength", pre=0.2, post=1.6, cam="card"),
                  dict(seg="live", label="fits neither cause", pre=0.2, post=2.4, cam="box2"),
                  dict(seg="both", label="row 11:00", pre=0.6, post=0.8),
-                 dict(seg="both", label="evidence strength", pre=0.2, post=2.0, cam="card"),
-                 dict(seg="both", label="rule R4", pre=0.2, post=2.2, cam="box2")],
+                 dict(seg="both", label="evidence strength", pre=0.2, post=3.4, cam="card")],
 }
 
 
@@ -173,30 +170,84 @@ def transform(cam):
     return round(tx, 1), round(ty, 1), round(s, 3)
 
 
-def plan(scene, dur, marks):
-    """Beats laid end to end; holds stretched or shrunk evenly so the scene fills its slot exactly."""
+def luma():
+    """Mean luma (0-255) of every frame of the take, cached beside it. The console is dark: a bright frame is a page
+    being loaded, which no beat may show."""
+    src, cache = TAKE / "console.mp4", TAKE / "luma.json"
+    key = f"{src.stat().st_size}:{int(src.stat().st_mtime)}"
+    if cache.exists():
+        d = json.loads(cache.read_text(encoding="utf8"))
+        if d.get("key") == key:
+            return d["y"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "console.mp4", "-vf",
+                    "scale=192:108,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=luma.txt",
+                    "-f", "null", "-"], cwd=TAKE, check=True)
+    y = [round(float(l.split("=")[1]), 1) for l in (TAKE / "luma.txt").read_text().splitlines() if "YAVG=" in l]
+    cache.write_text(json.dumps({"key": key, "y": y}), encoding="utf8")
+    return y
+
+
+BRIGHT = 120
+
+
+def bright_bounds(y, t):
+    """Take seconds of the last bright frame before t and the first one after t (None when there is none)."""
+    i = min(max(int(t * 30), 0), len(y) - 1)
+    before = next((j for j in range(i, -1, -1) if y[j] > BRIGHT), None)
+    after = next((j for j in range(i, len(y)) if y[j] > BRIGHT), None)
+    return (None if before is None else (before + 1) / 30, None if after is None else after / 30)
+
+
+def plan(scene, dur, marks, y):
+    """Beats laid end to end, filling the scene's slot exactly. A beat never shows a bright frame. Extra time first
+    fills the real gap up to the next beat of the same segment (continuous footage, nothing shown twice), then a
+    run's first beat starts earlier; missing time shortens beats evenly, never below 0.4 s after their mark."""
     beats = []
     for b in EDL[scene]:
         mk = find(marks, b["seg"], b["label"], b.get("n", 0))
-        beats.append(dict(b, mark=mk, t0=mk["t"] - b["pre"], t1=mk["t"] + b["post"]))
-    # beats on one segment may overlap: clip each beat's start to the previous beat's end (same segment)
-    for a, b in zip(beats, beats[1:]):
+        lo, hi = bright_bounds(y, mk["t"])
+        beats.append(dict(b, mark=mk, t0=mk["t"] - b["pre"], t1=mk["t"] + b["post"],
+                          lo=0.0 if lo is None else lo + 0.1, hi=1e9 if hi is None else hi - 0.1))
+    for b in beats:
+        b["t0"], b["t1"] = max(b["t0"], b["lo"]), min(b["t1"], b["hi"])
+    for a, b in zip(beats, beats[1:]):  # beats on one segment never overlap
         if a["seg"] == b["seg"] and b["t0"] < a["t1"]:
             b["t0"] = a["t1"]
     for b in beats:
-        if b.get("compress"):  # the wait after this click is cut: the next beat starts at "injection done"
-            pass
         if b["t1"] <= b["t0"] + 0.2:
             b["t1"] = b["t0"] + 0.6
-    natural = sum(b["t1"] - b["t0"] for b in beats)
-    extra = dur - natural
-    holds = [b for b in beats]  # spread the difference over the beats' ends
-    for b in holds:
-        b["t1"] += extra / len(holds)
-        if b["t1"] < b["mark"]["t"] + 0.4:
-            b["t1"] = b["mark"]["t"] + 0.4
-    total = sum(b["t1"] - b["t0"] for b in beats)
-    beats[-1]["t1"] += dur - total  # exact fit
+    for i, b in enumerate(beats):
+        nxt = beats[i + 1] if i + 1 < len(beats) else None
+        prv = beats[i - 1] if i else None
+        b["cap"] = min(b["hi"], nxt["t0"]) if nxt and nxt["seg"] == b["seg"] else b["hi"]
+        b["floor"] = b["t0"] if prv and prv["seg"] == b["seg"] else b["lo"]
+    extra = dur - sum(b["t1"] - b["t0"] for b in beats)
+    if extra > 0:
+        for side in ("t1", "t0"):
+            for _ in range(30):
+                room = [b for b in beats if (b["cap"] - b["t1"] if side == "t1" else b["t0"] - b["floor"]) > 1e-3]
+                if extra <= 1e-3 or not room:
+                    break
+                share = extra / len(room)
+                for b in room:
+                    add = min(share, b["cap"] - b["t1"] if side == "t1" else b["t0"] - b["floor"])
+                    b[side] += add if side == "t1" else -add
+                    extra -= add
+        if extra > 0.01:
+            sys.exit(f"[build_hf] {scene}: {extra:.2f} s short with no clean footage left; lengthen a beat's pre/post")
+    elif extra < 0:
+        for _ in range(30):
+            room = [b for b in beats if b["t1"] - (b["mark"]["t"] + 0.4) > 1e-3]
+            if extra >= -1e-3 or not room:
+                break
+            share = -extra / len(room)
+            for b in room:
+                cut = min(share, b["t1"] - (b["mark"]["t"] + 0.4))
+                b["t1"] -= cut
+                extra += cut
+        if extra < -0.01:
+            sys.exit(f"[build_hf] {scene}: {-extra:.2f} s too long; drop a beat")
+    beats[-1]["t1"] += dur - sum(b["t1"] - b["t0"] for b in beats)  # rounding
     t = 0.0
     for b in beats:
         b["at"] = round(t, 3)
@@ -231,6 +282,7 @@ def footage_scene(scene, dur, beats):
   </div>
   <script>
     const tl = gsap.timeline({{ paused: true }});
+    tl.set("#{scene}-cam", {{ x: 0, y: 0, scale: 1 }}, 0);
 {chr(10).join(tweens)}
     tl.to({{}}, {{ duration: 0.01 }}, {dur - 0.02});
     window.__timelines["{scene}"] = tl;
@@ -257,6 +309,8 @@ def overlay(plans, take):
                     ft = starts[s] + b["at"] + (x["t"] - b["t0"]) + 1 / 30
                     if x["kind"] == "click":
                         sfx.append((ft, "click-soft", 0.9, None))
+                    elif x["kind"] == "type" and len(x.get("text", "")) <= 3:  # a digit or two: one key each
+                        sfx.extend((ft + 0.15 * j, "key-press", 0.6, None) for j in range(len(x.get("text", ""))))
                     elif x["kind"] == "type":
                         sfx.append((ft, "typing", 0.55, round(min(1.5, 0.06 * len(x.get("text", "")) + 0.3), 2)))
                     if x["label"] == "Verify chain":
@@ -291,10 +345,10 @@ def overlay(plans, take):
     return sfx, f"""<template>
   <style>
     #root {{ position: absolute; inset: 0; pointer-events: none; }}
-    .ov-sim {{ position: absolute; right: 48px; top: 1000px; padding: 8px 16px; border-radius: 6px; background: #f59e0b;
-              color: #0b1220; font: 700 22px Inter, sans-serif; letter-spacing: 0.06em; }}
-    .ov-con {{ position: absolute; right: 48px; top: 952px; padding: 6px 14px; border-radius: 6px; background: #111a2e;
-              border: 2px solid #f59e0b; color: #f59e0b; font: 700 20px Inter, sans-serif; letter-spacing: 0.05em; }}
+    .ov-sim {{ position: absolute; right: 96px; top: 966px; padding: 8px 16px; border-radius: 6px; background: #f59e0b;
+              color: #0b1220; font: 700 28px Inter, sans-serif; letter-spacing: 0.05em; line-height: 1.2; }}
+    .ov-con {{ position: absolute; right: 450px; top: 966px; padding: 6px 14px; border-radius: 6px; background: #111a2e;
+              border: 2px solid #f59e0b; color: #f59e0b; font: 700 28px Inter, sans-serif; letter-spacing: 0.04em; line-height: 1.2; }}
     .ov-key, .ov-comp {{ position: absolute; left: 0; right: 0; display: flex; justify-content: center; }}
     .ov-key {{ top: 48px; }}
     .ov-comp {{ top: 120px; }}
@@ -396,11 +450,13 @@ def root(sfx=()):
 def main():
     take = load()
     (HF / "assets").mkdir(parents=True, exist_ok=True)
+    (DECK / "compositions").mkdir(parents=True, exist_ok=True)  # the deck clip: shot 7c alone, its own project
+    shutil.copyfile(HF / "compositions" / "s7c-compare.html", DECK / "compositions" / "s7c-compare.html")
     shutil.copyfile(TAKE / "console.mp4", HF / "assets" / "console.mp4")
-    plans = {}
+    plans, y = {}, luma()
     for s, a, d in SCENES:
         if s in EDL:
-            plans[s] = plan(s, d, take["marks"])
+            plans[s] = plan(s, d, take["marks"], y)
             (HF / "compositions" / f"{s}.html").write_text(footage_scene(s, d, plans[s]), encoding="utf8")
     sfx, ov = overlay(plans, take)
     (HF / "compositions" / "overlay.html").write_text(ov, encoding="utf8")
