@@ -456,3 +456,25 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   since `8045bbb` (`test_live.py`, `test_live_validate.py`, `test_ui_live_guard.py`): `121 passed, 3 skipped`. The
   restore was tried in a scratch clone: after `python -m shahid.demo` only `results/demo_summary.json` is changed,
   and the clone is clean after the restore. The workflow itself runs only on a push.
+
+## 10 Dec 2026 12:25, Phase 4, task T9 SUBMIT (round 2): final check PASS, tag `submission-2026-12-10b`
+
+- **Why a second round:** the G5 review (`docs/process/reviews/G5.md`) found an overclaim on deck slide 5 that blocks
+  the upload, and checking its finding L2 showed that two video tests fail on any machine without ffmpeg (VIDTEST).
+  The first tag, `submission-2026-12-10` on `7c58b79`, is superseded; it is kept (no tag is deleted without the
+  team lead's OK, I8). Correction: the G5FIX entry above is timed 09:40; it was written at about 09:15.
+- **Candidate:** `6925e4a`, the VIDTEST merge. Its tree differs from `f765a0c`, where the full Verify gate passed
+  (scenarios, `run_all.sh VIDTEST` V1 to V10, the fresh-clone check), only by the G5FIX documents, which passed the
+  documents-only checks.
+- **Final check** (hidden scheduled task, laptop on AC): `bash scripts/export_submission.sh --build <scratch dir>`
+  exit 0: `856 files, one commit, no remote`; the local-path scan finds only the EXPORTFIX manifest's own search
+  pattern. Then `bash <dir>/scripts/check_quickstart.sh` in the export, run as on a judge's machine (no ffmpeg on
+  PATH, an empty LOCALAPPDATA, no reference-machine digests): QUICKSTART PASS (pytest `757 passed, 9 skipped, 2 xfailed`, no failure; check_numbers, demo, console HTTP 200), exit 0; the `4` more skips than on this laptop are the reference-machine digest tests.
+- **Tag:** `git tag -a submission-2026-12-10b 6925e4a` (annotated, local; not pushed, I8).
+- **Upload files** (D6; not committed), sha256:
+  - report PDF, `14` pages: `97c599d14836cc2f11b028a2ce0b2e39de46c8c1ccde267515614ccaa9f01dae`
+  - deck PDF, `11` pages: `4834b8c3a8ee63e308e0df9b588059f47489a7e04a3a079c51c85d463050279f`
+  - demo video, unchanged: `5afdfffdedceb96dff180e09e4fc074782117203e9b5c0496c2949ffe31970b3`
+  Both PDFs were built in the G5FIX worktree; `report/` and `pitch/` are unchanged from there to `6925e4a`.
+- **Left to the team lead:** push `phase2` and the tag `submission-2026-12-10b` (I8); upload the report, deck and
+  video, and the membership proof (D6, D7).
