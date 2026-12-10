@@ -1,0 +1,11 @@
+[project]
+name = "shahid"
+version = "0.2.0"
+description = "SHAHID: decides whether silent smart meters lost power or only their data (SIMULATED on SimBench). IEEE TSYP14 EnergyMind Tunisia."
+readme = "README.md"
+license = { file = "LICENSE" }
+# Python 3.13 is not supported: the console crashes there at start-up (found in the Phase 2 audit).
+requires-python = ">=3.11,<3.12"
+# Dependencies are pinned in requirements.lock (pipeline, tests) and requirements-ui.lock (console), not here.
+
+# Run from the repository root with `python -m shahid.<module>`; this file only declares metadata.

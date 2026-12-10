@@ -1,0 +1,159 @@
+# Numbers in proposal-facing documents that are not measured results. Each has a reason, prefixed
+# by a category tag: [date], [identifier], [parameter], [environment], [derived] (arithmetic on
+# ledger values), [count] (size of a design or of a file set, not an outcome). A measured result
+# must never be listed here (tests/test_numbers.py enforces the tags).
+# Checked by tests/test_numbers.py (shahid/check_numbers.py).
+global:
+  1301: "[identifier] event-stream seed (seed + 1000)"
+  1303: "[identifier] event-stream seed (seed + 1000)"
+  2010: "[date] year in a cited report title (Ofgem 2010-11)"
+  403: "[identifier] HTTP status code returned by a web page"
+  2016: "[date] SimBench profile year"
+  395508: "[identifier] article id in the URL of proposal reference [2] (Webdo, March 2026)"
+  403405: "[identifier] article id in the URL of proposal reference [11] (Webdo, 2 September 2026)"
+  4.096: "[derived] bench supply-sensor full scale in A: INA226 shunt input 81.92 mV (datasheet SBOS547C) / 0.02 ohm shunt (DESIGN CHOICE)"
+  819.2: "[derived] bench load-sensor full scale in mA: 81.92 mV (INA226 datasheet SBOS547C) / 0.1 ohm shunt (DESIGN CHOICE)"
+  81.92: "[parameter] INA226 shunt voltage input range in mV, datasheet SBOS547C (proposal reference [14])"
+  520: "[parameter] ESP32 on-chip SRAM in KB, ESP32 Series Datasheet v5.3 (proposal reference [16])"
+  2026: "[date] year of an access or revision date in the proposal's bench table and references"
+  802.11: "[identifier] IEEE Wi-Fi standard named in the ESP32 datasheet v5.3"
+  2015: "[date] revision year of the INA219 datasheet SBOS448G (proposal reference [15])"
+  41: "[count] customers (loads) of SimBench network 1-LV-semiurb4--0-sw, results/cp1_simbench_facts.json"
+  0.697: "[derived] development test-week coverage 1 - 0.303 (abstention, C7-03), 3 decimals"
+  0.527: "[derived] semiurb4 confirmatory coverage 1 - 0.4735 (abstention, P2C-01), 3 decimals"
+files:
+  proposal/sections/01_introduction.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+  video/STORYBOARD.md:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
+    56000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the legal minimum, 55951.44 TND rounded to the thousand (the phrase about 56,000 dinars)"
+    947: "[count] words of the summary narration (video/narration.py), counted by T38; the timing is an estimate at 2.5 words/s"
+    140: "[count] words of the S06Governance narration (video/narration.py), counted by T38"
+    379: "[derived] 947 words / 2.5 words per second = 379 s, estimate of speech time, not measured"
+  video/scenes/s02_context.py:
+    80000: "[parameter] on-screen label: about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] on-screen label: STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib); task T10 rewords it"
+  video/scenes/s06_governance.py:
+    20: "[parameter] on-screen RULES row R1: min_meters 20 (configs/escalation.yaml R1-large-outage)"
+    0.95: "[parameter] on-screen RULES rows R2 and R3: min_probability 0.95 (configs/escalation.yaml R2, R3)"
+    40: "[parameter] on-screen RULES row R3: max_meters 40 (configs/escalation.yaml R3-confident-comms-provisional)"
+  video/narration.py:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    120000: "[derived] floor to the thousand of the BUS-06 lower bound 120486 TND per district-year (the phrase at least 120,000 dinars)"
+    56000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the legal minimum, 55951.44 TND rounded to the thousand (the phrase about 56,000 dinars)"
+  proposal/sections/11_business.tex:
+    15.2: "[derived] 121.7 review hours per day (BUS-02) / 8-hour shift"
+    6.4: "[derived] 51.5 review hours per day (BUS-02) / 8-hour shift"
+    288: "[derived] items one operator reviews per day: 24 h x 60 / 5 min per item"
+    1.93: "[derived] 288 items per day / 149 substations (Douz-sized district)"
+    2004: "[identifier] year in the name of Organic Law 2004-63"
+    2025: "[date] year the STEG price and cost figures refer to (Managers, 29 June 2026)"
+  proposal/sections/13_conclusion.tex:
+    1.93: "[derived] 24 h x 60 / 5 min per item / 149 substations"
+  docs/BUSINESS_CASE.md:
+    2004: "[identifier] year in the name of Organic Law 2004-63"
+    2025: "[date] year the STEG price and cost figures refer to (Managers, 29 June 2026)"
+  README.md:
+    24.6: "[environment] tracked size of dataset/ in MB, verified by tests/test_hygiene.py"
+    1.65: "[environment] Streamlit version pinned for the console (streamlit==1.65.0)"
+    3290: "[identifier] SimBench paper article number (Crossref record of doi:10.3390/en13123290)"
+    2020: "[date] SimBench paper year"
+    "10.3390": "[identifier] DOI prefix of the SimBench paper"
+    6510: "[identifier] pandapower paper first page (pandapower.org/references)"
+    6521: "[identifier] pandapower paper last page"
+    2018: "[date] pandapower paper year"
+    "10.1109": "[identifier] DOI prefix of the pandapower paper"
+  results/README.md:
+    6.6: "[identifier] proposal section number in the results index (6.6 Operator load and false verdicts)"
+    6.7: "[identifier] proposal section number in the results index (6.7 The learned consumption model)"
+    6.8: "[identifier] proposal section number in the results index (6.8 Single-meter faults)"
+    6.9: "[identifier] proposal section number in the results index (6.9 Sensitivity to the reporting interval)"
+  docs/COMPLIANCE.md:
+    340: "[parameter] number of injected events per scenario (configs/cp5_episodes.yaml generator n)"
+  docs/process/checkpoints/CP3.md:
+    -0.26: "[derived] (transformer-meter gain 0.9974 - 1) x 100, from C3-04"
+  docs/process/checkpoints/CP4.md:
+    7680614: "[identifier] an all-digit git commit hash quoted in this document"
+    0.25: "[parameter] diversity grid value d = 0.25"
+  docs/process/checkpoints/CP9.md:
+    25: "[environment] approximate size in MB of dataset/ (du), not a result"
+  docs/process/checkpoints/CP10.md:
+    1.4: "[derived] ratio 0.114 / 0.083 from CP10-T3"
+  video/README.md:
+    947: "[count] words of the summary narration (video/narration.py), counted by T38; timing is an estimate"
+    217: "[count] words of the explainer narration (video/cuts.py EXPLAINER), counted by T38"
+  pitch/deck.md:
+    624: "[count] words of pitch/speaker_script.md slide blocks; 4:49 is 624 words at 130 words a minute, estimate"
+  pitch/speaker_script.md:
+    620: "[count] 624 words of the slide blocks, rounded to tens; 4:49 at 130 words a minute, estimate"
+  pitch/slides/deck.tex:
+    169: "[parameter] Beamer aspectratio=169 option (16:9 slides), layout, not a result"
+  pitch/qa.md:
+    60: "[derived] rule of three: 3 / 0.05 = 60 decided outages for a 5 % miss bound (R5)"
+    0.05: "[parameter] chosen miss-rate bound of 5 % in the pilot-length arithmetic (R5)"
+    3: "[derived] numerator of the rule of three, 95 % upper bound about 3/n (R5)"
+  docs/EXTENDED_REPORT.md:
+    1503.08244: "[identifier] arXiv identifier of report reference 1 (docs/literature/REFERENCES.md L1)"
+    1912.04543: "[identifier] arXiv identifier of report reference 2 (L2)"
+    1802.04117: "[identifier] arXiv identifier of report reference 3 (L3)"
+    1860827: "[identifier] OSTI identifier of report reference 6 (C. Huang et al.)"
+    "10.4108": "[identifier] DOI prefix of report reference 4 (L4)"
+    "10.1109": "[identifier] DOI prefix of report references 7 and 12"
+    "1705.08500": "[identifier] arXiv identifier of report reference 9 (L9)"
+    "10.3390": "[identifier] DOI prefix of the SimBench paper"
+  docs/process/onboarding/sections/s02_problem.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
+    2020: "[date] year of the STEG annual report cited in docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md rows N1 and N2"
+    79180: "[parameter] MT-BT transformer substations in the STEG 2020 annual report, docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md row N1 (CONFIRMED, primary)"
+    4213725: "[parameter] LV customers in the STEG 2020 annual report, docs/tunisia/TUNISIA_EVIDENCE_REVIEW.md row N2 (CONFIRMED, primary)"
+  docs/process/onboarding/sections/sA_gaps.tex:
+    1171340: "[identifier] commit of branch phase2 whose state the pitcher's guide describes"
+  docs/process/onboarding/SHAHID_Pitcher_Guide.tex:
+    1171340: "[identifier] commit of branch phase2 whose state the pitcher's guide describes"
+  docs/SHARING_PROTOCOL.md:
+    2004: "[identifier] number and year of Tunisia's Organic Law no. 2004-63 of 27 July 2004 on personal data (French text on ins.tn, read 8 Dec 2026; section 5)"
+    132: "[count] articles of the personal-data bill the proposal cites as reference [22] (press report businessnews.com.tn, 18 Feb 2026; proposal/sections/11_business.tex:21)"
+  docs/BRIEF_COVERAGE.md:
+    2004: "[identifier] number and year of Tunisia's Organic Law no. 2004-63 of 27 July 2004 on personal data (docs/SHARING_PROTOCOL.md section 5)"
+ledger:
+  P13-09:
+    48: "[count] rows of tighten.json cost_guarded_minus_unguarded: 45 attack cells (5 attacks x f 1-3 x 3 rules) plus the 3 no-attack rows at f 0"
+    43: "[derived] rows of cost_guarded_minus_unguarded with d_cp5_to_uncertain_rate > 0: 40 attack cells plus the 3 no-attack rows"
+  P11-11:
+    4099: "[derived] sum of families.<f>/table.cross_check.stored_v1_verdicts.n over the five families with stored verdicts: 697 + 1015 + 696 + 1014 + 677"
+  C9-03:
+    0.999: "[parameter] display ceiling '>0.999' of explain.shown_p (a stored 1.0 is shown so), not a result"
+  FC-01:
+    2: "[parameter] SHAHID_WORKERS used in the fresh-clone run"
+  C2-01:
+    7: "[parameter] episode size in the smoke config"
+    34: "[parameter] episode size in the smoke config"
+  C9-01:
+    0.999: "[parameter] display ceiling '>0.999' of explain.shown_p (a stored 1.0 is shown so), not a result"
+    7: "[parameter] true outage size in the smoke scenario labels (data/smoke_c4e97238145a/labels/episodes.parquet); the cited log scores it as an 8-meter silent group with one delayed meter (docs/LIMITATIONS.md item 12)"
+  C3-01:
+    0.1: "[parameter] selection threshold abs(lost) > 0.1 kWh"
+  C6-01:
+    504: "[derived] episode count n_outage + n_comms (237 + 267) in results/cp6/nominal.json"
+  AU-07:
+    43.8: "[derived] 384 758 kWh / 8 784 h from C3-04"
+    8784: "[parameter] hours in the 2016 profile year (366 x 24)"
+  AU-08:
+    11: "[environment] Windows version"
+    3.11: "[environment] Python version"
+    4: "[parameter] worker count SHAHID_WORKERS"
+  CP10-REC:
+    46: "[count] number of record families in results/records/"
+  CP10-T10:
+    3: "[parameter] world index 0-3"
+  CP11-REPRO2:
+    10: "[count] number of addendum B families (cp11_sims.extra_families)"
+  CAD-13:
+    60: "[parameter] reporting interval of the 60-min condition"
+  CAD-14:
+    1000: "[parameter] rate unit: per 1 000 silent groups"

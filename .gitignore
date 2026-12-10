@@ -1,0 +1,55 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+cache/
+results/**/raw/
+data/
+results/*.log
+dataset/**/truth/
+results/records/*__groups.parquet
+*.log
+.ipynb_checkpoints/
+.kilo/
+*.tmp
+scratch/
+results/studies/classifier_comparison/features/
+# LaTeX build artefacts
+proposal/build/
+proposal/buildmode.tex
+*.aux
+*.bbl
+*.blg
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.xdv
+ui/operator_log.jsonl
+ui/live/
+ui/operator_log.jsonl.anchor
+ui/operator_log.*.archive.jsonl
+ui/operator_log.*.archive.jsonl.anchor
+ui/collective/
+results/p2/cache/
+# submission hygiene: caches and tool folders never enter the repo
+*.pkl
+.vscode/
+*mailmap*
+docs/process/people_study/answers/*.csv
+docs/build/
+# machine-local Claude Code settings and plugin state (never commit)
+.claude/settings.local.json
+.omc/
+results/local/
+# Report build
+report/build/
+report/main.pdf
+report/*.fdb_latexmk
+video/build/
+
+# PowerPoint and PDF built from pitch/deck.md (never commit)
+pitch/slides/deck.pptx
+pitch/slides/deck.pdf
+ui/outbox/

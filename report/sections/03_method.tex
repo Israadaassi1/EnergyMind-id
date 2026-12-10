@@ -1,0 +1,43 @@
+\subsection{Anomaly \& Bias Detection}\label{sec:method}
+\textbf{The problem.} A group of smart meters stops reporting at the same time. Two causes look alike in the
+data. Power may be lost, or the communication link may have failed. The cost of a wrong call is not
+symmetric. Calling a real outage a data problem delays a repair. Calling a data problem an outage sends a
+crew for nothing.
+
+\textbf{The witness.} The transformer meter on the low-voltage side measures what the whole neighbourhood
+draws. We use it as a physical witness. If the silent customers still draw power, the energy the transformer
+delivers exceeds what the reporting meters account for by about the silent customers' expected energy. If
+they lost power, it does not.
+
+\textbf{The method.} For each 15-minute interval the gap is the transformer energy minus the energy of the reporting meters.
+If the silent customers still draw power, the gap grows by about their expected energy. If they lost power,
+it does not. The detector turns this into a probability in six steps.
+\begin{enumerate}
+\item \textbf{Group.} Meters that go silent in the same interval form one silent group.
+\item \textbf{Expected consumption.} Each silent meter's expected energy is its mean over the same quarter-hour
+slot in the previous 14 days, corrected by how far the group was from that history just before it went silent.
+\item \textbf{Normal gap.} The usual gap (line losses, unmetered load), its spread and its persistence are
+learned from fault-free history.
+\item \textbf{Two explanations.} Both causes are scored with heavy-tailed (Student-$t$) likelihoods. This gives
+a probability of communication failure, with a 50/50 prior. Evidence accumulates interval by interval.
+\item \textbf{Decide or abstain.} The verdict is OUTAGE or COMMUNICATION FAILURE only if the probability leaves
+the abstention band. Otherwise it is UNCERTAIN and goes to a person.
+\item \textbf{Explain and log.} Each verdict carries its numbers in kWh and a hash-chained log entry.
+\end{enumerate}
+The abstention band was chosen on development validation data as the setting that abstains least while keeping
+missed outages at or below 0.05, false outages at or below 0.05, and fault-free false outages at or below
+0.001 per meter-day. Selective prediction with a reject option follows \cite{chow1970reject,elyaniv2010selective}.
+
+\textbf{Fitted parameters, not a trained classifier.} The models are the fitted probabilistic parameters.
+Under the same safety limits no full-feature classifier met the limits on validation. Missed outages were 0.089
+for logistic regression and 0.179 to 0.196 for gradient boosting, against 0.036 for the fitted method (CLF-02).
+Isolation Forest \cite{liu2008isolation} separates events from ordinary loss but not outage from communication
+failure (CP10-T6).
+
+\textbf{Frozen version 1 and the F30 finding.} The Phase 1 detector (version 1) is frozen: its code and
+parameters have not changed. A Phase 2 review confirmed finding F30. With unequal spreads, the Student-$t$ ratio
+favours communication failure far in the tails, so a large residual on the wrong side of zero can give a
+confident wrong verdict. The shipped replay \texttt{feeder\_outage} shows it: a 38-meter outage group is called a
+communication failure with posterior 0.9992 (EXP-01). No untouched grid remains to confirm a detector
+change. The fix is therefore a guard at the escalation step and not a change inside the frozen detector
+(Section~\ref{sec:escalation}).

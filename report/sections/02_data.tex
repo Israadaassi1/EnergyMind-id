@@ -1,0 +1,65 @@
+\section{Data and Anomaly Generation}\label{sec:data}
+\textbf{Simulator.} A pandapower power flow \cite{thurner2018pandapower} on SimBench low-voltage grids
+\cite{meinecke2020simbench} produces the hidden truth. Observation models add meter error, transformer-meter
+error, delay and concentrator failures. The simulator writes four separate stores: \texttt{truth/}
+(physical state), \texttt{observed/} (what a utility export could contain), \texttt{context/} (meters and
+network zones) and \texttt{labels/} (what really happened). The detector reads only \texttt{observed/} and
+\texttt{context/}; a test enforces this. The power flow conserves energy to a residual of 6e-8 MW (C1-05), so
+the energy balance holds by construction, which is a limit (Section~\ref{sec:limits}).
+
+\begin{table*}[t]
+\caption{Anomaly classes of the generator, class by class (all SIMULATED). Parameter values are
+assumptions, not Tunisian practice (\texttt{docs/anomaly\_generation.md}).}\label{tab:classes}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}l l Y Y@{}}
+\toprule
+\textbf{Class} & \textbf{Layer} & \textbf{Generation rule} & \textbf{Label} \\
+\midrule
+Physical outage & truth & One LV line opens; customers downstream are isolated; the power flow is re-solved for the affected intervals; unpowered meters send nothing & episode OUTAGE \\
+Communication failure & observation & Readings of a concentrator group, a zone or an explicit list are not delivered; stored readings arrive after the failure when the backlog option is on & episode COMMS\_FAILURE \\
+Random missing reading & observation & Each reading never arrives with a fixed probability & cell RANDOM\_LOSS \\
+Delayed reading & observation & Each reading arrives late by a geometric number of intervals & cell DELAYED \\
+Real load change & truth & The load of a meter set is scaled over a window and the flow re-solved; builds the hard case of a communication failure during a real load change & episode LOAD\_CHANGE \\
+Unmetered energy & truth & Energy the transformer sees and no meter reports, constant or following the load shape; added after the power flow & truth only \\
+Meter and transformer-meter error & observation & Fixed gain error, noise and quantisation per meter & none \\
+Single-meter faults (stuck, gain, bias, noise) & observation & Injected for the single-meter study only & single-meter study \\
+\midrule
+Sensor drift & observation & The gain of one meter rises or falls linearly over eight weeks, at 0.5\% to 2\% per week & METER\_DRIFT \\
+Biased reading, offset and gain & observation & A persistent offset or a persistent gain error on one meter & METER\_BIAS \\
+Falsified, under-reporting & observation & One meter reports a fixed share less than it used & FALSIFIED\_SCALE \\
+Falsified, replay & observation & The day before onset is played in a loop & FALSIFIED\_REPLAY \\
+Falsified, frozen & observation & The last reading before onset is held constant & FALSIFIED\_FROZEN \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Fault model check.} Each scenario changes exactly the layers it claims. For example, an outage lowers
+the transformer window from 8.523 to 2.030 kWh, and a communication failure leaves it at 8.523 kWh (AU-05).
+No label column reaches the detector.
+
+\textbf{Measured properties of the generator.} Re-solving the power flow after an outage differs from naive
+subtraction by a median of 0.0015 kWh per interval and at most 0.047 kWh (C3-01). A fault-free year has
+1.006\% of readings that never arrive (C3-03). Customer diversity is our own uncalibrated model, so results
+are reported over its range (Section~\ref{sec:limits}).
+
+\textbf{Meter-side faults (protocol 12).} The five classes above are injected in the observation layer only: truth, the
+transformer reading and delivery are unchanged, and the class rules draw no random numbers. The labels go to a separate
+file that only the evaluation side reads. A weekly meter-health monitor looks for them. Its thresholds were chosen on
+fault-free development weeks only (P12-01). On the test weeks it raised 7 false alarms in 1352 meter-weeks with its main
+rule (0.0052), and 13 (0.0096) with all rules together. Results:
+\begin{itemize}
+\item Under-reporting by half is found in 0.89 of episodes, against 0.047 with no injection (P12-02). H12a, that it is caught within
+14 days in at least the registered share, is supported on development (0.527 of episodes) and \emph{not supported} on the scenario-1
+variant of urban6 (0.34 within 14 days, 0.82 detected overall; P12-03, P12-05).
+\item Drift of 2\% per week, up or down, is not found: H12b is not supported on either set (P12-03, P12-05). A drift of $-2$\% per
+week is detected in 0.087 of episodes against 0.033 with no injection (P12-02).
+\item H12c, that the development thresholds hold on the variant, is supported: 21 false alarms in 2912 meter-weeks (P12-04).
+\item The replay and frozen rules look for exact repetition, which the simulator never produces by itself, so their rates (0.547 and
+0.72, P12-02) are properties of the simulator, not results.
+\item E6: with one meter under-reporting by half, frozen version 1 gives 29 to 47 false outage verdicts in the year, against 32 with no
+tampering (P12-06). The detector neither notices tampering nor reliably worsens because of it.
+\end{itemize}
+Nothing here acts on a customer: a meter-health alert goes to a person.
+
+\textbf{Grids.} Development data choose settings. Held-out and confirmatory grids are evaluated once with
+frozen settings and never used to change the method.

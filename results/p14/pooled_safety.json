@@ -1,0 +1,166 @@
+{
+ "stamp": {
+  "commit": "750236e",
+  "config_hash": "702a90d53c3e",
+  "config": {
+   "protocol": "docs/process/protocols/14_tables.md",
+   "runs_present": [
+    "run_rural2.json",
+    "run_rural3.json",
+    "run_rural3_s503.json",
+    "run_semiurb4.json",
+    "run_semiurb5.json",
+    "run_urban6.json"
+   ],
+   "bootstrap_seed": 14
+  },
+  "command": "python -m shahid.p14_tables",
+  "date": "2026-11-26T09:08:39",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "label": "SIMULATED",
+ "protocol": "docs/process/protocols/14_tables.md Addendum B",
+ "definitions": "missed = OUTAGE episode with verdict COMMS_FAILURE or MISSED; false outage = COMMS_FAILURE episode with verdict OUTAGE (as ledger P14-03); frozen v1, method bayes, test weeks",
+ "note": "descriptive and post hoc; simulated event mix, not a field guarantee; rural2 and semiurb4 are spent",
+ "pooled": {
+  "missed_outage": {
+   "k": 2,
+   "n": 391,
+   "rate": 0.005115089514066497,
+   "ci95_exact": [
+    0.0006200624656810036,
+    0.018354421795093584
+   ]
+  },
+  "false_outage": {
+   "k": 0,
+   "n": 577,
+   "rate": 0.0,
+   "ci95_exact": [
+    0.0,
+    0.006372812238270926
+   ]
+  }
+ },
+ "per_grid": {
+  "urban6": {
+   "missed_outage": {
+    "k": 1,
+    "n": 109,
+    "rate": 0.009174311926605505,
+    "ci95_exact": [
+     0.00023224649435231098,
+     0.05005682308481242
+    ]
+   },
+   "false_outage": {
+    "k": 0,
+    "n": 155,
+    "rate": 0.0,
+    "ci95_exact": [
+     0.0,
+     0.023518254148532765
+    ]
+   }
+  },
+  "rural3": {
+   "missed_outage": {
+    "k": 0,
+    "n": 66,
+    "rate": 0.0,
+    "ci95_exact": [
+     0.0,
+     0.054358847170121974
+    ]
+   },
+   "false_outage": {
+    "k": 0,
+    "n": 110,
+    "rate": 0.0,
+    "ci95_exact": [
+     0.0,
+     0.032979194032219696
+    ]
+   }
+  },
+  "rural2": {
+   "missed_outage": {
+    "k": 1,
+    "n": 108,
+    "rate": 0.009259259259259259,
+    "ci95_exact": [
+     0.0002343966728090922,
+     0.05051053365674624
+    ]
+   },
+   "false_outage": {
+    "k": 0,
+    "n": 156,
+    "rate": 0.0,
+    "ci95_exact": [
+     0.0,
+     0.023369271591380202
+    ]
+   }
+  },
+  "semiurb4": {
+   "missed_outage": {
+    "k": 0,
+    "n": 108,
+    "rate": 0.0,
+    "ci95_exact": [
+     0.0,
+     0.033579550218654476
+    ]
+   },
+   "false_outage": {
+    "k": 0,
+    "n": 156,
+    "rate": 0.0,
+    "ci95_exact": [
+     0.0,
+     0.023369271591380202
+    ]
+   }
+  }
+ },
+ "cluster_bootstrap": {
+  "clusters": 143,
+  "cluster_definition": "(grid, seed, calendar week of the episode start)",
+  "B": 2000,
+  "seed": 14,
+  "missed_outage_ci95": [
+   0.0,
+   0.01312509089398125
+  ],
+  "false_outage_ci95": [
+   0.0,
+   0.0
+  ],
+  "share_resamples_with_zero_events": {
+   "missed": 0.1205,
+   "false": 1.0
+  }
+ },
+ "rural3_seed_503_separate_not_pooled": {
+  "missed_outage": {
+   "k": 0,
+   "n": 40,
+   "rate": 0.0,
+   "ci95_exact": [
+    0.0,
+    0.08809730287880237
+   ]
+  },
+  "false_outage": {
+   "k": 0,
+   "n": 48,
+   "rate": 0.0,
+   "ci95_exact": [
+    0.0,
+    0.0739727853472802
+   ]
+  }
+ }
+}

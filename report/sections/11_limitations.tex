@@ -1,0 +1,71 @@
+\section{Limitations}\label{sec:limits}
+Read these before any number in this report.
+\begin{itemize}
+\item \textbf{All data is simulated.} Nothing comes from a utility, and there is no STEG data. Numbers describe
+the bench, not a network.
+\item \textbf{Same team wrote the simulator and the detector.} The detector may exploit regularities of our
+simulator. Held-out grids and a leak test reduce this risk and do not remove it.
+\item \textbf{Energy conserves by construction.} Real networks add phase imbalance, clock drift, tariff-register
+effects and non-technical losses that change over time.
+\item \textbf{German benchmark profiles.} They do not represent Tunisian consumption, climate or PV uptake, and we
+did not reshape them. Customer diversity is our own uncalibrated model.
+\item \textbf{The transformer meter is the enabling assumption.} Whether Tunisian substations have an LV
+energy meter is unverified. Without it the method has no witness: policy v1.2 sends such a silence to a person
+with the reason that the transformer meter cannot serve as a witness (route \texttt{U-witness-unsupported}).
+\item \textbf{Load-shaped unmetered energy breaks the balance.} Missed outages were 0.122 at 5 kW and 0.241 at
+10 kW (C6-05). A simulated Tunisia study also found that frozen version 1 does not transfer in every such
+family; its code is lost, so that finding is not reproducible.
+\item \textbf{Single-meter faults are not detected} below large errors (P2C-06). The method diagnoses silent
+groups, not faulty meters.
+\item \textbf{Small groups are often undecidable}, and false outage verdicts on tiny groups are a base-rate effect
+(CP10-T2).
+\item \textbf{No operator has used the console}, and the escalation table is not validated with operators.
+\item \textbf{The number checker is weak for two-decimal rates} (CHK-01). Generated documents are the real
+protection.
+\item \textbf{Lost history.} The original repository history is lost; the proof chain from Phase 1 cannot be
+checked from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\item \textbf{No untouched grid remains.} Later method changes are development-only or confirmed on labelled
+scenario-1 variants under a new protocol.
+\item \textbf{The Phase 1 load promise is not met.} No safe policy tested reaches 1.93 items per transformer-day on
+rural2: v1.2 gives 4.5505, and the longer watches and the variants do not reach it either (P11-09, P11-17, P11-21).
+\item \textbf{Outages wait.} An outage that version 1 called a communication failure reaches a person after the
+re-check, 8.0 hours by default (curve in P11-07). A one- or two-meter outage waits for the watch (P11-08, P11-17).
+\item \textbf{Profile v1\_2m was defined after stage B.} It is development-only there. The scenario-1 variants (P11-20) were its first
+check, on 25 November. The values now shown come from the rerun after addendum E and are development-only, so they are not a confirmation.
+\item \textbf{The console is a replay of simulated days, not an operator trial.} The stored replays keep the energy of every
+delivered reading, so E2 can fire in the console as in the evaluation, where it fires on genuine communication failures as
+well (P11-13). No operator has used the console.
+\item \textbf{Slow drift is not caught} within eight weeks (H12b, P12-03), and half under-reporting is caught in time less
+often on the variant than on development (P12-05).
+\item \textbf{No aggregation rule alone resists a coordinated half.} At $f=3$ of 6 every aggregation rule breaks (P13-04) without the
+tighten-only guard. With it, no rule broke at $f=3$ on development data, but widening still moves about 0.036 of CP5
+decisions to UNCERTAIN (P13-06, P13-09), and the guard was designed after that result was seen.
+\item \textbf{Two studies cannot be regenerated.} The code of the reporting-interval and Tunisia studies is absent, so their
+result files can be read but not rerun (\texttt{docs/process/LOST\_HISTORY.md}). Their numbers are therefore
+not reported; only their findings are, in words: quarter-hour readings are safe and hourly ones are not, and
+frozen version 1 does not transfer to every simulated Tunisian condition.
+\item \textbf{The Phase 1 run order cannot be proven.} Protocol order before runs is checked from git for Phase 2 only.
+\item \textbf{Detector version 1 has three frozen quirks.} The minimum-energy gate is inactive for the shipped method
+(\texttt{min\_expected\_kwh} is 0.0 in \texttt{results/detector\_params.json}). A silent meter's own late readings
+are counted in the known energy while the expected energy still counts the whole group. A meter with no same-slot
+history adds zero to the expected energy. Version 1 stays frozen; policy v1.2 watches one- and two-meter silences
+instead (\texttt{docs/policy\_v1\_2.md}).
+\item \textbf{Two windows get no verdict.} The detector skips a silent group whose onset falls in the first 14 days of
+a feeder's history or too late in the supplied series to collect its evidence: in a day-long window, any onset after
+22:30 (\texttt{shahid/detect.py}; \texttt{docs/METHOD.md}). Such a group is neither scored nor routed, so nobody is
+told; a person must cover these windows by other means.
+\item \textbf{The decision log's anchor is not signed.} The log is hash-chained, but its head anchor is a file beside
+it, so anyone who can write both can cut the tail undetected. A deployment keeps the anchor in a separate,
+access-controlled store, or signs it.
+\item \textbf{The two-meter attack defeats any balance check.} Anyone who falsifies a customer meter and the
+transformer meter consistently leaves the balance intact. The physical security of the transformer meter is an
+assumption. Only one-meter under-reporting (P12-06) and the sharing attack (P13-04) were tested.
+\item \textbf{Stage A of protocol 11 does not use delivered energy.} It closed the small-group watch when the
+backlog arrived, and the code also needs energy, so the code sends at least as many cases to a person. The zero
+real outages closed automatically (P11-01) carries over. The stage A load figures (P11-05, P11-06) may understate the
+code's human load; P11-09 is stage B, which uses energy.
+\item \textbf{Explanation usefulness was not measured with people.} The registered people study (protocol 07b) was cut
+on 29 Nov 2026: no outside participants could be recruited before the numbers freeze. Only faithfulness to the verdict
+record is tested.
+\end{itemize}
+Full list: \texttt{docs/LIMITATIONS.md}.

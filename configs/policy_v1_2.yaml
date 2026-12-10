@@ -1,0 +1,142 @@
+# Escalation policy v1.2 (protocol 11: docs/process/protocols/11_policy_v1_2.md). DESIGN CHOICE: written
+# by the team, NOT validated with operators or STEG; evaluated on SIMULATED data only.
+# Read by shahid/policy.py, which rejects unknown keys. The version 1 table (configs/escalation.yaml) is
+# read unchanged next to this file; nothing here dispatches a crew or contacts a customer.
+version: v1.2
+default_profile: v1_2m        # the console's profile: defined after stage B (protocol 11 addendum D)
+guard:                      # G1 "evidence fits neither cause", in the u = sign(M) * R coordinate
+  k: 3
+  k_source: "selected by rule S1 (protocol 11, section 3.2): results/p11/guard_select.json (e571cea), ff_semiurb5 week 2, firing rate 0.0048 <= 0.01"
+gate:                        # protocol 01 / CP12 addendum C meter-count gate, not re-chosen
+  min_meters_not_gated: 3    # groups of fewer meters are watched
+  watch_intervals: 4         # 1 h after the decision
+recheck:                     # executable form of R3's text in configs/escalation.yaml
+  after_intervals: 32        # from the silence onset; equals R3 recheck_after_intervals
+content:                     # E2 "a delivered backlog shows no power"
+  min_readings: 2
+  min_share: 0.8
+  max_abs_kwh: 0.005         # |energy| at or below this is "no energy"; above it is evidence of power
+witness:                     # protocol 11 addendum F: transformer meter checked before its evidence is used
+  frozen_intervals: 8        # N: protocol 12 R2 frozen-register run (configs/p12_monitor.yaml r2 min_run), not re-chosen
+  k: 3                       # G1's multiplier (guard.k), not re-chosen; times the frozen gap_sd (results/detector_params.json)
+  pre_intervals: 8           # window starts this many intervals before the onset; = N so a pre-onset freeze fits
+profiles:
+  v1:          {guard: false, gate: "off", gate_outage: "off", recheck: "off", recheck_rules: [], content: false}
+  cp11_v1_1:   {guard: false, gate: close, gate_outage: same, recheck: decision,
+                recheck_rules: [R3-confident-comms-provisional, R4-comms-other], content: false}
+  v1_2:        {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                recheck_rules: [R3-confident-comms-provisional], content: true}
+  v1_2_strict: {guard: true, gate: escalate, gate_outage: "off", recheck: onset,
+                recheck_rules: [R3-confident-comms-provisional], content: true}
+  # addendum B: re-check horizon sensitivity, reported as a curve, never selected (v1_2 keeps 32)
+  v1_2_recheck_1h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 4}
+  v1_2_recheck_2h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 8}
+  v1_2_recheck_4h: {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, recheck_after_intervals: 16}
+  # addendum D: v1_2m = v1_2 with the majority E2 rule, defined after stage B (development-only there;
+  # the stage C variants are its first check); the watch-length curve is reported, never selected
+  v1_2m:           {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, content_rule: majority}
+  v1_2m_watch_2h:  {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, content_rule: majority,
+                    watch_intervals: 8}
+  v1_2m_watch_4h:  {guard: true, gate: escalate, gate_outage: evidence, recheck: onset,
+                    recheck_rules: [R3-confident-comms-provisional], content: true, content_rule: majority,
+                    watch_intervals: 16}
+rules:                     # routes added by v1.2 (version 1 rules keep their own text)
+  A1-integrity:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: integrity
+    action: "Integrity violation (H5): send to a person for investigation; the system takes no action."
+  A2-incomplete:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: uncertain
+    action: "The record is incomplete: send to operator review with what is known."
+  G1-fits-neither:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: outage
+    action: "Send to the operator at once as a possible outage: the transformer balance fits neither an outage nor a communication failure. Do not close as a communication failure; the operator decides what to do."
+  W-watch:
+    handled_by: WATCH
+    urgency: provisional
+    queue: provisional
+    action: "Small silent group: wait one hour for the meters' late readings before deciding who looks at it."
+  W-outage-watch:
+    handled_by: WATCH
+    urgency: provisional
+    queue: outage
+    action: "Small outage verdict: wait one hour; close only if every meter delivers a reading that shows energy, otherwise alert the operator as a possible outage."
+  W-closed:
+    handled_by: AUTOMATED
+    urgency: provisional
+    queue: comms
+    action: "Closed: more than half of the meters delivered their reading for the silent interval, so they had power. Flag the gap as a data-quality event."
+  W-escalated:
+    handled_by: HUMAN
+    urgency: deferred
+    queue: uncertain
+    action: "Send to operator review: the readings for the silent interval did not arrive during the one-hour watch."
+  W-timeout:
+    handled_by: HUMAN
+    urgency: deferred
+    queue: uncertain
+    action: "Send to operator review: the meters were still silent at the end of the watch (CP11 profile)."
+  W-closed-no-verdict:
+    handled_by: AUTOMATED
+    urgency: provisional
+    queue: comms
+    action: "Closed without a verdict: the meters reported again without the missing reading (CP11 profile only)."
+  W-outage-closed:
+    handled_by: AUTOMATED
+    urgency: provisional
+    queue: comms
+    action: "Outage verdict withdrawn: every meter delivered its reading for the silent interval and it shows energy, so the customers had power."
+  W-outage-escalated:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: outage
+    action: "Alert the operator at once as a possible outage: the meters did not all deliver readings that show energy within the watch; the operator decides on dispatch."
+  E-closed:
+    handled_by: AUTOMATED
+    urgency: provisional
+    queue: comms
+    action: "Communication failure confirmed: more than half of the silent meters delivered their stored readings."
+  E1-backlog-missing:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: outage
+    action: "Send to the operator as a possible outage: half or fewer of the silent meters delivered their stored readings in time."
+  E2-backlog-shows-no-power:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: outage
+    action: "Send to the operator at once as a possible outage: a meter's delivered readings show no energy."
+  U-witness-unsupported:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: uncertain
+    action: "The transformer meter cannot serve as a witness ({reason}); no verdict is given; a person decides with the meter data."
+  U-upstream:
+    handled_by: HUMAN
+    urgency: immediate
+    queue: outage
+    action: "The transformer meter and its customers went silent together: a possible upstream or transformer event; one item for the operator, who decides on any dispatch."
+urgency_v1:                  # urgency and queue of the unchanged version 1 rules
+  R1-large-outage: immediate
+  R2-confident-outage: immediate
+  R3-confident-comms-provisional: provisional
+  R4-comms-other: deferred
+  R5-uncertain: deferred
+  default: immediate
+queue_v1:
+  R1-large-outage: outage
+  R2-confident-outage: outage
+  R3-confident-comms-provisional: provisional
+  R4-comms-other: comms
+  R5-uncertain: uncertain
+  default: uncertain

@@ -1,0 +1,235 @@
+{
+ "families": {
+  "ff_semiurb5": {
+   "seeds": [
+    1
+   ],
+   "transformer_days": 366.0,
+   "fit_mode": null,
+   "config_hash": "2f783dd5fcdb",
+   "t_e2m": "refilled (4070 groups recomputed)"
+  },
+  "ff_urban6": {
+   "seeds": [
+    1
+   ],
+   "transformer_days": 366.0,
+   "fit_mode": "refit",
+   "config_hash": "3f8a93d54ef8",
+   "t_e2m": "refilled (4448 groups recomputed)"
+  },
+  "conf_rural2_ff": {
+   "seeds": [
+    821,
+    822
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "083054f6fe4d",
+   "t_e2m": "refilled (7727 groups recomputed)"
+  },
+  "conf_semiurb4_ff": {
+   "seeds": [
+    821,
+    822
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "1b6c8fabc8d2",
+   "t_e2m": "refilled (3271 groups recomputed)"
+  },
+  "feeder_semiurb5": {
+   "seeds": [
+    401,
+    402
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": null,
+   "config_hash": "425a8249ff1c",
+   "t_e2m": "refilled (8887 groups recomputed)"
+  },
+  "cp5": {
+   "seeds": [
+    101,
+    102,
+    103
+   ],
+   "transformer_days": 1098.0,
+   "fit_mode": null,
+   "config_hash": "4125d19f0b84",
+   "t_e2m": "refilled (13460 groups recomputed)"
+  },
+  "feeder_urban6": {
+   "seeds": [
+    411,
+    412
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "841af9c3cb9f",
+   "t_e2m": "refilled (9479 groups recomputed)"
+  },
+  "cp7_heldout_urban6": {
+   "seeds": [
+    301,
+    302,
+    303
+   ],
+   "transformer_days": 1098.0,
+   "fit_mode": "refit",
+   "config_hash": "e477aaaf00f3",
+   "t_e2m": "refilled (14189 groups recomputed)"
+  },
+  "cp6_unmetered_profile_10.0kw": {
+   "seeds": [
+    201,
+    202
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": null,
+   "config_hash": "eb490f183077",
+   "t_e2m": "refilled (8865 groups recomputed)"
+  },
+  "conf_rural2_feeder": {
+   "seeds": [
+    811,
+    812
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "b3432934931a",
+   "t_e2m": "refilled (8612 groups recomputed)"
+  },
+  "conf_semiurb4_feeder": {
+   "seeds": [
+    811,
+    812
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "7fe0ebde083e",
+   "t_e2m": "refilled (4164 groups recomputed)"
+  },
+  "var_urban6s1_events": {
+   "seeds": [
+    911,
+    912,
+    913
+   ],
+   "transformer_days": 1098.0,
+   "fit_mode": "refit",
+   "config_hash": "7076f8099dd7",
+   "t_e2m": "refilled (14275 groups recomputed)"
+  },
+  "var_urban6s1_ff": {
+   "seeds": [
+    914,
+    915
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "2421067af8de",
+   "t_e2m": "refilled (8918 groups recomputed)"
+  },
+  "var_urban6s1_feeder": {
+   "seeds": [
+    916,
+    917
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "d5a24d343f48",
+   "t_e2m": "refilled (9477 groups recomputed)"
+  },
+  "var_rural2s1_events": {
+   "seeds": [
+    911,
+    912,
+    913
+   ],
+   "transformer_days": 1098.0,
+   "fit_mode": "refit",
+   "config_hash": "0073e058bb5d",
+   "t_e2m": "refilled (13132 groups recomputed)"
+  },
+  "var_rural2s1_ff": {
+   "seeds": [
+    914,
+    915
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "482adc19e569",
+   "t_e2m": "refilled (8282 groups recomputed)"
+  },
+  "var_rural2s1_feeder": {
+   "seeds": [
+    916,
+    917
+   ],
+   "transformer_days": 732.0,
+   "fit_mode": "refit",
+   "config_hash": "6df87b19a58f",
+   "t_e2m": "refilled (9011 groups recomputed)"
+  }
+ },
+ "stamp": {
+  "commit": "55fb083",
+  "config_hash": "05e89dfde2ef",
+  "config": {
+   "families": [
+    "conf_rural2_feeder",
+    "conf_rural2_ff",
+    "conf_semiurb4_feeder",
+    "conf_semiurb4_ff",
+    "cp5",
+    "cp6_unmetered_profile_10.0kw",
+    "cp7_heldout_urban6",
+    "feeder_semiurb5",
+    "feeder_urban6",
+    "ff_semiurb5",
+    "ff_urban6",
+    "var_rural2s1_events",
+    "var_rural2s1_feeder",
+    "var_rural2s1_ff",
+    "var_urban6s1_events",
+    "var_urban6s1_feeder",
+    "var_urban6s1_ff"
+   ]
+  },
+  "command": "python -m shahid.p11_policy refill",
+  "date": "2026-11-29T16:36:14",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "label": "SIMULATED; development-only measurement of a routing policy on frozen detector v1 (protocol 11)",
+ "refill_stamp": {
+  "commit": "55fb083",
+  "config_hash": "05e89dfde2ef",
+  "config": {
+   "families": [
+    "conf_rural2_feeder",
+    "conf_rural2_ff",
+    "conf_semiurb4_feeder",
+    "conf_semiurb4_ff",
+    "cp5",
+    "cp6_unmetered_profile_10.0kw",
+    "cp7_heldout_urban6",
+    "feeder_semiurb5",
+    "feeder_urban6",
+    "ff_semiurb5",
+    "ff_urban6",
+    "var_rural2s1_events",
+    "var_rural2s1_feeder",
+    "var_rural2s1_ff",
+    "var_urban6s1_events",
+    "var_urban6s1_feeder",
+    "var_urban6s1_ff"
+   ]
+  },
+  "command": "python -m shahid.p11_policy refill",
+  "date": "2026-11-29T16:36:14",
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0"
+ }
+}

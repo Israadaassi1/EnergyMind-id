@@ -1,0 +1,50 @@
+\section{Complete Workflow}\label{sec:workflow}
+The workflow runs from meter readings to a recorded human decision. Each stage names what it reads and writes.
+
+\begin{enumerate}
+\item \textbf{Ingest.} Customer readings with their arrival times, the transformer series and the context files
+(which meters share a line section or a concentrator).
+\item \textbf{Group.} Silent meters at the same onset become one silent group.
+\item \textbf{Score.} Expected energy, residual, two likelihoods, posterior (Section~\ref{sec:method}).
+\item \textbf{Decide.} OUTAGE, COMMUNICATION FAILURE, or UNCERTAIN with a stated reason.
+\item \textbf{Escalate.} The authority table decides who acts (Section~\ref{sec:escalation}). Only a provisional,
+non-dispatching action can be automatic.
+\item \textbf{Explain.} A template is filled from the verdict record (Section~\ref{sec:explain}).
+\item \textbf{Record.} The decision record goes into an append-only, hash-chained log. Operator actions go into a
+second chain.
+\item \textbf{Review.} The operator console shows three queues that are never merged, an evidence card per item,
+the network map and trust devices (Fig.~\ref{fig:console}). It replays stored simulated days through the frozen
+pipeline. It is a preview, not a deployed system, and no operator has used it.
+\item \textbf{Share.} Only fitted parameters or anonymous signatures leave a site (Section~\ref{sec:collective}).
+\end{enumerate}
+\newcommand{\fbx}[1]{\fbox{\parbox{0.9\columnwidth}{\centering\footnotesize #1}}}
+\newcommand{\farr}{\\[-1pt]$\downarrow$\\[-1pt]}
+\begin{figure}[t]
+\centering
+\begin{tabular}{c}
+\fbx{\textbf{Ingest} customer readings with arrival times, transformer series, context files}\farr
+\fbx{\textbf{Group} silent meters with the same onset}\farr
+\fbx{\textbf{Score} expected energy, residual, two likelihoods, evidence strength (frozen version 1)}\farr
+\fbx{\textbf{Decide} OUTAGE, COMMUNICATION FAILURE or UNCERTAIN, with a reason}\farr
+\fbx{\textbf{Escalate} policy v1.2, profile v1\_2m: guard, small-group watch, re-check from the onset; a person decides on every dispatch}\farr
+\fbx{\textbf{Explain} template filled from the verdict record}\farr
+\fbx{\textbf{Record} hash-chained decision log with an anchor; operator log in a second chain}\farr
+\fbx{\textbf{Review} operator console, three queues, supervisor lane}
+\end{tabular}
+\caption{Workflow from readings to a recorded human decision (schematic; the prototype is SIMULATED). Only fitted parameters leave a site; three simulated nodes exchange the signed bulletin through a shared folder, and no network transport exists.}\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{console_situation.png}
+\caption{Operator console, situation view (SIMULATED replay; anonymous build).}\label{fig:console}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pack_5_example_day.png}
+\caption{One simulated day through the pipeline (SIMULATED replay of a showcase day).}\label{fig:day}
+\end{figure}
+
+\textbf{Detector version 2.} A registered alternative (\texttt{shahid/detect\_v2.py}) was evaluated once and not
+adopted. It missed more mid-interval outages than version 1: 0.2568 against 0.1174 (P2C-05).

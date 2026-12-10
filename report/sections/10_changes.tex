@@ -1,0 +1,43 @@
+\section{Changes since Phase 1}\label{sec:changes}
+Phase 1 is frozen. A number that differs from the Phase 1 paper appears here with its reason (Table~\ref{tab:changes}). What became of each Phase 1 promise is in Table~\ref{tab:promises}.
+
+\begin{table*}[t]
+\caption{Changes since Phase 1 (SIMULATED system; each row names the reason).}\label{tab:changes}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}Y Y Y@{}}
+\toprule
+\textbf{Phase 1 claim} & \textbf{Phase 2 value} & \textbf{Reason} \\
+\midrule
+Rule R3 can handle confident communication verdicts alone & R3 is provisional; a re-check escalates after 8 hours & Finding F30: a 38-meter outage was called a communication failure at 0.9992 (EXP-01). The re-check now runs from the silence onset (Section~\ref{sec:escalation}). \\
+The re-check and the gate belong to the design & Both are executed by policy v1.2 and no real outage is closed automatically (P11-01) & Review found they were not executed by the product code. \\
+Phase 1 promised 1.93 human items per transformer-day & Not met: 4.5505 on rural2 under v1.2 (P11-09) & Safety was kept; the load of 1- and 2-meter silences remains. \\
+Hash chain breaks on any edit or deletion & Tail truncation and whole-log deletion were not detected by the first chain & Phase 2 review. Format 2 adds an anchor, and Reset archives the log. \\
+The stored Phase 1 hash-chained logs verify under the shipped verifier & The stored logs did not verify; they were regenerated in format 2 with an anchor (C9-01) & Cause undetermined. The stored file also carried a superseded escalation text, one reason its hashes cannot be reproduced from today's table. \\
+Commits cited by ledger stamps resolve in git & Some cited commits are missing; the missing set is frozen in a committed baseline & The repository history was lost and rebuilt; see \texttt{docs/process/LOST\_HISTORY.md}. Protocol order before runs is unproven for Phase 1, and checked from git for Phase 2. \\
+Escalation gate listed as a result & Gate rows reported as study code first; the gate is wired in v1.2 & Wording corrected to match the code. \\
+Coverage quoted with the abstention convention (rural2 0.6705) & Protocol 14 table counts a missed episode as not covered (rural2 0.667, P14-01); both are shown & The consolidated table needed one convention for all five grids. \\
+Operator review cost priced at the legal minimum wage only & Three labour rates (BIZ-01); the minimum wage stays as the floor & One rate hid the range of the real cost. \\
+Decision-log entry size from the Phase 1 format & 2688 bytes (BUS-05) & Log format 2 with an anchor is larger. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Every Phase 1 promise and what became of it (SIMULATED system).}\label{tab:promises}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}Y Y Y Y@{}}
+\toprule
+\textbf{Phase 1 promise} & \textbf{Outcome} & \textbf{Reason} & \textbf{Ledger} \\
+\midrule
+1. At most 1.93 human items per transformer-day; operator trials of the console & Not met: 4.5505 on rural2 under v1.2. Operator trials were not run & Safety was kept and no real outage is closed automatically; the load of small silences remains. No operator access: only replayed scenarios, and simulated days recomputed with an injected event, exist & P11-09, P11-01 \\
+2. People study on the explanations & Registered (protocol 07b), 0 participants, not run & At least 8 outside participants were needed and none were recruited; only faithfulness to the verdict record is tested & none (no result) \\
+3. Fix evidence for late stored readings and sub-interval onsets & Version 2 not adopted: its confirmatory test did not support it & Missed outages rose in the confirmatory test & P2C-05 \\
+3. Load-dependent gap model & Cut & No unused confirmatory grid was left, and each day has few points to fit it & none (cut) \\
+4. Per-meter drift detection & Negative: drift of 2\% per week is not detected & Registered hypothesis H12b not supported, on development data and on the variant & P12-03, P12-05 \\
+4. Neighbour voltage comparison & Negative: at most 0.0533 detected on rural2 & The benchmark holds upstream voltage fixed & P2C-06 \\
+4. Field voltage data & Cut & No field data exist & none (cut) \\
+5. Shared learning through a bulletin of frozen thresholds & Delivered as a test of poisoned shape parameters (not thresholds), plus a bulletin schema that three simulated nodes exchange through files (no network transport; the anonymous failure signatures of the promise are built from operator decisions as a demonstration, not measured): the median held with 1 or 2 poisoned of 6 participants, and every rule breaks at 3 under the NARROW attack & H13 was not supported by its registered criterion & P13-01, P13-02, P13-04 \\
+6. Retrospective test on one substation with STEG & Not done & There is no utility data and no STEG contact & none (not done) \\
+\bottomrule
+\end{tabularx}
+\end{table*}

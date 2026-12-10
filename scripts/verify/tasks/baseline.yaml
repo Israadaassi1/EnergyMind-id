@@ -1,0 +1,6 @@
+id: baseline
+title: "Baseline: the verification checks on a clean branch"
+kind: none
+results: []
+dod:
+  - test -f README.md

@@ -1,0 +1,86 @@
+\section{Collective-Defense Design}\label{sec:collective}
+The goal is that one site's experience helps the others without any site sharing customer data. Interval
+consumption is personal data, so it stays inside the utility.
+
+\begin{table}[t]
+\caption{What is shared, what stays local, and why (design for a SIMULATED prototype).}\label{tab:sharing}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l Y@{}}
+\toprule
+\textbf{Item} & \textbf{Where} & \textbf{Why} \\
+\midrule
+Fitted shape parameters of the noise model & Shared & Dimensionless; carry no readings \\
+Gap scale and baseline & Local & Site-specific \\
+Meter readings, customer and meter identifiers & Local & Personal data \\
+Network topology & Local & Utility asset data \\
+Anonymous failure signatures (operator-confirmed outcomes, no identifiers) & Shared & Built on files; no measured benefit \\
+Upstream coordinator for rotating cuts & Coordinator & Proposed, not built \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What the proof of concept measured.} A new site that receives another site's shape parameters gains
+almost nothing. With one day of its own data, coverage of the nominal central interval was 0.978 when fitted
+locally and 0.96 with shared parameters, against 0.964 for a full-year local fit (P2D-10). Shared parameters
+gave more fault-free outage verdicts (9 against 4). Local calibration is fast. Collective defense should
+therefore not rest on sharing noise parameters. It rests on what did transfer: the frozen thresholds kept the
+false-outage rate at 0.0 on two unseen grids (P2C-01).
+
+\textbf{Data minimisation.} A field leaves a node only if the receiving node cannot use it to recover any reading or
+identity, and only if a measured or argued benefit exists. Verdicts and crew decisions stay local: authority stays
+with the local human operator.
+
+\textbf{Bulletin schema and a three-node exchange (built as files; no network transport).} A bulletin is a small JSON object,
+\texttt{shahid-bulletin/1}, defined by a closed schema (\texttt{schemas/bulletin.schema.json}: no field beyond those
+listed is accepted). It carries a pseudonymous node id, a fit counter, the days of fault-free data behind the fit, the
+number of silent groups, the dimensionless shape parameters (persistence and spread multipliers by lead, and the gap
+autocorrelation), an optional list of confirmed events (cause class, lead, group-size class, no identifiers) and a
+signature. A test shows that a meter id, a reading or a customer field is rejected at the top level and inside the
+events. The prototype signs with HMAC-SHA256 (\texttt{shahid/bulletin.py}); per-node Ed25519 keys are proposed for
+production. In the poisoning test an invalid bulletin is dropped without a log, and with fewer than three valid peers
+the trimmed rule falls back to the median. The three-node exchange (\texttt{python -m shahid.collective}, console view
+Collective) adds a coordinator on a shared folder: one demo HMAC key per node, every excluded bulletin logged, and the
+median published only from three accepted bulletins, else every node keeps its local fit. It is a demonstration on
+simulated nodes, not a measurement; per-node Ed25519 keys and a network transport are proposed
+(\texttt{docs/SHARING\_PROTOCOL.md}). The optional events are the anonymous failure signatures: the console's node
+shares its operator's approvals and overrides of outages and communication failures (cause, decision lead, size
+class; \texttt{shahid/signatures.py}), the two other nodes send fixed placeholders, and a person sees the peers'
+counts for the same size class and lead as context that never changes a verdict, a route or a re-check.
+
+\textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes, with $f$
+of them poisoned, and tested three aggregation rules: the mean, a trimmed mean that drops one value per side, and the
+median. The registered hypothesis H13 was that the median and the trimmed mean hold where the mean breaks. It is \emph{not supported} by its
+criterion (P13-01), for a reason that is worth stating: the narrowing attack (NARROW) breaks the mean at $f=2$ as expected,
+but the trimmed mean breaks too, because two coordinated attackers on the same side survive a one-per-side trim.
+The median held at $f=1$ and $f=2$. At $f=3$ of 6, half the nodes, every rule breaks and no robustness is claimed
+(P13-04). The other four attacks (WIDEN, RHO\_UP, RHO\_DOWN, NOISE) never broke any rule at $f \le 3$ (P13-02).
+
+\begin{table}[t]
+\caption{Poisoning test, attack NARROW at $f=2$ of 6 nodes (SIMULATED, development data). A rule breaks if fault-free outage verdicts exceed 0.001 per meter-day or the harmful flip rate exceeds 0.01.}\label{tab:poison}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{2.2cm} Y Y Y@{}}
+\toprule
+\textbf{Rule} & \textbf{Smallest $f$ that breaks} & \textbf{Fault-free outage verdicts per meter-day} & \textbf{Fault-free harmful flip rate} \\
+\midrule
+Mean & 2 & 0.0011 & 0.0052 \\
+Trimmed mean (1+1) & 2 & 0.0010 & 0.0043 \\
+Median & 3 & 0.0006 & 0.0006 \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\scriptsize Ledger: P13-02 and P13-03. The trimmed mean at 0.0010 is just above the 0.001 limit. All rules break only through the fault-free outage limit at $f=2$, never through the flip limit.
+\end{table}
+
+\textbf{Reading the result.} With no attack, local-only fitting gives 0.00042 fault-free outage verdicts per meter-day
+and the mean aggregate 0.00053 (P13-05). Sharing is therefore a convenience, not a necessity, and a node that cannot trust
+its peers loses little by fitting locally. The design recommendation is the median, with the stated limit that it does not
+survive half the nodes being poisoned.
+
+\textbf{Tighten-only acceptance (addendum B, development-only).} After the test we added a guard that the
+receiving node applies to the aggregate: a shared spread multiplier or gap autocorrelation is accepted only
+where it is larger than the node's own, and persistence values are never taken from peers. A peer can then
+only widen the node's intervals. Rescored on the same stored evidence, no rule broke under any of the five tested attacks up to
+$f=3$ (P13-06), and under NARROW the fault-free outage rate stayed at the local-only 0.00042 per meter-day at $f=2$ and 3
+(P13-07). The guard is not free: with honest peers it moves 0.0040 to 0.0043 of CP5 decisions to UNCERTAIN
+(P13-08), and it does not stop widening, which still moves about 0.036 of CP5 decisions to UNCERTAIN at $f=3$
+(P13-09). Wider intervals do not imply fewer outage verdicts under the likelihood ratio, so these are measured
+numbers, not a guarantee; the guard was designed after the protocol 13 results were seen.
