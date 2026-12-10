@@ -15,7 +15,9 @@ same day; after the freeze only verification and submission packaging. The brief
 human. A smaller product that runs beats an ambitious one that half-runs.
 Window phases: 0 governance files · 1 `GAPS.md` · 2 `PLAN.md`, then STOP for the team lead's GO · 3 execute
 `PLAN.md` · 4 submission bundle, before the freeze. GO given Tue 8 Dec 21:50, with the seven recommended
-answers D1-D7 (`DECISIONS.md` W9); Phase 3 runs.
+answers D1-D7 (`DECISIONS.md` W9). Phases 3 and 4 done on Thu 10 Dec: local tag `submission-2026-12-10` on
+`7c58b79`, judge export and fresh-clone check PASS there (PROGRESS.md, task T9); the push (I8) and the upload
+(D6, D7) are the team lead's. Commits after the tag are records and status lines only.
 
 ## Invariants — violating any is a failure, not a tradeoff
 1. `phase2` always runs. It is the integration branch (the team lead pushes it to `origin`); `main` is the

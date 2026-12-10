@@ -1,0 +1,16 @@
+id: CLOSE
+title: "CLOSE (PLAN T9, documents only, 10 Dec): after the tag submission-2026-12-10, the CLAUDE.md status and the PLAN.md title say Phases 3 and 4 are done; T9 progress entry"
+kind: none
+results: []
+dod:
+  - git rev-parse -q --verify 'refs/tags/submission-2026-12-10^{commit}'
+  - grep -q 'submission-2026-12-10' CLAUDE.md
+  - grep -q 'submission-2026-12-10' PLAN.md
+  - "! grep -n 'Phase 3 runs' CLAUDE.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ video/ scripts/export_submission.sh
+allowed_paths:
+  - CLAUDE.md
+  - PLAN.md
+  - scripts/verify/tasks/CLOSE.yaml
+  - PROGRESS.md
