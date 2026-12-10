@@ -331,3 +331,25 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   likely cause, not confirmed (the console's stderr was discarded), is a transient Windows sharing violation on the
   anchor or its temporary file. For the pitch: if "Inject and decide" fails, pressing it again is the expected
   remedy; a retry around that `os.replace` would remove it.
+
+## 10 Dec 2026 22:21, task DEMO3: the voiced 3-minute cut (ElevenLabs)
+- **Asked:** a smooth, natural female voice-over in sync with the 3-minute cut, made with ElevenLabs (the user's key,
+  given as a file path; read by the script only, never printed or stored).
+- **Change:** `video/demo3/narration3.py` (25 lines, each anchored to a beat of the take or a film time; spoken forms
+  of the numbers; every line says what the screen shows or a silent-cut caption said); `video/demo3/voiceover.py`
+  (one stitched request per line with character timings, cached per line; raw takes in `video/demo3/voice/`, the
+  film's takes 6 % faster, pitch kept, in `hf/assets/voice/`); `build_hf.py` places each take so its first word lands
+  on its anchor, stops on any line ending less than 0.15 s before the next, times captions on the words, ducks the
+  sound effects; `--silent` rebuilds the silent cut byte-identical (checked against `e8627e4`). Voice Lily
+  (premade), model `eleven_v4`, chosen from three samples. Six lines were shortened and some anchors moved by
+  tenths of a second to fit the voice's pace (about 2.3 words a second). Shot list section 5 (narration sheet with
+  sources), video/README, CREDITS (synthetic narrator named; plan terms to check before publishing).
+- **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, 1920x1080, 30 fps, h264 +
+  aac 48 kHz, −16.0 LUFS integrated, true peak −1.5 dBFS (loudnorm limits the voice's peaks by about 2 dB), the
+  SIMULATED chip on 170/170 frames at 1 fps, sha256 `6faaddbd51535cba7b86014f64284bff59089ebc19b528c5fc03fe77318fd4ae`.
+  HyperFrames render 17 min 25 s.
+- **Checks:** HyperFrames `check` ok; `check_numbers --doc` SHOTLIST.md 226 numbers 0 unmatched, video/README.md 40
+  numbers 0 unmatched (CREDITS.md: 1 unmatched, the font version 2.304, there before this change); `pytest
+  tests/test_hygiene.py tests/test_export.py` 5 passed; no local path or key in any changed file. Nobody has listened
+  to the cut yet: the voice's quality is for a person to judge.
+- **Not done:** no merge, no push; D5 unchanged (the team lead's decision).

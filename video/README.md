@@ -30,6 +30,16 @@ sha256 `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4`; every
 the SIMULATED chip. Shot 7c alone, 20 s and silent, for the deck: `video/build/demo3/shahid_compare_20s_silent.mp4`
 (project `video/demo3/hf-deck/`). Neither file is committed (D6).
 
+**The voiced 3-minute cut** (10 Dec, evening; asked for after the silent cut, not the submitted video unless the
+team lead replaces D5): the same picture with a synthetic narrator, ElevenLabs voice Lily (model `eleven_v4`),
+25 lines in `video/demo3/narration3.py`, each starting on its beat; the captions are the spoken words.
+`video/demo3/voiceover.py` makes the takes (it needs an ElevenLabs key, read from the environment or a named file,
+never stored), and `build_hf.py` places them (`--silent` rebuilds the silent cut, unchanged). Render of 10 Dec:
+`video/build/demo3/shahid_demo_3min_vo.mp4`, 2:50, −16.0 LUFS, sha256
+`6faaddbd51535cba7b86014f64284bff59089ebc19b528c5fc03fe77318fd4ae`; the SIMULATED chip on every frame at one per
+second. Its narration sheet, with each line's source, is section 5 of [demo3/SHOTLIST.md](demo3/SHOTLIST.md). Not
+committed (D6).
+
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled
 video at 720p, a silent preview loop and a poster frame.

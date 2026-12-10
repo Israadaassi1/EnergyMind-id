@@ -116,6 +116,8 @@ def voice_caption_times(vt):
     out = []
     for i, v in enumerate(vt):
         nxt = vt[i + 1]["at"] if i + 1 < len(vt) else TOTAL
+        if v["id"] in N.NO_CAPTION:
+            continue
         for j, (t, c) in enumerate(v["pieces"]):
             a = max(0.0, t - 0.08)
             end = v["pieces"][j + 1][0] - 0.12 if j + 1 < len(v["pieces"]) else min(v["end"] + 0.6, nxt - 0.2)

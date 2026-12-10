@@ -1,0 +1,376 @@
+[
+ {
+  "id": "l01",
+  "tag": "",
+  "at": 1.7,
+  "clip": 1.62,
+  "dur": 3.627,
+  "end": 5.089,
+  "pieces": [
+   [
+    1.62,
+    "At 06:15, 37 meters go silent."
+   ]
+  ]
+ },
+ {
+  "id": "l02",
+  "tag": "",
+  "at": 5.3,
+  "clip": 5.3,
+  "dur": 5.573,
+  "end": 10.523,
+  "pieces": [
+   [
+    5.3,
+    "Did they lose power, or only their data? Same alarm, opposite answers."
+   ]
+  ]
+ },
+ {
+  "id": "l03",
+  "tag": "",
+  "at": 10.9,
+  "clip": 10.9,
+  "dur": 15.264,
+  "end": 25.814,
+  "pieces": [
+   [
+    10.9,
+    "SHAHID is the trust layer between meter data and action."
+   ],
+   [
+    14.976,
+    "The transformer's own meter keeps counting: it is the witness."
+   ],
+   [
+    19.504,
+    "SHAHID weighs two causes against it, a rule table says who may act, and every step is logged."
+   ]
+  ]
+ },
+ {
+  "id": "l04",
+  "tag": "G1",
+  "at": 26.4,
+  "clip": 26.4,
+  "dur": 8.929,
+  "end": 34.979,
+  "pieces": [
+   [
+    26.4,
+    "This is the operator console, replaying a simulated day."
+   ],
+   [
+    30.853,
+    "As the day steps on, the 37 silent meters turn red."
+   ]
+  ]
+ },
+ {
+  "id": "l05",
+  "tag": "G1",
+  "at": 37.204,
+  "clip": 37.204,
+  "dur": 5.704,
+  "end": 42.558,
+  "pieces": [
+   [
+    37.204,
+    "They become one item for a person, decided 30 min after the silence began."
+   ]
+  ]
+ },
+ {
+  "id": "l06",
+  "tag": "G1",
+  "at": 43.84,
+  "clip": 43.84,
+  "dur": 6.502,
+  "end": 49.992,
+  "pieces": [
+   [
+    43.84,
+    "At 09:45, a data concentrator fails: 20 meters, a communication failure."
+   ]
+  ]
+ },
+ {
+  "id": "l07",
+  "tag": "G1",
+  "at": 51.041,
+  "clip": 51.041,
+  "dur": 4.081,
+  "end": 54.772,
+  "pieces": [
+   [
+    51.041,
+    "A meter replaying old readings is flagged for an investigator."
+   ]
+  ]
+ },
+ {
+  "id": "l08",
+  "tag": "G2",
+  "at": 56.2,
+  "clip": 56.2,
+  "dur": 11.367,
+  "end": 67.217,
+  "pieces": [
+   [
+    56.2,
+    "Every verdict says why, in numbers an engineer can check."
+   ],
+   [
+    60.577,
+    "If only data were lost, the transformer would see 4.42 kWh. It sees nothing."
+   ]
+  ]
+ },
+ {
+  "id": "l09",
+  "tag": "G2",
+  "at": 67.42,
+  "clip": 67.42,
+  "dur": 5.992,
+  "end": 73.062,
+  "pieces": [
+   [
+    67.42,
+    "Evidence strength for lost data: 0.003. An outage."
+   ]
+  ]
+ },
+ {
+  "id": "l10",
+  "tag": "G2",
+  "at": 73.292,
+  "clip": 73.292,
+  "dur": 3.93,
+  "end": 76.872,
+  "pieces": [
+   [
+    73.292,
+    "The alternative is named, and so is what would change the call."
+   ]
+  ]
+ },
+ {
+  "id": "l11",
+  "tag": "G2",
+  "at": 78.652,
+  "clip": 78.652,
+  "dur": 4.578,
+  "end": 82.88,
+  "pieces": [
+   [
+    78.652,
+    "The dotted line is what the transformer would track if only data were lost."
+   ]
+  ]
+ },
+ {
+  "id": "l12",
+  "tag": "G3",
+  "at": 84.1,
+  "clip": 84.1,
+  "dur": 6.281,
+  "end": 90.031,
+  "pieces": [
+   [
+    84.1,
+    "A person approves every outage: the AI never dispatches a crew or disconnects a customer."
+   ]
+  ]
+ },
+ {
+  "id": "l13",
+  "tag": "G3",
+  "at": 91.036,
+  "clip": 91.036,
+  "dur": 6.525,
+  "end": 97.211,
+  "pieces": [
+   [
+    91.036,
+    "This one is too close to call. The system abstains, and a person decides, with a reason."
+   ]
+  ]
+ },
+ {
+  "id": "l14",
+  "tag": "G3",
+  "at": 103.22,
+  "clip": 103.22,
+  "dur": 4.445,
+  "end": 107.315,
+  "pieces": [
+   [
+    103.22,
+    "A comms failure stays provisional: re-checked 8 h later."
+   ]
+  ]
+ },
+ {
+  "id": "l15",
+  "tag": "G3",
+  "at": 107.944,
+  "clip": 107.944,
+  "dur": 4.984,
+  "end": 112.578,
+  "pieces": [
+   [
+    107.944,
+    "Approvals under 5 s are flagged, and every action is hash-chained."
+   ]
+  ]
+ },
+ {
+  "id": "l16",
+  "tag": "G3",
+  "at": 112.768,
+  "clip": 112.768,
+  "dur": 4.419,
+  "end": 116.837,
+  "pieces": [
+   [
+    112.768,
+    "Change one digit in a copy of the log, and verification fails."
+   ]
+  ]
+ },
+ {
+  "id": "l17",
+  "tag": "G4",
+  "at": 118.3,
+  "clip": 118.3,
+  "dur": 7.757,
+  "end": 125.707,
+  "pieces": [
+   [
+    118.3,
+    "Nodes share signed patterns, never readings or meter ids."
+   ],
+   [
+    123.055,
+    "Here, one bulletin carries a meter id."
+   ]
+  ]
+ },
+ {
+  "id": "l18",
+  "tag": "G4",
+  "at": 126.946,
+  "clip": 126.946,
+  "dur": 3.963,
+  "end": 130.559,
+  "pieces": [
+   [
+    126.946,
+    "The coordinator checks each bulletin, and excludes this one."
+   ]
+  ]
+ },
+ {
+  "id": "l19",
+  "tag": "G4",
+  "at": 131.85,
+  "clip": 131.85,
+  "dur": 4.381,
+  "end": 136.08,
+  "pieces": [
+   [
+    131.85,
+    "Three simulated nodes: a demonstration, not a measurement."
+   ]
+  ]
+ },
+ {
+  "id": "l20",
+  "tag": "",
+  "at": 136.3,
+  "clip": 136.3,
+  "dur": 6.163,
+  "end": 142.113,
+  "pieces": [
+   [
+    136.3,
+    "Where it fails: a feeder outage, called a comms failure at 0.999."
+   ]
+  ]
+ },
+ {
+  "id": "l21",
+  "tag": "",
+  "at": 142.651,
+  "clip": 142.651,
+  "dur": 3.406,
+  "end": 145.707,
+  "pieces": [
+   [
+    142.651,
+    "The guard catches it. The detector does not."
+   ]
+  ]
+ },
+ {
+  "id": "l22",
+  "tag": "",
+  "at": 146.068,
+  "clip": 146.068,
+  "dur": 6.613,
+  "end": 152.331,
+  "pieces": [
+   [
+    146.068,
+    "Two events at once: the outage is missed. It reaches a person only as a comms item."
+   ]
+  ]
+ },
+ {
+  "id": "l23",
+  "tag": "",
+  "at": 152.6,
+  "clip": 152.6,
+  "dur": 8.231,
+  "end": 160.639,
+  "pieces": [
+   [
+    152.6,
+    "Same held-out episodes: a naive rule decides more, and errs more."
+   ],
+   [
+    158.6,
+    "SHAHID hands the rest to a person."
+   ]
+  ]
+ },
+ {
+  "id": "l24",
+  "tag": "",
+  "at": 160.8,
+  "clip": 160.8,
+  "dur": 3.938,
+  "end": 164.388,
+  "pieces": [
+   [
+    160.8,
+    "72.3% decided without a person."
+   ]
+  ]
+ },
+ {
+  "id": "l25",
+  "tag": "",
+  "at": 165.2,
+  "clip": 165.2,
+  "dur": 4.748,
+  "end": 169.598,
+  "pieces": [
+   [
+    165.2,
+    "SHAHID, Arabic for witness. It asks the transformer."
+   ]
+  ]
+ }
+]

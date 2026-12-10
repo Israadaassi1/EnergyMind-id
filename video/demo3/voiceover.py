@@ -3,9 +3,12 @@
 Each request carries its neighbours' text (previous_text, next_text), so the voice keeps one prosody across the
 film, and asks for character timings (the with-timestamps endpoint), so build_hf.py lands each line's first word
 on its anchor and times the captions on the words. Writes, per line:
-  hf/assets/voice/<id>.mp3     the take (committed: a new request would not give the same audio)
-  voice/<id>.json              text, spoken text, voice, model, settings, character alignment, duration, hash
-A line whose spoken text, voice, model and settings are unchanged is not requested again (--force redoes all).
+  voice/<id>.mp3               the raw take as ElevenLabs returned it (committed: a new request gives other audio)
+  hf/assets/voice/<id>.mp3     the film's take: the raw one TEMPO faster, pitch kept
+  voice/<id>.json              text, spoken text, voice, model, settings, raw and scaled character alignment,
+                               duration, speech bounds (measured on the audio), hash
+A line whose spoken text, voice, model and settings are unchanged is not requested again (--force redoes all);
+--reprocess remakes the film's takes from the raw ones after a TEMPO change, without a request.
 
   set ELEVENLABS_API_KEY (or pass --key-file PATH), then:
   python video/demo3/voiceover.py --account              plan, characters used and left this period
@@ -24,11 +27,12 @@ OUT_AUDIO = HERE / "hf" / "assets" / "voice"
 OUT_META = HERE / "voice"
 SAMPLES = HERE.parent / "build" / "demo3" / "voice_samples"
 API = "https://api.elevenlabs.io"
-VOICE = ""  # set after the voice is chosen (voice/voice.json records the name)
+VOICE = "pFZP5JQG7iQjIQuC4Bku"  # Lily (ElevenLabs premade), chosen 10 Dec from three samples; voice/voice.json records it
 MODEL = "eleven_v4"
 SETTINGS = {"stability": 0.5, "similarity_boost": 0.75}
 FORMATS = ["mp3_44100_192", "mp3_44100_128"]
 SEED = 1796
+TEMPO = 1.06  # the film plays each take 6 % faster, pitch kept: Lily reads about 2.3 words a second
 
 
 def key(path):
@@ -55,7 +59,7 @@ def tts(k, voice, model, text, prev, nxt):
         body["previous_text"] = prev
     if nxt:
         body["next_text"] = nxt
-    fmts = list(FORMATS)
+    fmts = FORMATS  # a refused format stays dropped for the rest of the run
     for _ in range(6):
         st, js, hd = call(k, "POST", f"/v1/text-to-speech/{voice}/with-timestamps?output_format={fmts[0]}", body)
         if st == 200:
@@ -85,7 +89,8 @@ def duration(p):
 
 
 def speech_bounds(p):
-    """(first sound, last sound) in s, from ffmpeg silencedetect: used only when the model returns no alignment."""
+    """(first sound, last sound) in s, from ffmpeg silencedetect. The alignment runs its last character to the end of
+    the file, trailing silence included, so a line's speech ends at the earlier of the two."""
     r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(p), "-af", "silencedetect=noise=-45dB:d=0.08", "-f", "null", "-"],
                        capture_output=True, text=True)
     starts = [float(l.split("silence_start: ")[1].split()[0]) for l in r.stderr.splitlines() if "silence_start: " in l]
@@ -118,8 +123,28 @@ def words(alignment):
     return out
 
 
+def bounds(w, p):
+    a, b = speech_bounds(p)
+    return [round(max(a, w[0]["start"]), 3), round(min(b, w[-1]["end"]), 3)] if w else [a, b]
+
+
 def digest(voice, model, text):
     return hashlib.sha256(json.dumps([voice, model, SETTINGS, text]).encode()).hexdigest()[:16]
+
+
+def process(lid):
+    """The film's take from the stored raw one: TEMPO faster with the pitch kept (ffmpeg atempo), timings scaled,
+    speech bounds measured on the result. No request is made."""
+    mp, raw, out = OUT_META / f"{lid}.json", OUT_META / f"{lid}.mp3", OUT_AUDIO / f"{lid}.mp3"
+    m = json.loads(mp.read_text(encoding="utf8"))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={TEMPO}", "-c:a", "libmp3lame",
+                    "-b:a", "192k", str(out)], check=True)
+    al = m["alignment_raw"]
+    m["alignment"] = al and {k: [round(t / TEMPO, 4) for t in v] if k != "characters" else v for k, v in al.items()}
+    m["words"] = words(m["alignment"])
+    m.update(tempo=TEMPO, duration=duration(out), speech=bounds(m["words"], out))
+    mp.write_text(json.dumps(m, indent=1) + "\n", encoding="utf8", newline="\n")
+    return m
 
 
 def main():
@@ -132,7 +157,13 @@ def main():
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--only")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--reprocess", action="store_true", help="remake the film's takes from the stored raw ones (no request)")
     a = ap.parse_args()
+    if a.reprocess:
+        for lid, *_ in N.LINES:
+            m = process(lid)
+            print(f"[voiceover] {lid} {m['duration']:.2f} s, speech {m['speech']}")
+        return
     k = key(a.key_file)
 
     if a.account:
@@ -180,21 +211,20 @@ def main():
     for i, (lid, anchor, tag, text) in enumerate(N.LINES):
         if only and lid not in only:
             continue
-        meta_p, audio_p = OUT_META / f"{lid}.json", OUT_AUDIO / f"{lid}.mp3"
+        meta_p, raw_p = OUT_META / f"{lid}.json", OUT_META / f"{lid}.mp3"
         h = digest(a.voice, a.model, texts[i])
-        if not a.force and meta_p.exists() and audio_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:
+        if not a.force and meta_p.exists() and raw_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:
             print(f"[voiceover] {lid} unchanged")
             continue
         prev = " ".join(texts[max(0, i - 2):i])
         nxt = texts[i + 1] if i + 1 < len(texts) else ""
         audio, al, info = tts(k, a.voice, a.model, texts[i], prev, nxt)
-        audio_p.write_bytes(audio)
-        w = words(al)
+        raw_p.write_bytes(audio)
         meta = dict(id=lid, text=text, spoken=texts[i], voice_id=a.voice, voice=vname, model=a.model,
-                    settings=SETTINGS, hash=h, duration=duration(audio_p), **info,
-                    speech=[w[0]["start"], w[-1]["end"]] if w else speech_bounds(audio_p), words=w, alignment=al)
+                    settings=SETTINGS, hash=h, raw_duration=duration(raw_p), **info, alignment_raw=al)
         meta_p.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf8", newline="\n")
-        print(f"[voiceover] {lid} {meta['duration']:.2f} s, speech {meta['speech']}, {info['format']}"
+        m = process(lid)
+        print(f"[voiceover] {lid} {m['duration']:.2f} s, speech {m['speech']}, {info['format']}"
               f"{', stitched' if info['stitched'] else ''}")
 
 

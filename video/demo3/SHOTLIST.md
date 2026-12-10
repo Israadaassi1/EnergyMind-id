@@ -194,9 +194,73 @@ DEMONSTRATION DAY is on every `showcase` and `all_paths` beat. Shot 8 has no cap
    the take and its marks in `video/build/demo3/` (about 5 min). A failed step before shot 7 stops it with nothing
    written; a missing hover target or a failed shot 7 is reported and the take kept. It then checks the operator
    log for the fast approval and the override.
-2. `python video/demo3/build_hf.py`: the footage scenes, overlay, captions and root of `video/demo3/hf/`, the deck
+2. `python video/demo3/build_hf.py --silent`: the footage scenes, overlay, captions and root of `video/demo3/hf/`, the deck
    clip's composition in `video/demo3/hf-deck/`; it warns on any caption held under 0.5 s plus 0.3 s a word.
 3. In `video/demo3/hf/`: HyperFrames `check --json`, then `render --fps 30 --quality delivery --workers 2`
    (about 7 min); the same in `video/demo3/hf-deck/` for the 20 s clip.
 4. Audio to −16 LUFS with ffmpeg `loudnorm` (two passes, true peak −1.5 dBTP), video stream copied; then the
    checks: `ffprobe` (length, 1920x1080, 30 fps), `ebur128`, and the SIMULATED chip at one frame per second.
+
+## 5. Voice-over (10 Dec, evening)
+
+A voiced version of the same cut, asked for after pass 5: `video/build/demo3/shahid_demo_3min_vo.mp4`. The picture,
+the beats and the sound effects are those of section 4. What changes:
+
+- **The voice.** ElevenLabs, voice Lily (premade), model `eleven_v4`, stability 0.5, similarity 0.75, chosen from
+  three samples of the opening (Sarah, Lily, Matilda) for the most natural phrasing. One request per line, each
+  carrying its neighbours' text so the delivery runs on from line to line; each take plays 6 % faster than
+  delivered, pitch kept (ffmpeg `atempo`), because the voice reads about 2.3 words a second against the 2.6 the
+  script was written for. The narrator is synthetic and the credits say so (`video/CREDITS.md`).
+- **The words.** `narration3.py` holds the 25 lines, written as the screen prints them; its `SAY` table gives how the
+  voice reads each number and "SHAHID" ("Shaheed", as in the Phase 1 video). Every line says what the screen shows
+  at that moment, or what a silent-cut caption said; nothing new is claimed. In particular it never says "no false
+  outages" (shot 8), and 0.999 is said as an evidence strength, not a probability.
+- **The timing.** Each line starts on a beat of the take (the same anchors as the captions), its first word on
+  that time, from the character timings ElevenLabs returns with the audio. `build_hf.py` stops the build when a
+  line would end less than 0.15 s before the next one starts. The key words fall after what they name appears: "fails"
+  at 1:56.3, after the red result at about 1:55.5; "excludes" at 2:09.5, when the coordinator's result shows.
+- **The captions** are now the spoken words, each sentence shown from its first word, with the goal tag as
+  before; the end card's line has no caption, since the card prints it.
+- **The mix.** The sound effects play at half their silent-cut level under the voice, at 0.85 of it between lines;
+  the whole mix goes to −16 LUFS as before.
+
+### Narration sheet
+
+Times are the film clock, from the first word to the last (`hf/voice.json`).
+
+| Time | Goal | Spoken (as written on screen) | Source |
+|---|---|---|---|
+| 0:01.7-0:05.1 | — | At 06:15, 37 meters go silent. | 37, 06:15: `showcase.json`, group 06:15 (shot 1) |
+| 0:05.3-0:10.5 | — | Did they lose power, or only their data? Same alarm, opposite answers. | shot 1's two cards |
+| 0:10.9-0:25.8 | — | SHAHID is the trust layer between meter data and action. The transformer's own meter keeps counting: it is the witness. SHAHID weighs two causes against it, a rule table says who may act, and every step is logged. | shot 2's blocks (witness, two causes, escalation table, hash-chained log) |
+| 0:26.4-0:35.0 | G1 | This is the operator console, replaying a simulated day. As the day steps on, the 37 silent meters turn red. | the SIMULATED REPLAY chip; the network map at 07:15 (shot 3) |
+| 0:37.2-0:42.6 | G1 | They become one item for a person, decided 30 min after the silence began. | decided 06:45, 2 intervals (shot 3) |
+| 0:43.8-0:50.0 | G1 | At 09:45, a data concentrator fails: 20 meters, a communication failure. | 09:45, 20 meters (shot 3) |
+| 0:51.0-0:54.8 | G1 | A meter replaying old readings is flagged for an investigator. | m019 R1_REPLAY, investigator only (shot 3) |
+| 0:56.2-1:07.2 | G2 | Every verdict says why, in numbers an engineer can check. If only data were lost, the transformer would see 4.42 kWh. It sees nothing. | 4.42, 0.00 on the card (shot 4) |
+| 1:07.4-1:13.1 | G2 | Evidence strength for lost data: 0.003. An outage. | 0.003 on the card (shot 4) |
+| 1:13.3-1:16.9 | G2 | The alternative is named, and so is what would change the call. | the card (shot 4) |
+| 1:18.7-1:22.9 | G2 | The dotted line is what the transformer would track if only data were lost. | the trace's own legend |
+| 1:24.1-1:30.0 | G3 | A person approves every outage: the AI never dispatches a crew or disconnects a customer. | silent cut caption (shot 5) |
+| 1:31.0-1:37.2 | G3 | This one is too close to call. The system abstains, and a person decides, with a reason. | 0.145 inside the band (shot 5) |
+| 1:43.2-1:47.3 | G3 | A comms failure stays provisional: re-checked 8 h later. | due 17:45 for the 09:45 group (shot 5) |
+| 1:47.9-1:52.6 | G3 | Approvals under 5 s are flagged, and every action is hash-chained. | 5 s, `ui/oplog.py:19` (shot 5) |
+| 1:52.8-1:56.8 | G3 | Change one digit in a copy of the log, and verification fails. | the tamper test (shot 5) |
+| 1:58.3-2:05.7 | G4 | Nodes share signed patterns, never readings or meter ids. Here, one bulletin carries a meter id. | the view's text; the exchange's name (shot 6) |
+| 2:06.9-2:10.6 | G4 | The coordinator checks each bulletin, and excludes this one. | the view's text: the coordinator checks every bulletin (shot 6) |
+| 2:11.8-2:16.1 | G4 | Three simulated nodes: a demonstration, not a measurement. | silent cut caption (shot 6) |
+| 2:16.3-2:22.1 | — | Where it fails: a feeder outage, called a comms failure at 0.999. | 38 meters, 0.999 (shot 7a) |
+| 2:22.7-2:25.7 | — | The guard catches it. The detector does not. | rule G1-fits-neither (shot 7a) |
+| 2:26.1-2:32.3 | — | Two events at once: the outage is missed. It reaches a person only as a comms item. | 52 meters, >0.999 (shot 7b) |
+| 2:32.6-2:40.6 | — | Same held-out episodes: a naive rule decides more, and errs more. SHAHID hands the rest to a person. | shot 7c |
+| 2:40.8-2:44.4 | — | 72.3% decided without a person. | 0.723 (C7-01, CLF-03; shot 8) |
+| 2:45.2-2:49.6 | — | SHAHID, Arabic for witness. It asks the transformer. | the end card (shot 8) |
+
+### Rebuild the voiced cut
+
+1. `ELEVENLABS_API_KEY` set, or `--key-file PATH`: `python video/demo3/voiceover.py` requests each line whose text,
+   voice, model or settings changed (the others are kept), stores the raw take and its timings in `voice/`, and
+   writes the film's take to `hf/assets/voice/`. `--reprocess` remakes the film's takes from the raw ones, with no
+   request. The key is never written or printed.
+2. `python video/demo3/build_hf.py` (the voiced cut; `--silent` rebuilds section 4's cut, unchanged), then steps 3
+   and 4 of section 4, rendering to `shahid_demo_3min_vo.mp4`.

@@ -13,9 +13,9 @@ GAP = 0.15
 
 LINES = [
     # id, anchor, goal tag, text
-    ("l01", 1.8, "", "At 06:15, 37 smart meters go silent."),
-    ("l02", 5.5, "", "Did they lose power, or only their data? Same alarm, opposite answers."),
-    ("l03", 10.7, "", "SHAHID is the trust layer between meter data and action. The transformer's own meter keeps "
+    ("l01", 1.7, "", "At 06:15, 37 meters go silent."),
+    ("l02", 5.3, "", "Did they lose power, or only their data? Same alarm, opposite answers."),
+    ("l03", 10.9, "", "SHAHID is the trust layer between meter data and action. The transformer's own meter keeps "
                       "counting: it is the witness. SHAHID weighs two causes against it, a rule table says who may "
                       "act, and every step is logged."),
     ("l04", ("s3-g1", "Next event", 0, 0.4), "G1",
@@ -26,30 +26,30 @@ LINES = [
      "At 09:45, a data concentrator fails: 20 meters, a communication failure."),
     ("l07", ("s3-g1", "Meter health", 0, 0.2), "G1",
      "A meter replaying old readings is flagged for an investigator."),
-    ("l08", ("s4-g2", "row 06:15", 0, 0.5), "G2",
+    ("l08", ("s4-g2", "row 06:15", 0, 0.2), "G2",
      "Every verdict says why, in numbers an engineer can check. If only data were lost, the transformer would "
      "see 4.42 kWh. It sees nothing."),
-    ("l09", ("s4-g2", "evidence strength", 0, 0.7), "G2",
-     "Evidence strength for a communication failure: 0.003. An outage."),
-    ("l10", ("s4-g2", "alternative", 0, 1.8), "G2",
+    ("l09", ("s4-g2", "evidence strength", 0, 1.1), "G2",
+     "Evidence strength for lost data: 0.003. An outage."),
+    ("l10", ("s4-g2", "alternative", 0, 2.8), "G2",
      "The alternative is named, and so is what would change the call."),
     ("l11", ("s4-g2", "Trace", 0, 0.4), "G2",
      "The dotted line is what the transformer would track if only data were lost."),
-    ("l12", ("s5-g3", "row 06:15", 0, 0.3), "G3",
-     "A person approves every outage. The AI never dispatches a crew, or disconnects a customer."),
-    ("l13", ("s5-g3", "row 12:30", 0, 0.2), "G3",
+    ("l12", ("s5-g3", "row 06:15", 0, 0.1), "G3",
+     "A person approves every outage: the AI never dispatches a crew or disconnects a customer."),
+    ("l13", ("s5-g3", "row 12:30", 0, 1.0), "G3",
      "This one is too close to call. The system abstains, and a person decides, with a reason."),
-    ("l14", ("s5-g3", "jump 10:15", 0, 0.3), "G3",
-     "A communication failure stays provisional: re-checked 8 h after the silence."),
+    ("l14", ("s5-g3", "jump 10:15", 0, 0.0), "G3",
+     "A comms failure stays provisional: re-checked 8 h later."),
     ("l15", ("s5-g3", "Audit", 0, 0.1), "G3",
      "Approvals under 5 s are flagged, and every action is hash-chained."),
-    ("l16", ("s5-g3", "one digit changed", 0, 0.5), "G3",
+    ("l16", ("s5-g3", "one digit changed", 0, 0.6), "G3",
      "Change one digit in a copy of the log, and verification fails."),
     ("l17", ("s6-g4", "Collective", 0, 0.3), "G4",
      "Nodes share signed patterns, never readings or meter ids. Here, one bulletin carries a meter id."),
     ("l18", ("s6-g4", "Run exchange", 0, 0.3), "G4",
      "The coordinator checks each bulletin, and excludes this one."),
-    ("l19", ("s6-g4", "excluded: meter id", 0, 0.8), "G4",
+    ("l19", ("s6-g4", "excluded: meter id", 0, 0.7), "G4",
      "Three simulated nodes: a demonstration, not a measurement."),
     ("l20", ("s7a-fail", "Outages awaiting approval", 0, 0.3), "",
      "Where it fails: a feeder outage, called a comms failure at 0.999."),
@@ -57,11 +57,13 @@ LINES = [
      "The guard catches it. The detector does not."),
     ("l22", ("s7a-fail", "row 11:00", 0, 0.3), "",
      "Two events at once: the outage is missed. It reaches a person only as a comms item."),
-    ("l23", 152.8, "",
+    ("l23", 152.6, "",
      "Same held-out episodes: a naive rule decides more, and errs more. SHAHID hands the rest to a person."),
-    ("l24", 160.6, "", "On held-out simulated events, 72.3% decided without a person."),
-    ("l25", 165.4, "", "SHAHID: Arabic for witness. It asks the transformer."),
+    ("l24", 160.8, "", "72.3% decided without a person."),
+    ("l25", 165.2, "", "SHAHID, Arabic for witness. It asks the transformer."),
 ]
+
+NO_CAPTION = {"l25"}  # the end card prints these words itself
 
 # how the voice reads what the screen prints (applied in this order)
 SAY = [

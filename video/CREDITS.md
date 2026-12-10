@@ -3,7 +3,8 @@
 No music, no stock footage, no images from outside this repository. Every visual is drawn by the build
 (Manim scenes, Pillow overlays) or recorded from this repository's own console.
 
-The 3-minute demo cut (`video/demo3/`) adds seven sound effects and nothing else from outside: `click-soft`,
+The 3-minute demo cut (`video/demo3/`) adds seven sound effects and nothing else from outside (its voiced version
+also has an ElevenLabs voice: see Voice below): `click-soft`,
 `key-press`, `typing`, `impact-bass-1`, `impact-bass-2`, `chime` and `error`, in `video/demo3/hf/assets/sfx/`.
 They come from Pixabay, bundled with the HyperFrames media skill, under the Pixabay Content License (free use,
 modification and redistribution in derived works; no attribution required). HyperFrames (HeyGen) composes and
@@ -31,6 +32,11 @@ renders that cut; its graphics are HTML drawn with `ui/theme.py`'s tokens, besid
 
 Kokoro-82M model weights and the `af_heart` voice (hexgrad/Kokoro-82M on Hugging Face): Apache-2.0.
 The narrator is synthetic; the video does not name the voice.
+
+The voiced 3-minute cut (`video/demo3/`, `shahid_demo_3min_vo.mp4`) has another synthetic narrator: ElevenLabs
+text-to-speech, the premade voice Lily, model `eleven_v4`, generated on 10 Dec with the team's own ElevenLabs
+account (`video/demo3/voiceover.py`; the takes are in `video/demo3/voice/`). Its use is governed by ElevenLabs'
+terms for that account's plan; any attribution those terms ask for is to be checked before the cut is published.
 
 ## Fonts
 
