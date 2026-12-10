@@ -285,7 +285,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   rate, `report_numbers.json` headline numbers, "fusion"); five decisions for the user (background images, sound,
   end card identity, D5 go/no-go, the HyperFrames usage note). Checked while writing: the Collective "tampered"
   exchange publishes no median (fewer than `MIN_PEERS` 3 accepted, `shahid/collective.py:37`, `:128-131`).
-- **Commands:** `check_numbers --doc video/demo3/SHOTLIST.md`: checked 111 numbers, unmatched 0, exit 0;
+- **Review fixes (same pass):** the false-outage captions scoped to a rate on held-out events (CLF-03 also counts
+  10 fault-free false outages in 91 transformer-days); the meter-health caption says what `ui/README.md:52` says;
+  G4 uses the privacy exchange; live injection copies the main checkout's `cache/` (`shahid/world.py:17`); decision
+  4 is the timing choice (a reduced cut to a 10:00 go/no-go, or pitch-only after packaging).
+- **Commands:** `check_numbers --doc video/demo3/SHOTLIST.md`: checked 116 numbers, unmatched 0, exit 0;
   `pytest -q tests/test_hygiene.py`: 3 passed, exit 0.
 - **Timing:** written at 05:24; the feature freeze is 14:00 today. D5 (the short cut) stays the submitted video
   unless the user decides otherwise.
