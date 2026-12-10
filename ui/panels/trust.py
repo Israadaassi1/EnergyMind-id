@@ -65,7 +65,7 @@ def render(ctx):
             with st.container(key="card_track"):
                 tr = track_record(oc)
                 st.html(section("Track record per verdict class", "verified", note="all replayed scenarios · EVALUATION ONLY") + "".join(
-                    f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span style="display:inline-flex;align-items:center;gap:8px">{tile(GLYPH[r.verdict], COLORS[r.verdict])} '
+                    f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span class="lead">{tile(GLYPH[r.verdict], COLORS[r.verdict])} '
                     f'{SHORT[r.verdict]}</span><div class="bar"><i style="width:{0 if r.share_confirmed is None else 100 * r.share_confirmed}%;'
                     f'background:{COLORS[r.verdict]}"></i></div><b>{fmt_int(r.confirmed)} confirmed of {fmt_int(r.decided)}</b></div>'
                     for r in tr.itertuples()))

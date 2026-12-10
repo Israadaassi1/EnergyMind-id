@@ -504,3 +504,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Checks:** console UI, signature, hygiene and video console-walk and beats tests: `210 passed`, exit 0. Driven in
   a browser on the worktree console (every view, the showcase and all-paths days, the Present switch, offline
   fonts). The full Verify gate was not run: no merge is proposed before the team lead decides.
+
+## 11 Dec 2026 00:10, UIPOLISH follow-up (branch `p2/UIPOLISH`, not merged)
+
+- **Change:** the Evaluation view uses the shared section header too (every panel now has it); the one inline style
+  this branch had added (the track-record row label) is a class in the stylesheet. The inline styles left in the
+  panels were there before and carry values (bar widths, verdict colours, legend swatches).
+- **Checks:** full pytest from the worktree (`SHAHID_REFERENCE_MACHINE=1`): `761 passed, 5 skipped, 2 xfailed`,
+  exit 0, no tracked file changed. `check_numbers` exit 0 (LEVELs 1-3 unmatched 0). The video's page locators and
+  texts (`video/console_walk.py`, `video/build.py`), counted on the old (`phase2`) and new console on the same
+  scenarios, cursors and views with navigation only: the same counts and texts everywhere.
+- **Not run:** the scenario suite and the fresh-clone check (no merge proposed). If the branch is merged, the
+  report figure `docs/figures/console_situation.png` and the recorded demo video show the old look.
+- **Correction:** the UIPOLISH entry above is timed 23:30; it was written at about 23:45.

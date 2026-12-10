@@ -336,6 +336,7 @@ div[class*="st-key-feedsel_"] button,div[class*="st-key-feedsel_"] button:hover{
 .probrow .bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px var(--border)}
 .probrow .bar i{display:block;height:8px;border-radius:4px}
 .probrow b{color:var(--text);font-weight:600;text-align:right}
+.probrow .lead{display:inline-flex;align-items:center;gap:8px}
 .vm{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 4px;align-items:center;font-size:12px;color:var(--muted)}
 .vm b{font-size:16px;color:var(--text);font-weight:600;letter-spacing:var(--track-tight)}
 .vm .micro{margin:0}
