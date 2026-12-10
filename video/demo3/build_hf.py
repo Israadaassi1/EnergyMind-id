@@ -4,13 +4,18 @@ Reads video/build/demo3/marks.json (capture.py) and the edit below (EDL); writes
   index.html                 root: 8 scene hosts, the overlay and the captions
   compositions/s3-g1.html, s4-g2.html, s5-g3.html, s6-g4.html, s7a-fail.html   footage scenes (console.mp4 trims)
   compositions/overlay.html  key chips, goal tags, SIMULATED chips, time-compressed tag
-  compositions/captions.html burned-in captions (text from SHOTLIST.md)
+  compositions/captions.html burned-in captions: the voice's words (narration3.py), or with --silent the
+                             silent cut's captions (CAPTIONS below, from SHOTLIST.md)
   assets/console.mp4         a copy of the take (git-ignored)
+  assets/voice/<id>.mp3      the voice-over takes (voiceover.py), placed so each line's first word lands on its anchor
 Every console frame is the real take; a cut only chooses which seconds are shown and where the camera looks.
-  python video/demo3/build_hf.py
+  python video/demo3/build_hf.py            the voiced cut
+  python video/demo3/build_hf.py --silent   the silent cut (no voice, captions from CAPTIONS)
 """
 import json, shutil, subprocess, sys
 from pathlib import Path
+
+import narration3 as N
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -20,6 +25,7 @@ TAKE = REPO / "video" / "build" / "demo3"
 W, H = 1920, 1080
 PRESS_LAG = 0.10  # s from a click mark to the frame that shows the press and ripple
 SYNC = 0.15  # s: the page is created a little before the recorder's first frame; marks are shifted by this
+DUCK, CLEAR = 0.5, 0.85  # voiced cut: sound-effect volume under the voice, and between its lines
 
 # ---- the film: (scene id, start, duration) -------------------------------------------------------------------
 SCENES = [("s1-cold", 0, 10), ("s2-arch", 10, 16), ("s3-g1", 26, 30), ("s4-g2", 56, 28), ("s5-g3", 84, 34),
@@ -52,20 +58,21 @@ CAPTIONS = [
 ]
 
 
+def anchor_time(anchor, plans):
+    """A film time, or (scene, beat label, n, offset s) resolved on this take's plan."""
+    if not isinstance(anchor, tuple):
+        return anchor
+    s, label, n, off = anchor
+    hits = [b for b in plans[s] if b["label"] == label]
+    if len(hits) <= n:
+        sys.exit(f"[build_hf] anchor {anchor} has no beat")
+    return dict((x, a) for x, a, d in SCENES)[s] + hits[n]["at"] + off
+
+
 def caption_times(plans):
     """(start, duration, tag, text) in film seconds; warns when a caption is held shorter than 0.5 s + 0.3 s a word."""
     starts = {s: (a, d) for s, a, d in SCENES}
-    t = []
-    for anchor, tag, text in CAPTIONS:
-        if isinstance(anchor, tuple):
-            s, label, n, off = anchor
-            hits = [b for b in plans[s] if b["label"] == label]
-            if len(hits) <= n:
-                sys.exit(f"[build_hf] caption anchor {anchor} has no beat")
-            a = starts[s][0] + hits[n]["at"] + off
-        else:
-            a = anchor
-        t.append([round(a, 3), tag, text])
+    t = [[round(anchor_time(anchor, plans), 3), tag, text] for anchor, tag, text in CAPTIONS]
     out = []
     for i, (a, tag, text) in enumerate(t):
         scene_end = next(s0 + d for s, (s0, d) in starts.items() if s0 <= a < s0 + d)
@@ -75,6 +82,46 @@ def caption_times(plans):
             print(f"[build_hf] WARNING caption held {end - a:.1f} s, needs {need:.1f} s: {text[:50]}")
         out.append((a, round(end - a, 3), tag, text))
     return out
+
+def voice_times(plans):
+    """Per narration line: where its take starts so the first word lands on the anchor, and its caption pieces,
+    each shown from its first spoken character. Exits when a line runs into the next one (narration3.GAP)."""
+    out = []
+    for lid, anchor, tag, text in N.LINES:
+        m = json.loads((HERE / "voice" / f"{lid}.json").read_text(encoding="utf8"))
+        if not m.get("voice_id"):
+            sys.exit(f"[build_hf] voice {lid} is not an ElevenLabs take: run voiceover.py")
+        if m["spoken"] != N.spoken(text):
+            sys.exit(f"[build_hf] voice {lid} was made from other text: run voiceover.py")
+        a = round(anchor_time(anchor, plans), 3)
+        s0, s1 = m["speech"]
+        al = m.get("alignment")
+        times = al["character_start_times_seconds"] if al and len(al["characters"]) == len(m["spoken"]) else None
+        pieces = []
+        for c, o in zip(N.chunks(text), N.chunk_offsets(text)):
+            t = times[o] if times else s0 + (s1 - s0) * o / len(m["spoken"])
+            pieces.append([round(a + t - s0, 3), c])
+        out.append(dict(id=lid, tag=tag, at=a, clip=round(a - s0, 3), dur=round(min(m["duration"], s1 + 0.35), 3),
+                        end=round(a + s1 - s0, 3), pieces=pieces))
+    bad = [f"{x['id']} ends {x['end']:.2f}, {y['id']} starts {y['at']:.2f}" for x, y in zip(out, out[1:])
+           if x["end"] > y["at"] - N.GAP] + [f"{out[-1]['id']} ends {out[-1]['end']:.2f}"] * (out[-1]["end"] > TOTAL - 0.3)
+    if bad:
+        sys.exit("[build_hf] voice lines overrun: " + "; ".join(bad))
+    return out
+
+
+def voice_caption_times(vt):
+    """(start, duration, tag, text): each caption piece from just before its first word to just before the next
+    piece, the line's last piece held 0.6 s past the last word (never into the next line)."""
+    out = []
+    for i, v in enumerate(vt):
+        nxt = vt[i + 1]["at"] if i + 1 < len(vt) else TOTAL
+        for j, (t, c) in enumerate(v["pieces"]):
+            a = max(0.0, t - 0.08)
+            end = v["pieces"][j + 1][0] - 0.12 if j + 1 < len(v["pieces"]) else min(v["end"] + 0.6, nxt - 0.2)
+            out.append((round(a, 3), round(end - a, 3), v["tag"], c))
+    return out
+
 
 # ---- the edit: per footage scene, beats on the take; each beat shows [t0, t1) of the take ---------------------
 # A beat names a mark (segment, label, n-th occurrence) and the seconds shown before and after it ("pre", "post").
@@ -404,7 +451,7 @@ def captions(times):
 """
 
 
-def root(sfx=()):
+def root(sfx=(), voice=()):
     hosts = []
     for s, a, d in SCENES:
         hosts.append(f'<div id="{s}" data-composition-id="{s}" data-composition-src="compositions/{s}.html" '
@@ -424,6 +471,9 @@ def root(sfx=()):
         lane_end[lane] = t + n
         hosts.append(f'<audio id="sfx{i}" class="clip" src="assets/sfx/{name}.mp3" data-start="{round(t, 3)}" '
                      f'data-duration="{n}" data-track-index="{lane}" data-volume="{vol}"></audio>')
+    for v in voice:
+        hosts.append(f'<audio id="vo-{v["id"]}" class="clip" src="assets/voice/{v["id"]}.mp3" data-start="{v["clip"]}" '
+                     f'data-duration="{v["dur"]}" data-track-index="4" data-volume="1"></audio>')
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -449,6 +499,7 @@ def root(sfx=()):
 
 
 def main():
+    silent = "--silent" in sys.argv[1:]
     take = load()
     (HF / "assets").mkdir(parents=True, exist_ok=True)
     (DECK / "compositions").mkdir(parents=True, exist_ok=True)  # the deck clip: shot 7c alone, its own project
@@ -461,11 +512,24 @@ def main():
             (HF / "compositions" / f"{s}.html").write_text(footage_scene(s, d, plans[s]), encoding="utf8")
     sfx, ov = overlay(plans, take)
     (HF / "compositions" / "overlay.html").write_text(ov, encoding="utf8")
-    times = caption_times(plans)
+    vt = []
+    if silent:
+        times = caption_times(plans)
+        (HF / "voice.json").unlink(missing_ok=True)
+    else:
+        vt = voice_times(plans)
+        times = voice_caption_times(vt)
+        spans = [(v["at"] - 0.1, v["end"] + 0.1) for v in vt]  # sound effects sit lower under the voice
+        sfx = [(t, name, round(vol * (DUCK if any(a < t + 0.3 and t < b for a, b in spans) else CLEAR), 3), d)
+               for t, name, vol, d in sfx]
     (HF / "compositions" / "captions.html").write_text(captions(times), encoding="utf8")
     (HF / "captions.json").write_text(json.dumps([dict(start=a, duration=d, frames=[round(a * 30), round((a + d) * 30) - 1],
                                                     tag=g, text=x) for a, d, g, x in times], indent=1), encoding="utf8")
-    (HF / "index.html").write_text(root(sfx), encoding="utf8")
+    (HF / "index.html").write_text(root(sfx, vt), encoding="utf8")
+    if vt:
+        (HF / "voice.json").write_text(json.dumps(vt, indent=1), encoding="utf8")
+        for v in vt:
+            print(f"{v['id']} {v['at']:7.2f}-{v['end']:7.2f}  ({v['end'] - v['at']:.1f} s)")
     edl = {s: [dict(label=b["label"], seg=b["seg"], at=b["at"], len=b["len"], take_from=round(b["t0"], 3)) for b in bs]
            for s, bs in plans.items()}
     (HF / "edl.json").write_text(json.dumps(edl, indent=1), encoding="utf8")
