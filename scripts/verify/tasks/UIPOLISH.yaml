@@ -1,0 +1,15 @@
+id: UIPOLISH
+title: "UIPOLISH (10 Dec, after the freeze, not merged): visual polish of the operator console, styling only (one stylesheet in ui/theme.py, fonts through .streamlit/config.toml, the shared section header in every panel); no behaviour, data, st.key or formatter change"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_ui_oplog.py tests/test_ui_meter_health.py tests/test_ui_live_guard.py tests/test_runtime_hooks.py tests/test_hygiene.py video/test_console_walk.py video/test_beats.py
+  - "! grep -rq --include='*.py' '<style' ui/app.py ui/dashboard.py ui/state.py ui/panels/"
+  - grep -q 'fonts.googleapis.com' .streamlit/config.toml
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ video/ docs/
+allowed_paths:
+  - ui/*
+  - .streamlit/config.toml
+  - DECISIONS.md
+  - PROGRESS.md
