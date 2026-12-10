@@ -28,8 +28,11 @@ card, and \texttt{python -m shahid.models verify} checks them. There is no train
 (Section~\ref{sec:method}).
 
 \textbf{Continuous integration.} The workflow \texttt{.github/workflows/tests.yml} runs the tests on two operating
-systems. It has not been run: it needs a push, which a human does.
+systems at every push. No run before the submission was green: on some runs every test passed and the last step
+stopped on a result file that an earlier step had restamped; on the latest, two video-build tests failed because
+the runners have no ffmpeg. Both causes are in the test set-up, not in the method (\texttt{docs/REPRODUCE.md}).
 
-\textbf{Restamp and lost history.} Result files cite commits that no longer exist. A restamp tool that reruns the
-Phase 1 code at a Phase 2 commit is prepared and its run is pending. Until then the missing commits are frozen in a
-committed baseline, and the Phase 1 protocol order cannot be shown from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the
+result commands at a Phase 2 commit and compared every file it wrote with the stored one: all reproduced, apart from
+differences that \texttt{docs/REPRODUCE.md} lists and explains. The lost commits that some ledger rows and stamps
+still cite are frozen in a committed baseline, and the Phase 1 protocol order cannot be shown from git (\texttt{docs/process/LOST\_HISTORY.md}).

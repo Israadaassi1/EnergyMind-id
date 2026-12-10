@@ -49,7 +49,7 @@ counts for the same size class and lead as context that never changes a verdict,
 
 \textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes, with $f$
 of them poisoned, and tested three aggregation rules: the mean, a trimmed mean that drops one value per side, and the
-median. The registered hypothesis H13 was that the median holds where the mean breaks. It is \emph{not supported} by its
+median. The registered hypothesis H13 was that the median and the trimmed mean hold where the mean breaks. It is \emph{not supported} by its
 criterion (P13-01), for a reason that is worth stating: the narrowing attack (NARROW) breaks the mean at $f=2$ as expected,
 but the trimmed mean breaks too, because two coordinated attackers on the same side survive a one-per-side trim.
 The median held at $f=1$ and $f=2$. At $f=3$ of 6, half the nodes, every rule breaks and no robustness is claimed

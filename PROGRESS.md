@@ -409,3 +409,30 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   upload left to the team lead.
 - **Left to the team lead:** push `phase2` and the tag (I8); upload the report, deck and video, and the membership
   proof (D6, D7).
+
+## 10 Dec 2026 09:40, Phase 4, task G5FIX: the G5 review and its documents fixes
+
+- **Where:** worktree `../shahid-wt-G5FIX`, branch `p2/G5FIX` from `5fc2a30` (tag `known-good-1796888977`).
+- **G5:** CLAUDE.md lists a harsh-judge review (G5) that the approved plan did not schedule and that had not run. It
+  ran on the tag `submission-2026-12-10` (reviewer-gate, Opus, fresh context, read-only, no heavy rerun), 08:21 to
+  08:41 with one restart after a network error: PASS WITH FIXES, nothing critical, one finding that blocks the
+  upload. Saved verbatim in `docs/process/reviews/G5.md` with a status table. Every finding was checked at the tag
+  before it was fixed.
+- **H1 (deck slide 5):** the title said "no false outage verdicts"; its zero column is the share of communication
+  failures called an outage (P14-16), while version 1 makes fault-free false outage verdicts (P14-04). The title, the
+  safety line, the speaker script, the Q&A notes (one answer about the harm of a false outage verdict now gives the
+  fault-free rate first) and the pitcher's guide now say "no communication failure called an outage". A definition
+  line added to the slide pushed its last line into the footer and was taken out again; the deck's overfull boxes are
+  the same three as at the tag.
+- **Report:** the restamp sentence says the restamp ran (M1); the CI sentence says what the runs showed, true whether
+  or not VIDTEST is merged (L2); Douz and the minimum wage cite their sources, one new bibliography entry from the
+  source named in `configs/business.yaml` (M2); H13 names the median and the trimmed mean (L1). CHANGELOG.md names the
+  protocols whose order cannot be proven (M3). L3 (the split note in the report) not done: it is in CHANGELOG.md and
+  LIMITATIONS item 38.
+- **Builds:** report `14` pages, no overfull box, no undefined reference; deck `11` pages; guide `52` pages, no
+  overfull box (its stray list-of-figures file removed). The report and deck PDFs are uploaded, not committed (D6);
+  the guide PDF is tracked and committed.
+- **Status lines:** CLAUDE.md and the PLAN.md title no longer name `7c58b79` as the submission; they point to the
+  last T9 entry here.
+- **Checks so far:** `check_numbers --doc` on the ten changed judge-facing and guide files, unmatched 0 each;
+  `check_tables` exit 0.

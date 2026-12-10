@@ -54,6 +54,7 @@ built, what was tested and failed, and what was withdrawn.
 ## Integrity
 
 The original git history is lost, so the order of the Phase 1 runs cannot be proven from git. Phase 2 protocols
-were committed before their runs, checked from git. Every number in the judge-facing documents traces to a row of
+were committed before their runs, checked from git, except protocols 00 to 08 and 10, whose order cannot be
+proven because the history was lost. Every number in the judge-facing documents traces to a row of
 [docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md) or to a reasoned entry in
 [docs/number_allowlist.yaml](docs/number_allowlist.yaml).

@@ -90,7 +90,7 @@ Trained classifiers missed 0.089 to 0.250 of validation outages under the same l
 \end{frame}
 
 % ---------------- 5
-\begin{frame}{Frozen v1 on four networks: no false outage verdicts, the rest goes to a person}
+\begin{frame}{Frozen v1 on four networks: no communication failure called an outage, the rest goes to a person}
 \small\simtag{SIMULATED.} Policy v1 (frozen Phase 1 method), test weeks, each run once.\par\vspace{0.4em}
 \footnotesize
 \setlength{\tabcolsep}{3pt}\begin{tabularx}{\textwidth}{@{}p{4.7cm}p{1.2cm}p{1.8cm}p{1.2cm}p{1.2cm}p{2.6cm}@{}}
@@ -104,7 +104,7 @@ never used, semi-urban (41 meters) & 0.5265 & 1.0 & 0.0 & 0.0 & P2C-01, RPT-01\\
 \bottomrule
 \end{tabularx}
 \par\vspace{0.1em}\footnotesize
-\textbf{Safety line (SIMULATED, post hoc, descriptive):} pooled over the four networks not used for design, frozen v1 missed 2 of 391 outages (exact 95\% interval 0.0006 to 0.0184) and made 0 false outages in 577 (0 to 0.0064) [P14-15, P14-16]. This describes the simulated event mix, not a field guarantee.\par\vspace{0.2em}
+\textbf{Safety line (SIMULATED, post hoc, descriptive):} pooled over the four networks not used for design, frozen v1 missed 2 of 391 outages (exact 95\% interval 0.0006 to 0.0184) and called 0 of 577 communication failures an outage (0 to 0.0064) [P14-15, P14-16]. This describes the simulated event mix, not a field guarantee.\par\vspace{0.2em}
 \footnotesize ``Decided is the share of events the test settles. The rest, a person reviews.''
 \note{The first row is the Phase 1 held-out grid; the last two had never been used.}
 \end{frame}
