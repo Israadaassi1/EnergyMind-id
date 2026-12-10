@@ -383,3 +383,28 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `docs/PHASE2_STATUS.md`, `docs/phase2/02_AUDIT_FINDINGS.md`, `docs/process/phase0/rerun.py.txt`), none exported.
   Widening the hygiene test's pattern would be a test change (full gate), so it waits until after the submission.
 - **Correction:** the SUBMIT entry above is timed 05:50; it was written at about 05:30 (commit `b8c5b7b`, 05:32).
+
+## 10 Dec 2026 08:10, Phase 4, task T9 SUBMIT: final checks PASS, tag `submission-2026-12-10`
+
+- **Candidate:** `7c58b79` (the EXPORTFIX merge). Final checks as one hidden scheduled task, 05:49 to 08:03, nothing
+  else heavy alongside, laptop on AC, 19 GB free at the end.
+  - Judge export: `bash scripts/export_submission.sh --build <scratch dir>` exit 0, 853 files, one commit, no
+    remote. A scan of the export for local absolute paths finds one line, the EXPORTFIX manifest's own search
+    pattern, no path. Then `bash <dir>/scripts/check_quickstart.sh` in it: QUICKSTART PASS (pytest 761 passed, 5
+    skipped, 2 xfailed in 35 min; check_numbers; demo; console HTTP 200), exit 0.
+  - Fresh-clone check of the repository: `QUICKSTART_PY="$SHAHID_PY" bash scripts/check_quickstart.sh` cloned
+    `7c58b79`: QUICKSTART PASS (the same pytest counts, in 95 min; check_numbers; demo; console HTTP 200), exit 0.
+  - The first run, on `f5d243d`, was stopped after five minutes for EXPORTFIX (entry above); its outputs are
+    kept outside the repository and are not counted.
+- **Tag:** `git tag -a submission-2026-12-10 7c58b79` (annotated, local; not pushed, I8).
+- **Upload files** (D6; not committed), sha256:
+  - report PDF, 14 pages: `7669552ec7053b573cfa1eadb65b5e01260a74e8791f8016b5dde05eaee39f8a`
+  - deck PDF, 11 pages: `a728c885aebc02278caed87b1382c71990a8acf7848410f16615b8c9f2c403e7`
+  - demo video (the short cut with subtitles, D5): `5afdfffdedceb96dff180e09e4fc074782117203e9b5c0496c2949ffe31970b3`,
+    equal to the hash in `video/README.md`
+  The PDFs were built at `f5d243d`; `report/`, `pitch/`, `results/`, `shahid/` and `configs/` are unchanged from
+  there to the tag (`git diff --quiet f5d243d 7c58b79`), so they are the tag's PDFs.
+- **Status lines:** CLAUDE.md Status and the PLAN.md title say Phases 3 and 4 are done, with the push and the
+  upload left to the team lead.
+- **Left to the team lead:** push `phase2` and the tag (I8); upload the report, deck and video, and the membership
+  proof (D6, D7).
