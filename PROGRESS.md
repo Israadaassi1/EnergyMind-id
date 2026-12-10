@@ -478,3 +478,14 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   Both PDFs were built in the G5FIX worktree; `report/` and `pitch/` are unchanged from there to `6925e4a`.
 - **Left to the team lead:** push `phase2` and the tag `submission-2026-12-10b` (I8); upload the report, deck and
   video, and the membership proof (D6, D7).
+
+## 10 Dec 2026 21:40, Phase 4, T9 after the hand-over: phase2 on origin, CI green, the tag left to the team lead
+
+- **Push:** the team lead approved publishing `phase2` and the tag `submission-2026-12-10b` (10 Dec). At 21:37
+  `origin/phase2` was already `5057e41` (published by a human in the meantime; after a fetch, `0` commits left).
+  The git guardrail hook (CLAUDE.md, plugin section) blocked the tag upload from this session, as designed; the team
+  lead uploads the tag with the command in the hand-over. No other tag goes to origin.
+- **CI:** run `48619754904` on `5057e41`, the first green run since 29 Nov: Ubuntu and Windows, pytest
+  `757 passed, 9 skipped, 2 xfailed`, number and table integrity, the demo, and `run_all.sh baseline` PASS
+  (V1 to V10 exit 0). This confirms VIDTEST on machines without ffmpeg.
+- **Not done (team lead's choice, 10 Dec):** publishing the judge export as a public repository (D8).
