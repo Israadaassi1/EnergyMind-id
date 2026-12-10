@@ -352,3 +352,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   With this merge `docs/LIMITATIONS.md` item on the no-verdict windows (NOTES) is true of the console too.
 - **Correction:** the LIMITS entry above is timed 13:40; it was written at about 13:10.
 - **Checks so far:** `check_numbers --doc` on each edited document unmatched 0.
+
+## 10 Dec 2026 05:50, Phase 4, task SUBMIT (PLAN.md T9): the submission documents
+
+- **Where:** worktree `../shahid-wt-SUBMIT`, branch `p2/SUBMIT` from `4554608`, with `phase2` merged in at `b6812b3`.
+- **CHANGELOG.md** (new, one page): what Phase 2 built, what was tested and not adopted or not met (detector
+  version 2, the Phase 1 load promise, the negative monitor results, the split note), what was withdrawn (the
+  numbers of the two studies whose code is lost), and the integrity rules; numbers only in the report's section
+  "Changes since Phase 1". Linked from the README; added to the export's allow-list in
+  `scripts/export_submission.sh`, which would otherwise have left it out (dry run: it is listed).
+- **READ_ME_FIRST.md:** the deliverables row names the submitted demo video (the console short cut, D5), not only
+  the explainer.
+- **Pitcher's guide:** the state lines say it was written at `1171340` and updated for the submission tag; the
+  PDF is rebuilt (three passes after the title table was shortened: no overfull box, no undefined reference).
+- **Checks:** `check_numbers --doc` on the changelog and the guide's changed files unmatched 0.
