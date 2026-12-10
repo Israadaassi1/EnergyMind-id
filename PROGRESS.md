@@ -366,3 +366,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Pitcher's guide:** the state lines say it was written at `1171340` and updated for the submission tag; the
   PDF is rebuilt (three passes after the title table was shortened: no overfull box, no undefined reference).
 - **Checks:** `check_numbers --doc` on the changelog and the guide's changed files unmatched 0.
+
+## 10 Dec 2026 05:50, Phase 4, task EXPORTFIX (PLAN.md T9): no local folder in the export
+
+- **Where:** worktree `../shahid-wt-EXPORTFIX`, branch `p2/EXPORTFIX` from `f5d243d` (tag `known-good-1796877784`).
+- **Found by:** the final checks on the candidate `f5d243d` (export built, 852 files): a scan of the export for
+  absolute paths hit `video/QUEUE.md` only, four lines naming folders on this laptop (the video environment in
+  the T10 worktree, the team's video backup). `tests/test_hygiene.py` did not flag them: its pattern covers user
+  folders (`Users`, `/home`, `AppData`), not other drive paths. The other hits in the export are a regular
+  expression (`shahid/explain.py`) and a test string (`tests/test_numbers.py`). The final checks were stopped five
+  minutes in; they restart on the merged commit.
+- **Change:** `video/QUEUE.md` names a placeholder (`<video environment>`, `<T10 worktree>`) or "the team's video
+  backup, outside the repository" instead. Rejected: leaving the file out of the export, because
+  `video/README.md`, `video/build.py` and `pitch/demo_script.md` point to it, and the export's own pytest checks
+  that links resolve. Not changed: the same kind of path in dated records (`docs/process/SESSION_LOG.md`,
+  `docs/PHASE2_STATUS.md`, `docs/phase2/02_AUDIT_FINDINGS.md`, `docs/process/phase0/rerun.py.txt`), none exported.
+  Widening the hygiene test's pattern would be a test change (full gate), so it waits until after the submission.
+- **Correction:** the SUBMIT entry above is timed 05:50; it was written at about 05:30 (commit `b8c5b7b`, 05:32).
