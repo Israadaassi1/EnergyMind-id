@@ -170,31 +170,31 @@
   "text": "This one is too close to call. The system abstains, and a person decides, with a reason."
  },
  {
-  "start": 103.14,
-  "duration": 4.604,
+  "start": 102.34,
+  "duration": 5.604,
   "frames": [
-   3094,
-   3231
+   3070,
+   3237
   ],
   "tag": "G3",
-  "text": "A comms failure stays provisional: re-checked 8 h later."
+  "text": "A communication failure stays provisional: re-checked 8 h after the silence."
  },
  {
-  "start": 107.864,
+  "start": 108.064,
   "duration": 4.704,
   "frames": [
-   3236,
-   3376
+   3242,
+   3382
   ],
   "tag": "G3",
   "text": "Approvals under 5 s are flagged, and every action is hash-chained."
  },
  {
-  "start": 112.688,
+  "start": 112.888,
   "duration": 4.749,
   "frames": [
-   3381,
-   3522
+   3387,
+   3528
   ],
   "tag": "G3",
   "text": "Change one digit in a copy of the log, and verification fails."

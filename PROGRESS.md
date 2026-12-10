@@ -345,9 +345,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   tenths of a second to fit the voice's pace (about 2.3 words a second). Shot list section 5 (narration sheet with
   sources), video/README, CREDITS (synthetic narrator named; plan terms to check before publishing).
 - **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, 1920x1080, 30 fps, h264 +
-  aac 48 kHz, −16.0 LUFS integrated, true peak −1.5 dBFS (loudnorm limits the voice's peaks by about 2 dB), the
-  SIMULATED chip on 170/170 frames at 1 fps, sha256 `6faaddbd51535cba7b86014f64284bff59089ebc19b528c5fc03fe77318fd4ae`.
-  HyperFrames render 17 min 25 s.
+  aac 48 kHz, −16.0 LUFS integrated, true peak −1.4 dBFS (loudnorm limits the voice's peaks), the
+  SIMULATED chip on 170/170 frames at 1 fps, sha256 `9ddc165ae0d2876ac1724aca1cafa1649f8e157a79ca41ea23c71a1e3bc70109`.
+  Rendered twice: the first render was checked by transcription (Parakeet, `hyperframes transcribe`): every line
+  present, first words within 0.32 s of their anchors, the words as written except one, "comms" in l14 heard as
+  "cons". l14 also read "re-checked 8 h later", which beside the console's "Re-check due at 17:45" points past the
+  real re-check (8 h after the silence): it is back to "A communication failure stays provisional: re-checked 8 h
+  after the silence.", started 0.8 s earlier, with l15 and l16 moved 0.2 s; only l14 was requested again. The second
+  render (above; 4 min 48 s) transcribes with l14 as written. Its raw mix is 2.5 dB louder than the first render's
+  (the voice now at unity gain on both channels); both were normalised to −16 LUFS.
 - **Checks:** HyperFrames `check` ok; `check_numbers --doc` SHOTLIST.md 226 numbers 0 unmatched, video/README.md 40
   numbers 0 unmatched (CREDITS.md: 1 unmatched, the font version 2.304, there before this change); `pytest
   tests/test_hygiene.py tests/test_export.py` 5 passed; no local path or key in any changed file. Nobody has listened

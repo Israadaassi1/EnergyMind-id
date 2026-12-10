@@ -36,7 +36,7 @@ team lead replaces D5): the same picture with a synthetic narrator, ElevenLabs v
 `video/demo3/voiceover.py` makes the takes (it needs an ElevenLabs key, read from the environment or a named file,
 never stored), and `build_hf.py` places them (`--silent` rebuilds the silent cut, unchanged). Render of 10 Dec:
 `video/build/demo3/shahid_demo_3min_vo.mp4`, 2:50, −16.0 LUFS, sha256
-`6faaddbd51535cba7b86014f64284bff59089ebc19b528c5fc03fe77318fd4ae`; the SIMULATED chip on every frame at one per
+`9ddc165ae0d2876ac1724aca1cafa1649f8e157a79ca41ea23c71a1e3bc70109`; the SIMULATED chip on every frame at one per
 second. Its narration sheet, with each line's source, is section 5 of [demo3/SHOTLIST.md](demo3/SHOTLIST.md). Not
 committed (D6).
 

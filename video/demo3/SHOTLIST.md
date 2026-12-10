@@ -162,7 +162,7 @@ The cut follows section 2, with these changes, each made because the take showed
 ### Caption sheet
 
 Times are the film clock. The exact frame range of each caption (30 fps) is in `hf/captions.json`, which
-`build_hf.py` writes with the captions themselves.
+`build_hf.py --silent` writes with the captions themselves (the voiced build writes its own captions there).
 
 | Time | Goal | Caption |
 |---|---|---|
@@ -218,7 +218,7 @@ the beats and the sound effects are those of section 4. What changes:
 - **The timing.** Each line starts on a beat of the take (the same anchors as the captions), its first word on
   that time, from the character timings ElevenLabs returns with the audio. `build_hf.py` stops the build when a
   line would end less than 0.15 s before the next one starts. The key words fall after what they name appears: "fails"
-  at 1:56.3, after the red result at about 1:55.5; "excludes" at 2:09.5, when the coordinator's result shows.
+  at 1:56.5, after the red result at about 1:55.5; "excludes" at 2:09.5, when the coordinator's result shows.
 - **The captions** are now the spoken words, each sentence shown from its first word, with the goal tag as
   before; the end card's line has no caption, since the card prints it.
 - **The mix.** The sound effects play at half their silent-cut level under the voice, at 0.85 of it between lines;
@@ -243,9 +243,9 @@ Times are the film clock, from the first word to the last (`hf/voice.json`).
 | 1:18.7-1:22.9 | G2 | The dotted line is what the transformer would track if only data were lost. | the trace's own legend |
 | 1:24.1-1:30.0 | G3 | A person approves every outage: the AI never dispatches a crew or disconnects a customer. | silent cut caption (shot 5) |
 | 1:31.0-1:37.2 | G3 | This one is too close to call. The system abstains, and a person decides, with a reason. | 0.145 inside the band (shot 5) |
-| 1:43.2-1:47.3 | G3 | A comms failure stays provisional: re-checked 8 h later. | due 17:45 for the 09:45 group (shot 5) |
-| 1:47.9-1:52.6 | G3 | Approvals under 5 s are flagged, and every action is hash-chained. | 5 s, `ui/oplog.py:19` (shot 5) |
-| 1:52.8-1:56.8 | G3 | Change one digit in a copy of the log, and verification fails. | the tamper test (shot 5) |
+| 1:42.4-1:47.8 | G3 | A communication failure stays provisional: re-checked 8 h after the silence. | due 17:45 for the 09:45 group (shot 5) |
+| 1:48.1-1:52.8 | G3 | Approvals under 5 s are flagged, and every action is hash-chained. | 5 s, `ui/oplog.py:19` (shot 5) |
+| 1:53.0-1:57.0 | G3 | Change one digit in a copy of the log, and verification fails. | the tamper test (shot 5) |
 | 1:58.3-2:05.7 | G4 | Nodes share signed patterns, never readings or meter ids. Here, one bulletin carries a meter id. | the view's text; the exchange's name (shot 6) |
 | 2:06.9-2:10.6 | G4 | The coordinator checks each bulletin, and excludes this one. | the view's text: the coordinator checks every bulletin (shot 6) |
 | 2:11.8-2:16.1 | G4 | Three simulated nodes: a demonstration, not a measurement. | silent cut caption (shot 6) |

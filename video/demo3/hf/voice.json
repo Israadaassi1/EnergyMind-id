@@ -200,27 +200,27 @@
  {
   "id": "l14",
   "tag": "G3",
-  "at": 103.22,
-  "clip": 103.22,
-  "dur": 4.445,
-  "end": 107.315,
+  "at": 102.42,
+  "clip": 102.42,
+  "dur": 5.718,
+  "end": 107.788,
   "pieces": [
    [
-    103.22,
-    "A comms failure stays provisional: re-checked 8 h later."
+    102.42,
+    "A communication failure stays provisional: re-checked 8 h after the silence."
    ]
   ]
  },
  {
   "id": "l15",
   "tag": "G3",
-  "at": 107.944,
-  "clip": 107.944,
+  "at": 108.144,
+  "clip": 108.144,
   "dur": 4.984,
-  "end": 112.578,
+  "end": 112.778,
   "pieces": [
    [
-    107.944,
+    108.144,
     "Approvals under 5 s are flagged, and every action is hash-chained."
    ]
   ]
@@ -228,13 +228,13 @@
  {
   "id": "l16",
   "tag": "G3",
-  "at": 112.768,
-  "clip": 112.768,
+  "at": 112.968,
+  "clip": 112.968,
   "dur": 4.419,
-  "end": 116.837,
+  "end": 117.037,
   "pieces": [
    [
-    112.768,
+    112.968,
     "Change one digit in a copy of the log, and verification fails."
    ]
   ]
