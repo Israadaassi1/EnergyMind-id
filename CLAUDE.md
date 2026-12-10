@@ -81,7 +81,7 @@ Log each command and its exit code in PROGRESS.md (the JSON contract also goes t
    JSON, because it carries the commit (`same` strips it from logs only; 8 Dec, PROGRESS.md);
    `shahid.explain.verify_log` accepts the new log. `demo_day` exits 0 even when values drift, so its exit
    code alone proves nothing. Never run it in a checkout you merge from: it rewrites tracked stamped files
-   (I7). One command for this is PLAN.md task work; until it is merged, follow PROGRESS.md (8 Dec, Phase 0).
+   (I7). One command: `bash scripts/verify/scenarios.sh` (exit 0 = all match; see `docs/REPRODUCE.md`).
    Documents-only and ledger-only tasks skip parts 2 and 3 (their diff touches nothing those read) and run
    `$SHAHID_PY -m pytest -q tests/test_hygiene.py tests/test_export.py` instead (links, local paths, export).
 3. **Fresh-clone check:** `QUICKSTART_PY="$SHAHID_PY" bash scripts/check_quickstart.sh`: clones HEAD and
@@ -128,6 +128,7 @@ $SHAHID_PY -m shahid.demo                    # 30 s, deterministic
 $SHAHID_PY -m streamlit run ui/app.py --server.headless true --server.address localhost
 bash scripts/verify/run_all.sh <task-id>     # the Haiku contract JSON (V1-V10)
 bash scripts/verify/selftest.sh              # proves every check catches a deliberate break
+bash scripts/verify/scenarios.sh             # Verify gate part 2: the five replays, value-identical
 QUICKSTART_PY="$SHAHID_PY" bash scripts/check_quickstart.sh   # fresh-clone check (Verify gate, part 3)
 bash scripts/export_submission.sh --build <scratch dir>   # D8 judge export, local one commit, no remote;
                                              # then bash <dir>/scripts/check_quickstart.sh (full suite)
@@ -220,7 +221,7 @@ when a finding changes the plan.
 | 8 Dec text said | The repository shows | Now written as |
 |---|---|---|
 | "`main` always runs" | `main` = `240f646` (14 Nov, Phase 1 layout), 652 commits behind `phase2`; `phase2` is the integration branch, also on `origin` | `phase2` always runs; `main` untouched |
-| Verify gate = five scenarios + fresh-clone repro | all five exist (`configs/demo_scenarios.yaml`) with committed replays in `results/demo/`; no single command runs them; the existing gate is `run_all.sh` V1-V10 | three-part gate above; scenario "pass" = value-identical replay, not a correct verdict |
+| Verify gate = five scenarios + fresh-clone repro | all five exist (`configs/demo_scenarios.yaml`) with committed replays in `results/demo/`; no single command ran them on 8 Dec (`scripts/verify/scenarios.sh` since task GATE); the existing gate is `run_all.sh` V1-V10 | three-part gate above; scenario "pass" = value-identical replay, not a correct verdict |
 | "a passing scenario" | two of the five are wrong on purpose (`feeder_outage`, `both_at_once`: `configs/demo_scenarios.yaml` `shows:`) | "breaks" = no longer reproduces its committed replay |
 | numbers from JSON "regenerated in this window" | headline stages about 17 h of compute; numbers frozen at G3 (`a7da254`) | "current" = regenerated, or producer and config unchanged since its stamp, or (c) unchanged by reading the diff; confirmed at GO (`DECISIONS.md` W9) |
 | fresh-clone repro check | `scripts/check_quickstart.sh` is real; `results/repro_check_fresh_clone.json` is a 10 Oct Phase 1 record | the quickstart check, run with `QUICKSTART_PY`; passed at `3ee5d0f` on 8 Dec (PROGRESS.md) |

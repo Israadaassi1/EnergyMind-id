@@ -4,6 +4,7 @@
 # clean state, then for each check makes ONE deliberate breaking commit on a fresh branch from the clean
 # state, runs only that check and expects it to fail (exit 1) for the right reason (its evidence must
 # name the broken file or value). Positive controls for V4 and V5 expect a pass.
+# One more break (GATE) changes one verdict in a committed replay and expects scenarios.sh to exit 1.
 # Prints a table "check | expected | got | OK/NOT OK"; exit 0 only if every row is OK.
 # VERIFY_KEEP=1 keeps the temp dir (it is also kept when a row is NOT OK).
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh" baseline
@@ -133,6 +134,15 @@ commit "figure changed, producer label removed"; run_check "V9 unlabelled figure
 # V10: a definition-of-done command that fails
 fresh v10; printf 'id: st-v10\ndod:\n  - test -f selftest_missing_file.txt\n' | manifest st-v10
 commit "failing dod"; run_check "V10 failing dod command" 1 v10_dod.sh st-v10 selftest_missing_file.txt
+
+# GATE (scenarios.sh, Verify gate part 2): one verdict changed in a committed replay. This runs demo_day and
+# demo_eval for calm in a nested scratch clone (about 1 minute); the regenerated replay then differs by value.
+fresh gate; "$PY" -c "
+import json; p = 'results/demo/calm.json'; d = json.load(open(p, encoding='utf8'))
+d['groups'][0]['verdict'] = 'UNCERTAIN' if d['groups'][0]['verdict'] == 'COMMS_FAILURE' else 'COMMS_FAILURE'
+json.dump(d, open(p, 'w', encoding='utf8', newline=chr(10)), indent=1)"
+commit "replay verdict changed"; export SCENARIOS=calm
+run_check "GATE replay verdict changed" 1 scenarios.sh baseline "groups[0].verdict"; unset SCENARIOS
 
 cd "$PROJ" || true
 printf '%-30s | %-8s | %-8s | %s\n' check expected got result
