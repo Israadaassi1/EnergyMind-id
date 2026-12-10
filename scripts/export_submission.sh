@@ -31,7 +31,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 ALLOW=(
   shahid/ ui/ .streamlit/ tests/ configs/ results/ dataset/ models/ notebooks/ video/ proposal/ scripts/ .github/ docs/ LICENSES/
   report/ pitch/ schemas/
-  README.md READ_ME_FIRST.md LICENSE REUSE.toml pyproject.toml requirements.txt requirements-dev.txt requirements.lock
+  README.md READ_ME_FIRST.md CHANGELOG.md LICENSE REUSE.toml pyproject.toml requirements.txt requirements-dev.txt requirements.lock
   requirements-ui.lock SHAHID_Phase1_Proposal.pdf .gitignore .gitattributes
 )
 # denied even when under an allowed prefix (checked first)

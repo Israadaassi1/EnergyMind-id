@@ -1,0 +1,20 @@
+id: SUBMIT
+title: "SUBMIT (PLAN T9, documents part): CHANGELOG.md (exported, linked from the README), READ_ME_FIRST names the submitted demo video, the pitcher's guide rebuilt for the submission tag; documents only"
+kind: none
+results: []
+dod:
+  - test -s CHANGELOG.md
+  - grep -q 'CHANGELOG.md' README.md
+  - grep -q 'CHANGELOG.md' scripts/export_submission.sh
+  - grep -q 'video/build.py --cut short' READ_ME_FIRST.md
+  - grep -q 'submission-2026-12-10' docs/process/onboarding/SHAHID_Pitcher_Guide.tex
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/
+allowed_paths:
+  - CHANGELOG.md
+  - README.md
+  - READ_ME_FIRST.md
+  - scripts/export_submission.sh
+  - scripts/verify/tasks/SUBMIT.yaml
+  - docs/process/onboarding/*
+  - PROGRESS.md

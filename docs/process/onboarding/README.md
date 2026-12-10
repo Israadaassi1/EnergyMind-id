@@ -6,7 +6,7 @@ Written for: the team. Internal; `scripts/export_submission.sh` leaves `docs/pro
 pitch. After one reading they should be able to give the 5-minute talk and the 3-minute demo, answer the judges'
 questions and defend the design choices. Every result in it is SIMULATED on SimBench networks.
 
-It describes branch `phase2` at commit `1171340` (6 December 2026). Only what is built today is in the body. Designs
+It was written at branch `phase2` commit `1171340` (6 December 2026) and updated for the submission tag `submission-2026-12-10` (10 December 2026): the withdrawn numbers (DECISIONS W9), the no-verdict windows, the live-injection limits and the submitted video. Only what is built today is in the body. Designs
 that are not built get one labelled line each.
 
 ## Contents

@@ -2,7 +2,7 @@
 
 SHAHID decides whether silent smart meters lost power or only stopped reporting, from the energy a meter
 at their transformer still sees. IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2 work on top of the frozen Phase 1 submission.
-Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documents: [docs/README.md](docs/README.md).
+Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Changes since Phase 1: [CHANGELOG.md](CHANGELOG.md). Documents: [docs/README.md](docs/README.md).
 **Judges: start with [READ_ME_FIRST.md](READ_ME_FIRST.md), a ten-minute path.**
 
 [![Explainer: the transformer meter as witness, the two hypotheses and the verdict](docs/media/shahid_explainer_preview.webp)](docs/media/shahid_explainer.mp4)
