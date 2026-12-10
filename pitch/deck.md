@@ -76,7 +76,7 @@ slide in its speaker notes.
 - **Numbers:** band 0.03 [C5-05]; classifiers 0.089 to 0.250 missed, frozen 0.036 [CLF-02]. Policy: v1
   detector, validation weeks (SIMULATED).
 
-## Slide 5. Frozen v1 on four networks: no false outage verdicts, the rest goes to a person
+## Slide 5. Frozen v1 on four networks: no communication failure called an outage, the rest goes to a person
 
 - **On screen:** one table, title "SIMULATED. Policy v1 (frozen Phase 1 method), test weeks, each run once."
 
@@ -88,7 +88,7 @@ slide in its speaker notes.
 | never used, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
 
 - **Safety line (SIMULATED, post hoc, descriptive):** pooled over the four networks not used for design, frozen
-  v1 missed 2 of 391 outages (exact 95% interval 0.0006 to 0.0184) and made 0 false outages in 577 (0 to
+  v1 missed 2 of 391 outages (exact 95% interval 0.0006 to 0.0184) and called 0 of 577 communication failures an outage (0 to
   0.0064) [P14-15, P14-16]. This describes the simulated event mix, not a field guarantee.
 - **Figure:** this table only. The first row is the Phase 1 held-out grid; the last two had never been used.
 - **Say on slide:** "Decided is the share of events the test settles. The rest, a person reviews."
@@ -141,7 +141,7 @@ fails.
 | Test (SIMULATED) | Result | Ledger |
 |---|---|---|
 | Share noise parameters to a new site, one day of data | coverage 0.96 shared, 0.978 local: a negligible gain | P2D-10 |
-| Frozen thresholds on never-used grids | false outage 0.0 | P2C-01 |
+| Frozen thresholds on never-used grids | communication failures called an outage 0.0 | P2C-01 |
 | Poisoned peers, 6 sites, NARROW attack | mean and trim break at 2 bad sites, median at 3 | P13-02 |
 | H13 (trim survives two attackers) | not supported | P13-01 |
 | Tighten-only guard, designed after the result above (development-only) | no rule breaks at 1, 2 or 3 bad sites of 6; it widens intervals and adds abstentions, it does not guarantee fewer outage verdicts | P13-06, P13-09 |

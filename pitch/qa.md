@@ -69,7 +69,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** A transformer meter, quarter-hour readings, a human on every dispatch, and a replay of real history through the frozen method. Our pooled simulated figure is 2 missed of 391 outages. [docs/LIMITATIONS.md item 6, P14-15]
 
 **Q22. What is the harm of a false outage verdict?**
-**A:** A crew drives out for nothing: 34.96 to 105.1 TND a visit, an estimate. Pooled over four networks, v1 made 0 false outages in 577, exact 95% interval 0 to 0.0064. [BIZ-03, P14-16]
+**A:** A crew drives out for nothing: 34.96 to 105.1 TND a visit, an estimate. In weeks with no fault at all, v1 still made 9.3 to 33.3 false outage verdicts per transformer-year, one reason no crew moves without a person's decision. Pooled over four networks, it called none of 577 communication failures an outage (exact 95% interval 0 to 0.0064). [BIZ-03, P14-04, P14-16]
 
 **Q23. What is the harm of a missed outage?**
 **A:** Customers wait in the dark. v1's automatic rule closed real outages in 0.9% to 1.8% of cases, 24.1% with heavy unmetered load; v1.2 closed none. Pooled v1 missed 2 of 391. [CP10-T0, P11-01, P14-15]
@@ -81,10 +81,10 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** One or two meters carry too little energy to decide. They are watched, then a person sees them: within 2 hours in only 0.14, 0.2667 and 0.1087 of cases on the variants. [P11-23]
 
 **Q26. Why is abstention a feature?**
-**A:** A wrong confident answer costs more than a person's glance. On held-out urban weeks the test decided 0.723 with 0.995 accuracy and no false outage. A naive rule had 0.065 false outages. [CLF-03, C7-04]
+**A:** A wrong confident answer costs more than a person's glance. On held-out urban weeks the test decided 0.723 with 0.995 accuracy and called no communication failure an outage. A naive rule had 0.065 false outages. [CLF-03, C7-04]
 
 **Q27. You wrote the simulator and the detector. Is it overfitted?**
-**A:** It may be: limitation 2. Frozen v1, run once on two never-used grids, gave false outage 0.0 and missed 0.0093 and 0.0. Real data could still break it. [docs/LIMITATIONS.md item 2, P2C-01]
+**A:** It may be: limitation 2. Frozen v1, run once on two never-used grids, called no communication failure an outage and missed 0.0093 and 0.0. Real data could still break it. [docs/LIMITATIONS.md item 2, P2C-01]
 
 **Q28. Why does this matter for Tunisia?**
 **A:** STEG's smart-meter rollout (secondary press) will make silent meters common. But the method needs a transformer meter and quarter-hour readings. We claim no fit until STEG answers. [report/references.bib, docs/policy_v1_2.md]

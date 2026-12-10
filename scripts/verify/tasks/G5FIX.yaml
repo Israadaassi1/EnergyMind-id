@@ -1,0 +1,28 @@
+id: G5FIX
+title: "G5FIX (10 Dec, documents only): the G5 review's findings H1, M1, M2, M3, L1 and the report's CI sentence (L2); review record; deck, report and guide rebuilt; status lines"
+kind: none
+results: []
+dod:
+  - "! grep -rn -i 'no false outage verdicts' pitch/ report/ README.md READ_ME_FIRST.md CHANGELOG.md"
+  - "! grep -n 'made 0 false outages in 577\\|made no false outage in 577' pitch/slides/deck.tex pitch/deck.md pitch/qa.md pitch/speaker_script.md"
+  - grep -q 'no communication failure called an outage' pitch/slides/deck.tex
+  - grep -q '@misc{managers2026smig' report/references.bib
+  - grep -q 'cite{managers2026smig}' report/sections/12_business.tex
+  - grep -q 'cite{managers2026douz}' report/sections/12_business.tex
+  - "! grep -n 'its run is pending\\|It has not been run' report/sections/13_reproducibility.tex"
+  - grep -q 'median and the trimmed mean hold' report/sections/06_collective.tex
+  - grep -q 'except protocols 00 to 08 and 10' CHANGELOG.md
+  - test -s docs/process/reviews/G5.md
+  - $PY -m shahid.check_tables
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ models/ dataset/ video/ scripts/export_submission.sh .github/
+allowed_paths:
+  - CHANGELOG.md
+  - CLAUDE.md
+  - PLAN.md
+  - PROGRESS.md
+  - pitch/*
+  - report/*
+  - docs/process/onboarding/*
+  - docs/process/reviews/G5.md
+  - scripts/verify/tasks/G5FIX.yaml

@@ -35,9 +35,9 @@ to 0.250 of outages. Our test missed 0.036.
 
 ### Slide 5. Frozen v1 on four networks (about 33 s)
 
-This is the frozen Phase 1 method, each run once. On a held-out urban network it decided 0.723 of events, with no
-false outage and 0.009 missed. Pooled over four networks, it missed 2 of 391 outages and made no false outage in 577.
-On two networks never used before, false outages also stayed at zero. Beside every accuracy figure, we show the share decided. The rest goes to a person.
+This is the frozen Phase 1 method, each run once. On a held-out urban network it decided 0.723 of events, called no
+communication failure an outage, and missed 0.009. Pooled over four networks, it missed 2 of 391 outages and called none of 577
+communication failures an outage. On two networks never used before, it called none an outage either. Beside every accuracy figure, we show the share decided. The rest goes to a person.
 
 ### Slide 6. We tested our own rule and fixed it (about 34 s)
 
@@ -58,7 +58,7 @@ ship it. We kept safety and missed our promise.
 
 Collective defense means sharing what transfers, not what is personal. Readings and meter identities stay local.
 Sharing noise parameters gave a negligible gain: 0.96 shared, 0.978 local. We also poisoned the shared parameters. Two bad
-sites out of six break the mean. The median holds to two. At three, we claim nothing. A guard that accepts only shared values that widen our intervals held at three, but we designed it after seeing the result, and it adds abstentions. Frozen thresholds did transfer: false outages stayed at zero on new networks.
+sites out of six break the mean. The median holds to two. At three, we claim nothing. A guard that accepts only shared values that widen our intervals held at three, but we designed it after seeing the result, and it adds abstentions. Frozen thresholds did transfer: no communication failure was called an outage on new networks.
 
 ## Impact
 

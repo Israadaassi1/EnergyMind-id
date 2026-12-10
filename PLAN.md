@@ -1,4 +1,4 @@
-# PLAN: final window, 8 to 10 Dec 2026 (status: done, tag `submission-2026-12-10` on `7c58b79`, 10 Dec; push and upload by the team lead)
+# PLAN: final window, 8 to 10 Dec 2026 (status: Phase 4, 10 Dec: G5 fixes after the first tag; the current tag is in PROGRESS.md; push and upload by the team lead)
 
 **GO** (team lead, Tue 8 Dec 21:50): D1 to D7 as recommended in section 1 (`DECISIONS.md` W9). This session is
 the orchestrator; the other open sessions stay idle. Changes made at GO:

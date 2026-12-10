@@ -23,8 +23,8 @@ an estimate \lid{BIZ-03}. & Not a STEG price; design-choice crew.\\
 Use the still of the explainer chart, not the video.\\
 4 & 0:22 & The only AI is a fitted test that decides only on decisive evidence. & Band 0.03 \lid{C5-05}; classifiers
 missed 0.089 to 0.250, the test 0.036 \lid{CLF-02}. & ``Evidence strength'', not ``probability''.\\
-5 & 0:33 & Frozen v1 on four networks: no false outages, the rest goes to a person. & Held-out: decided 0.723,
-false 0.000, missed 0.009 \lid{CLF-03}; pooled 2 of 391 missed, 0 of 577 false \lid{P14-15, P14-16}. & Always say the
+5 & 0:33 & Frozen v1 on four networks: no communication failure called an outage, the rest goes to a person. & Held-out: decided 0.723,
+false 0.000, missed 0.009 \lid{CLF-03}; pooled 2 of 391 missed, 0 of 577 comms failures called outage \lid{P14-15, P14-16}. & Always say the
 share decided next to accuracy.\\
 6 & 0:34 & We tested our own rule and fixed it. & Old rule closed real outages in up to 1.8\%, 24.1\% with heavy
 unmetered load \lid{CP10-T0}; now 0 \lid{P11-01}; price 2 to 11 per family \lid{P11-06}. & State the price before
@@ -110,7 +110,7 @@ automatically on any of the 12 stored families, this cell included. The price is
 P11-04}}
 
 \qa{\hq Q5. Does it scale beyond Tunisia?}{Nothing in the method is Tunisian. It needs a transformer meter on the
-low-voltage side, quarter-hour readings and two weeks of history. Frozen thresholds kept false outages at zero on
+low-voltage side, quarter-hour readings and two weeks of history. Frozen thresholds called no communication failure an outage on
 networks never used for design. Compute is 13.32 s per
 transformer-year; human review is the real limit. Larger networks are untested.}{\lid{P2C-01, BUS-04,
 LIMITATIONS 18}}
@@ -139,7 +139,7 @@ silent groups, no: 0.494, because almost every real silent group is a tiny data 
 strength, not a frequency.}{\lid{P14-06, P2D-09}}
 
 \qa{Q12. Why is abstaining a feature?}{A wrong confident answer costs more than a person's glance. On held-out urban
-weeks the test decided 0.723 with 0.995 accuracy and no false outage; the naive rule had 0.065 false
+weeks the test decided 0.723 with 0.995 accuracy and called no communication failure an outage; the naive rule had 0.065 false
 outages.}{\lid{CLF-03, C7-04}}
 
 \qa{\hq Q13. What if STEG has no transformer meter?}{Then SHAHID has no witness and says so: policy v1.2 sends the
@@ -173,7 +173,7 @@ claims ledger.}{\lid{CP11-REPRO2, LOST\_HISTORY.md}}
 simulated failures last 1 to 4 h; only a utility can supply real durations.}{\lid{P11-04, LIMITATIONS 23}}
 
 \qa{\hq Q21. You wrote the simulator and the detector. Is it overfitted?}{It may be, and it is our limitation 2.
-Frozen version 1, run once on two never-used grids, gave no false outage and missed 0.0093 and 0.0. Real data could
+Frozen version 1, run once on two never-used grids, called no communication failure an outage and missed 0.0093 and 0.0. Real data could
 still break it.}{\lid{P2C-01, LIMITATIONS 2}}
 
 \qa{Q22. Does the drift monitor work?}{Partly. Half under-reporting was caught within 14 days in 0.527 of episodes.
