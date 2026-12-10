@@ -1,0 +1,16 @@
+id: VIDTEST
+title: "VIDTEST (10 Dec, found after G5): the two overlay tests of video/test_beats.py no longer need ffmpeg (they failed on every CI run since 5 Dec and on any judge machine without it); the CI workflow restores the result file its demo step restamps before the verification contract; docs/REPRODUCE.md says so"
+kind: none
+results: []
+dod:
+  - env PATH=/usr/bin:/bin /usr/bin/bash -c '! command -v ffmpeg && ! command -v ffprobe'
+  - env -u SHAHID_REFERENCE_MACHINE LOCALAPPDATA=/nonexistent PATH=/usr/bin:/bin "$PY" -m pytest -q -p no:cacheprovider video/test_beats.py
+  - grep -q 'git checkout -- results/demo_summary.json' .github/workflows/tests.yml
+  - $PY -m shahid.check_numbers --doc docs/REPRODUCE.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ video/build.py
+allowed_paths:
+  - video/test_beats.py
+  - .github/workflows/tests.yml
+  - docs/REPRODUCE.md
+  - scripts/verify/tasks/VIDTEST.yaml
+  - PROGRESS.md

@@ -340,6 +340,7 @@ def _overlay_filter(build, monkeypatch, tmp_path, call):
     monkeypatch.setattr(ImageFont, "truetype", lambda *a, **k: font)
     seen = []
     monkeypatch.setattr(build, "run", lambda cmd, **k: seen.append([str(c) for c in cmd]))
+    monkeypatch.setattr(build, "ffmpeg", lambda: "ffmpeg")  # run is replaced: these tests need no ffmpeg (CI has none)
     call(tmp_path)
     (cmd,) = seen
     return cmd[cmd.index("-filter_complex") + 1]

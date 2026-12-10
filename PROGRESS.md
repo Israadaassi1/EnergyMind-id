@@ -409,3 +409,23 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   upload left to the team lead.
 - **Left to the team lead:** push `phase2` and the tag (I8); upload the report, deck and video, and the membership
   proof (D6, D7).
+
+## 10 Dec 2026 09:05, Phase 4, task VIDTEST: the judges' test run without ffmpeg; CI
+
+- **Where:** worktree `../shahid-wt-VIDTEST`, branch `p2/VIDTEST` from `5fc2a30` (tag `known-good-1796888977`).
+- **Found by:** checking the G5 reviewer's low finding L2 (the report says the CI was never run). It ran on every push;
+  `gh run list` shows no green run since 29 Nov. From the logs: on 3 and 4 Dec (four runs) every test passed on
+  Ubuntu and Windows and the last step, `run_all.sh baseline`, failed V3 because the demo step had restamped the
+  tracked `results/demo_summary.json`; on 5, 8 and 9 Dec two tests failed,
+  `video/test_beats.py::test_the_fast_approval_caption_ends_where_the_tamper_test_starts` and
+  `::test_overlays_redraws_from_the_kept_take_and_its_marks` (`ffmpeg not found` on Windows, `KeyError: 'LOCALAPPDATA'`
+  on Ubuntu). They fail the same way on any machine without ffmpeg, so a judge running the README's `pytest -q`
+  would see two failures; this laptop has ffmpeg, so the quickstart checks passed. Reproduced here with ffmpeg
+  hidden (no scoop shims or WinGet links on PATH, LOCALAPPDATA empty): `2 failed, 33 passed`.
+- **Change:** the tests' helper `_overlay_filter` already replaces `build.run`; it now also replaces `build.ffmpeg`,
+  which was called to build the command before `run`. No product or video-build code changes. The workflow restores
+  `results/demo_summary.json` before the verification contract. `docs/REPRODUCE.md` says what the runs showed.
+- **Checks so far, ffmpeg hidden:** `video/test_beats.py` `35 passed`; `video/` with the three test files added
+  since `8045bbb` (`test_live.py`, `test_live_validate.py`, `test_ui_live_guard.py`): `121 passed, 3 skipped`. The
+  restore was tried in a scratch clone: after `python -m shahid.demo` only `results/demo_summary.json` is changed,
+  and the clone is clean after the restore. The workflow itself runs only on a push.
