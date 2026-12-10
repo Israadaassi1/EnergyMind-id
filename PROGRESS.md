@@ -359,3 +359,18 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   tests/test_hygiene.py tests/test_export.py` 5 passed; no local path or key in any changed file. Nobody has listened
   to the cut yet: the voice's quality is for a person to judge.
 - **Not done:** no merge, no push; D5 unchanged (the team lead's decision).
+
+## 10 Dec 2026 23:00, task DEMO3: the name said as شاهد in the voiced cut
+- **Asked:** the user: pronounce SHAHID as the Arabic شاهد. The takes said "Shaheed" (the respelling copied from the
+  Phase 1 video's voice), which reads as shahīd, "martyr", not shāhid, "witness".
+- **Change:** four takes of the closing line, the name spelled Shah-hid, Shaahid, شاهد and شَاهِد; the user chose by ear
+  the last (Arabic script with its vowel marks). `narration3.py` sends that for SHAHID; l03, l23 and l25 requested
+  again (only those). The new takes are a little longer: l01 starts at 1.55 s, l02 at 5.1, l03 at 10.6, l23 at 152.5,
+  l24 at 161.1, l25 at 165.1. Shot list section 5 and its narration sheet updated.
+- **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, −16.0 LUFS, true peak
+  −1.5 dBFS, the SIMULATED chip on 170/170 frames at 1 fps, sha256 `fba78a1f27a6610df36b10a4ac30afc1edddac548e284ceded9e907942369b6d`.
+- **Checks:** HyperFrames `check` ok; transcript of the render: every line present, on its anchor; the name is heard
+  by an English model as "Shahid"/"Shahhead", which proves nothing about the Arabic: the user's ear is the check.
+- **Found, not changed:** the Kokoro cuts, including the submitted short cut (D5), say the name /ʃəhˈid/
+  (`video/tts.py`, `FIX`), the same "martyr" reading. Changing them means re-rendering the submitted video: the team
+  lead's call.

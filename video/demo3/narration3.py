@@ -13,9 +13,9 @@ GAP = 0.15
 
 LINES = [
     # id, anchor, goal tag, text
-    ("l01", 1.7, "", "At 06:15, 37 meters go silent."),
-    ("l02", 5.3, "", "Did they lose power, or only their data? Same alarm, opposite answers."),
-    ("l03", 10.9, "", "SHAHID is the trust layer between meter data and action. The transformer's own meter keeps "
+    ("l01", 1.55, "", "At 06:15, 37 meters go silent."),
+    ("l02", 5.1, "", "Did they lose power, or only their data? Same alarm, opposite answers."),
+    ("l03", 10.6, "", "SHAHID is the trust layer between meter data and action. The transformer's own meter keeps "
                       "counting: it is the witness. SHAHID weighs two causes against it, a rule table says who may "
                       "act, and every step is logged."),
     ("l04", ("s3-g1", "Next event", 0, 0.4), "G1",
@@ -57,10 +57,10 @@ LINES = [
      "The guard catches it. The detector does not."),
     ("l22", ("s7a-fail", "row 11:00", 0, 0.3), "",
      "Two events at once: the outage is missed. It reaches a person only as a comms item."),
-    ("l23", 152.6, "",
+    ("l23", 152.5, "",
      "Same held-out episodes: a naive rule decides more, and errs more. SHAHID hands the rest to a person."),
-    ("l24", 160.8, "", "72.3% decided without a person."),
-    ("l25", 165.2, "", "SHAHID, Arabic for witness. It asks the transformer."),
+    ("l24", 161.1, "", "72.3% decided without a person."),
+    ("l25", 165.1, "", "SHAHID, Arabic for witness. It asks the transformer."),
 ]
 
 NO_CAPTION = {"l25"}  # the end card prints these words itself
@@ -71,7 +71,10 @@ SAY = [
     ("30 min", "thirty minutes"), ("4.42 kWh", "four point four two kilowatt-hours"),
     ("0.003", "zero point zero zero three"), ("0.999", "zero point nine nine nine"), ("8 h", "eight hours"),
     ("5 s", "five seconds"), ("72.3%", "seventy-two point three percent"), ("meter ids", "meter IDs"),
-    ("meter id", "meter ID"), ("SHAHID", "Shaheed"),
+    ("meter id", "meter ID"),
+    # the name in Arabic script with its vowel marks, so the voice says shāhid, "witness" (chosen by ear from four
+    # takes, 10 Dec); the respelling "Shaheed" reads as shahīd, "martyr"
+    ("SHAHID", "شَاهِد"),
 ]
 CHUNK = 90  # caption characters: sentences are joined while they fit, about two lines at 36 px
 

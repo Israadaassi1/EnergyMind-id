@@ -212,7 +212,9 @@ the beats and the sound effects are those of section 4. What changes:
   delivered, pitch kept (ffmpeg `atempo`), because the voice reads about 2.3 words a second against the 2.6 the
   script was written for. The narrator is synthetic and the credits say so (`video/CREDITS.md`).
 - **The words.** `narration3.py` holds the 25 lines, written as the screen prints them; its `SAY` table gives how the
-  voice reads each number and "SHAHID" ("Shaheed", as in the Phase 1 video). Every line says what the screen shows
+  voice reads each number and "SHAHID": the name is sent in Arabic script with its vowel marks, شَاهِد, so the voice says shāhid
+  ("witness"), chosen by ear from four takes; the respelling "Shaheed" of the first takes read as shahīd
+  ("martyr"). Every line says what the screen shows
   at that moment, or what a silent-cut caption said; nothing new is claimed. In particular it never says "no false
   outages" (shot 8), and 0.999 is said as an evidence strength, not a probability.
 - **The timing.** Each line starts on a beat of the take (the same anchors as the captions), its first word on
@@ -230,9 +232,9 @@ Times are the film clock, from the first word to the last (`hf/voice.json`).
 
 | Time | Goal | Spoken (as written on screen) | Source |
 |---|---|---|---|
-| 0:01.7-0:05.1 | — | At 06:15, 37 meters go silent. | 37, 06:15: `showcase.json`, group 06:15 (shot 1) |
-| 0:05.3-0:10.5 | — | Did they lose power, or only their data? Same alarm, opposite answers. | shot 1's two cards |
-| 0:10.9-0:25.8 | — | SHAHID is the trust layer between meter data and action. The transformer's own meter keeps counting: it is the witness. SHAHID weighs two causes against it, a rule table says who may act, and every step is logged. | shot 2's blocks (witness, two causes, escalation table, hash-chained log) |
+| 0:01.6-0:04.9 | — | At 06:15, 37 meters go silent. | 37, 06:15: `showcase.json`, group 06:15 (shot 1) |
+| 0:05.1-0:10.3 | — | Did they lose power, or only their data? Same alarm, opposite answers. | shot 1's two cards |
+| 0:10.6-0:26.1 | — | SHAHID is the trust layer between meter data and action. The transformer's own meter keeps counting: it is the witness. SHAHID weighs two causes against it, a rule table says who may act, and every step is logged. | shot 2's blocks (witness, two causes, escalation table, hash-chained log) |
 | 0:26.4-0:35.0 | G1 | This is the operator console, replaying a simulated day. As the day steps on, the 37 silent meters turn red. | the SIMULATED REPLAY chip; the network map at 07:15 (shot 3) |
 | 0:37.2-0:42.6 | G1 | They become one item for a person, decided 30 min after the silence began. | decided 06:45, 2 intervals (shot 3) |
 | 0:43.8-0:50.0 | G1 | At 09:45, a data concentrator fails: 20 meters, a communication failure. | 09:45, 20 meters (shot 3) |
@@ -252,9 +254,9 @@ Times are the film clock, from the first word to the last (`hf/voice.json`).
 | 2:16.3-2:22.1 | — | Where it fails: a feeder outage, called a comms failure at 0.999. | 38 meters, 0.999 (shot 7a) |
 | 2:22.7-2:25.7 | — | The guard catches it. The detector does not. | rule G1-fits-neither (shot 7a) |
 | 2:26.1-2:32.3 | — | Two events at once: the outage is missed. It reaches a person only as a comms item. | 52 meters, >0.999 (shot 7b) |
-| 2:32.6-2:40.6 | — | Same held-out episodes: a naive rule decides more, and errs more. SHAHID hands the rest to a person. | shot 7c |
-| 2:40.8-2:44.4 | — | 72.3% decided without a person. | 0.723 (C7-01, CLF-03; shot 8) |
-| 2:45.2-2:49.6 | — | SHAHID, Arabic for witness. It asks the transformer. | the end card (shot 8) |
+| 2:32.5-2:40.7 | — | Same held-out episodes: a naive rule decides more, and errs more. SHAHID hands the rest to a person. | shot 7c |
+| 2:41.1-2:44.7 | — | 72.3% decided without a person. | 0.723 (C7-01, CLF-03; shot 8) |
+| 2:45.1-2:49.7 | — | SHAHID, Arabic for witness. It asks the transformer. | the end card (shot 8) |
 
 ### Rebuild the voiced cut
 

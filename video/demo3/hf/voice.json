@@ -2,13 +2,13 @@
  {
   "id": "l01",
   "tag": "",
-  "at": 1.7,
-  "clip": 1.62,
+  "at": 1.55,
+  "clip": 1.47,
   "dur": 3.627,
-  "end": 5.089,
+  "end": 4.939,
   "pieces": [
    [
-    1.62,
+    1.47,
     "At 06:15, 37 meters go silent."
    ]
   ]
@@ -16,13 +16,13 @@
  {
   "id": "l02",
   "tag": "",
-  "at": 5.3,
-  "clip": 5.3,
+  "at": 5.1,
+  "clip": 5.1,
   "dur": 5.573,
-  "end": 10.523,
+  "end": 10.323,
   "pieces": [
    [
-    5.3,
+    5.1,
     "Did they lose power, or only their data? Same alarm, opposite answers."
    ]
   ]
@@ -30,21 +30,21 @@
  {
   "id": "l03",
   "tag": "",
-  "at": 10.9,
-  "clip": 10.9,
-  "dur": 15.264,
-  "end": 25.814,
+  "at": 10.6,
+  "clip": 10.6,
+  "dur": 15.801,
+  "end": 26.051,
   "pieces": [
    [
-    10.9,
+    10.6,
     "SHAHID is the trust layer between meter data and action."
    ],
    [
-    14.976,
+    14.876,
     "The transformer's own meter keeps counting: it is the witness."
    ],
    [
-    19.504,
+    19.43,
     "SHAHID weighs two causes against it, a rule table says who may act, and every step is logged."
    ]
   ]
@@ -330,17 +330,17 @@
  {
   "id": "l23",
   "tag": "",
-  "at": 152.6,
-  "clip": 152.6,
-  "dur": 8.231,
-  "end": 160.639,
+  "at": 152.5,
+  "clip": 152.5,
+  "dur": 8.529,
+  "end": 160.679,
   "pieces": [
    [
-    152.6,
+    152.5,
     "Same held-out episodes: a naive rule decides more, and errs more."
    ],
    [
-    158.6,
+    158.576,
     "SHAHID hands the rest to a person."
    ]
   ]
@@ -348,13 +348,13 @@
  {
   "id": "l24",
   "tag": "",
-  "at": 160.8,
-  "clip": 160.8,
+  "at": 161.1,
+  "clip": 161.1,
   "dur": 3.938,
-  "end": 164.388,
+  "end": 164.688,
   "pieces": [
    [
-    160.8,
+    161.1,
     "72.3% decided without a person."
    ]
   ]
@@ -362,13 +362,13 @@
  {
   "id": "l25",
   "tag": "",
-  "at": 165.2,
-  "clip": 165.2,
-  "dur": 4.748,
-  "end": 169.598,
+  "at": 165.1,
+  "clip": 165.1,
+  "dur": 4.903,
+  "end": 169.653,
   "pieces": [
    [
-    165.2,
+    165.1,
     "SHAHID, Arabic for witness. It asks the transformer."
    ]
   ]
