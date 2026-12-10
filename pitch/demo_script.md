@@ -41,6 +41,13 @@ screen settles.
 - The person acts with a reason, and the action is in a tamper-evident log (C9-01).
 - The AI never dispatches; the person always decides (invariant I5, `configs/escalation.yaml`).
 
+## Live injection (optional, not in the 3:00 timeline)
+
+The console's "Live injection" form refuses, with one sentence, an event that starts after 22:30 or lasts under 2
+intervals (30 minutes): the frozen detector shows nothing for it. Inject an event that starts at 22:30 or earlier
+and lasts 30 minutes or more. If the day cannot be computed, the console says so and keeps the stored days: carry on
+with the stored days and do not retry on stage.
+
 ## Fallback cue (the console stalls for 10 seconds)
 
 - **Trigger:** the expected screen does not appear within 10 seconds of a beat's time, the browser shows an error,

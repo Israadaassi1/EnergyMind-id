@@ -12,6 +12,7 @@ reports no rate and adds no ledger row (I4). The injection is stored beside the 
 console banner; the detector never sees it (it reads observed and context tables only, cp5_compare.inputs_of).
 Output: ui/live/live.json and ui/live/live_log.jsonl (git-ignored), never results/ (I7).
 """
+import json
 import re
 import sys
 from functools import lru_cache
@@ -19,15 +20,30 @@ from pathlib import Path
 
 import yaml
 
-from shahid import demo_day
+from shahid import demo_day, detect
 from shahid.world import grid_meta
 
 ROOT = Path(__file__).resolve().parents[1]
 LIVE_DIR = ROOT / "ui" / "live"
+PARAMS = ROOT / "results" / "detector_params.json"   # the frozen detector parameters, read at call time
 NAME = "live"
 MAX_EVENTS = 4          # DESIGN CHOICE (A-LIVE-MAX): a presenter's day stays readable
 MAX_DURATION = 16       # intervals (4 h); DESIGN CHOICE (A-LIVE-MAX)
 LEAD = 6                # intervals after the first injected onset where the console opens (the decision is due by then)
+DAY = 96                # intervals in the replayed day, the last day of the series, so detect.py:164 (t0 + K + L_max > len(T)) bounds the start
+
+
+def detector_limits():
+    """(K, last start, intervals needed) of what the frozen detector can show in the replayed day, read the way
+    the detector reads its parameters: shahid.detect.DEFAULTS overridden by results/detector_params.json "fitted"
+    (nothing typed in here).
+    K = intervals a meter must be silent to form a group; needed = K + L_max, the intervals from an onset to the end
+    of the day that the decision needs; last start = DAY - needed, the last interval index (0 = 00:00) at which an
+    event can still be decided, because evidence_table skips an onset t0 with t0 + K + L_max beyond the series."""
+    fitted = json.loads(PARAMS.read_text(encoding="utf8"))["fitted"]
+    p = {**detect.DEFAULTS, **fitted}
+    need = p["K"] + p["L_max"]
+    return p["K"], DAY - need, need
 
 
 @lru_cache(maxsize=2)
@@ -60,7 +76,15 @@ def validate(base, events):
             raise ValueError("start time must be on the 15-minute grid of the replayed day (00:00 to 23:45)")
         if not isinstance(dur, int) or not 1 <= dur <= MAX_DURATION:
             raise ValueError(f"duration must be 1 to {MAX_DURATION} intervals of 15 minutes")
-        if round(hour * 4) + dur > 96:
+        k, last, need = detector_limits()
+        if dur < k:
+            raise ValueError(f"the event must last at least {k} intervals ({k * 15} minutes): a shorter silence "
+                             "is not a silent group, so the detector would show nothing")
+        if round(hour * 4) > last:
+            raise ValueError(f"the detector decides no event that starts after {hhmm(last / 4)} on the replayed day "
+                             f"(it needs {need} intervals of readings from the start of an event to the end of "
+                             f"the day): start the event at {hhmm(last / 4)} or earlier")
+        if round(hour * 4) + dur > DAY:
             raise ValueError("the event must end within the replayed day")
         if kind == "outage":
             f = ev.get("feeder")

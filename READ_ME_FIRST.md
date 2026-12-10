@@ -50,7 +50,9 @@ file key that checks it, its ledger rows and a status: BUILT, BUILT-STUDY, PARTI
 table there is the count. Cut: the people study of the explanations. The console view Collective runs three
 simulated nodes that exchange signed bulletins through a shared folder (a demonstration, not a measurement).
 The console can also inject a simulated outage or communication failure and recompute the day on demand
-(Live injection, [ui/README.md](ui/README.md)): a demonstration of the same pipeline, not real-time data.
+(Live injection, [ui/README.md](ui/README.md)): a demonstration of the same pipeline, not real-time data. It
+accepts only events the frozen detector can decide (at least 30 minutes long, starting by 22:30) and refuses
+the others with one sentence.
 The all-paths day is constructed: it shows that each path fires, never a rate. All SIMULATED.
 
 ## What was measured

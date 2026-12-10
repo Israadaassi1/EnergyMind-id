@@ -1,0 +1,30 @@
+id: GL
+title: "GL: combined Verify gate of GATE (scripts/verify/scenarios.sh) and LIVE (the live injection accepts only what the detector can show), with the orchestrator's governance and document follow-ups; no results"
+kind: none
+results: []
+dod:
+  - bash -n scripts/verify/scenarios.sh && bash -n scripts/verify/selftest.sh
+  - grep -q 'scripts/verify/scenarios.sh' docs/REPRODUCE.md
+  - grep -q 'scripts/verify/scenarios.sh' CLAUDE.md
+  - grep -q 'scripts/verify/scenarios.sh' AGENTS.md
+  - grep -q 'refuses events the frozen detector cannot decide' docs/BRIEF_COVERAGE.md
+  - "! grep -n 'Co-Authored-By' PROGRESS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_live_validate.py tests/test_ui_live_guard.py
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- results/ shahid/detect.py shahid/policy.py configs/ ui/panels/ schemas/ proposal/ report/ models/ dataset/
+allowed_paths:
+  - scripts/verify/*
+  - docs/REPRODUCE.md
+  - PROGRESS.md
+  - shahid/live.py
+  - ui/app.py
+  - "tests/test_live*.py"
+  - "tests/test_ui_*.py"
+  - ui/README.md
+  - pitch/demo_script.md
+  - docs/process/ledger_pending/LIVE.md
+  - CLAUDE.md
+  - AGENTS.md
+  - READ_ME_FIRST.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/process/onboarding/sections/s05_arch.tex

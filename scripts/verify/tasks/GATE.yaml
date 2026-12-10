@@ -1,0 +1,17 @@
+id: GATE
+title: "GATE: scripts/verify/scenarios.sh, one command for Verify gate part 2 (five scenarios in a scratch clone, by value); selftest break; REPRODUCE.md names it"
+kind: none
+results: []
+dod:
+  - bash -n scripts/verify/scenarios.sh && bash -n scripts/verify/selftest.sh
+  - $PY -c "import ast; ast.parse(open('scripts/verify/scenarios_compare.py', encoding='utf8').read())"
+  - "PYTHONPATH=. $PY -c \"import sys, tempfile; sys.path.insert(0, 'scripts/verify'); import scenarios_compare as c; t = tempfile.mkdtemp(); f = 'results/demo/calm.json'; assert c.compare_file(f, f, True, t)['equal']\""
+  - grep -q 'scripts/verify/scenarios.sh' docs/REPRODUCE.md
+  - grep -q 'scenarios.sh' scripts/verify/selftest.sh
+  - "! grep -n 'Co-Authored-By' PROGRESS.md"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ video/ models/ dataset/
+allowed_paths:
+  - scripts/verify/*
+  - docs/REPRODUCE.md
+  - PROGRESS.md

@@ -275,3 +275,80 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   protocol 16 with addenda A and B, finding 17, `docs/LIMITATIONS.md` item 38 (the negative result in words), the
   pending ledger note (no row) and this manifest. The code that produced the result stays in the history at
   `2df1f8a`, reachable from `phase2` after the merge.
+
+## 8 Dec 2026 22:08, Phase 3, task GATE: one command for gate part 2
+
+- **Change:** `scripts/verify/scenarios.sh` (with its helper `scripts/verify/scenarios_compare.py`) runs Verify gate
+  part 2 in one command: a cheap local clone of the committed HEAD in a scratch folder outside the repository
+  (`VERIFY_SCRATCH`, else `mktemp -d`; exit 2 with a message under 7 GB free; the clone is removed at the end),
+  `shahid.demo_day` then `shahid.demo_eval` for the five scenarios, the committed `results/demo/<name>.json`,
+  `<name>_log.jsonl` and `<name>_eval.json` compared with the regenerated ones through `shahid.restamp.same` (the
+  replay JSON first loses `groups[].record.detector_version`; `shahid/restamp.py` unchanged, PLAN.md D9), then
+  `shahid.explain.verify_log` on each log. The regenerated files are deleted in the clone before the run, so a
+  command that wrote nothing cannot look equal. One JSON line on stdout (per scenario and file: equal, first
+  differing leaves); exit 0 only if everything matches, 1 on a difference or a failed command, 2 blocked.
+  `scripts/verify/selftest.sh` gains one break (a verdict of the committed `calm` replay changed; expects exit 1 and
+  the leaf `groups[0].verdict` in the line). `docs/REPRODUCE.md` names the command and what it proves (nothing
+  changed, not that a verdict is right; DECISIONS W4). Manifest `scripts/verify/tasks/GATE.yaml`.
+- **Not run (compute hold, value check still running):** `scenarios.sh` end to end, `selftest.sh`, `demo_day`,
+  `demo_eval`. They are queued by the orchestrator after the value check.
+- **Commands and exit codes:** `bash -n scripts/verify/scenarios.sh` and `selftest.sh` 0;
+  `VERIFY_MIN_FREE_GB=99999 bash scripts/verify/scenarios.sh` 2 (BLOCKED line, nothing created);
+  light check of the comparison on the committed `calm` and `feeder_outage` files (itself: equal, exit 0;
+  `detector_version` changed: equal; one verdict changed: differs at `groups[0].verdict`, exit 1; tampered log:
+  `verify_log` rejects, exit 1; failed command exit: exit 1) 0; `python -m shahid.check_numbers` LEVELs 1-3 0
+  unmatched; `VERIFY_FAST=1 bash scripts/verify/run_all.sh GATE` exit 0, PASS at `550ee30`.
+- **Change in files:** `scripts/verify/scenarios.sh`, `scripts/verify/scenarios_compare.py`,
+  `scripts/verify/selftest.sh`, `scripts/verify/tasks/GATE.yaml`, `docs/REPRODUCE.md`, this entry. No product code,
+  config or result changed.
+
+## 8 Dec 2026 22:05, Phase 3, task LIVE: the live injection accepts only what the detector can show
+
+- **Why:** CR-02 and CR-03 (GAPS.md, PLAN.md T2, D10, D11). On the `calm` day an outage injected at 22:45 or
+  23:00, or any one-interval event, gave no group; and an exception of `live.run` other than ValueError or OSError
+  would reach the console page as a traceback.
+- **`shahid/live.py`:** `detector_limits()` reads K and L_max the way the detector does (`detect.DEFAULTS` overridden
+  by `results/detector_params.json` "fitted"; path in `live.PARAMS`) and returns K, the last start (96 - K - L_max,
+  that is 22:30 with the frozen values) and K + L_max. `validate` refuses an event shorter than K intervals and one
+  that starts after the last start, each with one plain sentence; the start check now comes before the "end within
+  the day" check, so 22:45 with the form's default duration names the real limit.
+- **`ui/app.py`:** `live_inject` validates first (a refusal is shown as one sentence), then runs inside
+  `except Exception`: one fixed sentence on the page, `traceback.print_exc()` to stderr (D11), the stored days and
+  the open scenario unchanged.
+- **Tests:** `tests/test_live_validate.py` (no simulation: limits read from the file, accepted and refused cases for
+  an outage, a concentrator and a meter, spec form), `tests/test_ui_live_guard.py` (`live.run` mocked: RuntimeError
+  survived, traceback on stderr, limit sentence shown, no simulation), `tests/test_live.py` (two refusal cases
+  added; the old 23:30 case now names the start limit, a 22:00 start of 4 h keeps the "end within" case).
+- **Documents:** `ui/README.md` (limits and the failure sentence), `pitch/demo_script.md` (optional live-injection
+  section). `check_numbers --doc` on both: unmatched 0. Not changed, outside the allowed paths: `docs/BRIEF_COVERAGE.md:68`,
+  `READ_ME_FIRST.md:53`, `docs/process/guide/g6_limits.tex:54` (they describe live injection without the limits;
+  none states a wrong limit), `docs/process/onboarding/` (the orchestrator rebuilds it).
+- **Replays unchanged:** `validate` and the console guard are only called on the live path (`live.run`, the console
+  form); `shahid/demo_day.py`, `detect.py`, `policy.py`, `configs/` and `results/` are not touched, and the five stored
+  replays are written by `shahid.demo_day`, which never calls `live.validate`.
+- **Console guard, second pass:** the import of `shahid.live` and `validate` sit in their own `try`: a refusal is
+  one sentence; any other exception (an unreadable `detector_params.json`, a failed import) gets the same fixed
+  sentence and a stderr traceback (test `test_console_survives_an_unreadable_parameter_file`).
+- **Why not `demo_day.frozen_params()`:** it reads `results/detector_params.json` relative to the working
+  directory; `live.PARAMS` is the same file, found from the module, and the test can point it elsewhere. K and
+  L_max are the same in both (both take the "fitted" block over `detect.DEFAULTS`).
+- **Commands (compute hold: no simulation of mine):**
+  - `$SHAHID_PY -m pytest -q -p no:cacheprovider tests/test_live_validate.py tests/test_ui_live_guard.py tests/test_hygiene.py`: 43 passed, exit 0
+  - `$SHAHID_PY -m pytest -q -p no:cacheprovider tests/test_live.py -k "validate or spec or fifth"`: 13 passed (the 6 simulating tests deselected), exit 0
+  - `git diff HEAD --quiet -- results/ shahid/detect.py shahid/policy.py configs/ ui/panels/`: exit 0
+  - `$SHAHID_PY -m shahid.check_numbers --doc ui/README.md`: unmatched 0, exit 0; same for `pitch/demo_script.md`: unmatched 0, exit 0
+  - `VERIFY_FAST=1 bash scripts/verify/run_all.sh LIVE` on `a7f27d9`: verdict PASS, exit 0 (its fast subset of 6 test files, 92 passed, 1 skipped, ran test_live.py including its simulating tests); re-run on `c214474`: verdict PASS (V1 to V10 all exit 0), exit 0.
+
+## 9 Dec 2026 13:25, Phase 3, combined gate GL: GATE and LIVE verified together
+
+- **Where:** worktree `../shahid-wt-GL`, branch `p2/GL` from `8045bbb`: `p2/GATE` and `p2/LIVE` merged into it (the
+  PROGRESS.md conflicts resolved by keeping both entries), then the orchestrator's follow-ups in one commit. One
+  full Verify gate runs on this head; if it passes, `p2/GATE` and `p2/LIVE` are merged into `phase2` in the same
+  order and the merged tree is checked equal to the tested one.
+- **Governance (GATE):** CLAUDE.md gate part 2 names `bash scripts/verify/scenarios.sh`, the commands block lists
+  it, the reconciliation row says it exists since task GATE; AGENTS.md names it in the gate line.
+- **Documents (LIVE):** `READ_ME_FIRST.md`, `docs/BRIEF_COVERAGE.md` and the pitcher's guide architecture section say
+  the live injection accepts only events the frozen detector can decide and refuses the others with one sentence.
+  With this merge `docs/LIMITATIONS.md` item on the no-verdict windows (NOTES) is true of the console too.
+- **Correction:** the LIMITS entry above is timed 13:40; it was written at about 13:10.
+- **Checks so far:** `check_numbers --doc` on each edited document unmatched 0.
