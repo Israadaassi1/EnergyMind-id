@@ -624,3 +624,6 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   from `scripts/paper_robust_balance.py` (one year of simulation per family and seed, hours per network) and were not
   rerun before the deadline; they are not stamped by hand (I7). The non-JSON files of `results/paper/` are now covered
   by the stamped JSONs in the same folder.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `5bfc978`: V1, V2, V4 to V10 exit 0; V3 down from 15 failures to 6:
+  the five per-network `robust_<network>.json` above, and `docs/process/verification_log.jsonl` outside the task's
+  `allowed_paths` (a process record written every round; now listed in `scripts/verify/tasks/WEBDEMO.yaml`).

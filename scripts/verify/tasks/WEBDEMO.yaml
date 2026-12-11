@@ -53,3 +53,4 @@ allowed_paths:
   - docs/number_allowlist.yaml
   - shahid/restamp.py
   - pitch/slides/build_pptx.py
+  - docs/process/verification_log.jsonl   # gate reports, appended per round (CLAUDE.md)
