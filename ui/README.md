@@ -191,3 +191,9 @@ event, under a LIVE INJECTION · SIMULATED banner.
 
 [stage/README.md](../stage/README.md) builds SHAHID Stage, a 3D, offline, one-file view of the same committed replays,
 exported through this console's display logic (`ui/state.py`), so it shows what the console shows and decides nothing.
+
+When the page has been built, the sidebar shows **Open in the 3D stage** under the replay controls. It opens the stage
+in a new tab, paused at the console's day and replay time, without the opening film. The build writes a copy to
+`ui/static/shahid-stage.html` (not tracked), and Streamlit serves that folder at `app/static/`
+(`enableStaticServing` in `.streamlit/config.toml`). Without the file there is no button; a live injection has none
+either, since it exists only in the console. `tests/test_ui_stage_link.py` tests the button.

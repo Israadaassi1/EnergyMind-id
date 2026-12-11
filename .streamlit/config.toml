@@ -28,6 +28,8 @@ codeFont = "'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace
 [server]
 # the console is a local demo: bind to this machine only
 address = "localhost"
+# serves ui/static/ at app/static/: the 3D stage page, when it has been built (stage/README.md)
+enableStaticServing = true
 
 [client]
 toolbarMode = "minimal"

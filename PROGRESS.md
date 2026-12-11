@@ -686,3 +686,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   the clock starts, and the clock starts from the current time: 13.63 s on screen, median 16.7 ms a frame, p95
   17.0 ms, worst 33.6 ms; the dissolve's worst frame is 34 ms (it had a 466 ms stall). The axis tick at the last
   point of panel A reads 23:45 (it read 24:00).
+- **Console link to the stage (11 Dec, same task; team member's request "then we'll focus on linking to the
+  existing streamlit gui"):** `ui/app.py` shows "Open in the 3D stage" in the sidebar under the replay controls, a
+  link button to `app/static/shahid-stage.html?s=<day>&t=<cursor>`, only when `ui/static/shahid-stage.html` exists and
+  the day is not a live injection. `.streamlit/config.toml` enables static serving (the console still binds
+  localhost). `stage/build.mjs` writes the copy; it is ignored by git, so a fresh clone has no button and nothing
+  else changes. Facts read in the installed Streamlit: `ui/static/` is served at `app/static/`, typed by file name
+  (text/html), up to 200 MB. New `tests/test_ui_stage_link.py`: 3 passed, 1 skipped (no live day on disk). The
+  console's cursor in its URL is the clock (`cursor=10:15`), and the link carries the interval (`t=41`). End to end,
+  with the console served from the worktree and the button clicked in Edge: the stage opens in a new tab on the
+  same day and clock (feeder_outage 10:15, showcase 06:30), paused, without the film, with no page errors.

@@ -16,8 +16,12 @@ explanation appears only once the console would show it. Explanations are the co
 ```bash
 python stage/export.py          # stage/data/scenarios.js from results/demo (project venv)
 cd stage && npm install         # three.js and esbuild
-node build.mjs                  # stage/dist/shahid-stage.html
+node build.mjs                  # stage/dist/shahid-stage.html, and a copy in ui/static/ for the console
 ```
+
+The copy in `ui/static/` is what the console's **Open in the 3D stage** button opens (`ui/README.md`): the same day,
+paused at the console's replay time (`?s=<day>&t=<interval>`), without the film. Rebuild after any change to the
+replays, so the console never links to a stale stage.
 
 ## Check in a browser
 

@@ -58,3 +58,4 @@ ui/outbox/
 stage/node_modules/
 stage/dist/
 stage/data/
+ui/static/shahid-stage.html
