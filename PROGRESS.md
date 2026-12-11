@@ -585,3 +585,14 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   workflow's steps: `check_tables` 0 unmatched, `run_all.sh baseline` PASS (V1 fast subset; the full suite ran in the
   quickstart). The folder `shahid-judge-export` next to the repository now holds this export.
 - Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
+
+## 11 Dec 2026, task WEBDEMO, round 6: page restyle (user request)
+
+- **Changed:** `ui/web/style.css` (purple-blue glass style: frosted cards, gradient borders and tabs, glowing controls,
+  aurora background; reduced motion respected), `ui/web/template.html` (logo), `ui/web/app.js` (city map redrawn:
+  sidewalks, crosswalks, parks, homes with gardens and solar panels, fenced substation, lamps, lit windows, headlights;
+  homes fade between states over 450 ms and moving dots ease within each 15-minute step; colours retuned). Rebuilt
+  `web/shahid_demo.html`, regenerated `docs/figures/web_demo.png`; `ui/README.md` lists the new decoration.
+- **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one. README untouched.
+- Checked: headless Chrome on the four tabs (watch, attack `data-c0-13`, how, audit with tamper), no JS errors;
+  `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.

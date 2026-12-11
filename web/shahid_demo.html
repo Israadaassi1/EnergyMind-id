@@ -7,213 +7,278 @@
      anywhere). Everything the page shows is inside this one file. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>SHAHID: did they lose power, or only their data? (offline demo, SIMULATED)</title>
-<style>/* SHAHID web demo. Flat, map-like control-room style: neutral surfaces, one accent (amber, the electricity),
-   colour reserved for meaning (verdict classes), as the operator console does (ISA-101 practice). */
+<style>/* SHAHID web demo. Night-grid style: deep indigo, glass panels over a slow aurora, violet-to-blue for the interface;
+   colour that carries meaning (verdicts, power, data) stays reserved for it, as in the operator console. */
 :root {
-  --bg: #0d1014; --panel: #151a20; --panel2: #1b2129; --line: #29313b; --ink: #e7eaee; --muted: #9aa4b1; --dim: #6b7582;
-  --accent: #f2a541; --accent-ink: #1a1206;
-  --outage: #ef5b5b; --comms: #4f9cf0; --uncertain: #b08cf0; --withheld: #8d98a6; --ok: #3cba7a; --late: #f2c641;
-  --radius: 8px;
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #07061a; --ink: #eeeaff; --muted: #a9a3d6; --dim: #7a74a8;
+  --glass: rgba(26, 21, 66, .42); --glass2: rgba(38, 31, 92, .38); --edge: rgba(176, 156, 255, .18); --edge2: rgba(176, 156, 255, .32);
+  --v1: #8b5cf6; --v2: #5b7cff; --v3: #22d3ee; --grad: linear-gradient(120deg, #9b6bff 0%, #6a7dff 55%, #39c6ff 100%);
+  --accent: #a78bfa; --accent-ink: #0b0820;
+  --outage: #ff4d6d; --comms: #3bc9ff; --uncertain: #c39bff; --withheld: #9aa0bd; --ok: #38f5a8; --late: #ffd166;
+  --radius: 16px; --blur: blur(18px) saturate(160%);
+  --mono: "Cascadia Code", "Cascadia Mono", ui-monospace, Consolas, monospace;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { font-size: 15px; line-height: 1.5; }
-a { color: var(--accent); }
+html { background: var(--bg); }
+body { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.5; min-height: 100vh; position: relative; overflow-x: hidden; }
+/* aurora + a faint grid floor: decoration only */
+body::before { content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 18% 12%, rgba(139, 92, 246, .38), transparent 70%),
+    radial-gradient(34% 30% at 86% 18%, rgba(59, 130, 246, .30), transparent 70%),
+    radial-gradient(40% 36% at 70% 88%, rgba(34, 211, 238, .16), transparent 70%),
+    radial-gradient(30% 28% at 10% 80%, rgba(217, 70, 239, .16), transparent 70%), var(--bg);
+  animation: drift 38s ease-in-out infinite alternate; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(150, 130, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(150, 130, 255, .07) 1px, transparent 1px);
+  background-size: 44px 44px; -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 75%); mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 75%); }
+@keyframes drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(3%, -2%, 0) scale(1.06); } 100% { transform: translate3d(-3%, 2%, 0) scale(1.02); } }
+a { color: #b9a6ff; }
 button, select, input { font: inherit; color: inherit; }
-.wrap { max-width: 1360px; margin: 0 auto; padding: 0 20px; }
-main.wrap { padding-top: 18px; padding-bottom: 40px; }
+::selection { background: rgba(139, 92, 246, .45); }
+.wrap { max-width: 1380px; margin: 0 auto; padding: 0 22px; }
+main.wrap { padding-top: 20px; padding-bottom: 44px; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, .28); border-radius: 10px; } ::-webkit-scrollbar-track { background: transparent; }
 
 /* header */
-header.top { background: var(--panel); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 10px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.logo { width: 38px; height: 38px; }
-.logo svg { width: 38px; height: 38px; display: block; }
-.brand h1 { margin: 0; font-size: 20px; letter-spacing: 2px; font-weight: 700; }
+header.top { position: sticky; top: 0; z-index: 5; background: rgba(9, 7, 30, .62); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+             border-bottom: 1px solid var(--edge); box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+header.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--grad); opacity: .55; }
+.top .wrap { display: flex; align-items: center; gap: 14px; padding-top: 12px; padding-bottom: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 13px; }
+.logo { width: 40px; height: 40px; filter: drop-shadow(0 0 12px rgba(139, 92, 246, .65)); }
+.logo svg { width: 40px; height: 40px; display: block; }
+.brand h1 { margin: 0; font-size: 21px; letter-spacing: 5px; font-weight: 800; background: linear-gradient(90deg, #f3efff, #b9a6ff 60%, #7dd9ff);
+            -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand p { margin: 0; color: var(--muted); font-size: 13.5px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 4px; font-size: 12px;
-        border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.pill.sim { border-color: #6b5320; color: #f6cf7a; background: #241c0d; font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+        border: 1px solid var(--edge); color: var(--muted); background: rgba(255, 255, 255, .04); }
+.pill.sim { border-color: rgba(255, 209, 102, .55); color: #ffe3a3; background: rgba(255, 209, 102, .10); font-weight: 700; letter-spacing: .6px;
+            box-shadow: 0 0 14px rgba(255, 209, 102, .18); }
 .spacer { flex: 1; }
-nav.tabs { display: flex; gap: 4px; }
-nav.tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 9px 14px 8px; cursor: pointer;
-                  color: var(--muted); font-weight: 600; }
-nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-nav.tabs button:hover { color: var(--ink); }
-nav.tabs .n { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--line);
-              font-size: 11.5px; margin-right: 7px; color: var(--muted); }
-nav.tabs button[aria-selected="true"] .n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+nav.tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); }
+nav.tabs button { position: relative; background: transparent; border: 0; padding: 8px 16px; border-radius: 10px; cursor: pointer; color: var(--muted);
+                  font-weight: 650; transition: color .2s, background .25s, box-shadow .25s; }
+nav.tabs button:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+nav.tabs button[aria-selected="true"] { color: #fff; background: linear-gradient(120deg, rgba(155, 107, 255, .85), rgba(91, 124, 255, .85));
+                                         box-shadow: 0 6px 22px rgba(110, 90, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+nav.tabs .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--edge2);
+              font-size: 11.5px; margin-right: 8px; font-family: var(--mono); }
+nav.tabs button[aria-selected="true"] .n { background: rgba(255, 255, 255, .22); border-color: transparent; }
 
 section.view { display: none; }
-section.view.on { display: block; }
+section.view.on { display: block; animation: rise .45s cubic-bezier(.2, .7, .2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* glass surface, with HUD corner marks */
+.card, .howto, .kpi { background: linear-gradient(160deg, rgba(40, 32, 98, .48), rgba(16, 13, 46, .40)); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+                      border: 1px solid var(--edge); border-radius: var(--radius);
+                      box-shadow: 0 18px 50px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .07); }
+.card { position: relative; padding: 16px 18px; }
+.card::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(135deg, rgba(167, 139, 250, .65), transparent 28%, transparent 72%, rgba(56, 198, 255, .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .55; }
+.card + .card { margin-top: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 16.5px; letter-spacing: .2px; }
+.card h3 { margin: 16px 0 7px; font-size: 11.5px; color: #c4b5fd; text-transform: uppercase; letter-spacing: 1.6px; display: flex; align-items: center; gap: 10px; }
+.card h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(167, 139, 250, .45), transparent); }
 
 /* how-to strip */
-.howto { display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius);
-         background: var(--panel); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.howto { display: flex; gap: 8px 24px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; padding: 11px 16px; font-size: 14px; color: var(--muted); border-radius: 14px; }
 .howto b { color: var(--ink); }
-.howto .s { display: inline-flex; align-items: center; gap: 8px; }
-.howto .s i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-              background: var(--panel2); border: 1px solid var(--line); font-size: 12px; color: var(--ink); }
+.howto .s { display: inline-flex; align-items: center; gap: 9px; }
+.howto .s i { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--grad);
+              font-size: 12px; font-weight: 800; color: #fff; box-shadow: 0 0 12px rgba(120, 100, 255, .55); font-family: var(--mono); }
 
 /* results strip (How it works tab) */
-.hero { margin: 0 0 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hero { margin: 0 0 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 1000px) { .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 body:not([data-view="how"]) .hero { display: none; }
 .hero .lead { grid-column: 1 / -1; }
-.hero .lead h2 { margin: 0; font-size: 18px; }
-.hero .lead h2 em { font-style: normal; color: var(--accent); }
+.hero .lead h2 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+.hero .lead h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero .lead p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.kpi { border-radius: var(--radius); padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); }
+.kpi { padding: 12px 14px; }
 .kpi .net-name { font-size: 12px; color: var(--muted); }
-.kpi .acc { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.kpi .acc small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.kpi .acc { font-size: 26px; font-weight: 800; font-family: var(--mono); background: linear-gradient(90deg, #fff, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kpi .acc small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; font-family: inherit; -webkit-text-fill-color: var(--muted); }
 .kpi .row2 { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
-.kpi .row2 b { color: var(--ink); font-weight: 600; }
+.kpi .row2 b { color: var(--ink); font-weight: 650; font-family: var(--mono); }
 
-/* panels */
-.grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr); gap: 16px; }
+/* layout and controls */
+.grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr); gap: 18px; }
 @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
-.card + .card { margin-top: 16px; }
-.card h2 { margin: 0 0 4px; font-size: 16px; }
-.card h3 { margin: 14px 0 6px; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
 .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 13px; cursor: pointer; }
-.btn:hover { border-color: #3a4452; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
-.btn.primary:hover { background: #f7b65e; }
-.btn.danger { border-color: #5a2a2a; color: #f3b4b4; }
-.btn:disabled { opacity: .45; cursor: default; }
-select { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
-code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+.btn { position: relative; overflow: hidden; background: rgba(255, 255, 255, .06); border: 1px solid var(--edge2); border-radius: 11px; padding: 8px 15px;
+       cursor: pointer; transition: transform .15s, box-shadow .25s, border-color .2s, background .2s; }
+.btn:hover { border-color: rgba(196, 181, 253, .7); background: rgba(255, 255, 255, .09); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn.primary { background: var(--grad); border-color: transparent; color: #fff; font-weight: 750; letter-spacing: .2px;
+               box-shadow: 0 8px 26px rgba(110, 90, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+                      transform: skewX(-20deg); animation: shine 4.5s ease-in-out infinite; }
+@keyframes shine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.btn.primary:hover { box-shadow: 0 10px 34px rgba(110, 90, 255, .7), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn.danger { border-color: rgba(255, 77, 109, .5); color: #ffb3c1; }
+.btn.danger:hover { box-shadow: 0 0 18px rgba(255, 77, 109, .35); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+select { background: rgba(255, 255, 255, .06); border: 1px solid var(--edge2); border-radius: 11px; padding: 8px 12px; color: var(--ink); }
+select option { background: #15123a; }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+code { background: rgba(139, 92, 246, .14); padding: 1px 5px; border-radius: 5px; }
 
 /* day viewer */
-.dayhead { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
+.dayhead { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
 .daydesc { color: var(--muted); font-size: 13px; margin: 6px 0 0; max-width: 820px; }
-.clock { font-size: 30px; font-weight: 700; letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
-.clock small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+.clock { font-size: 34px; font-weight: 700; letter-spacing: 2px; font-family: var(--mono); line-height: 1; text-align: right;
+         background: linear-gradient(90deg, #e9e3ff, #9f8bff 50%, #5ee7ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+         filter: drop-shadow(0 0 14px rgba(130, 110, 255, .45)); }
+.clock small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); -webkit-text-fill-color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; font-family: inherit; }
 svg { display: block; width: 100%; height: auto; }
-.legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; box-shadow: 0 0 8px currentColor; }
 .chart text { fill: var(--muted); font-size: 11px; }
-.chart .axis { stroke: var(--line); }
-.timeline { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-.timeline input[type=range] { flex: 1; accent-color: var(--accent); }
-.stat { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-.stat div { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; min-width: 120px; }
-.stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.chart .axis { stroke: rgba(167, 139, 250, .22); }
+.timeline { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(155, 107, 255, .75), rgba(57, 198, 255, .75)); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #8b5cf6; box-shadow: 0 0 14px rgba(139, 92, 246, .9); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #8b5cf6; box-shadow: 0 0 14px rgba(139, 92, 246, .9); cursor: pointer; }
+.timeline input[type=range] { flex: 1; }
+input[type=checkbox], input[type=radio] { accent-color: #8b5cf6; }
+.stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+.stat div { background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 12px; }
+.stat b { display: block; font-size: 18px; font-family: var(--mono); color: #f1edff; }
 .stat span { color: var(--muted); font-size: 12px; }
 
 /* the city map */
-.city { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #10151b; }
+.city { position: relative; border-radius: 14px; overflow: hidden; background: #0d0c1d; border: 1px solid var(--edge2);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 20px 60px rgba(40, 20, 120, .45), inset 0 0 60px rgba(90, 70, 220, .15); }
 .city canvas { display: block; width: 100%; height: auto; }
 .city canvas.hand { cursor: pointer; }
-.callout { display: flex; align-items: center; gap: 12px; margin-top: 8px; min-height: 48px;
-           padding: 9px 14px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line);
-           border-left: 5px solid var(--dim); font-size: 14px; }
-.callout .t { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 44px; }
-.callout.on { display: flex; }
+.city .scan { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(150, 130, 255, .06) 48%, rgba(150, 130, 255, .10) 50%, transparent 52%);
+              background-size: 100% 300%; animation: scan 7s linear infinite; mix-blend-mode: screen; }
+@keyframes scan { from { background-position: 0 100%; } to { background-position: 0 -200%; } }
+.callout { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 10px; min-height: 52px; padding: 10px 16px; border-radius: 14px;
+           background: linear-gradient(120deg, rgba(40, 32, 98, .55), rgba(16, 13, 46, .45)); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+           border: 1px solid var(--edge); font-size: 14px; overflow: hidden; transition: border-color .3s, box-shadow .3s; }
+.callout::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--dim); box-shadow: 0 0 14px var(--dim); }
+.callout .t { color: #c4b5fd; font-family: var(--mono); min-width: 46px; }
 .callout b { font-size: 15px; }
 .callout .go { margin-left: auto; white-space: nowrap; }
-.callout.k-outage { border-left-color: var(--outage); } .callout.k-comms { border-left-color: var(--comms); }
-.callout.k-uncertain { border-left-color: var(--uncertain); } .callout.k-withheld { border-left-color: var(--withheld); }
-.callout.k-forming { border-left-color: var(--late); }
+.callout.k-outage { border-color: rgba(255, 77, 109, .45); box-shadow: 0 0 26px rgba(255, 77, 109, .18); } .callout.k-outage::before { background: var(--outage); box-shadow: 0 0 14px var(--outage); }
+.callout.k-comms { border-color: rgba(59, 201, 255, .45); box-shadow: 0 0 26px rgba(59, 201, 255, .18); } .callout.k-comms::before { background: var(--comms); box-shadow: 0 0 14px var(--comms); }
+.callout.k-uncertain { border-color: rgba(195, 155, 255, .45); box-shadow: 0 0 26px rgba(195, 155, 255, .18); } .callout.k-uncertain::before { background: var(--uncertain); box-shadow: 0 0 14px var(--uncertain); }
+.callout.k-withheld::before { background: var(--withheld); }
+.callout.k-forming { border-color: rgba(255, 209, 102, .4); } .callout.k-forming::before { background: var(--late); box-shadow: 0 0 14px var(--late); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
 
 /* incident feed */
 .feed { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow: auto; padding-right: 4px; }
-.inc { border: 1px solid var(--line); border-left: 4px solid var(--dim); background: var(--panel2); border-radius: 6px; padding: 8px 11px;
-       cursor: pointer; text-align: left; width: 100%; }
-.inc:hover, .inc.sel { border-color: #4a5462; }
-.inc.sel { background: #222934; }
-.inc .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.inc { position: relative; border: 1px solid var(--edge); background: rgba(255, 255, 255, .035); border-radius: 12px; padding: 9px 12px 9px 16px; cursor: pointer;
+       text-align: left; width: 100%; transition: background .2s, border-color .2s, transform .15s; overflow: hidden; }
+.inc::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--dim); }
+.inc:hover { background: rgba(255, 255, 255, .07); transform: translateX(2px); }
+.inc.sel { background: rgba(139, 92, 246, .16); border-color: rgba(167, 139, 250, .55); }
+.inc .t { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; }
 .inc .m { color: var(--muted); font-size: 12.5px; }
-.k-outage { border-left-color: var(--outage) !important; } .k-comms { border-left-color: var(--comms) !important; }
-.k-uncertain { border-left-color: var(--uncertain) !important; } .k-withheld { border-left-color: var(--withheld) !important; }
-.k-forming { border-left-color: var(--late) !important; }
-.badge { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.b-outage { background: #3a1c1c; color: #f6b3b3; } .b-comms { background: #172a42; color: #b5d4fa; }
-.b-uncertain { background: #2a2140; color: #d8c8fa; } .b-withheld { background: #262c34; color: #d5dbe2; }
-.b-forming { background: #352c12; color: #f6dc8c; } .b-ok { background: #15301f; color: #a7e6c2; }
-.b-bad { background: #3a1c1c; color: #f6b3b3; }
+.k-outage::before { background: var(--outage) !important; box-shadow: 0 0 10px var(--outage); } .k-comms::before { background: var(--comms) !important; box-shadow: 0 0 10px var(--comms); }
+.k-uncertain::before { background: var(--uncertain) !important; box-shadow: 0 0 10px var(--uncertain); } .k-withheld::before { background: var(--withheld) !important; }
+.k-forming::before { background: var(--late) !important; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; white-space: nowrap; letter-spacing: .3px; border: 1px solid transparent; }
+.b-outage { background: rgba(255, 77, 109, .16); color: #ffb3c1; border-color: rgba(255, 77, 109, .45); }
+.b-comms { background: rgba(59, 201, 255, .14); color: #b3ecff; border-color: rgba(59, 201, 255, .45); }
+.b-uncertain { background: rgba(195, 155, 255, .16); color: #e3d3ff; border-color: rgba(195, 155, 255, .45); }
+.b-withheld { background: rgba(154, 160, 189, .14); color: #dfe2f0; border-color: rgba(154, 160, 189, .4); }
+.b-forming { background: rgba(255, 209, 102, .14); color: #ffe6a8; border-color: rgba(255, 209, 102, .45); }
+.b-ok { background: rgba(56, 245, 168, .13); color: #b6ffe0; border-color: rgba(56, 245, 168, .45); }
+.b-bad { background: rgba(255, 77, 109, .16); color: #ffb3c1; border-color: rgba(255, 77, 109, .45); }
 .empty { color: var(--dim); font-size: 13.5px; padding: 10px 2px; }
 
 /* detail */
 .verdict { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
-.verdict .big { font-size: 20px; font-weight: 700; }
-.who { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font-size: 13.5px; }
-.who b { color: var(--accent); }
-blockquote { margin: 10px 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel2);
-             border-radius: 0 6px 6px 0; color: #d9dee5; font-size: 13.5px; }
-details.more { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-details.more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
-.plain { font-size: 15px; line-height: 1.55; margin: 6px 0 10px; }
-.strength { position: relative; height: 14px; border-radius: 3px; margin: 6px 0 2px;
-            background: linear-gradient(90deg, #5a2626, #2f2a3f 50%, #1e3a5c); }
-.strength .band { position: absolute; top: 0; bottom: 0; border-left: 1px dashed #c9ced6; border-right: 1px dashed #c9ced6; }
-.strength .mark { position: absolute; top: -4px; width: 4px; height: 22px; background: #fff; border-radius: 1px; transform: translateX(-2px); }
-.strength .ghost { position: absolute; top: -4px; width: 4px; height: 22px; background: var(--late); border-radius: 1px; transform: translateX(-2px); }
+.verdict .big { font-size: 21px; font-weight: 750; }
+.who { background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); border-radius: 12px; padding: 10px 13px; font-size: 13.5px; }
+.who b { color: #d4c6ff; }
+blockquote { margin: 10px 0; padding: 11px 15px; border-left: 3px solid; border-image: var(--grad) 1; background: rgba(139, 92, 246, .08);
+             color: #dcd6f7; font-size: 13.5px; }
+details.more { margin-top: 12px; border-top: 1px solid var(--edge); padding-top: 9px; }
+details.more summary { cursor: pointer; color: #c4b5fd; font-weight: 650; font-size: 14px; }
+.plain { font-size: 15px; line-height: 1.6; margin: 6px 0 10px; }
+.strength { position: relative; height: 14px; border-radius: 7px; margin: 6px 0 2px; background: linear-gradient(90deg, #ff4d6d, #6b3fa8 50%, #3bc9ff);
+            box-shadow: 0 0 18px rgba(120, 90, 255, .35); }
+.strength .band { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(255, 255, 255, .8); border-right: 1px dashed rgba(255, 255, 255, .8); }
+.strength .mark { position: absolute; top: -5px; width: 5px; height: 24px; background: #fff; border-radius: 3px; transform: translateX(-2px); box-shadow: 0 0 10px #fff; }
+.strength .ghost { position: absolute; top: -5px; width: 5px; height: 24px; background: var(--late); border-radius: 3px; transform: translateX(-2px); box-shadow: 0 0 10px var(--late); }
 .scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
-.whatif { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 6px; }
-.whatif input { width: 100%; accent-color: var(--late); }
+.whatif { margin-top: 12px; padding: 11px 13px; border: 1px dashed var(--edge2); border-radius: 12px; background: rgba(255, 255, 255, .03); }
+.whatif input { width: 100%; }
 .note { color: var(--dim); font-size: 12px; }
 .balance text { fill: var(--muted); font-size: 11px; }
 
 /* attack */
-.attack-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; }
+.attack-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; }
 @media (max-width: 1100px) { .attack-grid { grid-template-columns: 1fr; } }
-.choice { display: grid; gap: 6px; margin: 6px 0 12px; }
+.choice { display: grid; gap: 7px; margin: 6px 0 12px; }
 .choice.hours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.choice label { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
-                background: var(--panel2); cursor: pointer; }
-.choice input { margin-top: 4px; accent-color: var(--accent); }
-.choice label:has(input:checked) { border-color: var(--accent); background: #241e14; }
+.choice label { display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--edge); border-radius: 12px;
+                background: rgba(255, 255, 255, .035); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .25s; }
+.choice label:hover { background: rgba(255, 255, 255, .07); }
+.choice input { margin-top: 4px; }
+.choice label:has(input:checked) { border-color: rgba(167, 139, 250, .8); background: rgba(139, 92, 246, .18); box-shadow: 0 0 22px rgba(139, 92, 246, .3), inset 0 1px 0 rgba(255, 255, 255, .08); }
 .choice label:has(input:disabled) { opacity: .45; cursor: default; }
 .choice small { display: block; color: var(--muted); }
 .reveal h3 { margin-top: 0; }
 .reveal .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.reveal .vs div { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; }
+.reveal .vs div { background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; }
+.reveal.pop { animation: pop .5s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes pop { from { transform: scale(.97); opacity: .4; } to { transform: none; opacity: 1; } }
 .score { display: flex; gap: 6px; flex-wrap: wrap; }
-.outcome { display: flex; align-items: center; gap: 14px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--line); }
-.outcome .ico { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 800; }
-.outcome .lbl { font-size: 18px; font-weight: 700; }
+.outcome { display: flex; align-items: center; gap: 14px; margin: 12px 0 4px; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .04); }
+.outcome .ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; font-weight: 800; }
+.outcome .lbl { font-size: 18px; font-weight: 750; }
 .outcome p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-.o-match { border-color: #2c6b4a; } .o-match .ico { background: var(--ok); color: #06190f; }
-.o-abstain, .o-caught { border-color: #55467a; } .o-abstain .ico, .o-caught .ico { background: var(--uncertain); color: #150d26; }
-.o-wrong { border-color: #6b2c2c; } .o-wrong .ico { background: var(--outage); color: #210707; }
-.o-withheld, .o-none { border-color: #3a424d; } .o-withheld .ico, .o-none .ico { background: var(--withheld); color: #0d1014; }
+.o-match { border-color: rgba(56, 245, 168, .45); box-shadow: 0 0 26px rgba(56, 245, 168, .14); } .o-match .ico { background: var(--ok); color: #03170e; box-shadow: 0 0 16px var(--ok); }
+.o-abstain, .o-caught { border-color: rgba(195, 155, 255, .45); box-shadow: 0 0 26px rgba(195, 155, 255, .14); } .o-abstain .ico, .o-caught .ico { background: var(--uncertain); color: #150d26; box-shadow: 0 0 16px var(--uncertain); }
+.o-wrong { border-color: rgba(255, 77, 109, .5); box-shadow: 0 0 26px rgba(255, 77, 109, .16); } .o-wrong .ico { background: var(--outage); color: #22030b; box-shadow: 0 0 16px var(--outage); }
+.o-withheld, .o-none { border-color: rgba(154, 160, 189, .4); } .o-withheld .ico, .o-none .ico { background: var(--withheld); color: #0d0c1d; }
 
 /* audit */
 table.log { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.log th, table.log td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-table.log th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
-table.log tr.broken td { background: #3a1c1c; }
-table.log tr.tampered td { background: #2e2712; }
-.logwrap { max-height: 470px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
-.result { padding: 11px 14px; border-radius: 6px; font-weight: 650; margin: 10px 0; font-size: 15px; }
-.result.good { background: #15301f; border: 1px solid #2c6b4a; color: #a7e6c2; }
-.result.bad { background: #3a1c1c; border: 1px solid #6b2c2c; color: #f6b3b3; }
+table.log th, table.log td { padding: 7px 9px; border-bottom: 1px solid rgba(176, 156, 255, .12); text-align: left; vertical-align: top; }
+table.log th { color: #c4b5fd; font-weight: 650; position: sticky; top: 0; background: rgba(20, 16, 52, .96); font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; }
+table.log tr:hover td { background: rgba(139, 92, 246, .07); }
+table.log tr.broken td { background: rgba(255, 77, 109, .18); }
+table.log tr.tampered td { background: rgba(255, 209, 102, .12); }
+.logwrap { max-height: 470px; overflow: auto; border: 1px solid var(--edge); border-radius: 12px; background: rgba(10, 8, 30, .35); }
+.result { padding: 12px 15px; border-radius: 12px; font-weight: 650; margin: 10px 0; font-size: 15px; }
+.result.good { background: rgba(56, 245, 168, .10); border: 1px solid rgba(56, 245, 168, .45); color: #b6ffe0; box-shadow: 0 0 24px rgba(56, 245, 168, .15); }
+.result.bad { background: rgba(255, 77, 109, .12); border: 1px solid rgba(255, 77, 109, .5); color: #ffb3c1; box-shadow: 0 0 24px rgba(255, 77, 109, .18); }
 
 /* how it works */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
-.step { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
-.step .num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.step { background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); border-radius: 14px; padding: 15px; transition: transform .2s, box-shadow .25s; }
+.step:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(80, 60, 200, .3); }
+.step .num { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--grad); color: #fff; font-weight: 800;
+             box-shadow: 0 0 16px rgba(120, 100, 255, .6); font-family: var(--mono); }
 table.res { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-table.res th, table.res td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; }
-table.res th { color: var(--muted); }
-footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px; padding: 16px 0 28px; }
-.tip { position: fixed; pointer-events: none; background: #0b0e12; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12px; z-index: 9; display: none; }
+table.res th, table.res td { padding: 8px 10px; border-bottom: 1px solid rgba(176, 156, 255, .12); text-align: left; }
+table.res th { color: #c4b5fd; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+table.res td { font-variant-numeric: tabular-nums; }
+footer { border-top: 1px solid var(--edge); color: var(--dim); font-size: 12.5px; padding: 16px 0 28px; background: rgba(9, 7, 30, .4); }
+.tip { position: fixed; pointer-events: none; background: rgba(18, 14, 48, .86); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+       border: 1px solid var(--edge2); border-radius: 10px; padding: 7px 10px; font-size: 12px; z-index: 9; display: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
 #errors { display: none; }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div class="logo" aria-hidden="true"><svg viewBox="0 0 38 38"><rect width="38" height="38" rx="7" fill="#f2a541"/><path d="M21.5 6 L11 21 H18 L16 32 L27 16 H20 Z" fill="#1a1206"/></svg></div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a77bff"/><stop offset=".55" stop-color="#6a7dff"/><stop offset="1" stop-color="#39c6ff"/></linearGradient></defs><path d="M20 1.5 L36 10.75 V29.25 L20 38.5 L4 29.25 V10.75 Z" fill="url(#lg)"/><path d="M20 4.5 L33.4 12.25 V27.75 L20 35.5 L6.6 27.75 V12.25 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M22.5 8 L12.5 22 H19 L17 32 L27.5 17.5 H21 Z" fill="#fff"/></svg></div>
       <div>
         <h1>SHAHID</h1>
         <p>Did the customers lose power, or only their data? The transformer meter is the witness.</p>
@@ -709,7 +774,7 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
     return day._layout;
   }
 
-  const COLOR = { ok: "#3cba7a", late: "#f2c641", silent: "#59636f", outage: "#ef5b5b", comms: "#4f9cf0", uncertain: "#b08cf0", withheld: "#8d98a6", forming: "#f2c641" };
+  const COLOR = { ok: "#38f5a8", late: "#ffd166", silent: "#6b6890", outage: "#ff4d6d", comms: "#3bc9ff", uncertain: "#c39bff", withheld: "#9aa0bd", forming: "#ffd166" };
 
   function meterState(day, m, c, lag) {
     if (lag === 0) return { key: "ok", text: "reporting" };
@@ -725,79 +790,154 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
 
   // ------------------------------------------------------------------ the city map (canvas)
   // Data on the map, from the stored replay: each home's reporting state at the replay time (arrival times), SHAHID's
-  // verdict for its silent group (the halo), the transformer reading. In "Break the grid" also the event the visitor
-  // injected (reality): the cut street loses power and goes dark; a failed concentrator shows a cross. Decoration only:
-  // streets, blocks, parks, cars, day and night, the moving dots of power and data.
-  const CW = 980, CH = 560;
+  // verdict for its silent group (the glowing outline), the transformer reading. In "Break the grid" also the event the
+  // visitor injected (reality): the cut street loses power and goes dark; a failed concentrator shows a cross.
+  // Decoration only: the street layout, roofs, gardens, trees, street lights, cars, day and night, the moving dots.
+  const CW = 980, CH = 560, SS = 2;   // map units; the static city is drawn once per day at SS x resolution
   const rng = (seed) => { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
+  const MAP = { ground: "#0d0c1d", block: "#131229", lawn: "#112420", lawn2: "#13291f", asphalt: "#1b1a31", walk: "#2a2747",
+                lane: "rgba(214,206,255,.30)", power: "#ffc861", data: "#5ee7ff", ink: "#ece8ff", chip: "rgba(17,13,44,.78)" };
+  const ROOFS = ["#4a4266", "#3f4a6e", "#5a4a6a", "#4b3f5c", "#3c4c64", "#5d4f5e", "#46556e", "#514568"];
+
+  function sprite(r, rgb) {   // a soft round light, drawn once, stamped many times
+    const c = document.createElement("canvas"); c.width = c.height = r * 2;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, "rgba(" + rgb + ",1)"); gr.addColorStop(.35, "rgba(" + rgb + ",.45)"); gr.addColorStop(1, "rgba(" + rgb + ",0)");
+    g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c;
+  }
+  const GLOW = { warm: sprite(64, "255,196,120"), lamp: sprite(64, "255,236,200"), data: sprite(32, "94,231,255"),
+                 power: sprite(32, "255,200,97"), red: sprite(32, "255,77,109"), head: sprite(64, "255,240,210"), violet: sprite(64, "150,120,255") };
+  function stamp(x, img, cx, cy, r, a) { if (a <= 0) return; x.globalAlpha = Math.min(1, a); x.drawImage(img, cx - r, cy - r, r * 2, r * 2); x.globalAlpha = 1; }
+  function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
   function cityLayout(day) {
     if (day._city) return day._city;
     const feeders = Array.from(new Set(day.feeder)).sort((a, b) => (a < 0) - (b < 0) || a - b);
-    const trunkX = 128, sub = { x: 58, y: CH / 2 };
-    const rowY = (i) => 66 + i * ((CH - 132) / Math.max(1, feeders.length - 1));
+    const trunkX = 128, sub = { x: 60, y: CH / 2 + 20 }, head = { x: 60, y: 92 };
+    const rowY = (i) => 70 + i * ((CH - 140) / Math.max(1, feeders.length - 1));
     const homes = new Array(day.meter_id.length), streets = [];
     feeders.forEach((f, i) => {
       const ms = day.feeder.map((x, m) => (x === f ? m : -1)).filter((m) => m >= 0);
       const y = rowY(i), perSide = Math.ceil(ms.length / 2), gap = Math.min(44, (CW - trunkX - 90) / Math.max(1, perSide));
-      ms.forEach((m, j) => { homes[m] = { m: m, x: trunkX + 36 + Math.floor(j / 2) * gap, y: y + (j % 2 ? 18 : -18), f: f }; });
-      streets.push({ f: f, y: y, x0: trunkX, x1: Math.max(trunkX + 36 + (perSide - 1) * gap + 30, trunkX + 120), n: ms.length });
+      ms.forEach((m, j) => { homes[m] = { m: m, x: trunkX + 38 + Math.floor(j / 2) * gap + (j % 2 ? gap / 2 : 0), y: y + (j % 2 ? 21 : -21), up: !(j % 2), f: f }; });
+      streets.push({ f: f, y: y, x0: trunkX, x1: Math.max(trunkX + 38 + (perSide - 1) * gap + gap / 2 + 26, trunkX + 140), n: ms.length });
     });
     const masts = {}, members = {};
     day.concentrator_id.forEach((c, m) => { if (homes[m]) (members[c] = members[c] || []).push(homes[m]); });
     Object.keys(members).forEach((c) => {
       const hs = members[c], x = hs.reduce((a, h) => a + h.x, 0) / hs.length, y = hs.reduce((a, h) => a + h.y, 0) / hs.length;
       const st = streets.reduce((b, s) => (Math.abs(s.y - y) < Math.abs(b.y - y) ? s : b), streets[0]);
-      masts[c] = { x: Math.max(trunkX + 150, Math.min(CW - 120, x + 6)), y: st.y + (st.y < CH - 60 ? 43 : -43), c: +c };
+      masts[c] = { x: Math.max(trunkX + 160, Math.min(CW - 120, x + 8)), y: st.y + (st.y < CH - 70 ? 42 : -42), c: +c };
     });
-    const head = { x: 60, y: 86 };
-    // static backdrop: ground, blocks, parks, other buildings, roads (drawn once per day)
-    const bg = document.createElement("canvas"); bg.width = CW; bg.height = CH;
-    const g = bg.getContext("2d"), r = rng(7);
-    g.fillStyle = "#151b22"; g.fillRect(0, 0, CW, CH);
-    g.fillStyle = "#1b222b";
+
+    // ---- the static city, drawn once
+    const bg = document.createElement("canvas"); bg.width = CW * SS; bg.height = CH * SS;
+    const g = bg.getContext("2d"), r = rng(7); g.scale(SS, SS);
+    g.fillStyle = MAP.ground; g.fillRect(0, 0, CW, CH);
+    for (let k = 0; k < 2600; k++) { g.fillStyle = r() < .5 ? "rgba(255,255,255,.018)" : "rgba(0,0,0,.12)"; g.fillRect(r() * CW, r() * CH, 1.2, 1.2); }
+    // blocks between streets
+    g.fillStyle = MAP.block;
     for (let i = 0; i <= streets.length; i++) {
-      const y0 = i ? streets[i - 1].y + 8 : 26, y1 = i < streets.length ? streets[i].y - 8 : CH - 26;
-      if (y1 - y0 > 6) g.fillRect(trunkX + 8, y0, CW - trunkX - 34, y1 - y0);
+      const y0 = i ? streets[i - 1].y + 12 : 30, y1 = i < streets.length ? streets[i].y - 12 : CH - 30;
+      if (y1 - y0 > 6) { rrect(g, trunkX + 12, y0, CW - trunkX - 38, y1 - y0, 4); g.fill(); }
     }
-    streets.forEach((s, i) => {  // beyond each street's last home: a park on short streets, other buildings on long ones
-      const x0 = s.x1 + 26, w = CW - 26 - x0;
+    rrect(g, 26, 30, trunkX - 40, CH - 60, 4); g.fill();
+    // roads with sidewalks and lane marks
+    const road = (x0, y0, x1, y1, w) => {
+      g.lineCap = "butt";
+      g.strokeStyle = MAP.walk; g.lineWidth = w + 8; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.strokeStyle = MAP.asphalt; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.strokeStyle = MAP.lane; g.lineWidth = 1; g.setLineDash([8, 9]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]);
+    };
+    road(14, 18, CW - 14, 18, 14); road(14, CH - 18, CW - 14, CH - 18, 14); road(CW - 14, 18, CW - 14, CH - 18, 14); road(14, 18, 14, CH - 18, 14);
+    road(trunkX, 18, trunkX, CH - 18, 16);
+    streets.forEach((s) => road(s.x0 + 8, s.y, s.x1, s.y, 14));
+    // crosswalks where each street meets the avenue, and a turning circle at its end
+    streets.forEach((s) => {
+      g.fillStyle = "rgba(230,226,255,.35)";
+      for (let k = -5; k <= 5; k += 2.5) g.fillRect(trunkX + 12, s.y + k - .7, 6, 1.4);
+      g.fillStyle = MAP.walk; g.beginPath(); g.arc(s.x1, s.y, 15, 0, 7); g.fill();
+      g.fillStyle = MAP.asphalt; g.beginPath(); g.arc(s.x1, s.y, 11, 0, 7); g.fill();
+    });
+    // beyond each street's last home: a park or apartment blocks
+    streets.forEach((s, i) => {
+      const x0 = s.x1 + 26, w = CW - 32 - x0, top = s.y - 34, h = 68;
       if (w < 60) return;
-      const top = s.y - 34, h = 68;
       if (i % 2) {
-        g.fillStyle = "#16241b"; g.fillRect(x0, top + 4, w, h - 8);
-        for (let k = 0; k < w / 9; k++) { g.fillStyle = r() < .5 ? "#1f3a28" : "#24452f"; g.beginPath(); g.arc(x0 + 6 + r() * (w - 12), top + 10 + r() * (h - 20), 3 + r() * 4, 0, 7); g.fill(); }
+        g.fillStyle = "#0f2a22"; rrect(g, x0, top + 4, w, h - 8, 8); g.fill();
+        g.strokeStyle = "rgba(200,190,160,.16)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 6, s.y + 10);
+        g.bezierCurveTo(x0 + w * .3, top + 6, x0 + w * .6, top + h - 6, x0 + w - 6, s.y - 8); g.stroke();
+        if (w > 140) { g.fillStyle = "#123a4f"; g.beginPath(); g.ellipse(x0 + w * .72, s.y + 8, 22, 11, .2, 0, 7); g.fill(); }
       } else {
-        for (let x = x0; x < x0 + w - 18; x += 22 + r() * 16) {
-          const bw = 16 + r() * 20, bh = 18 + r() * 14;
-          g.fillStyle = "#2a3441"; g.fillRect(x, s.y - 8 - bh - r() * 6, bw, bh);
-          g.fillStyle = "#25303c"; g.fillRect(x + 2, s.y + 10 + r() * 6, bw - 4, bh - 4);
+        for (let x = x0; x < x0 + w - 24; x += 34 + r() * 14) {
+          const bw = 22 + r() * 16, bh = 20 + r() * 8;
+          [[s.y - 12 - bh, bh], [s.y + 12, bh]].forEach(([yy, hh]) => {
+            g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x + 3, yy + 3, bw, hh);
+            g.fillStyle = "#2b2a48"; g.fillRect(x, yy, bw, hh);
+            g.fillStyle = "#34335a"; g.fillRect(x + 2, yy + 2, bw - 4, hh - 4);
+            g.fillStyle = "#454372"; g.fillRect(x + 4 + r() * (bw - 12), yy + 4 + r() * (hh - 10), 5, 4);
+          });
         }
       }
     });
-    const road = (x0, y0, x1, y1, w) => { g.strokeStyle = "#252d38"; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      g.strokeStyle = "rgba(160,170,185,.18)"; g.lineWidth = 1; g.setLineDash([7, 9]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); };
-    road(14, 18, CW - 14, 18, 12); road(14, CH - 18, CW - 14, CH - 18, 12); road(CW - 14, 18, CW - 14, CH - 18, 12);
-    road(trunkX, 18, trunkX, CH - 18, 12);
-    streets.forEach((s) => road(s.x0, s.y, s.x1, s.y, 13));
-    g.fillStyle = "#1d242c"; g.fillRect(sub.x - 42, sub.y - 44, 84, 88);           // substation yard
-    g.strokeStyle = "#3b4552"; g.setLineDash([3, 3]); g.strokeRect(sub.x - 42, sub.y - 44, 84, 88); g.setLineDash([]);
-    // car routes: both lanes of every street, and the ring road
+    // trees: rows in the back gardens and in the parks
+    const tree = (x, y, s0) => {
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(x + 2, y + 2, s0, 0, 7); g.fill();
+      g.fillStyle = r() < .5 ? "#1c4d3c" : "#205a45"; g.beginPath(); g.arc(x, y, s0, 0, 7); g.fill();
+      g.fillStyle = "rgba(140,255,200,.10)"; g.beginPath(); g.arc(x - s0 * .3, y - s0 * .3, s0 * .55, 0, 7); g.fill();
+    };
+    streets.forEach((s, i) => {
+      const yb = s.y + 42, yt = s.y - 42;
+      for (let x = trunkX + 30; x < s.x1; x += 11 + r() * 12) { if (yb < CH - 30 && r() < .7) tree(x, yb + (r() - .5) * 6, 3.5 + r() * 2.5); if (i === 0 && yt > 30 && r() < .6) tree(x, yt, 3 + r() * 2); }
+      const x0 = s.x1 + 26, w = CW - 32 - x0;
+      if (i % 2 && w >= 60) for (let k = 0; k < w / 6; k++) tree(x0 + 8 + r() * (w - 16), s.y - 26 + r() * 52, 3 + r() * 4);
+    });
+    for (let k = 0; k < 26; k++) tree(30 + r() * (trunkX - 50), 130 + r() * (CH - 260), 3 + r() * 3);
+    // homes: garden, drive, roof (hip roof, lit from the top left), solar panels on some
+    homes.forEach((hm) => {
+      if (!hm) return;
+      const lx = hm.x - 11, ly = hm.y - 9;
+      g.fillStyle = (hm.m % 3) ? MAP.lawn : MAP.lawn2; rrect(g, lx, ly, 22, 18, 2); g.fill();
+      g.fillStyle = "#2c2945"; g.fillRect(hm.x + 4, hm.up ? hm.y + 5 : hm.y - 12, 4, 7);           // drive
+      const rw = 13, rh = 10, rx = hm.x - 8, ry = hm.y - 6, col = ROOFS[(hm.m * 7) % ROOFS.length];
+      g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(rx + 2, ry + 2, rw, rh);
+      g.fillStyle = col; g.fillRect(rx, ry, rw, rh);
+      g.fillStyle = "rgba(255,255,255,.10)"; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + rw, ry); g.lineTo(rx + rw - 3, ry + rh / 2); g.lineTo(rx + 3, ry + rh / 2); g.closePath(); g.fill();
+      g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.moveTo(rx, ry + rh); g.lineTo(rx + rw, ry + rh); g.lineTo(rx + rw - 3, ry + rh / 2); g.lineTo(rx + 3, ry + rh / 2); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = .7; g.beginPath(); g.moveTo(rx + 3, ry + rh / 2); g.lineTo(rx + rw - 3, ry + rh / 2); g.stroke();
+      if (day.pv_kw[hm.m] > 0) { g.fillStyle = "#2a5fae"; g.fillRect(rx + 2, ry + rh / 2 + 1, rw - 4, 3); g.strokeStyle = "rgba(160,210,255,.45)"; g.lineWidth = .4;
+        for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(rx + 2 + k * (rw - 4) / 4, ry + rh / 2 + 1); g.lineTo(rx + 2 + k * (rw - 4) / 4, ry + rh / 2 + 4); g.stroke(); } }
+    });
+    // street lights (poles); their light is drawn at night
+    const lamps = [];
+    streets.forEach((s) => { for (let x = s.x0 + 30; x < s.x1 - 10; x += 62) { lamps.push([x, s.y - 11]); lamps.push([x + 31, s.y + 11]); } });
+    for (let y = 40; y < CH - 30; y += 58) lamps.push([trunkX - 12, y]);
+    g.fillStyle = "#6d6a90"; lamps.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.1, 0, 7); g.fill(); });
+    // substation yard (fenced) and the utility data center
+    g.fillStyle = "#17152e"; rrect(g, sub.x - 40, sub.y - 40, 80, 80, 4); g.fill();
+    g.strokeStyle = "rgba(255,200,97,.45)"; g.setLineDash([2, 3]); g.lineWidth = 1; rrect(g, sub.x - 40, sub.y - 40, 80, 80, 4); g.stroke(); g.setLineDash([]);
+    [[-22, -20], [-22, 6], [10, -20], [10, 6]].forEach(([dx, dy]) => { g.fillStyle = "#2e2b4d"; g.fillRect(sub.x + dx, sub.y + dy, 12, 14); g.fillStyle = "#3d3966"; g.fillRect(sub.x + dx + 2, sub.y + dy + 2, 8, 3); });
+    g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(head.x - 34, head.y - 20, 72, 44);
+    g.fillStyle = "#28264a"; rrect(g, head.x - 36, head.y - 22, 72, 44, 3); g.fill();
+    for (let k = 0; k < 5; k++) { g.fillStyle = "#353362"; g.fillRect(head.x - 30 + k * 13, head.y - 15, 9, 30); g.fillStyle = "#4b4890"; g.fillRect(head.x - 30 + k * 13, head.y - 15, 9, 2); }
+    // car routes: both lanes of every street, the avenue, and the ring road
     const routes = [];
-    streets.forEach((s) => { routes.push([[s.x0 + 6, s.y - 3.5], [s.x1, s.y - 3.5]]); routes.push([[s.x1, s.y + 3.5], [s.x0 + 6, s.y + 3.5]]); });
-    routes.push([[14, 15], [CW - 14, 15], [CW - 14, CH - 15], [14, CH - 15], [14, 15]]);
-    routes.push([[trunkX + 3.5, 18], [trunkX + 3.5, CH - 18]]);
+    streets.forEach((s) => { routes.push([[s.x0 + 8, s.y - 3.5], [s.x1 - 12, s.y - 3.5]]); routes.push([[s.x1 - 12, s.y + 3.5], [s.x0 + 8, s.y + 3.5]]); });
+    routes.push([[14, 14.5], [CW - 14, 14.5], [CW - 10.5, CH - 18], [14, CH - 14.5], [10.5, 18], [14, 14.5]]);
+    routes.push([[14, 21.5], [17.5, CH - 18], [CW - 14, CH - 21.5], [CW - 17.5, 18], [14, 21.5]]);
+    routes.push([[trunkX + 4, 18], [trunkX + 4, CH - 18]]); routes.push([[trunkX - 4, CH - 18], [trunkX - 4, 18]]);
     const cr = rng(11), cars = [];
-    for (let i = 0; i < 26; i++) cars.push({ route: routes[Math.floor(cr() * routes.length)], speed: 26 + cr() * 34, phase: cr() * 1000, rank: cr(),
-      color: ["#c8cdd4", "#8fa3b8", "#c98a5a", "#6f9c8a", "#b9b07a", "#a4677a"][Math.floor(cr() * 6)] });
-    day._city = { homes: homes, streets: streets, masts: masts, head: head, sub: sub, trunkX: trunkX, bg: bg, cars: cars };
+    for (let i = 0; i < 34; i++) {
+      const route = routes[i % routes.length];
+      cars.push({ route: route, len: routeLen(route), speed: 20 + cr() * 18, phase: cr() * 2000, rank: cr(),
+        color: ["#d9d6f2", "#8a93c9", "#c78bd6", "#6fb3c9", "#e0c27a", "#c46a8a", "#7d7aa8"][Math.floor(cr() * 7)] });
+    }
+    day._city = { homes: homes, streets: streets, masts: masts, head: head, sub: sub, trunkX: trunkX, bg: bg, cars: cars, lamps: lamps };
     return day._city;
   }
-
-  function along(route, d) {  // point at distance d along a polyline, and its direction
-    let lens = 0;
-    for (let i = 1; i < route.length; i++) lens += Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]);
-    d = ((d % lens) + lens) % lens;
+  function routeLen(route) { let l = 0; for (let i = 1; i < route.length; i++) l += Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); return l; }
+  function along(route, len, d) {
+    d = ((d % len) + len) % len;
     for (let i = 1; i < route.length; i++) {
       const [x0, y0] = route[i - 1], [x1, y1] = route[i], L = Math.hypot(x1 - x0, y1 - y0);
       if (d <= L) return { x: x0 + (x1 - x0) * d / L, y: y0 + (y1 - y0) * d / L, dx: (x1 - x0) / L, dy: (y1 - y0) / L };
@@ -806,38 +946,42 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
     return { x: route[0][0], y: route[0][1], dx: 1, dy: 0 };
   }
 
-  const NIGHT = .55, darkness = (h) => (h < 5 ? NIGHT : h < 7 ? NIGHT * (7 - h) / 2 : h < 18 ? 0 : h < 20.5 ? NIGHT * (h - 18) / 2.5 : NIGHT);
-  const traffic = (h) => Math.max(.25, Math.exp(-((h - 8) ** 2) / 3), Math.exp(-((h - 17.5) ** 2) / 5), h > 7 && h < 21 ? .55 : 0) * (h < 5 ? .4 : 1);
+  const NIGHT = .62, darkness = (h) => (h < 5 ? NIGHT : h < 7.5 ? NIGHT * (7.5 - h) / 2.5 : h < 17.5 ? 0 : h < 20.5 ? NIGHT * (h - 17.5) / 3 : NIGHT);
+  const traffic = (h) => Math.max(.22, Math.exp(-((h - 8) ** 2) / 3), Math.exp(-((h - 17.5) ** 2) / 5), h > 7 && h < 21 ? .55 : 0) * (h < 5 ? .4 : 1);
   const cities = [];
+  const rgba = (hex, a) => "rgba(" + parseInt(hex.slice(1, 3), 16) + "," + parseInt(hex.slice(3, 5), 16) + "," + parseInt(hex.slice(5, 7), 16) + "," + a + ")";
 
   function City(el) {
-    el.innerHTML = '<div class="city"><canvas role="img"></canvas></div><div class="callout" aria-live="polite"></div>';
+    el.innerHTML = '<div class="city"><canvas role="img"></canvas><div class="scan" aria-hidden="true"></div></div><div class="callout" aria-live="polite"></div>';
     const cv = el.querySelector("canvas"), co = el.querySelector(".callout"), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = CW * dpr; cv.height = CH * dpr;
     const ctx = cv.getContext("2d");
-    const self = { el: el, cv: cv, ctx: ctx, co: co, dpr: dpr, st: null };
+    const self = { el: el, cv: cv, ctx: ctx, co: co, dpr: dpr, st: null, since: {}, lit: {}, last: 0 };
     const toMap = (ev) => { const b = cv.getBoundingClientRect(); return { x: (ev.clientX - b.left) * CW / b.width, y: (ev.clientY - b.top) * CH / b.height }; };
     const hit = (p) => {
       if (!self.st) return null;
-      let best = null, bd = 13;
+      let best = null, bd = 14;
       self.st.L.homes.forEach((h) => { if (!h) return; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < bd) { bd = d; best = h; } });
       return best;
     };
     cv.addEventListener("mousemove", (ev) => {
       const h = hit(toMap(ev));
+      self.hover = h ? h.m : null;
       cv.classList.toggle("hand", !!(h && self.st.state[h.m].g));
       if (!h) { tip.style.display = "none"; return; }
       const s = self.st, m = h.m, day = s.day, st = s.state[m];
-      tip.style.display = "block"; tip.style.left = ev.clientX + 12 + "px"; tip.style.top = ev.clientY + 12 + "px";
+      tip.style.display = "block"; tip.style.left = ev.clientX + 14 + "px"; tip.style.top = ev.clientY + 14 + "px";
       tip.innerHTML = "<b>Home " + esc(day.meter_id[m]) + "</b> &middot; feeder " + day.feeder[m] + " &middot; concentrator " + day.concentrator_id[m] +
         (day.pv_kw[m] > 0 ? " &middot; rooftop solar " + fmt(day.pv_kw[m], 1) + " kW" : "") + "<br>Data: " + esc(st.text) +
-        (s.powered && !s.powered[m] ? '<br><span style="color:#f6b3b3">No power: the event you caused</span>' : "") + (st.g ? "<br><i>Click for SHAHID's evidence</i>" : "");
+        (s.powered && !s.powered[m] ? '<br><span style="color:#ff9fb2">No power: the event you caused</span>' : "") + (st.g ? "<br><i>Click for SHAHID's evidence</i>" : "");
     });
-    cv.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    cv.addEventListener("mouseleave", () => { tip.style.display = "none"; self.hover = null; });
     cv.addEventListener("click", (ev) => { const h = hit(toMap(ev)); if (h && self.st.state[h.m].g && self.st.onGroup) self.st.onGroup(self.st.state[h.m].g); });
     self.set = (day, c, opts) => {
-      const L = cityLayout(day), lags = lagsAt(day, c), hi = new Set(opts.highlight || []);
+      const L = cityLayout(day), lags = lagsAt(day, c), hi = new Set(opts.highlight || []), now = performance.now();
+      if (!self.st || self.st.day !== day) { self.since = {}; self.lit = {}; }
       const state = day.meter_id.map((_, m) => meterState(day, m, c, lags[m]));
+      state.forEach((st, m) => { if (!self.st || self.st.day !== day || self.st.state[m].key !== st.key) self.since[m] = now; });
       let powered = null, blocked = null;
       const ev = opts.truth;
       if (ev) {
@@ -847,7 +991,7 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
       }
       const tr = day.trace[Math.max(0, Math.min(95, c - 1))];
       self.st = { day: day, c: c, L: L, state: state, hi: hi, powered: powered, blocked: blocked, onGroup: opts.onGroup,
-                  tkwh: tr.transformer_kwh, h: (c + .5) / 4, reporting: tr.n_reporting };
+                  tkwh: tr.transformer_kwh, reporting: tr.n_reporting, tset: now, playing: !!opts.playing, speed: opts.speed || 170 };
       cv.setAttribute("aria-label", "City map at " + C.clock(c) + ": " + self.st.reporting + " of " + day.meter_id.length + " homes reporting; transformer meter " + fmt(tr.transformer_kwh, 1) + " kWh");
     };
     self.callout = (html, cls, onGo) => {
@@ -856,104 +1000,127 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
     };
     self.draw = (t) => {
       const s = self.st; if (!s) return;
-      const L = s.L, x = ctx, dark = darkness(s.h);
+      const L = s.L, x = ctx, now = performance.now(), dt = Math.min(.1, (now - (self.last || now)) / 1000);
+      self.last = now;
+      // smooth clock: while playing, the light and the traffic move on between two 15-min steps
+      const frac = s.playing ? Math.min(1, (now - s.tset) / s.speed) : .5, h = (s.c + frac) / 4, dark = darkness(h);
       x.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
       x.drawImage(L.bg, 0, 0, CW, CH);
-      // power: cables and moving dots from the substation (a cut street carries none while the event lasts)
       const deadF = new Set();
       if (s.powered) L.streets.forEach((st) => { if (s.day.feeder.some((f, m) => f === st.f && !s.powered[m])) deadF.add(st.f); });
-      x.lineWidth = 1.4; x.strokeStyle = "rgba(242,165,65,.35)";
-      x.beginPath(); x.moveTo(L.sub.x + 30, L.sub.y); x.lineTo(L.trunkX - 5, L.sub.y); x.moveTo(L.trunkX - 5, L.streets[0].y - 7); x.lineTo(L.trunkX - 5, L.streets[L.streets.length - 1].y - 7); x.stroke();
-      L.streets.forEach((st) => { x.strokeStyle = deadF.has(st.f) ? "rgba(239,91,91,.55)" : "rgba(242,165,65,.35)"; x.setLineDash(deadF.has(st.f) ? [4, 4] : []);
-        x.beginPath(); x.moveTo(L.trunkX - 5, st.y - 7); x.lineTo(st.x1 - 8, st.y - 7); x.stroke(); });
+      // overhead power lines along each street, fed from the substation
+      const lineY = (st) => st.y - 10;
+      x.lineWidth = 1.2; x.strokeStyle = rgba(MAP.power, .45);
+      x.beginPath(); x.moveTo(L.sub.x + 40, L.sub.y); x.lineTo(L.trunkX - 9, L.sub.y);
+      x.moveTo(L.trunkX - 9, lineY(L.streets[0])); x.lineTo(L.trunkX - 9, lineY(L.streets[L.streets.length - 1])); x.stroke();
+      L.streets.forEach((st) => { const dead = deadF.has(st.f); x.strokeStyle = dead ? rgba("#ff4d6d", .75) : rgba(MAP.power, .45); x.setLineDash(dead ? [4, 4] : []);
+        x.beginPath(); x.moveTo(L.trunkX - 9, lineY(st)); x.lineTo(st.x1 - 14, lineY(st)); x.stroke(); });
       x.setLineDash([]);
-      x.fillStyle = "#f2a541";
-      L.streets.forEach((st) => { if (deadF.has(st.f)) return;
-        const len = st.x1 - 8 - (L.trunkX - 5);
-        for (let d = (t * 48) % 30; d < len; d += 30) { x.beginPath(); x.arc(L.trunkX - 5 + d, st.y - 7, 1.6, 0, 7); x.fill(); } });
-      // cars (more at rush hours; headlights at night)
-      const active = Math.round(L.cars.length * traffic(s.h));
-      L.cars.forEach((car, i) => {
+      // cars (more at rush hours)
+      const active = Math.round(L.cars.length * traffic(h));
+      const carPos = [];
+      L.cars.forEach((car) => {
         if (car.rank * L.cars.length >= active) return;
-        const p = along(car.route, car.phase + t * car.speed), ang = Math.atan2(p.dy, p.dx);
-        x.save(); x.translate(p.x, p.y); x.rotate(ang);
-        x.fillStyle = car.color; x.fillRect(-4.5, -2.2, 9, 4.4);
-        x.fillStyle = "rgba(10,12,16,.6)"; x.fillRect(-1, -1.8, 3, 3.6);
+        const p = along(car.route, car.len, car.phase + t * car.speed); carPos.push(p);
+        x.save(); x.translate(p.x, p.y); x.rotate(Math.atan2(p.dy, p.dx));
+        x.fillStyle = "rgba(0,0,0,.45)"; rrect(x, -4.2, -1.8, 10, 5, 1.6); x.fill();
+        x.fillStyle = car.color; rrect(x, -5, -2.4, 10, 4.8, 1.6); x.fill();
+        x.fillStyle = "rgba(20,18,40,.75)"; x.fillRect(1.2, -1.9, 2.2, 3.8); x.fillRect(-3.6, -1.7, 1.6, 3.4);
         x.restore();
       });
-      // homes
-      L.homes.forEach((hm) => { if (!hm) return;
-        x.fillStyle = "#2c3540"; x.fillRect(hm.x - 8, hm.y - 6.5, 16, 13);
-        x.fillStyle = "#3a4553"; x.fillRect(hm.x - 8, hm.y - 6.5, 16, 4);
-        if (s.day.pv_kw[hm.m] > 0) { x.fillStyle = "#35598a"; x.fillRect(hm.x - 6, hm.y - 5.5, 7, 2.6); } });
-      // night falls over everything drawn so far; lights are drawn after it
-      if (dark > 0) { x.fillStyle = "rgba(3,6,16," + dark + ")"; x.fillRect(0, 0, CW, CH); }
-      // substation and its transformer, and the data center: drawn above the night, they keep their own lights
-      x.fillStyle = "#2f3945"; x.fillRect(L.sub.x - 20, L.sub.y - 16, 40, 32);
-      x.strokeStyle = "#f2a541"; x.lineWidth = 1.6;
-      x.beginPath(); x.arc(L.sub.x - 5, L.sub.y, 8, 0, 7); x.stroke(); x.beginPath(); x.arc(L.sub.x + 5, L.sub.y, 8, 0, 7); x.stroke();
-      // the head-end (the utility's data center) and the masts
-      x.fillStyle = "#2a3340"; x.fillRect(L.head.x - 30, L.head.y - 16, 60, 32);
-      x.fillStyle = "#3b4757"; for (let k = 0; k < 4; k++) x.fillRect(L.head.x - 24 + k * 13, L.head.y - 9, 8, 18);
-      // windows: lit when the home has power (in this tab's reality layer) and it is dark outside
-      L.homes.forEach((hm) => { if (!hm) return;
-        const on = !s.powered || s.powered[hm.m];
-        x.fillStyle = on ? (dark > .12 ? "rgba(255,206,120," + Math.min(1, .35 + 1.2 * dark) + ")" : "#56606d") : "#0b0d10";
-        x.fillRect(hm.x - 4.5, hm.y - 1, 3.5, 3.5); x.fillRect(hm.x + 1.5, hm.y - 1, 3.5, 3.5); });
-      if (dark > .15) L.cars.forEach((car) => {  // headlights
-        if (car.rank * L.cars.length >= active) return;
-        const p = along(car.route, car.phase + t * car.speed);
-        x.fillStyle = "rgba(255,236,180," + Math.min(.8, 1.2 * dark) + ")"; x.beginPath(); x.arc(p.x + p.dx * 7, p.y + p.dy * 7, 2.6, 0, 7); x.fill(); });
+      // homes: power and night (lit windows glow, a cut home goes dark)
+      if (dark > 0) {
+        x.fillStyle = "rgba(4,3,22," + dark + ")"; x.fillRect(0, 0, CW, CH);
+      }
+      x.globalCompositeOperation = "lighter";
+      L.homes.forEach((hm) => {
+        if (!hm) return;
+        const target = !s.powered || s.powered[hm.m] ? 1 : 0, cur = self.lit[hm.m] == null ? target : self.lit[hm.m];
+        const v = cur + (target - cur) * Math.min(1, dt * 5); self.lit[hm.m] = v;
+        if (dark > .05) stamp(x, GLOW.warm, hm.x, hm.y, 15, v * dark * .85 * (.85 + .15 * Math.sin(t * .7 + hm.m)));
+      });
+      if (dark > .05) L.lamps.forEach(([lx, ly]) => stamp(x, GLOW.lamp, lx, ly, 12, dark * .4));
+      if (dark > .1) carPos.forEach((p) => {
+        stamp(x, GLOW.head, p.x + p.dx * 9, p.y + p.dy * 9, 7, dark * .9);
+        stamp(x, GLOW.red, p.x - p.dx * 6, p.y - p.dy * 6, 3.5, dark * .8);
+      });
+      // power particles (none on a cut street)
+      L.streets.forEach((st) => { if (deadF.has(st.f)) return;
+        const len = st.x1 - 14 - (L.trunkX - 9);
+        for (let d = (t * 42) % 34; d < len; d += 34) stamp(x, GLOW.power, L.trunkX - 9 + d, lineY(st), 4.5, .9); });
+      for (let d = (t * 42) % 34; d < L.trunkX - 9 - L.sub.x - 40; d += 34) stamp(x, GLOW.power, L.sub.x + 40 + d, L.sub.y, 4.5, .9);
+      // the witness: the transformer meter keeps reporting, whatever the homes do
+      for (let k = 0; k < 4; k++) { const u = ((t / 2.4) + k / 4) % 1;
+        stamp(x, GLOW.power, L.sub.x + (L.head.x - L.sub.x) * u, L.sub.y - 30 + (L.head.y + 22 - L.sub.y + 30) * u, 6, .95); }
       // data: every reporting home sends its reading to its concentrator, then on to the data center
-      const P = 2.6;
-      x.lineWidth = 1; x.strokeStyle = "rgba(120,180,240,.10)";
-      Object.values(L.masts).forEach((ms) => { x.beginPath(); x.moveTo(ms.x, ms.y); x.lineTo(L.head.x, L.head.y); x.stroke(); });
+      const P = 2.8;
       L.homes.forEach((hm) => { if (!hm) return;
         const st = s.state[hm.m], ms = L.masts[s.day.concentrator_id[hm.m]];
         const blockedHere = s.blocked !== null && s.day.concentrator_id[hm.m] === s.blocked;
         if (!ms || (st.key !== "ok" && !blockedHere)) return;
         if (blockedHere && s.powered && !s.powered[hm.m]) return;
         const f = ((t / P + hm.m * .137) % 1);
-        let px, py;
-        if (f < .45) { const u = f / .45; px = hm.x + (ms.x - hm.x) * u; py = hm.y + (ms.y - hm.y) * u; }
-        else { if (blockedHere) return; const u = (f - .45) / .55; px = ms.x + (L.head.x - ms.x) * u; py = ms.y + (L.head.y - ms.y) * u; }
-        x.fillStyle = "#8cc4ff"; x.beginPath(); x.arc(px, py, 1.7, 0, 7); x.fill(); });
-      // the witness: the transformer meter keeps sending, whatever the homes do
-      for (let k = 0; k < 3; k++) { const u = ((t / 2.2) + k / 3) % 1;
-        x.fillStyle = "#f2a541"; x.beginPath(); x.arc(L.sub.x + (L.head.x - L.sub.x) * u, L.sub.y + (L.head.y - L.sub.y) * u, 2.3, 0, 7); x.fill(); }
-      x.strokeStyle = "rgba(242,165,65,.22)"; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(L.sub.x, L.sub.y); x.lineTo(L.head.x, L.head.y); x.stroke(); x.setLineDash([]);
+        let px, py, e;
+        if (f < .45) { e = f / .45; e = e * e * (3 - 2 * e); px = hm.x + (ms.x - hm.x) * e; py = hm.y + (ms.y - hm.y) * e; }
+        else { if (blockedHere) return; e = (f - .45) / .55; e = e * e * (3 - 2 * e); px = ms.x + (L.head.x + 36 - ms.x) * e; py = ms.y + (L.head.y - ms.y) * e; }
+        stamp(x, GLOW.data, px, py, 4.5, .95); });
+      x.globalCompositeOperation = "source-over";
+      // the data center's uplinks, the substation, the masts
+      x.lineWidth = 1; x.strokeStyle = rgba(MAP.data, .09);
+      Object.values(L.masts).forEach((ms) => { x.beginPath(); x.moveTo(ms.x, ms.y); x.lineTo(L.head.x + 36, L.head.y); x.stroke(); });
+      x.strokeStyle = rgba(MAP.power, .28); x.setLineDash([3, 5]); x.beginPath(); x.moveTo(L.sub.x, L.sub.y - 30); x.lineTo(L.head.x, L.head.y + 22); x.stroke(); x.setLineDash([]);
+      x.fillStyle = MAP.power; x.globalAlpha = .75 + .25 * Math.sin(t * 2);
+      x.beginPath(); x.arc(L.sub.x - 4, L.sub.y - 2, 5, 0, 7); x.arc(L.sub.x + 4, L.sub.y - 2, 5, 0, 7); x.globalAlpha = 1;
+      x.strokeStyle = MAP.power; x.lineWidth = 1.6; x.beginPath(); x.arc(L.sub.x - 4, L.sub.y - 2, 6, 0, 7); x.stroke(); x.beginPath(); x.arc(L.sub.x + 4, L.sub.y - 2, 6, 0, 7); x.stroke();
+      const pr = (t * .8) % 1; x.strokeStyle = rgba(MAP.data, .5 * (1 - pr)); x.lineWidth = 1.5; x.beginPath(); x.arc(L.head.x, L.head.y, 26 + pr * 26, 0, 7); x.stroke();
       Object.values(L.masts).forEach((ms) => {
-        x.strokeStyle = "#9aa4b1"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(ms.x - 5, ms.y + 7); x.lineTo(ms.x, ms.y - 7); x.lineTo(ms.x + 5, ms.y + 7); x.stroke();
-        x.fillStyle = "#cfd6de"; x.beginPath(); x.arc(ms.x, ms.y - 7, 2, 0, 7); x.fill();
-        if (s.blocked === ms.c) { x.strokeStyle = "#ef5b5b"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(ms.x - 7, ms.y - 9); x.lineTo(ms.x + 7, ms.y + 5); x.moveTo(ms.x + 7, ms.y - 9); x.lineTo(ms.x - 7, ms.y + 5); x.stroke(); }
+        const bad = s.blocked === ms.c;
+        x.strokeStyle = "#b7b3dd"; x.lineWidth = 1.2;
+        x.beginPath(); x.moveTo(ms.x - 5, ms.y + 8); x.lineTo(ms.x, ms.y - 8); x.lineTo(ms.x + 5, ms.y + 8); x.moveTo(ms.x - 3, ms.y + 2); x.lineTo(ms.x + 3, ms.y + 2); x.stroke();
+        const q = (t * .9 + ms.c * .3) % 1;
+        x.strokeStyle = bad ? rgba("#ff4d6d", .7 * (1 - q)) : rgba(MAP.data, .55 * (1 - q)); x.lineWidth = 1.2;
+        x.beginPath(); x.arc(ms.x, ms.y - 8, 4 + q * 14, 0, 7); x.stroke();
+        x.fillStyle = (Math.floor(t * 1.5 + ms.c) % 2) ? "#ff4d6d" : "#7a2840"; x.beginPath(); x.arc(ms.x, ms.y - 8, 1.8, 0, 7); x.fill();
+        if (bad) { x.strokeStyle = "#ff4d6d"; x.lineWidth = 2.6; x.lineCap = "round"; x.beginPath(); x.moveTo(ms.x - 8, ms.y - 10); x.lineTo(ms.x + 8, ms.y + 6); x.moveTo(ms.x + 8, ms.y - 10); x.lineTo(ms.x - 8, ms.y + 6); x.stroke(); x.lineCap = "butt"; }
       });
-      // each home's data state: a small light, a pulsing ring while evidence forms, a halo once SHAHID has decided
+      // each home: a cut home's marker, the data light, SHAHID's verdict as a glowing outline (fades in)
       L.homes.forEach((hm) => { if (!hm) return;
-        const st = s.state[hm.m], col = COLOR[st.key];
-        if (["outage", "comms", "uncertain", "withheld"].includes(st.key)) {
-          x.strokeStyle = col; x.lineWidth = 2.2; x.strokeRect(hm.x - 10, hm.y - 8.5, 20, 17);
-          x.fillStyle = col.replace(/^#(..)(..)(..)$/, (_, a, b, c2) => "rgba(" + parseInt(a, 16) + "," + parseInt(b, 16) + "," + parseInt(c2, 16) + ",.16)");
-          x.fillRect(hm.x - 10, hm.y - 8.5, 20, 17);
-        } else if (st.key === "forming" || st.key === "late") {
-          x.globalAlpha = .45 + .55 * Math.abs(Math.sin(t * 3.2));
-          x.strokeStyle = col; x.lineWidth = 2; x.strokeRect(hm.x - 10, hm.y - 8.5, 20, 17); x.globalAlpha = 1;
+        const st = s.state[hm.m], col = COLOR[st.key], age = Math.min(1, (now - (self.since[hm.m] || 0)) / 450);
+        if (s.powered && !s.powered[hm.m]) {
+          x.fillStyle = "#ff4d6d"; x.beginPath(); x.moveTo(hm.x + 1, hm.y - 7); x.lineTo(hm.x - 3, hm.y); x.lineTo(hm.x, hm.y); x.lineTo(hm.x - 1, hm.y + 6); x.lineTo(hm.x + 3, hm.y - 1); x.lineTo(hm.x, hm.y - 1); x.closePath(); x.fill();
         }
-        x.fillStyle = st.key === "ok" ? "#3cba7a" : st.key === "silent" ? "#59636f" : col;
-        x.beginPath(); x.arc(hm.x + 6, hm.y - 6, 2.2, 0, 7); x.fill();
-        if (s.hi.has(hm.m)) { x.strokeStyle = "#ffffff"; x.lineWidth = 1.5; x.strokeRect(hm.x - 12, hm.y - 10.5, 24, 21); }
+        if (["outage", "comms", "uncertain", "withheld"].includes(st.key)) {
+          x.save(); x.globalAlpha = age; x.shadowColor = col; x.shadowBlur = 10;
+          x.strokeStyle = col; x.lineWidth = 1.8; rrect(x, hm.x - 12.5, hm.y - 10.5, 25, 21, 4); x.stroke(); x.restore();
+          x.fillStyle = rgba(col, .13 * age); rrect(x, hm.x - 12.5, hm.y - 10.5, 25, 21, 4); x.fill();
+        } else if (st.key === "forming" || st.key === "late") {
+          x.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * 3.2));
+          x.strokeStyle = col; x.lineWidth = 1.6; x.setLineDash([3, 2]); rrect(x, hm.x - 12.5, hm.y - 10.5, 25, 21, 4); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+        }
+        const led = st.key === "ok" ? "#38f5a8" : st.key === "silent" ? "#6b6890" : col;
+        x.fillStyle = led; x.beginPath(); x.arc(hm.x + 8, hm.y - 7, 1.9, 0, 7); x.fill();
+        if (s.hi.has(hm.m) || self.hover === hm.m) { x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 1.2; rrect(x, hm.x - 14.5, hm.y - 12.5, 29, 25, 5); x.stroke(); }
       });
-      // labels
-      x.font = "600 11.5px Segoe UI, system-ui, sans-serif"; x.textBaseline = "middle";
-      L.streets.forEach((st) => { x.fillStyle = deadF.has(st.f) ? "#f6b3b3" : "#c3cad3";
-        x.fillText((st.f < 0 ? "Other" : "Feeder " + st.f) + " \u00b7 " + st.n + (st.n === 1 ? " home" : " homes") + (deadF.has(st.f) ? " \u00b7 NO POWER" : ""), L.trunkX + 12, st.y - 35); });
-      x.fillStyle = "#f2c37a"; x.textAlign = "center";
-      x.fillText("Transformer meter", L.sub.x, L.sub.y + 30);
-      x.font = "700 13px Segoe UI, system-ui, sans-serif"; x.fillText(fmt(s.tkwh, 1) + " kWh", L.sub.x, L.sub.y - 26);
-      x.font = "600 11px Segoe UI, system-ui, sans-serif"; x.fillStyle = "#c3cad3"; x.fillText("Utility data center", L.head.x, L.head.y + 26);
-      x.textAlign = "left";
-      x.fillStyle = "rgba(13,16,20,.82)"; x.fillRect(CW - 252, CH - 46, 238, 30);
-      x.fillStyle = "#e7eaee"; x.font = "600 12px Segoe UI, system-ui, sans-serif";
-      x.fillText(s.reporting + " of " + s.day.meter_id.length + " homes sending data", CW - 242, CH - 31);
+      // labels as glass chips
+      const chip = (text, cx, cy, fg, border, align) => {
+        x.font = "600 10.5px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif";
+        const w = x.measureText(text).width + 14, x0 = Math.max(4, Math.min(CW - w - 4, align === "center" ? cx - w / 2 : cx));
+        x.fillStyle = MAP.chip; rrect(x, x0, cy - 8, w, 16, 8); x.fill();
+        x.strokeStyle = border; x.lineWidth = 1; rrect(x, x0, cy - 8, w, 16, 8); x.stroke();
+        x.fillStyle = fg; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(text, x0 + 7, cy + .5);
+      };
+      L.streets.forEach((st) => { const dead = deadF.has(st.f);
+        chip((st.f < 0 ? "OTHER" : "FEEDER " + st.f) + " · " + st.n + (st.n === 1 ? " home" : " homes") + (dead ? " · NO POWER" : ""), L.trunkX + 14, st.y - 36,
+          dead ? "#ffb3c1" : MAP.ink, dead ? "rgba(255,77,109,.7)" : "rgba(160,140,255,.35)"); });
+      chip("TRANSFORMER METER", L.sub.x, L.sub.y + 52, "#ffe1a6", "rgba(255,200,97,.55)", "center");
+      x.font = "700 15px 'Cascadia Code',Consolas,monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#ffd27a";
+      x.shadowColor = "rgba(255,200,97,.8)"; x.shadowBlur = 10; x.fillText(fmt(s.tkwh, 1) + " kWh", L.sub.x, L.sub.y - 54); x.shadowBlur = 0;
+      chip("DATA CENTER", L.head.x, L.head.y + 36, MAP.ink, "rgba(94,231,255,.45)", "center");
+      x.font = "700 12px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif";
+      const txt = s.reporting + " / " + s.day.meter_id.length + " homes sending data", w = x.measureText(txt).width + 34;
+      x.fillStyle = MAP.chip; rrect(x, CW - w - 22, CH - 50, w, 24, 12); x.fill(); x.strokeStyle = "rgba(94,231,255,.4)"; rrect(x, CW - w - 22, CH - 50, w, 24, 12); x.stroke();
+      x.fillStyle = "#38f5a8"; x.beginPath(); x.arc(CW - w - 8, CH - 38, 3.2 + .8 * Math.sin(t * 4), 0, 7); x.fill();
+      x.fillStyle = MAP.ink; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(txt, CW - w + 1, CH - 37.5);
     };
     cities.push(self);
     return self;
@@ -986,8 +1153,8 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
   function legend(el) {
     const items = [["ok", "sending data"], ["silent", "silent"], ["forming", "silent group: SHAHID is gathering evidence"],
       ["outage", "SHAHID: power lost"], ["comms", "SHAHID: only data lost"], ["uncertain", "SHAHID: not sure, a person decides"], ["withheld", "verdict withheld"]];
-    el.innerHTML = items.map((x) => '<span><i style="background:' + (x[0] === "silent" ? "#59636f" : COLOR[x[0]]) + '"></i>' + x[1] + "</span>").join("") +
-      '<span><i style="background:#8cc4ff"></i>a reading on its way</span><span><i style="background:#f2a541"></i>power, and the transformer meter\'s own reading</span>';
+    el.innerHTML = items.map((x) => '<span><i style="background:' + COLOR[x[0]] + '"></i>' + x[1] + "</span>").join("") +
+      '<span><i style="background:#5ee7ff"></i>a reading on its way</span><span><i style="background:#ffc861"></i>power, and the transformer meter\'s own reading</span>';
   }
 
   // ------------------------------------------------------------------ energy chart
@@ -1011,14 +1178,14 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
     tr.forEach((x, i) => { if (ok(x.transformer_kwh)) seg.push([X(i).toFixed(1), Y(x.transformer_kwh).toFixed(1)]); else flush(); });
     flush();
     let s = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Energy per 15 minutes: transformer meter against the reporting meters">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".28"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>';
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b7bff" stop-opacity=".28"/><stop offset="1" stop-color="#8b7bff" stop-opacity="0"/></linearGradient></defs>';
     const step = ymax - ymin > 40 ? 20 : ymax - ymin > 16 ? 5 : 2;
     for (let v = Math.ceil(ymin / step) * step; v <= ymax; v += step) s +='<line class="axis" x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
     for (let h = 0; h <= 24; h += 3) s += '<text x="' + X(Math.min(95, h * 4)) + '" y="' + (H - 8) + '" text-anchor="middle">' + String(h).padStart(2, "0") + ":00</text>";
     s += '<path d="' + under + '" fill="url(#' + gid + ')"/>';
-    s += '<path d="' + area + '" fill="rgba(251,191,36,.30)"/>';
+    s += '<path d="' + area + '" fill="rgba(232,121,249,.30)"/>';
     s += '<path d="' + line("transformer_kwh") + '" fill="none" stroke="#e8eefc" stroke-width="2" style="filter:drop-shadow(0 0 3px rgba(232,238,252,.45))"/>';
-    s += '<path d="' + line("reporting_meters_kwh") + '" fill="none" stroke="#5eead4" stroke-width="2" style="filter:drop-shadow(0 0 3px rgba(94,234,212,.5))"/>';
+    s += '<path d="' + line("reporting_meters_kwh") + '" fill="none" stroke="#5ee7ff" stroke-width="2" style="filter:drop-shadow(0 0 4px rgba(94,231,255,.6))"/>';
     (opts && opts.groups || []).forEach((g) => {
       const st = C.groupStatus(day, g, c, K);
       if (st === "hidden") return;
@@ -1026,11 +1193,11 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
       s += '<line x1="' + X(g.times.onset) + '" x2="' + X(g.times.onset) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="' + col + '" stroke-dasharray="3 3"/>';
       if (st === "decided") s += '<circle cx="' + X(Math.min(95, g.times.decided)) + '" cy="' + (t + 6) + '" r="5" fill="' + col + '"/>';
     });
-    s += '<rect x="' + X(c) + '" y="' + t + '" width="' + Math.max(0, W - r - X(c)) + '" height="' + (H - t - b) + '" fill="#0b1220" opacity=".62"/>';
+    s += '<rect x="' + X(c) + '" y="' + t + '" width="' + Math.max(0, W - r - X(c)) + '" height="' + (H - t - b) + '" fill="#0a0820" opacity=".6"/>';
     s += '<line x1="' + X(c) + '" x2="' + X(c) + '" y1="' + (t - 4) + '" y2="' + (H - b) + '" stroke="#fff" stroke-width="1.5"/>';
     s += '<text x="' + (l + 4) + '" y="' + (t + 10) + '" style="font-size:10.5px">kWh per 15 min</text></svg>';
-    s += '<div class="legend"><span><i style="background:#e8eefc"></i>transformer meter (the witness)</span><span><i style="background:#5eead4"></i>meters still reporting</span>' +
-      '<span><i style="background:rgba(251,191,36,.6)"></i>unexplained energy: counted at the transformer, missing from the reports</span></div>';
+    s += '<div class="legend"><span><i style="background:#e8eefc"></i>transformer meter (the witness)</span><span><i style="background:#5ee7ff"></i>meters still reporting</span>' +
+      '<span><i style="background:rgba(232,121,249,.7)"></i>unexplained energy: counted at the transformer, missing from the reports</span></div>';
     el.innerHTML = s;
   }
 
@@ -1061,14 +1228,14 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
       return d;
     };
     let s = '<svg class="balance" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="The two hypotheses and the observed unexplained energy">';
-    s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + (H - b) + '" y2="' + (H - b) + '" stroke="#24324f"/>';
-    s += '<path d="' + curve(0, ev.sd_O) + '" fill="rgba(248,113,113,.18)" stroke="#f87171" stroke-width="1.6"/>';
-    s += '<path d="' + curve(ev.M, ev.sd_C) + '" fill="rgba(96,165,250,.16)" stroke="#60a5fa" stroke-width="1.6"/>';
+    s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + (H - b) + '" y2="' + (H - b) + '" stroke="#2e2a5a"/>';
+    s += '<path d="' + curve(0, ev.sd_O) + '" fill="rgba(255,77,109,.18)" stroke="#ff4d6d" stroke-width="1.6"/>';
+    s += '<path d="' + curve(ev.M, ev.sd_C) + '" fill="rgba(59,201,255,.16)" stroke="#3bc9ff" stroke-width="1.6"/>';
     s += '<text x="' + X(0) + '" y="' + (H - b + 13) + '" text-anchor="middle">0: if power was lost</text>';
     s += '<text x="' + X(ev.M) + '" y="' + (H - b + 13) + '" text-anchor="middle">' + fmt(ev.M) + " kWh: if only data was lost</text>";
     s += '<line x1="' + X(rNow) + '" x2="' + X(rNow) + '" y1="' + (t - 6) + '" y2="' + (H - b) + '" stroke="#fff" stroke-width="2.5"/>';
     s += '<text x="' + X(rNow) + '" y="' + (t - 1) + '" text-anchor="middle" style="fill:#fff;font-weight:700">observed ' + fmt(rNow) + "</text>";
-    if (rIf != null) s += '<line x1="' + X(rIf) + '" x2="' + X(rIf) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>';
+    if (rIf != null) s += '<line x1="' + X(rIf) + '" x2="' + X(rIf) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="#ffd166" stroke-width="2" stroke-dasharray="4 3"/>';
     s += '<text x="' + (W - r) + '" y="' + (H - 4) + '" text-anchor="end" style="font-size:10px">unexplained energy at the transformer (kWh) &middot; each curve scaled to its own height</text></svg>';
     return s;
   }
@@ -1146,7 +1313,7 @@ footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px
       const day = self.day, c = self.c;
       $(cfg.clock).innerHTML = C.clock(c) + "<small>replay time</small>";
       slider.value = c;
-      drawNet($(cfg.net), day, c, { highlight: cfg.highlight ? cfg.highlight() : [], truth: cfg.truth ? cfg.truth() : null, groups: self.bigGroups(), onGroup: (g) => { self.select(g); } });
+      drawNet($(cfg.net), day, c, { highlight: cfg.highlight ? cfg.highlight() : [], truth: cfg.truth ? cfg.truth() : null, groups: self.bigGroups(), playing: !!self.timer, speed: cfg.speed || 170, onGroup: (g) => { self.select(g); } });
       drawChart($(cfg.chart), day, c, { groups: self.bigGroups() });
       if (cfg.after) cfg.after(self);
     };

@@ -171,7 +171,9 @@ SIMULATED days as this console, in four tabs:
 - **Watch a day** replays a stored day on an animated city map: one street per feeder, a house per meter, the
   concentrators, the substation's transformer meter and the utility's data center. From the stored files: whether
   each house's reading has arrived, the silent groups and their verdicts (coloured outlines), and the transformer
-  reading. Decoration only: the street layout, parks, cars, day and night, and the moving dots of power and data.
+  reading. Decoration only: the street layout, parks, cars, street lamps, lit windows, day and night, the moving
+  dots of power and data, and the eased motion between two 15-minute steps (fades and glows only; every state shown
+  at a step is the stored one).
   A line under the map says what is happening and opens the evidence. Below it, a chart of the transformer meter against the sum of the reporting
   meters, each silent group as it forms and is decided, its explanation, the energy balance behind it and its
   decision-log entry. A what-if slider shows how the evidence strength would move if the transformer had seen
