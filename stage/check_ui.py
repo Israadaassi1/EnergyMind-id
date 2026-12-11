@@ -100,7 +100,7 @@ BLACK = """async ([name, a, b]) => {  // play intervals a..b fast on the GPU; re
   return { frames, black };
 }"""
 LABELS = """() => {  // every shown label against the glass panels and the caption, once the camera has settled
-  const pads = ["#top", "#left", "#case", "#bottom", "#caption.show"].map((s) => document.querySelector(s))
+  const pads = ["#top", "#rail", "#left", "#case", "#bottom", "#caption.show"].map((s) => document.querySelector(s))
     .filter((e) => e && !e.hidden && getComputedStyle(e).display !== "none").map((e) => [e.id, e.getBoundingClientRect()]);
   const gap = (r, q) => Math.max(q.left - r.right, r.left - q.right, q.top - r.bottom, r.top - q.bottom);
   const under = [], stale = []; let overlapping = 0;

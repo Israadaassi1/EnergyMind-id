@@ -19,6 +19,8 @@
     <span class="chip" id="grid-chip"></span>
     <span class="chip ok" id="log-chip"></span>
   </div>
+  <label class="jump" title="Jump: a meter id (m042), a group number (7) or a time (10:15)">
+    <input id="jump" placeholder="m042 · 7 · 10:15" aria-label="Jump to a meter, a group or a time" autocomplete="off"><span id="jump-hint"></span></label>
   <div class="clock"><span id="date"></span> <b id="time">00:00</b></div>
   <div class="tools">
     <button id="follow" class="tog on" title="Camera follows the newest silent group (F)">Follow</button>
@@ -26,6 +28,9 @@
     <button id="overview" title="Back to the whole network (O)">Overview</button>
   </div>
 </header>
+
+<nav id="rail" class="glass" aria-label="Views"></nav>
+<main id="page" class="glass" hidden></main>
 
 <aside id="left" class="glass">
   <div class="micro">About this day</div>

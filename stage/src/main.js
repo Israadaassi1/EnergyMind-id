@@ -1,9 +1,10 @@
 // SHAHID Stage: plays the committed replays (stage/data/scenarios.js, written by stage/export.py from results/demo).
 // Every class, number and sentence shown comes from the exported records; this file only chooses what to show when
 // and where. Verdict, route and explanation of a group appear only once the console would show them (status decided).
-import { SCENARIOS } from "../data/scenarios.js";
+import { SCENARIOS, PROJECT } from "../data/scenarios.js";
 import { Stage, HUE } from "./scene.js";
 import { Film, FILM_LENGTH, TITLE_AT, captionState } from "./film.js";
+import { initPages } from "./pages.js";
 
 const $ = (s) => document.querySelector(s);
 const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms failure", UNSUPPORTED: "Unsupported", UPSTREAM: "Upstream item", REPORTING: "Reporting" };
@@ -14,6 +15,7 @@ const Q = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (Q.has("lite")) document.body.classList.add("lite");
 const stage = new Stage($("#gl"), $("#labels"), { lite: Q.has("lite"), reduced: REDUCED });
+let pages = null;  // src/pages.js, set up below
 const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set() };
 
 // ---------------------------------------------------------------- scenario
@@ -94,8 +96,9 @@ function apply(forward) {
   }
   // once the followed group's meters all report again, the camera returns to the whole network (once per group)
   const selSilent = ui.sel != null && sc.groups[ui.sel].meters.some((i) => f.m[i] !== 0);
-  if (forward && ui.follow && ui.sel != null && !selSilent && ui.cleared !== ui.sel) { ui.cleared = ui.sel; stage.overview(2.2); }
+  if (forward && ui.follow && ui.sel != null && !selSilent && ui.cleared !== ui.sel) { ui.cleared = ui.sel; if (onScene()) stage.overview(2.2); }
   renderCase();
+  if (pages) pages.refresh();
 }
 
 // ---------------------------------------------------------------- captions
@@ -110,7 +113,7 @@ function caption(title, sub, cls) {
 // ---------------------------------------------------------------- the case card
 function select(gi, fly) {
   ui.sel = gi; const g = ui.sc.groups[gi];
-  if (fly) {
+  if (fly && onScene()) {
     const pts = g.meters.map((i) => stage.houses[i].g.position), c = stage.centroid(g.meters);
     const spread = Math.max(60, ...pts.map((p) => p.distanceTo(c)));
     stage.flyTo(c, Math.min(1400, 170 + spread * 2.2));
@@ -229,7 +232,7 @@ const tog = (id, key, cls) => { const b = $(id); b.onclick = () => { ui[key] = !
 tog("#follow", "follow"); tog("#present", "present", "present");
 $("#overview").onclick = () => stage.overview(1.6);
 addEventListener("keydown", (e) => {
-  if (e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if (k === " ") { e.preventDefault(); $("#play").click(); }
   else if (k === "arrowright") $("#step").click();
@@ -331,6 +334,12 @@ const probe = window.__probe = {
   },
 };
 
+// ---------------------------------------------------------------- the console's pages (src/pages.js) and the icon rail
+const seek = (c) => { ui.playing = false; syncPlay(); ui.sel = null; ui.ci = -1; setCursor(c); };
+pages = initPages({ ui, PROJECT, SCENARIOS, esc, hhmm, SHORT, load: (n) => load(n, false), seek, select: (gi, fly) => select(gi, fly) });
+function onScene() { return !pages || pages.tab === "network"; }
+probe.pages = pages;
+
 // ---------------------------------------------------------------- start
 document.body.classList.add("intro");
 const first = new URLSearchParams(location.search).get("s") || "showcase";
@@ -347,4 +356,5 @@ $("#go").onclick = () => {
 const t0 = Q.get("t");
 if (t0) { ui.hold = true; $("#go").click(); for (let k = 1; k <= +t0; k++) setCursor(k); }
 else if (Q.has("auto")) $("#go").click();
+pages.show(location.hash.slice(1) || "network");
 requestAnimationFrame(loop);

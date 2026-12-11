@@ -359,7 +359,7 @@ export class Stage {
     // the glass panels and the caption sit over the picture: a label that would show under one fades out (it never
     // moves away from the group it names) and comes back once the camera brings it clear
     const pads = [];
-    for (const sel of ["#top", "#left", "#case", "#bottom", "#caption.show"]) {
+    for (const sel of ["#top", "#rail", "#left", "#case", "#bottom", "#caption.show"]) {
       const e = document.querySelector(sel);
       if (!e || e.hidden) continue;
       const r = e.getBoundingClientRect();
