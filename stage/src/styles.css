@@ -190,3 +190,41 @@ body.film #intro { display: none; }
 #film-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .07); }
 #film-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3a64c8, #fff); box-shadow: 0 0 10px #8fb0f0; }
 #film-fade { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 19; pointer-events: none; }
+/* cinematic frame: letterbox bars, a vignette, a fine moving grain (positions set per frame from film time) */
+#film .lb { position: absolute; left: 0; right: 0; height: 7vh; background: #010208; transform: scaleY(var(--bars, 0)); }
+#film .lb.top { top: 0; transform-origin: top; } #film .lb.bot { bottom: 0; transform-origin: bottom; }
+#film-vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0, 2, 10, .62) 100%); }
+#film-grain { position: absolute; inset: -2px; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* holographic panels (built in src/film.js): glass, corner brackets, scanlines, a cool glow; never amber (amber means Uncertain) */
+#hud { position: absolute; inset: 0; perspective: 1300px; }
+.holo { position: absolute; top: 12vh; width: min(360px, 30vw); padding: 12px 14px 10px; visibility: hidden; opacity: 0;
+  border: 1px solid rgba(143, 180, 255, .34); border-radius: 4px;
+  background: repeating-linear-gradient(0deg, rgba(143, 180, 255, .05) 0 1px, transparent 1px 3px), linear-gradient(160deg, rgba(16, 30, 68, .62), rgba(5, 10, 26, .4));
+  box-shadow: 0 0 26px rgba(90, 125, 210, .32), inset 0 0 34px rgba(90, 125, 210, .12); backdrop-filter: blur(5px); }
+.holo::before, .holo::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid #dfe8ff; filter: drop-shadow(0 0 4px #8fb4ff); }
+.holo::before { left: -2px; top: -2px; border-right: 0; border-bottom: 0; } .holo::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+#hud-a, #hud-b { left: 4vw; transform: rotateY(13deg); transform-origin: left center; }
+#hud-b { width: min(440px, 36vw); }
+#hud-c { right: 4vw; top: 16vh; transform: rotateY(-13deg); transform-origin: right center; }
+.holo header { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.holo header em { font: 600 12px var(--display); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
+.holo header small { font: 500 9.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.holo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.holo svg text { fill: #93a1c2; font: 500 9px var(--mono); }
+.holo .v { display: flex; align-items: baseline; gap: 10px; }
+.holo .v b { font: 700 30px/1 var(--display); color: #fff; text-shadow: 0 0 18px rgba(143, 180, 255, .7); font-variant-numeric: tabular-nums; }
+.holo .v span { font: 600 12px var(--mono); color: var(--soft); }
+.holo .ln { fill: none; stroke: #dfe8ff; stroke-width: 1.8; stroke-linejoin: round; filter: drop-shadow(0 0 4px #8fb4ff); }
+.holo .gl { stroke: rgba(143, 180, 255, .16); stroke-dasharray: 2 4; }
+.holo .dot { fill: #fff; filter: drop-shadow(0 0 6px #fff); }
+.holo .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.holo h4 { margin: 0 0 4px; font: 600 11.5px var(--display); letter-spacing: .04em; }
+.holo p { margin: 3px 0 0; font: 500 11px/1.3 "InterV", system-ui, sans-serif; color: var(--soft); }
+.holo .rose { color: #fb7185; fill: #fb7185; } .holo .cyan { color: #22d3ee; fill: #22d3ee; }
+.holo .ln.tx { stroke: #ffffff; stroke-dasharray: 1; } .holo .ln.rp { stroke: #8b9cff; stroke-dasharray: 1; filter: drop-shadow(0 0 4px #8b9cff); }
+.holo tspan.tx { fill: #fff; } .holo tspan.rp { fill: #8b9cff; }
+.holo .cut { stroke: rgba(223, 232, 255, .35); stroke-dasharray: 3 3; } .holo .mk { font-size: 8px; }
+.holo .gap { fill: rgba(34, 211, 238, .16); } .holo .gt { fill: #22d3ee; font-size: 9px; }
+.holo .zr { fill: rgba(251, 113, 133, .16); stroke: rgba(251, 113, 133, .6); } .holo .zc { fill: rgba(34, 211, 238, .14); stroke: rgba(34, 211, 238, .6); }
+.holo svg text.rose, .holo svg text.cyan { font-size: 10px; font-weight: 600; } .holo .mkr { stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 5px #fff); }

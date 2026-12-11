@@ -656,3 +656,21 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   keys are captured while it plays. Bypassed by `?t`, `?auto`, `?lite`, `?nofilm` and reduced motion; `?film=<s>`
   freezes it. Checks: frozen frames at five times, a full play-through to the landing page, and a mid-film skip,
   all with no page errors; `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors.
+- **Longer opening film with panels (11 Dec, team member's request: "a bit longer, 3 to 5 more seconds, more visuals
+  and plots through a structured script, cinematic", with a second reference video):** the film grows from about
+  nine to about fourteen seconds in four acts (city, silence, witness, title) with six captions; the two new ones
+  are "Each cause leaves its own trace at the transformer." and "SHAHID weighs the evidence. It never sends a crew."
+  (I5). Added: letterbox bars, vignette and grain; three holographic panels in DOM and SVG, built in
+  `stage/src/film.js` and drawn as a function of film time only. Panel A plots the showcase day's meters reporting
+  (`trace[].n`, equal to the console's tile at every replay time), labelled as a SIMULATED replay, with no cause
+  named. Panels B (two causes, two traces) and C (the witness gauge, R between near 0 and near M, never settling)
+  are marked "schematic, not data", with the wording of `ui/panels/trace.py` and the stage gauge. Also added: an
+  energy arc over the roofs from the substation to the transformer, and a camera shot down the transformer's
+  street. The amber outline and the beam soften in close-ups. `main.js` reads `TITLE_AT` from the film (it was
+  hard-coded). The probe gains `filmAt(t)`, for a frozen film only. `check_ui.py` now also steps the film through
+  every frame panel A is on screen: each count must be the console's tile at the clock shown, the clock must pass
+  every replay time in order, and the curve must rank its points as the console's counts. Two planted errors
+  were each caught: one count off by one, and one curve point moved where no count is shown. Checks: frozen
+  frames at eight film times, a full play-through to the landing page and a mid-film skip, all with no page
+  errors; `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors, film panel 181 frames,
+  45 replay times.

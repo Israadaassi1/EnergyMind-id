@@ -30,8 +30,10 @@ python stage/check_ui.py        # any Python with Playwright and Edge or Chromiu
 exporter. `check_ui.py` opens the built page and, for every day and every replay time, compares the clock, the four
 tiles, the class colour of every house, the group labels and the case card of every visible group (class, energy
 figures, evidence strength, authority line, explanation, the last two only once the verdict is final). It then plays
-each day twice, the second time after a rewind, and checks the captions and the Next event stops. Any page or console
-error fails it.
+each day twice, the second time after a rewind, and checks the captions and the Next event stops. Last, it steps the
+opening film through every frame its data panel is on screen: each count shown must be the console's "meters
+reporting" tile at the clock shown, the clock must pass every replay time in order, and the curve must rank its points
+as the console's counts rank them. Any page or console error fails it.
 
 Without network access, copy a `three` package into `stage/node_modules/` and point the `ESBUILD` environment
 variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are generated and not tracked.
@@ -50,17 +52,32 @@ the operating system the camera does not drift and the panels do not animate.
 
 ## Opening film
 
-Before the landing page, a film of a few seconds (`src/film.js`, drawn live, no video file) flies over an illustrated
-smart city: the streets light up from the substation, every roof sends its meter's reading, one street's meters go
-quiet (their readings stop; the buildings are left as they are, so the film does not answer the question), the
-transformer meter at its corner lights up and measures, and the title SHAHID, the witness, follows. It then dissolves
-into the landing page. The city is procedural and carries an "illustration, SIMULATED" tag; no replay data is used.
-The captions:
+Before the landing page, a film of about fourteen seconds (`src/film.js`, drawn live, no video file) flies over an
+illustrated smart city, framed by letterbox bars, a vignette and a fine grain, in four acts:
+
+- **The city.** The streets light up from the substation and every roof sends its meter's reading. A holographic panel
+  plots the meters reporting through the showcase day, drawn as the film runs, with the count and the clock at its
+  tip. It is the one panel with data: the console's "meters reporting" tile of that SIMULATED replay (`trace` in
+  `data/scenarios.js`), labelled so, with no cause named.
+- **The silence.** One street's meters go quiet (their readings stop; the buildings are left as they are, so the film
+  does not answer the question) and an amber dashed outline marks it. A second panel, marked "schematic, not data",
+  shows the two causes as two traces: if power was lost the transformer meter drops with the reporting meters; if only
+  data was lost it keeps counting, and the gap opens.
+- **The witness.** The transformer meter at the street's corner wakes (beam, ring, measuring sweeps), an arc of energy
+  crosses the roofs from the substation to it, and the camera comes down its street. A third schematic panel shows
+  the witness gauge: the unexplained energy R moves between "power lost: R near 0" and "only data lost: R near M" and
+  settles on neither.
+- **The title.** The camera pulls back to the ring, the bars open, and SHAHID, the witness, follows. It then
+  dissolves into the landing page.
+
+The city is procedural and carries an "illustration, SIMULATED" tag. The captions:
 
 1. A smart city listens to its meters.
 2. Every home reports every fifteen minutes.
 3. A street goes silent. Power lost, or only data?
-4. Its transformer meter still counts the energy.
+4. Each cause leaves its own trace at the transformer.
+5. Its transformer meter still counts the energy.
+6. SHAHID weighs the evidence. It never sends a crew.
 
 Skip it with the button or Esc, Enter, Space or S (while it plays, keys do nothing else). It does not play with `?t`,
 `?auto`, `?lite`, `?nofilm` or reduced motion. `?film=<seconds>` freezes it at that time, for review. Every frame

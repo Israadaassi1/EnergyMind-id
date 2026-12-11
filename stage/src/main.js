@@ -3,7 +3,7 @@
 // and where. Verdict, route and explanation of a group appear only once the console would show them (status decided).
 import { SCENARIOS } from "../data/scenarios.js";
 import { Stage, HUE } from "./scene.js";
-import { Film, FILM_LENGTH, captionState } from "./film.js";
+import { Film, FILM_LENGTH, TITLE_AT, captionState } from "./film.js";
 
 const $ = (s) => document.querySelector(s);
 const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms failure", UNSUPPORTED: "Unsupported", UPSTREAM: "Upstream item", REPORTING: "Reporting" };
@@ -260,7 +260,7 @@ $("#gl").addEventListener("click", (e) => {
 const FILM_ON = !(Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
 let film = null, filmCap = null;
 if (FILM_ON) {
-  film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null);
+  film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null, $("#hud"));
   document.body.classList.add("film"); $("#film").hidden = false;
   $("#film-skip").onclick = () => { if (film) film.skip = true; };
   addEventListener("keydown", (e) => {  // while the film plays, keys only skip it: they never reach the replay underneath
@@ -273,8 +273,11 @@ function filmFrame(now) {
   const t = film.time(now), cs = captionState(t), cap = $("#film-cap");
   if (cs.cap !== filmCap) { filmCap = cs.cap; cap.innerHTML = cs.cap || ""; }
   cap.style.opacity = cs.capA; cap.style.filter = `blur(${(1 - cs.capA) * 8}px)`; cap.style.translate = `0 ${(1 - cs.capA) * 12}px`;
-  const ti = $("#film-title"); ti.style.opacity = cs.title; ti.style.setProperty("--sp", `${0.12 + 0.2 * Math.min(1, Math.max(0, (t - 8.2) / 1.2))}em`);
+  const ti = $("#film-title"); ti.style.opacity = cs.title; ti.style.setProperty("--sp", `${0.12 + 0.2 * Math.min(1, Math.max(0, (t - TITLE_AT) / 1.2))}em`);
   ti.style.filter = `blur(${(1 - cs.title) * 10}px)`;
+  const fr = Math.floor(t * 24), fm = $("#film");  // the grain moves on a 24 fps step; the bars close at the title
+  fm.style.setProperty("--bars", cs.bars.toFixed(3));
+  $("#film-grain").style.backgroundPosition = `${(fr * 137) % 256}px ${(fr * 251) % 256}px`;
   $("#film-bar i").style.width = `${Math.min(100, (100 * t) / FILM_LENGTH)}%`;
   film.at(t);
   if (film.skip || (film.freeze == null && t >= FILM_LENGTH)) endFilm(film.skip);
@@ -312,6 +315,7 @@ const probe = window.__probe = {
   load(name) { load(name, false); },
   select(g) { select(g, false); },
   deselect() { ui.sel = null; apply(false); },
+  filmAt(t) { if (!film || film.freeze == null) return false; film.freeze = t; filmFrame(performance.now()); return true; },  // a frozen film only (?film=)
   snapshot() {
     const txt = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
     const labels = [...stage.groupLabels.values()].filter((o) => o.visible).map((o) => o.element.textContent).sort();

@@ -4,7 +4,11 @@ The expected values come from stage/expect.py (the console's own code: ui/state.
 ui/theme.py); the page is read through its probe hook (window.__probe in src/main.js). For every replay day and every
 replay time 0..96 it compares the clock, the four KPI tiles, the colour of every house, the group labels and the case
 card of every visible group; then it plays each day forward twice (the second time after a rewind) and checks the
-captions, and walks the "Next event" button. Any page error or console error fails the check.
+captions, and walks the "Next event" button. Last, the opening film: its one panel of data (meters reporting through
+the showcase day) is stepped through every film frame it is on screen (?film=<s>, then the probe's filmAt): every
+count it shows must be the console's "meters reporting" tile at the clock it shows, the clock moving forward only and
+reaching every replay time the panel passes; and its curve must rank the 96 points as the console's counts rank them.
+Any page error or console error fails the check.
 
 Needs Playwright with Microsoft Edge or Chromium (pip install playwright); run after `python stage/expect.py` and
 `node build.mjs`:
@@ -44,6 +48,19 @@ PLAY = """(name) => {
     const before = P.ui.ci; document.querySelector("#next").click(); if (P.ui.ci === before) break; stops.push(P.ui.ci);
   }
   return { passes, stops };
+}"""
+
+
+FILM_SPAN = (2.75, 6.35, 0.02)  # seconds into the opening film while its data panel is on screen; step
+FILM_PANEL = """([a, b, d]) => { const out = [], P = window.__probe, el = document.querySelector("#hud-a");
+  if (!el) return null;
+  for (let t = a; t <= b + 1e-9; t += d) {
+    if (!P.filmAt(t)) return null;
+    out.push({ t: +t.toFixed(2), n: el.querySelector(".v b").textContent, clock: el.querySelector(".v span").textContent,
+      shown: getComputedStyle(el).visibility === "visible" });
+  }
+  return { frames: out, label: el.querySelector("header").textContent,
+    path: el.querySelector("path.ln").getAttribute("d") };
 }"""
 
 
@@ -125,6 +142,41 @@ def main(names):
             if play["stops"] != [e for e in want_day["events"] if e > 0]:
                 bad(name, "Next event stops", play["stops"], [e for e in want_day["events"] if e > 0])
             print(f"{name}: {len(got)} replay times checked", flush=True)
+
+        if not names or "showcase" in names:  # the opening film's data panel against the console's tile
+            frames = exp["days"]["showcase"]["frames"]
+            want = {f["time"]: f["k"][0] for f in frames}
+            page.goto(PAGE.as_uri() + f"?film={FILM_SPAN[0]}")
+            page.wait_for_function("window.__probe !== undefined")
+            g = page.evaluate(FILM_PANEL, list(FILM_SPAN))
+            if g is None:
+                bad("opening film", "data panel", "missing, or the film is not frozen", "shown")
+                g = {"frames": [], "label": "SIMULATED", "path": ""}
+            if "SIMULATED" not in g["label"]:
+                bad("opening film", "data panel label", g["label"], "says SIMULATED")
+            last, seen = "", []
+            for x in g["frames"]:
+                at = f"opening film at {x['t']} s"
+                if not x["shown"]:
+                    bad(at, "data panel", "hidden", "shown")
+                if want.get(x["clock"]) != x["n"]:
+                    bad(at, f"meters reporting at {x['clock']}", x["n"], want.get(x["clock"]))
+                if x["clock"] < last:
+                    bad(at, "clock", x["clock"], f"not before {last}")
+                if x["clock"] != last:
+                    seen.append(x["clock"])
+                last = x["clock"]
+            passed = [f["time"] for f in frames[:frames.index(next(f for f in frames if f["time"] == last)) + 1]] if last else []
+            if seen != passed:
+                bad("opening film", "replay times the panel shows", [t for t in passed if t not in seen][:4], "every one it passes")
+            ys = [float(p.split(",")[1]) for p in g["path"].replace("M", " ").replace("L", " ").split()]
+            ns = [int(f["k"][0]) for f in frames[:96]]
+            if len(ys) != 96:
+                bad("opening film", "points on the curve", len(ys), 96)
+            elif any((ns[i] > ns[j]) != (ys[i] < ys[j]) for i in range(96) for j in range(96) if ns[i] != ns[j]):
+                bad("opening film", "curve", "ranks the points differently", "as the console's counts")
+            print(f"opening film: data panel checked at {len(g['frames'])} film frames, {len(seen)} replay times "
+                  f"(to {last}), curve of {len(ys)} points", flush=True)
         browser.close()
 
     more = problems.count(None)

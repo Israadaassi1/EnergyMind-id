@@ -1,8 +1,10 @@
-// The opening film: a few seconds over an illustrated smart city, before the landing page. It shows no data: the
-// city is procedural (seeded), labelled as an illustration, and it never answers its own question. A street's meters
-// go quiet (their pings stop, the buildings stay as they are); the transformer meter lights up and measures; the
-// title follows. Every frame is a function of film time only (wall clock since the start, or ?film=<seconds> frozen),
-// so a slow machine drops frames but keeps the length and the caption timing.
+// The opening film: about fourteen seconds over an illustrated smart city, before the landing page. The city is
+// procedural (seeded) and labelled as an illustration; it never answers its own question. A street's meters go quiet
+// (their pings stop, the buildings stay as they are); the transformer meter lights up and measures; the title follows.
+// Holographic panels: one plots real committed data (meters reporting on the showcase day, a SIMULATED replay, from
+// stage/export.py: no cause named); the others are schematics of the method, with no numbers. Every frame is a function
+// of film time only (wall clock since the start, or ?film=<seconds> frozen), so a slow machine drops frames but keeps
+// the length and the caption timing.
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -10,24 +12,29 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { eclipseRing } from "./scene.js";
+import { SCENARIOS } from "../data/scenarios.js";
 
-export const FILM_LENGTH = 9.4;  // seconds, then a 0.8 s dissolve into the landing page
+export const FILM_LENGTH = 13.6;  // seconds, then a dissolve into the landing page
+export const TITLE_AT = 12.2;
+// the script: act I the city, act II the silence and the two causes, act III the witness, act IV the title
 export const CAPTIONS = [
   [0.35, 2.25, "A smart city listens to its meters."],
   [2.45, 4.35, "Every home reports every fifteen minutes."],
   [4.55, 6.45, "A street goes silent.<br>Power lost, or only data?"],
-  [6.65, 8.25, "Its transformer meter still counts the energy."],
+  [6.65, 8.55, "Each cause leaves its own trace<br>at the transformer."],
+  [8.85, 10.55, "Its transformer meter still counts the energy."],
+  [10.8, 12.05, "SHAHID weighs the evidence.<br>It never sends a crew."],
 ];
-const TITLE_AT = 8.2;
 
 const rng = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) ^ Math.imul(s ^ (s >>> 13), 3266489917)) >>> 0) / 4294967296;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const win = (t, a, b, f = 0.4) => Math.min(smooth(a, a + f, t), 1 - smooth(b - f, b, t));  // 0 -> 1 -> 0 over [a, b]
 
 // city layout: N x N blocks on a regular grid, streets between them, the substation at the centre
 const N = 16, STREET = 14, PITCH = 74, BLOCK = PITCH - STREET, HALF = (N * PITCH) / 2;
 const blockX = (i) => (i - N / 2) * PITCH + PITCH / 2;
-const DIST = { i0: 11, i1: 12, j0: 10, j1: 11 };                 // the district that goes silent
+const DIST = { i0: 11, i1: 12, j0: 10, j1: 11 };                 // the street that goes silent
 const D = new THREE.Vector3((blockX(DIST.i0) + blockX(DIST.i1)) / 2, 0, (blockX(DIST.j0) + blockX(DIST.j1)) / 2);
 const T = new THREE.Vector3((DIST.i0 - N / 2) * PITCH, 0, (DIST.j0 - N / 2) * PITCH);  // its transformer, at the corner
 const inDistrict = (i, j) => i >= DIST.i0 && i <= DIST.i1 && j >= DIST.j0 && j <= DIST.j1;
@@ -45,7 +52,7 @@ const TILT = {
 };
 
 export class Film {
-  constructor(renderer, freezeAt = null) {
+  constructor(renderer, freezeAt = null, hudRoot = null) {
     this.r = renderer; this.freeze = freezeAt; this.start = null; this.done = false;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0x040a18); s.fog = new THREE.FogExp2(0x081228, 0.00032);
@@ -55,9 +62,10 @@ export class Film {
     sun.position.set(-700, 1000, 500); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006;
     Object.assign(sun.shadow.camera, { left: -HALF - 60, right: HALF + 60, top: HALF + 60, bottom: -HALF - 60, near: 100, far: 3000 });
     s.add(sun);
-    this.city(); this.grid(); this.pings(); this.witness();
+    this.city(); this.grid(); this.pings(); this.witness(); this.arcs();
     this.ring = eclipseRing(430, 0.0045); this.ring.position.set(0, 470, -260);
     this.ring.material.uniforms.uComet.value = 1; s.add(this.ring);
+    this.hud = hudRoot ? new Hud(hudRoot) : null;
 
     this.r.setPixelRatio(1);
     const c = this.comp = new EffectComposer(this.r);
@@ -76,8 +84,10 @@ export class Film {
       [2.3, [260, 820, 1020], [60, 0, 60]],
       [4.4, [D.x + 250, 330, D.z + 420], [D.x, 0, D.z]],
       [6.5, [D.x + 170, 215, D.z + 300], [D.x - 25, 0, D.z - 15]],
-      [8.2, [D.x - 60, 340, D.z + 560], [T.x, 70, T.z]],
-      [9.4, [0, 330, 1450], [0, 430, -260]],
+      [8.7, [D.x + 430, 470, D.z + 470], [D.x - 40, 0, D.z - 40]],
+      [10.7, [T.x + 4, 58, T.z + 235], [T.x, 30, T.z]],  // down the transformer's own street
+      [12.2, [D.x - 60, 340, D.z + 560], [T.x, 70, T.z]],
+      [13.6, [0, 330, 1450], [0, 430, -260]],
     ];
     const v = (a) => new THREE.Vector3(...a);
     this.posPath = new THREE.CatmullRomCurve3(this.keys.map((k) => v(k[1])), false, "centripetal");
@@ -190,7 +200,7 @@ export class Film {
     this.beamMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 }, uTime: { value: 0 } },
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float uA, uTime; varying vec2 vUv; void main() { float a = pow(1.0 - vUv.y, 2.0) * (0.45 + 0.1 * sin(uTime * 3.0 + vUv.y * 18.0)) * uA;
+      fragmentShader: `uniform float uA, uTime; varying vec2 vUv; void main() { float a = pow(1.0 - vUv.y, 2.0) * (0.36 + 0.08 * sin(uTime * 3.0 + vUv.y * 18.0)) * uA;
         gl_FragColor = vec4(vec3(0.6, 0.72, 1.0) * a, 1.0); }`,
     });
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 6, 360, 32, 1, true), this.beamMat); beam.position.y = 185; k.add(beam);
@@ -199,6 +209,25 @@ export class Film {
     this.scans = [0, 1, 2].map(() => {
       const m = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 96), new THREE.MeshBasicMaterial({ color: 0xbcd0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
       m.rotation.x = -Math.PI / 2; m.position.y = 2.5; k.add(m); return m;
+    });
+    this.flash = new THREE.PointLight(0xa9c4ff, 0, 240, 1.4); this.flash.position.set(0, 22, 0); k.add(this.flash);
+    // a glowing frame on the ground round the kiosk, drawn in when the witness wakes
+    const fr = [[-16, -14], [16, -14], [16, 14], [-16, 14], [-16, -14]], fp = [];
+    for (const [x, z] of fr) fp.push(x, 0.8, z);
+    const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3));
+    this.frame = new THREE.Line(fg, new THREE.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    k.add(this.frame);
+  }
+
+  arcs() {  // energy reaching the transformer: a crackling arch over the roofs, from the substation to the kiosk
+    const A = new THREE.Vector3(-PITCH / 2, 12, -PITCH / 2), B = new THREE.Vector3(T.x, 12, T.z);
+    const C = A.clone().add(B).multiplyScalar(0.5).setY(280), bez = new THREE.QuadraticBezierCurve3(A, C, B);
+    this.arcPts = bez.getSpacedPoints(90).map((p) => [p.x, p.y, p.z]);
+    const pts = this.arcPts;
+    this.arcLines = [0, 1, 2].map((k) => {
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(pts.length * 3), 3));
+      const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: k ? 0x8fb4ff : 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      this.scene.add(l); return l;
     });
   }
 
@@ -211,21 +240,36 @@ export class Film {
     this.cam.position.copy(this.posPath.getPoint(u)); this.cam.lookAt(this.tgtPath.getPoint(u));
     this.gridMat.uniforms.uReveal.value = 30 + smooth(0.2, 2.3, t) * 2 * HALF; this.gridMat.uniforms.uFlow.value = 1 - smooth(2.4, 3.8, t);
     this.gridMat.uniforms.uTime.value = t;
-    this.pingMat.uniforms.uTime.value = t; this.pingMat.uniforms.uOn.value = smooth(1.6, 2.6, t) * (1 - 0.5 * smooth(8.4, 9.2, t));
+    this.pingMat.uniforms.uTime.value = t; this.pingMat.uniforms.uOn.value = smooth(1.6, 2.6, t) * (1 - 0.5 * smooth(12.4, 13.2, t));
     this.pingMat.uniforms.uSilent.value = smooth(4.5, 5.3, t);
-    this.outlineMat.uniforms.uTime.value = t; this.outlineMat.uniforms.uA.value = smooth(5.0, 5.7, t) * (1 - smooth(8.3, 9.0, t));
-    const w = smooth(6.5, 7.2, t);
-    this.beamMat.uniforms.uTime.value = t; this.beamMat.uniforms.uA.value = w;
-    this.halo.material.uniforms.uTime.value = t; this.halo.material.uniforms.uAlpha.value = w;
+    this.outlineMat.uniforms.uTime.value = t; this.outlineMat.uniforms.uA.value = smooth(5.0, 5.7, t) * (1 - 0.45 * smooth(8.6, 9.4, t)) * (1 - smooth(12.3, 13.0, t));
+    // act III: the witness wakes (beam, ring, frame, measuring sweeps), and the energy reaching it crackles in
+    const w = smooth(8.7, 9.3, t), wOff = 1 - smooth(12.4, 13.0, t);
+    this.beamMat.uniforms.uTime.value = t; const near = 1 - 0.55 * win(t, 9.8, 11.9, 0.7);  // the camera comes close: the beam and flash soften
+    this.beamMat.uniforms.uA.value = w * wOff * near;
+    this.halo.material.uniforms.uTime.value = t; this.halo.material.uniforms.uAlpha.value = w * wOff;
+    this.frame.material.opacity = 0.9 * w * wOff;
     this.scans.forEach((m, k) => {
-      const c = ((t - 6.6) / 1.5 + k / 3) % 1;
-      m.scale.setScalar(10 + 150 * c); m.material.opacity = t < 6.6 ? 0 : 0.55 * (1 - c) * w * (1 - smooth(8.4, 9.0, t));
+      const c = ((t - 8.8) / 1.5 + k / 3) % 1;
+      m.scale.setScalar(10 + 150 * c); m.material.opacity = t < 8.8 ? 0 : 0.55 * (1 - c) * w * wOff;
     });
-    const rr = smooth(8.0, 9.3, t);
+    const A = smooth(8.7, 9.0, t) * (1 - smooth(10.9, 11.5, t)), reveal = smooth(8.7, 9.6, t), R = rng(1 + Math.floor(t * 24));
+    this.arcLines.forEach((l, k) => {
+      const a = l.geometry.attributes.position, cnt = Math.max(2, Math.floor(reveal * this.arcPts.length)), len = this.arcPts.length;
+      this.arcPts.forEach(([x, y, z], i) => {  // jitter across the arch, pinned at both ends
+        const env = Math.sin(Math.PI * i / (len - 1)), j = (k ? 16 : 7) * env;
+        a.setXYZ(i, x + (R() - 0.5) * j, y + (R() - 0.5) * j, z + (R() - 0.5) * j);
+      });
+      a.needsUpdate = true; l.geometry.setDrawRange(0, Math.min(cnt, len));
+      l.material.opacity = A * (k ? 0.45 : 0.95) * (0.7 + 0.3 * R());
+    });
+    this.flash.intensity = (reveal >= 1 ? 1 : 0) * A * near * (2 + 2 * R());
+    const rr = smooth(12.0, 13.5, t);
     this.ring.material.uniforms.uTime.value = t; this.ring.material.uniforms.uAlpha.value = rr; this.ring.scale.setScalar(0.7 + 0.3 * rr);
     this.ring.visible = rr > 0.001;
     this.bloom.strength = 0.85 + 0.25 * rr;
-    for (const p of [this.tiltH, this.tiltV]) p.uniforms.uAmount.value = 1 - 0.85 * smooth(8.0, 9.2, t);
+    for (const p of [this.tiltH, this.tiltV]) p.uniforms.uAmount.value = 1 - 0.85 * smooth(12.0, 13.2, t);
+    if (this.hud) this.hud.at(t);
     this.comp.render();
   }
 
@@ -238,9 +282,80 @@ export class Film {
   }
 }
 
+// ---------------------------------------------------------------- the holographic panels (DOM and SVG over the film)
+const SVGNS = "http://www.w3.org/2000/svg";
+const hhmm = (i) => `${String(Math.floor((i * 15) / 60)).padStart(2, "0")}:${String((i * 15) % 60).padStart(2, "0")}`;
+
+class Hud {
+  constructor(root) {
+    this.root = root;
+    // panel A: real committed data, the number of meters reporting through the showcase day (SIMULATED replay)
+    const sc = SCENARIOS.showcase;
+    this.series = sc ? sc.trace.map((x) => x.n) : null; this.times = sc ? sc.trace.map((x) => x.t) : null;
+    this.a = root.querySelector("#hud-a"); this.b = root.querySelector("#hud-b"); this.c = root.querySelector("#hud-c");
+    if (this.series) {
+      const W = 330, H = 112, top = Math.max(...this.series) * 1.08, X = (i) => 8 + (W - 16) * i / 95, Y = (v) => H - 14 - (H - 26) * v / top;
+      const d = this.series.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+      const area = `${d}L${X(95)},${H - 14}L${X(0)},${H - 14}Z`;
+      const ticks = [0, 24, 48, 72, 95].map((i) => `<text x="${X(i)}" y="${H - 2}" text-anchor="${i ? (i === 95 ? "end" : "middle") : "start"}">${i === 95 ? "24:00" : hhmm(i)}</text>`).join("");
+      this.a.querySelector("svg").innerHTML = `<defs><linearGradient id="ha-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fb4ff" stop-opacity=".45"/><stop offset="1" stop-color="#8fb4ff" stop-opacity="0"/></linearGradient>
+        <clipPath id="ha-clip"><rect id="ha-rect" x="0" y="0" width="0" height="${H}"/></clipPath></defs>
+        ${[0.25, 0.5, 0.75].map((f) => `<line x1="8" x2="${W - 8}" y1="${(H - 14) * f + 6}" y2="${(H - 14) * f + 6}" class="gl"/>`).join("")}
+        <g clip-path="url(#ha-clip)"><path d="${area}" fill="url(#ha-g)"/><path d="${d}" class="ln"/></g>
+        <circle id="ha-dot" r="4" class="dot"/>${ticks}`;
+      this.X = X; this.Y = Y; this.W = W;
+    } else this.a.remove();
+    // panel B: a schematic of the two causes (no numbers): what the transformer and the reporting meters show
+    const mini = (lost) => {
+      const W = 190, H = 96, s = 70, rep = `M8,30 L${s},30 L${s},62 L${W - 8},62`;  // the transformer sits a little above: losses
+      const tx = lost ? `M8,22 L${s},22 L${s},54 L${W - 8},54` : `M8,22 L${W - 8},22`;
+      return `<svg viewBox="0 0 ${W} ${H}"><line x1="${s}" x2="${s}" y1="10" y2="${H - 18}" class="cut"/>
+        <text x="${s + 4}" y="14" class="mk">meters go silent</text>
+        ${lost ? "" : `<rect x="${s}" y="22" width="${W - 8 - s}" height="40" class="gap"/><text x="${(s + W) / 2}" y="48" text-anchor="middle" class="gt">the gap</text>`}
+        <path d="${tx}" class="ln tx" pathLength="1"/><path d="${rep}" class="ln rp" pathLength="1"/>
+        <text x="8" y="${H - 4}" class="lg"><tspan class="tx">transformer meter</tspan>  <tspan class="rp">reporting meters</tspan></text></svg>`;
+    };
+    this.b.querySelector(".pair").innerHTML = `<div><h4 class="rose">If power was lost</h4>${mini(true)}<p>the transformer sees less, too</p></div>
+      <div><h4 class="cyan">If only data was lost</h4>${mini(false)}<p>the transformer still counts their energy</p></div>`;
+    // panel C: the witness gauge, schematic: where the unexplained energy R falls between the two causes
+    this.c.querySelector("svg").innerHTML = `<rect x="14" y="30" width="96" height="26" rx="6" class="zr"/><rect x="216" y="30" width="96" height="26" rx="6" class="zc"/>
+      <line x1="14" x2="312" y1="43" y2="43" class="gl"/><text x="62" y="22" text-anchor="middle" class="rose">power lost: R near 0</text>
+      <text x="264" y="22" text-anchor="middle" class="cyan">only data lost: R near M</text>
+      <g id="hc-m"><line x1="0" x2="0" y1="24" y2="62" class="mkr"/><circle cx="0" cy="43" r="5" class="dot"/></g>
+      <text x="163" y="82" text-anchor="middle" class="lg">unexplained energy R at the transformer</text>`;
+    this.mk = this.c.querySelector("#hc-m");
+  }
+
+  show(el, t, a, b) {  // a scan-line wipe in, a short flicker, then out
+    const k = win(t, a, b, 0.45), flick = t < a + 0.5 ? (Math.floor(t * 30) % 3 ? 1 : 0.55) : 1;
+    el.style.opacity = (k * flick).toFixed(3);
+    el.style.clipPath = `inset(0 0 ${((1 - smooth(a, a + 0.55, t)) * 100).toFixed(1)}% 0)`;
+    el.style.visibility = k > 0.001 ? "visible" : "hidden";
+    return k;
+  }
+
+  at(t) {
+    if (this.series) {
+      this.show(this.a, t, 2.6, 6.6);
+      const c = 44 * smooth(2.7, 6.3, t), i = Math.min(95, Math.floor(c)), x = this.X(c);
+      this.a.querySelector("#ha-rect").setAttribute("width", x.toFixed(1));
+      const dot = this.a.querySelector("#ha-dot"); dot.setAttribute("cx", this.X(i).toFixed(1)); dot.setAttribute("cy", this.Y(this.series[i]).toFixed(1));
+      this.a.querySelector(".v b").textContent = this.series[i]; this.a.querySelector(".v span").textContent = this.times[i];
+    }
+    this.show(this.b, t, 6.75, 10.9);
+    const draw = smooth(6.95, 8.0, t);
+    for (const p of this.b.querySelectorAll(".ln")) p.style.strokeDashoffset = (1 - draw).toFixed(3);
+    for (const g of this.b.querySelectorAll(".gap, .gt")) g.style.opacity = smooth(7.7, 8.3, t).toFixed(3);
+    this.show(this.c, t, 8.9, 12.1);
+    const sweep = 163 + 118 * Math.sin((t - 8.9) * 2.1) * Math.exp(-0.05 * (t - 8.9));  // weighing: it moves between them, it settles on neither
+    this.mk.setAttribute("transform", `translate(${sweep.toFixed(1)},0)`);
+  }
+}
+
 // caption and title opacity at film time t: fade in and out over 0.35 s, as a function of t only
 export function captionState(t) {
   const cap = CAPTIONS.find(([a, b]) => t >= a && t <= b);
   const fade = (a, b) => Math.min(smooth(a, a + 0.35, t), 1 - smooth(b - 0.35, b, t));
-  return { cap: cap ? cap[2] : null, capA: cap ? fade(cap[0], cap[1]) : 0, title: smooth(TITLE_AT, TITLE_AT + 0.6, t) };
+  return { cap: cap ? cap[2] : null, capA: cap ? fade(cap[0], cap[1]) : 0, title: smooth(TITLE_AT, TITLE_AT + 0.6, t),
+    bars: smooth(0, 0.9, t) * (1 - smooth(TITLE_AT, TITLE_AT + 0.8, t)) };
 }
