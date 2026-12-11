@@ -6,7 +6,8 @@ demonstrate the complete project". The reference is the console as the 3-minute 
 
 **Reading.** The console itself lost nothing. Between the video's commit and this branch, `ui/` changed only
 by the styling tasks UIPOLISH and UINEON (each removed widget line comes back restyled) and by the
-"Open in the 3D stage" button. The gap is between the console and the **3D stage** (`stage/`), the page built
+"Open in the 3D stage" button. Two tasks merged since then added to it: the action line on the item card
+(ACTIONLINE) and the constructed day `surge_or_bad_reading` (SURGEDAY); the stage shows both. The gap is between the console and the **3D stage** (`stage/`), the page built
 for the pitch: it showed the replay and one item card, and none of the console's other views.
 
 Classes in the plan column:
@@ -33,6 +34,7 @@ Classes in the plan column:
 | Trace | Transformer, reporting meters, "if only data were lost" line, gap shaded, onset-to-verdict bands, verdict triangles, group picker | transformer and reporting lines only | replay | full chart with the group picker |
 | Item detail | Expected vs visible energy with spreads, evidence-strength scale with the abstention band, log-odds (prior, log-LR, lead) | gauge of R against both hypotheses, strength scale | replay | both, plus the prior / log-LR / lead line |
 | Item detail | Explanation (template), alternative cause, meta strip (onset, decided, handled, rule), policy notes (re-check due, re-check outcome), resolution warning | explanation and the authority line | replay | all of them |
+| Item detail | Action line: who acts, the rule's own action text, the ticket kind of an automatic route (added after the video) | none | replay | the same line, word for word |
 | Item detail | Approve, Override (reason and replacement cause), Defer, Escalate | none | session | the four actions listed with the rule "a reason is required to override, defer or escalate", and a link to the console |
 | Audit | Operator log, Verify chain, tamper test | a chip "decision log verified" | the replay's **decision log** is replay; the operator log is session | the decision log (seq, kind, onset, verdict, hash, previous hash), the verifier's verdict, a tamper test run at export on an edited copy; the operator log is named and linked |
 | Trust | Track record per class (behind the evaluation switch) | none | results (the committed `*_eval.json`) | behind the same switch, with the console's label |

@@ -97,12 +97,14 @@ def at_cursor(scn, c, thr, S):
     m = state.matrix(scn, c, LOG)
     dec = sorted((g for g in state.visible(scn, c) if state.status(g, c) == "decided"), key=lambda g: g["decided_i"])
     share = k["abstained"] / k["decided"] if k["decided"] else None
-    notes, handled = {}, {}
+    notes, handled, action = {}, {}, {}
     for g in dec:
         cs = state.case(scn, g, c)
         notes[g["index"]] = [S(n) for n in state.policy_notes(g, cs, c, with_route=False)]
         handled[g["index"]] = (S(dpanel.HANDLED[g["escalation"]["handled_by"]]) if cs["state"] != "escalated"
                                else S("human (re-check)"))
+        al = state.action_line(g, cs)  # who acts and what the rule does, the console's line (ui/panels/detail.py)
+        action[g["index"]] = [al["who"], S(al["text"])]
     dg = tpanel.default_group(scn, c, None)
     st_ = state.stats_at(scn, c)  # grid health (situation.health), shown when nothing is selected
     gap = scn["trace"][c - 1]["gap_kwh"] if c > 0 else None
@@ -118,7 +120,7 @@ def at_cursor(scn, c, thr, S):
         "ticks": [g["index"] for g in dec],
         "feed": [[it["g"]["index"], S(it["title"]), S(it["sub"]), it["v"]] for it in spanel.feed_items(scn, c, LOG)],
         "lanes": {key: lane_rows(scn, c, key, q[key], S) for key in LANE_KEYS},
-        "notes": notes, "handled": handled,
+        "notes": notes, "handled": handled, "action": action,
         "default_group": None if dg is None else dg["index"],
     }
 
@@ -158,6 +160,12 @@ def decision_log(name, scn):
         if e.get("kind") == "recheck":
             rows.append([e["seq"], "re-check", (e.get("onset") or "")[11:16], (e.get("at") or "")[11:16],
                          e.get("state", ""), e.get("rule", ""), e["hash"][:12], e["prev"][:12]])
+        elif e.get("kind") == "meter_health":
+            rows.append([e["seq"], "meter health", "", e["at"][11:16], e["finding"], e["rule"], e["hash"][:12], e["prev"][:12]])
+        elif "record" not in e:  # a runtime-hook flag: never a verdict
+            i = int(e["at_interval"])
+            rows.append([e["seq"], f"{e['kind']} flag", "", f"{i * 15 // 60:02d}:{i * 15 % 60:02d}", "a person checks", "",
+                         e["hash"][:12], e["prev"][:12]])
         else:
             r = e.get("record", {})
             rows.append([e["seq"], "verdict", (r.get("onset") or "")[11:16], (r.get("decided_at") or "")[11:16],

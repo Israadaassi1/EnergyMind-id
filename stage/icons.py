@@ -22,6 +22,7 @@ NAMES = [  # console views (ui/theme.py VIEWS) and Evaluation, queue lanes (ICON
     "event_note", "flag", "block", "electric_bolt",
     "account_tree", "bar_chart", "verified", "gpp_maybe", "open_in_new", "lock", "merge", "compress", "group", "link",
     "warning", "info", "schedule", "rule", "visibility_off", "timer", "swap_horiz", "check", "report", "grid_view",
+    "person", "bolt",  # who acts (ui/panels/detail.py ACTION_ICON)
 ]
 
 

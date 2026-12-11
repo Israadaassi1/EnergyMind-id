@@ -46,7 +46,7 @@ under a panel or the caption (labels under one fade out; the check also moves th
 it). Then the pages: every rail button opens its page; at every sixth replay time of every day, and at every onset
 and decision, the Situation tiles, event feed, verdict matrix and abstention ring, every queue lane with its rows, the
 Trace chart's "if only data were lost" line and the item detail of every visible group (title, meta strip, notes,
-log-odds line, alternative cause, explanation); per day the decision log's entries and verdict, its tamper test and
+log-odds line, alternative cause, action line, explanation), with every queue column under its header; per day the decision log's entries and verdict, its tamper test and
 the evaluation; once the held-out comparison against the results file, the four collective exchanges (run again) and
 eleven jump searches against `state.jump`. Any page or console error fails it.
 
@@ -61,7 +61,7 @@ slowly while it plays. Keys: Space play or pause, Right and Left one interval, N
 silent groups, P present mode, O overview. Click a house or a label for the case card: the witness gauge (unexplained
 energy against the two hypotheses), the evidence strength with the abstention band, who decides, and the explanation.
 A meter that falls silent, or whose group gets its verdict, sends out a shock wave in the colour of its class.
-URL options: `?s=<scenario>` picks the day, `?t=<interval>` opens paused at that interval, `?auto` skips the
+URL options: `#<page>` (such as `#queues`) opens that page with no film over it, `?s=<scenario>` picks the day, `?t=<interval>` opens paused at that interval, `?auto` skips the
 opening, `?lite` turns off bloom, shadows and glass blur for a slow machine or projector. With reduced motion set in
 the operating system the camera does not drift and the panels do not animate.
 

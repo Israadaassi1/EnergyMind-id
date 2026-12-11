@@ -125,6 +125,7 @@ def detail_of(scn, g, c, thr, lim):
             + ([f"Signal-to-noise {fmt_num(res['snr'], 1)} is below the measured resolution limit ({fmt_num(res['limit'], 1)}, "
                 "Section VI-D): in simulation the balance gives the right cause less than 90% of the time at this level. "
                 "Treat the verdict with extra care."] if final and res["below"] and not held else []),
+            "action": state.action_line(g, cs)["text"].replace("`", "") if final else None,
             "llr": None if held else f"log-LR {fmt_num(w['llr'])} · " + (f"decided at lead {L}" if final else f"lead {L} of {state.L_MAX}, not final"),
             "runner_up": (f"Alternative cause considered: {SHORT[g['record']['runner_up']]}"
                           if final and g["record"].get("runner_up") and not held else None),
@@ -160,7 +161,9 @@ def pages(name, scn):
         lanes = {}
         for key in (*lanes_all, *(x for x in state.OPTIONAL_LANES if q[x])):
             if key in ("METER_HEALTH", "FLAGS"):
-                lanes[key] = {"n": len(q[key]), "rows": None}
+                cols = ("meter", "week", "rule", "class", "who", "status", "text") if key == "METER_HEALTH" else ("kind", "meters", "text")
+                lanes[key] = {"n": len(q[key]), "rows": None, "other": [
+                    [", ".join(f[x]) if isinstance(f[x], list) else str(f[x]) for x in cols] for f in q[key]]}
                 continue
             df = qp.rows(q[key], c, scn)
             lanes[key] = {"n": len(q[key]), "rows": [[r.onset.strftime("%H:%M"), str(r.meters), r.item, r.p_comms, f"{r.waiting} int",
@@ -175,11 +178,13 @@ def pages(name, scn):
             "details": {str(g["index"]): detail_of(scn, g, c, thr, lim) for g in state.visible(scn, c)},
         }
     log = [x for x in (state.DEMO / f"{name}_log.jsonl").read_text(encoding="utf8").split(chr(10)) if x]
+    names = {None: "verdict", "recheck": "re-check", "meter_health": "meter health"}
+    kinds = [names.get(k_, f"{k_} flag") for k_ in (json.loads(x).get("kind") for x in log)]
     ev = None
     if (state.DEMO / f"{name}_eval.json").exists():
         s_ = ep.episode_summary(ep.load_eval(name))
         ev = [str(s_["episodes"]), str(s_["decided"]), fmt_num(s_["coverage"]), str(s_["false_outage"]), str(s_["missed_outage"])]
-    return {"at": at, "log": {"n": len(log), "ok": bool(scn["log_check"][0])}, "evaluation": ev}
+    return {"at": at, "log": {"n": len(log), "ok": bool(scn["log_check"][0]), "kinds": kinds}, "evaluation": ev}
 
 
 def project():

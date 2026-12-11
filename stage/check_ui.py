@@ -127,7 +127,7 @@ PAGES = """([name, times]) => {  // the console's pages at the given replay time
     P.seek(c); const r = {};
     G.show("situation"); r.sit = G.read();
     G.show("queues"); r.lanes = {}; const lanes = G.read().lanes; r.laneLabels = lanes;
-    for (const [k] of lanes) { G.pg.lane = k; G.refresh(); const q = G.read(); r.lanes[k] = { rows: q.rows, other: q.other }; }
+    for (const [k] of lanes) { G.pg.lane = k; G.refresh(); const q = G.read(); r.lanes[k] = { rows: q.rows, other: q.other, skew: q.skew }; }
     P.seek(c); G.show("trace"); r.trace = G.read();
     r.details = {};
     for (const x of P.ui.sc.frames[c].g) { P.select(x.g); G.refresh(); r.details[x.g] = G.read().detail || null; }
@@ -312,11 +312,13 @@ def main(names):
                     n = labels.get(k, "").rsplit("· ", 1)[-1]
                     if n != str(wl["n"]):
                         bad(at, f"lane {k} count", n, wl["n"])
-                    gl = g["lanes"].get(k, {"rows": [], "other": 0})
+                    gl = g["lanes"].get(k, {"rows": [], "other": []})
                     if wl["rows"] is not None and gl["rows"] != wl["rows"]:
                         bad(at, f"lane {k} rows", gl["rows"], wl["rows"])
-                    if wl["rows"] is None and gl["other"] != wl["n"]:
-                        bad(at, f"lane {k} rows", gl["other"], wl["n"])
+                    if gl.get("skew", 0) > 1:
+                        bad(at, f"lane {k} columns off their headers (px)", round(gl["skew"]), 0)
+                    if wl["rows"] is None and gl["other"] != wl["other"]:
+                        bad(at, f"lane {k} rows", gl["other"], wl["other"])
                 hyp = [(t.split(" ")[0], float(t.split(": ")[1].split(" ")[0])) for t in g["trace"]["hyp"]]
                 wh = (w["hyp"] or {"points": []})["points"]
                 if len(hyp) != len(wh) or any(a != b or abs(x - y) > 0.006 for (a, x), (b, y) in zip(hyp, wh)):
@@ -333,6 +335,8 @@ def main(names):
                         bad(at, f"#{gi} detail meta", gd["meta"], wd["meta"])
                     if gd["notes"] != wd["notes"]:
                         bad(at, f"#{gi} detail notes", gd["notes"], wd["notes"])
+                    if gd["action"] != wd["action"]:
+                        bad(at, f"#{gi} action line", gd["action"], wd["action"])
                     if gd["explanation"] != wd["explanation"]:
                         bad(at, f"#{gi} detail explanation", gd["explanation"][:60], wd["explanation"][:60])
                     for key in ("llr", "runner_up"):
@@ -340,6 +344,8 @@ def main(names):
                             bad(at, f"#{gi} detail {key}", gd["caps"], wd[key])
             if got["audit"]["rows"] != wp["log"]["n"]:
                 bad(f"pages {name}", "decision log entries", got["audit"]["rows"], wp["log"]["n"])
+            if got["audit"]["kinds"] != wp["log"]["kinds"]:
+                bad(f"pages {name}", "decision log entry kinds", got["audit"]["kinds"], wp["log"]["kinds"])
             if any("chain intact" in x for x in got["audit"]["chips"]) != wp["log"]["ok"]:
                 bad(f"pages {name}", "decision log verdict", got["audit"]["chips"][:1], wp["log"]["ok"])
             if not any("the edit is detected" in x for x in got["audit"]["notes"]):

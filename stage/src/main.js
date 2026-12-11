@@ -260,7 +260,9 @@ $("#gl").addEventListener("click", (e) => {
 });
 
 // ---------------------------------------------------------------- the opening film (src/film.js), skippable
-const FILM_ON = !(Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
+// A link or a reload that names a page (#queues) opens that page: no film and no landing page over it.
+const DEEP = /^#(?!network$)./.test(location.hash);
+const FILM_ON = !(DEEP || Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
 let film = null, filmCap = null;
 if (FILM_ON) {
   film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null, $("#hud"));
@@ -355,6 +357,7 @@ $("#go").onclick = () => {
 };
 const t0 = Q.get("t");
 if (t0) { ui.hold = true; $("#go").click(); for (let k = 1; k <= +t0; k++) setCursor(k); }
+else if (DEEP) { ui.hold = true; $("#go").click(); if (!Q.has("s")) setCursor(ui.sc.default_cursor); }
 else if (Q.has("auto")) $("#go").click();
 pages.show(location.hash.slice(1) || "network");
 requestAnimationFrame(loop);

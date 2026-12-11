@@ -93,7 +93,7 @@ export function initPages(ctx) {
     const X = (i) => L + ((W - L - R) * i) / 96, Y = (v) => T + (H - T - B) * (1 - (v - low) / (top - low));
     let s = `<svg class="bal" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid balance over the replayed day">`;
     for (let v = low; v <= top + 1e-9; v += step) { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
-    for (let k = 0; k <= 8; k++) s += `<text x="${X(k * 12)}" y="${H - 6}" text-anchor="middle">${hhmm(k * 12)}</text>`;
+    for (let k = 0; k <= 8; k++) s += `<text x="${X(k * 12)}" y="${H - 6}" text-anchor="${k === 8 ? "end" : "middle"}">${hhmm(k * 12)}</text>`;
     s += `<text x="12" y="${T + (H - T - B) / 2}" transform="rotate(-90 12 ${T + (H - T - B) / 2})" text-anchor="middle">kWh per 15-min interval</text>`;
     for (const x of f.g) {  // tinted band from onset to verdict (or now), multi-meter groups
       const gg = sc.groups[x.g]; if (gg.n <= 1) continue;
@@ -143,6 +143,10 @@ export function initPages(ctx) {
     const handled = final ? str(A.handled[gi]) : ({ HUMAN: "human", AUTOMATED: "automatic", WATCH: "watch" })[g.handled_by];
     h += `<div class="meta"><div><span>Onset</span><b class="mono">${g.onset}</b></div><div><span>Decided</span><b class="mono">${final ? hhmm(g.decided_i) : "pending"}</b></div>
       <div><span>Handled</span><b>${esc(handled)}</b></div><div><span>Rule</span><b title="${esc(str(E.rule_action))}">${esc(E.rule)}</b></div></div>`;
+    if (final && A.action[gi]) {  // who acts and what the rule does (ui/state.py action_line); `x` is a code name
+      const [who, i] = A.action[gi];
+      h += `<div class="note info who">${icon({ HUMAN: "person", AUTOMATED: "bolt", WATCH: "hourglass_top" }[who])}<span>${esc(str(i)).replace(/`([^`]+)`/g, "<code>$1</code>")}</span></div>`;
+    }
     if (final) for (const n of A.notes[gi] || []) h += `<div class="note info">${icon("schedule")}<span>${esc(str(n))}</span></div>`;
     if (final && E.resolution != null) h += `<div class="note warn">${icon("visibility_off")}<span>${esc(str(E.resolution))}</span></div>`;
     if (final) h += `<div class="actions"><div class="acts">${["Approve", "Override", "Defer", "Escalate to supervisor"].map((a) => `<span class="act">${a}</span>`).join("")}</div>
@@ -157,7 +161,8 @@ export function initPages(ctx) {
       <line x1="${X(m)}" x2="${X(m)}" y1="${y - 8}" y2="${y + 8}" stroke="${COL.TEXT}" stroke-width="3"/>`;
     return `<svg class="whisk" viewBox="0 0 ${W} 64"><line x1="${X(0)}" x2="${X(0)}" y1="4" y2="50" stroke="${COL.OUTAGE}" stroke-dasharray="3 3"/>
       ${row(16, ev.M, ev.sdC, COL.COMMS_FAILURE)}${row(38, ev.R, ev.sdO, COL.FAINT)}
-      <text x="${X(0)}" y="61" text-anchor="middle">0</text><text x="${X(hi)}" y="61" text-anchor="end">${hi.toFixed(1)} kWh</text></svg>`;
+      ${X(hi) - X(0) < 70 ? `<text x="${X(0)}" y="61" text-anchor="middle">0 kWh</text><text x="${X(lo)}" y="61">${lo.toFixed(1)}</text>`
+        : `<text x="${X(0)}" y="61" text-anchor="middle">0</text><text x="${X(hi)}" y="61" text-anchor="end">${hi.toFixed(1)} kWh</text>`}</svg>`;
   }
   function pscale(p) {
     if (p == null) return `<div class="cap">posterior not computed: expected energy too small for the balance</div>`;
@@ -210,7 +215,9 @@ export function initPages(ctx) {
     if (!rows.length) body += empty("inbox", P.empty[k], `${A.ticks.length} groups decided by this replay time; 0 of them open here. Items leave a queue when approved, overridden or escalated.`)
       + (k === "SUPERVISOR" ? session("Escalations are made by an operator", "Queues") : "");
     else if (k === "METER_HEALTH") body += table(["meter", "week", "rule", "class", "who decides", "status", "explanation"], rows.map((r) => `<tr>${r.map((i) => `<td>${esc(str(i))}</td>`).join("")}</tr>`));
-    else if (k === "FLAGS") body += table(["kind", "meters", "text"], rows.map((r) => `<tr>${r.map((i) => `<td>${esc(str(i))}</td>`).join("")}</tr>`));
+    else if (k === "FLAGS") body += table(["kind", "meters", "text"], rows.map(([kd, ms, tx]) => {
+      const all = str(ms), n = all.split(", ").length;  // a balance flag names every meter that reported: folded, never cut
+      return `<tr><td>${esc(str(kd))}</td><td>${n > 8 ? `<details><summary>${n} meters</summary><span class="full">${esc(all)}</span></details>` : esc(all)}</td><td>${esc(str(tx))}</td></tr>`; }));
     else body += table(["Onset", "Meters", "Item", "Comms strength", "Visible energy by lead", "Waiting", "Handled by", "Status"],
       rows.map(([gi, item, p, wait, hb, st]) => { const g = sc.groups[gi]; return `<tr class="pick${gi === ui.sel ? " on" : ""}" data-g="${gi}"><td class="mono">${g.onset}</td><td>${g.n}</td><td>${esc(str(item))}</td>
         <td class="mono">${esc(str(p))}</td><td>${spark(day().groups[gi].evidence, "line", "#cbd5e1")}</td><td>${wait} int</td><td>${esc(str(hb))}</td><td>${esc(str(st))}</td></tr>`; }), "queue");
@@ -241,7 +248,7 @@ export function initPages(ctx) {
       + (L.anchor ? chip(`anchor: ${L.anchor.count} entries, head <span class="mono">${esc(L.anchor.head)}…</span>`, "ok") : chip("no anchor", "amber"))
       + chip("append-only · SHA-256");
     return card(section("Decision log of this day", "receipt_long", esc(L.file)) + `<div class="legend-row">${chips}</div>
-      <div class="cap">${esc(L.reason)}. Every verdict and every re-check is one entry; each entry carries the hash of the one before, so an entry edited in place breaks the chain, and the head anchor also reveals a deleted tail. Entries after ${now} are dimmed (later today).</div>`
+      <div class="cap">${esc(L.reason)}. Every verdict, re-check, meter-health finding and runtime flag is one entry; each entry carries the hash of the one before, so an entry edited in place breaks the chain, and the head anchor also reveals a deleted tail. Entries after ${now} are dimmed (later today).</div>`
       + table(["seq", "entry", "onset", "decided / at", "verdict / state", "rule", "hash", "previous"], rows, "log"))
       + (tm ? card(section("Tamper test — edit a copy of the log, then verify", "gpp_maybe") + `<div class="cap">Run when this page was built: ${esc(tm.change)} in a copy, then the same verifier as the console (shahid.explain.verify_log_ex).</div>`
         + `<div class="note ${tm.ok ? "info" : "bad"}">${icon(tm.ok ? "verified" : "gpp_maybe")}<span>${tm.ok ? "Copy verifies: no change detected" : `Verification fails: the edit is detected. ${esc(tm.reason)}${tm.line == null ? "" : ` (line ${tm.line})`}`}</span></div>`) : "")
@@ -448,12 +455,16 @@ export function initPages(ctx) {
     if (pg.tab === "queues") {
       out.lanes = [...el.querySelectorAll("button.lane")].map((b) => [b.dataset.lane, b.textContent.trim()]);
       out.rows = [...el.querySelectorAll("table.queue tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent.trim()).filter((_, i) => i !== 4));
-      out.other = el.querySelectorAll("table.ptable:not(.queue) tbody tr").length;
+      out.skew = Math.max(0, ...[...el.querySelectorAll("table.ptable")].flatMap((t) => {  // px between a header and its column
+        const h = [...t.querySelectorAll("thead th")].map((x) => x.getBoundingClientRect().left);
+        return [...t.querySelectorAll("tbody tr")].flatMap((tr) => [...tr.children].map((td, i) => Math.abs(td.getBoundingClientRect().left - h[i])));
+      }));
+      out.other = [...el.querySelectorAll("table.ptable:not(.queue) tbody tr")].map((tr) => [...tr.children].map((td) => (td.querySelector(".full") || td).textContent.trim()));
     }
     out.hyp = T(".bal circle title"); out.legend = T(".legend-row .pchip");
     const d = el.querySelector(".detail");
-    if (d) out.detail = { title: T(".dtitle", d)[0], meta: T(".meta b", d), notes: T(".note span", d), caps: T(".cap", d), explanation: d.querySelector(".dexp").textContent };
-    if (pg.tab === "audit") out.audit = { rows: el.querySelectorAll("table.log tbody tr").length, chips: T(".legend-row .pchip"), notes: T(".note span") };
+    if (d) out.detail = { title: T(".dtitle", d)[0], meta: T(".meta b", d), action: T(".note.who span", d)[0] ?? null, notes: T(".note:not(.who) span", d), caps: T(".cap", d), explanation: d.querySelector(".dexp").textContent };
+    if (pg.tab === "audit") out.audit = { rows: el.querySelectorAll("table.log tbody tr").length, kinds: [...el.querySelectorAll("table.log tbody tr")].map((tr) => tr.children[1].textContent.trim()), chips: T(".legend-row .pchip"), notes: T(".note span") };
     if (pg.tab === "evaluation") out.evaluation = { metrics: T(".metric b"), notes: T(".note span") };
     if (pg.tab === "results") out.results = T(".cb b.mono");
     if (pg.tab === "collective") out.collective = { nodes: [...el.querySelectorAll(".node")].map((n) => [n.querySelector("b").textContent, n.querySelector(".pchip").textContent]),
