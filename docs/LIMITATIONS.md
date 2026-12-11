@@ -53,7 +53,8 @@ Read these before any number in this repository.
 16. **Escalation rule R3 (automated handling of confident comms verdicts) is unsafe as written.**
     The demo shows a confident wrong comms verdict, and load-shaped unmetered energy produces
     missed outages without raising abstention (AUDIT.md §10). Since policy v1.2 the rule is provisional:
-    the console holds the item for a re-check and escalation after 8 h, and opens no ticket on its own.
+    the console holds the item for a re-check and escalation after 8 h, and opens no ticket on its own: its item card
+    names the ticket kind the rule permits (`concentrator_ticket`), which no committed replay writes.
 17. **Goal 1 is only partly covered.** Biased, drifting or noisy single meters are not detected
     (`docs/process/findings/08_single_meter.md`). The method diagnoses silent groups, not faulty meters.
     Protocol 12's M1/M2 can run at replay time as a flag only (T44, `shahid/hooks/t44_drift.py`),

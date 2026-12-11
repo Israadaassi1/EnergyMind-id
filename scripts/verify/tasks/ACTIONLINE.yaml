@@ -1,0 +1,25 @@
+id: ACTIONLINE
+title: "ACTIONLINE (11 Dec, after the freeze): the console's item card names who acts and what the rule does (the route's action text verbatim) and, for a route handled automatically, the ticket kind, which no committed replay writes; the Q&A answers 'SHAP or LIME?' and the demo script points at the line; display, documents and tests only"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_ui_action_line.py tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_ui_oplog.py tests/test_hygiene.py tests/test_export.py video/test_console_walk.py video/test_beats.py
+  - grep -q 'def action_line' ui/state.py
+  - grep -q 'Q31. Did you use SHAP or LIME' pitch/qa.md
+  - $PY -m shahid.check_numbers --doc pitch/qa.md
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ configs/ results/ schemas/ proposal/ report/ models/ dataset/ video/ pitch/slides/ pitch/speaker_script.md pitch/deck.md
+allowed_paths:
+  - ui/state.py
+  - ui/panels/detail.py
+  - ui/README.md
+  - tests/test_ui_action_line.py
+  - pitch/qa.md
+  - pitch/demo_script.md
+  - READ_ME_FIRST.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/LIMITATIONS.md
+  - docs/ACTION_CATALOGUE.md
+  - DECISIONS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/ACTIONLINE.yaml

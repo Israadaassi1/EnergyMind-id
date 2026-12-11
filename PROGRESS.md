@@ -590,3 +590,47 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   deck and video. The console on `phase2` now looks different from the video and from
   `docs/figures/console_situation.png` (verdict hues included, decision W11); its behaviour, data and texts are the same.
 - **Not pushed** (I8): `phase2` is `15` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
+
+## 11 Dec 2026 13:45, ACTIONLINE: the action line on the item card (branch `p2/ACTIONLINE`, after the freeze)
+
+- **Why:** the team lead asked to check more boxes of the brief (11 Dec). Goal 3 asks for "thresholds for automatic
+  corrective actions"; the rule's action text was only a hover title on the rule code, and the console named no
+  ticket (decision W12). Rollback tag `known-good-1796992499` on `2c58a43`.
+- **Change:** `ui/state.py` `action_line` (who acts, the rule code, the route's action text verbatim, the ticket kind
+  for a route handled automatically, closed or handed to a person after the re-check); `ui/panels/detail.py` shows
+  it on the card of every decided item. `tests/test_ui_action_line.py`: every decided item of `all_paths` names its
+  rule and carries its route text; the provisional comms route (R3) names `concentrator_ticket` and says the replay
+  sends it nowhere; person, watch and withheld routes name no ticket; an escalated re-check and a closed one say
+  so; no automatic action of any stored day names a dispatch or a disconnection (I5); a headless render of the
+  demo's tab 2 shows the line once. Documents: `ui/README.md` (evidence card), `READ_ME_FIRST.md`,
+  `docs/BRIEF_COVERAGE.md` (thresholds for automatic action), `docs/LIMITATIONS.md` item 16,
+  `docs/ACTION_CATALOGUE.md` (H3), `pitch/qa.md` (Q31, SHAP or LIME), `pitch/demo_script.md` (the 1:00 row points
+  at the line).
+- **Unchanged:** every route, record, replay, log, number and threshold; the speaker script, deck, report and
+  submitted video.
+- **Checks on the worktree:** `tests/test_ui_action_line.py` `15 passed`; with the console, hygiene, export and
+  video tests `143 passed`; `check_numbers --doc` unmatched `0` on each changed document.
+
+## 11 Dec 2026 19:00, ACTIONLINE Verify gate (branch `p2/ACTIONLINE`)
+
+- **Manifest:** `scripts/verify/tasks/ACTIONLINE.yaml` (the action-line and console tests, `check_numbers` on the
+  changed documents, nothing outside the console, its documents and its records changed).
+- **Part 1:** `bash scripts/verify/run_all.sh ACTIONLINE` on `349cc4a`: PASS, V1 to V10 exit 0 (V1 full pytest
+  `772 passed, 9 skipped, 2 xfailed`; V3 `13` changed files, all in `allowed_paths`; V7 the changed documents all
+  matched).
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `349cc4a`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `349cc4a`: QUICKSTART PASS, exit 0;
+  pytest `772 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+- **Merge:** waits for the team lead (made after the feature freeze; the submission tags unchanged).
+
+## 11 Dec 2026 19:15, ACTIONLINE merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/ACTIONLINE` into `phase2` as `a988e7a`, after the team lead said to continue to
+  the merge (11 Dec). Rollback tag `known-good-1797018063` on `2c58a43`. The merged tree equals the branch tip
+  `9c00434`, whose code is `349cc4a`, where the full Verify gate passed (entries above).
+- **Spot-check on phase2:** `check_numbers` exit 0 (LEVELs 1-3 unmatched 0); `tests/test_ui_action_line.py` and
+  `tests/test_hygiene.py` `18 passed`.
+- **Unchanged:** every route, record, replay, log and number; the submission tags `submission-2026-12-10` and
+  `submission-2026-12-10b`; the uploaded report, deck and video.
+- **Not pushed** (I8): `phase2` is `20` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
