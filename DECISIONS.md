@@ -78,3 +78,16 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Tradeoff:** clause (c) relies on reading diffs. It is held to one spot regeneration
   (`cp8_single_meter.json`, in the value check started 21:11): if that file differs by value, (c) is
   suspended and the team lead is asked; if `p2/confirm.json` (P2C-01) differs, the same.
+
+## W10 (11 Dec, after the freeze): an offline web demo, at the team's request
+- **Choice:** one self-contained page, `web/shahid_demo.html`, built by `python -m shahid.web_demo build` from the
+  committed replays, logs and a precomputed library of injected events (`ui/web/attacks.json`, each day computed by
+  `shahid.live.run`, the console's Live injection pipeline). It computes no verdict; it re-checks the hash chain in
+  the browser. Tests pin it to the stored files and to the Python hash check. The README was rewritten for judges
+  with the same numbers. Requested by the team on 11 Dec, after the 10 Dec freeze and before the brief's 12 Dec
+  deadline; the submitted tag `submission-2026-12-10b` is unchanged.
+- **Rejected:** running the detector in the browser (a second implementation of the frozen method that could drift
+  from `shahid/detect.py`); a hosted page (needs network and a server, and the judges get a page we can change).
+- **Tradeoff:** the visitor chooses only from the precomputed events (feeder, concentrator or one-meter, at fixed
+  hours), not any event; the page grows the repository by about 4.7 MB. Whether the submission uses it (a new tag
+  and export) is the team lead's call.

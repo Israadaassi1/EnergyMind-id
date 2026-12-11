@@ -48,6 +48,12 @@ intervals (30 minutes): the frozen detector shows nothing for it. Inject an even
 and lasts 30 minutes or more. If the day cannot be computed, the console says so and keeps the stored days: carry on
 with the stored days and do not retry on stage.
 
+## Web demo (for judges after the talk)
+
+Hand over `web/shahid_demo.html` (USB key or the repository): it opens offline in any browser. Suggest the tab
+"Break the grid": the judge picks a power cut or a data failure and sees the stored verdict, including the honest
+failures. Every verdict there is precomputed by the same pipeline; say so.
+
 ## Fallback cue (the console stalls for 10 seconds)
 
 - **Trigger:** the expected screen does not appear within 10 seconds of a beat's time, the browser shows an error,

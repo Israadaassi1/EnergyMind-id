@@ -12,6 +12,7 @@ Two copies of everything: the USB key and a second laptop that has already run t
 | Recorded console fallback (the live demo, same beats, SIMULATED tag) | `video/build/`, made by T10 | plays from a local player, no network, sound off works |
 | Demo video, the submitted file (the console short cut, subtitled, SIMULATED) | `video/build/shahid_demo_short_subtitled.mp4` (not tracked; sha256 in `video/README.md`) | sha256 matches; plays offline |
 | Explainer (a second video, no console) | `docs/media/shahid_explainer.mp4` | plays offline |
+| Web demo (the same stored days, no Python) | `web/shahid_demo.html` | opens offline in two browsers; the Audit tab shows a verified chain |
 | Deck as PDF (10 slides) | exported from `pitch/deck.md` | opens in two viewers, fonts embedded |
 | One-page cheat sheet | below | printed twice |
 | Repository checkout and `.venv` | the Phase 2 commit used for the finals | `python -m shahid.models verify` exits 0 |
@@ -38,6 +39,8 @@ met, and why (ledger P11-09). Ask STEG one question: does the low-voltage side o
 As in `demo_script.md`: if the console is not on the expected screen within 10 seconds of a beat, shows an
 error, or shows a red chain banner before the tamper test, say "Switching to the recording of the same demo",
 play the fallback at the matching beat, and do not return to live.
+If no video plays either, open `web/shahid_demo.html` at `#day=feeder_outage_morning&t=27&g=5`: the same stored day,
+no Python needed.
 
 ## 4. Hostile-juror drill (use `qa.md`)
 

@@ -161,3 +161,34 @@ event, under a LIVE INJECTION · SIMULATED banner.
   traceback is printed to the terminal that started the console (stderr), so a bug is not hidden (`tests/test_ui_live_guard.py`).
 - The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
   (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).
+
+## Web demo (no install, offline)
+
+[`web/shahid_demo.html`](../web/shahid_demo.html) is one self-contained page: open it in any browser, with no Python,
+no server and no network (its Content-Security-Policy forbids every outside request). It shows the same stored
+SIMULATED days as this console, in four tabs:
+
+- **Watch a day** replays a stored day: the network, the transformer meter against the sum of the reporting
+  meters, each silent group as it forms and is decided, its explanation, the energy balance behind it and its
+  decision-log entry. A what-if slider shows how the evidence strength would move if the transformer had seen
+  more or less energy (an illustration of the formula, not a stored verdict).
+- **Break the grid** lets the visitor pick a power cut on any feeder, a concentrator failure or a one-meter data
+  loss, at one of a fixed set of hours. Each choice is a day precomputed by `shahid.live.run` (the Live injection
+  pipeline above, frozen detector), stored in `ui/web/attacks.json` with its command and commit. The page shows
+  whether the verdict matched the injected cause, abstained, was withheld, or was wrong; a wrong verdict that the
+  policy guard sent to a person says so.
+- **Try to cheat the log** recomputes the SHA-256 hash chain of a stored decision log in the browser; editing,
+  deleting or cutting an entry breaks the chain at that entry.
+- **How it works** repeats the README results table and how the page was built.
+
+The page computes nothing new: every verdict, record and log line is copied from `results/demo/` and
+`ui/web/attacks.json`. The hash check and the evidence-strength formula run in JavaScript (`ui/web/core.js`);
+`tests/test_web_demo.py` checks them against `shahid.explain.verify_log_ex`, `ui.state.meter_view` and the stored
+posteriors with Node, when Node is installed. Rebuild after any change to `ui/web/` or the README results table:
+
+```bash
+python -m shahid.web_demo precompute   # the attack library (heavy: one simulated day per event, SHAHID_WORKERS)
+python -m shahid.web_demo build        # writes web/shahid_demo.html; deterministic, checked by a test
+```
+
+Deep links: `#view=attack&attack=cut-f3-10`, `#day=feeder_outage_morning&t=27&g=5`, `#view=audit&tamper=edit`.

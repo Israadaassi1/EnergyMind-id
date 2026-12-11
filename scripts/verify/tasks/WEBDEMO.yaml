@@ -1,0 +1,31 @@
+id: WEBDEMO
+title: "WEBDEMO (11 Dec, after the freeze, at the team's request): one offline web page (web/shahid_demo.html) that replays the stored days, offers a library of precomputed injected events and re-checks the decision-log hash chain in the browser; README rewritten for judges; Q&A 31-32; documents follow. No detector, policy, config or stamped result changes"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py
+  - $PY -m shahid.check_numbers --doc README.md
+  - $PY -m shahid.check_numbers --doc READ_ME_FIRST.md
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - $PY -m shahid.check_numbers --doc pitch/qa.md
+  - $PY -m shahid.check_numbers --doc CHANGELOG.md
+  - git diff --quiet "$BASE" HEAD -- results/ configs/ proposal/ report/ models/ dataset/ schemas/ shahid/detect.py shahid/policy.py shahid/explain.py shahid/live.py ui/app.py ui/state.py
+allowed_paths:
+  - shahid/web_demo.py
+  - ui/web/*
+  - web/*
+  - tests/test_web_demo.py
+  - tests/test_export.py
+  - scripts/export_submission.sh
+  - README.md
+  - READ_ME_FIRST.md
+  - CHANGELOG.md
+  - ui/README.md
+  - pitch/qa.md
+  - pitch/FALLBACK_KIT.md
+  - pitch/demo_script.md
+  - docs/figures/*
+  - CLAUDE.md
+  - PROGRESS.md
+  - DECISIONS.md
+  - scripts/verify/tasks/WEBDEMO.yaml

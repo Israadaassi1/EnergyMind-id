@@ -478,3 +478,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   Both PDFs were built in the G5FIX worktree; `report/` and `pitch/` are unchanged from there to `6925e4a`.
 - **Left to the team lead:** push `phase2` and the tag `submission-2026-12-10b` (I8); upload the report, deck and
   video, and the membership proof (D6, D7).
+
+## 11 Dec 2026 13:50, after the freeze, task WEBDEMO (team's request): offline web demo and judge README
+
+- **Why:** the team asked on 11 Dec for a stronger, more visible product before the brief's 12 Dec deadline
+  (`DECISIONS.md` W10). Rollback tag `known-good-1796991446` on `5057e41`; worktree `shahid-wt-WEBDEMO`, branch
+  `p2/WEBDEMO`.
+- **Change:** `shahid/web_demo.py` precomputes a library of injected events with `shahid.live.run` (feeder cuts,
+  concentrator failures, one-meter data losses at fixed hours; `ui/web/attacks.json`, each validated by
+  `shahid.live.validate`) and builds `web/shahid_demo.html` from `ui/web/` and the committed replays and logs. The
+  page re-checks the hash chain in JavaScript. `tests/test_web_demo.py`: the page equals a fresh build, its data
+  equals the stored files, the library equals `attacks()`, no network access, and (Node) hash, chain verdict,
+  meter lags and posteriors equal the Python ones. README rewritten for judges (same results table and numbers);
+  `pitch/qa.md` Q31-Q32; READ_ME_FIRST, ui/README, CHANGELOG, FALLBACK_KIT, demo_script, CLAUDE.md follow; the
+  export whitelist adds `web/`. No detector, policy, config or stamped result changes.
+- **Checks so far:** `tests/test_web_demo.py tests/test_hygiene.py` pass; `check_numbers --doc` 0 unmatched on every
+  changed judge document; the export test needs the commit (it lists tracked files). Headless Chrome: no JS error
+  on every tab and deep link tried. Full Verify gate next.

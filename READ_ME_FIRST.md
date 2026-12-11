@@ -31,6 +31,10 @@ Then, if you have time: `python -m pytest -q` (several minutes), `python -m shah
 7 minutes) and `python -m shahid.reproduce` (about two hours, an ESTIMATE; [docs/REPRODUCE.md](docs/REPRODUCE.md)).
 In the console, open the scenario `feeder_outage_morning`.
 
+No time to install? Open [web/shahid_demo.html](web/shahid_demo.html) in any browser, offline: the same stored
+SIMULATED days, a library of precomputed power cuts and data failures to try, and the decision log to tamper with
+([ui/README.md](ui/README.md), section Web demo).
+
 ## Where each deliverable lives
 
 | Deliverable | Where |
@@ -39,8 +43,9 @@ In the console, open the scenario `feeder_outage_morning`.
 | Repository | this one; map in [README.md](README.md); documents in [docs/README.md](docs/README.md); the judge export is a one-commit copy built by `scripts/export_submission.sh --build` |
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
+| Web demo | [web/shahid_demo.html](web/shahid_demo.html): one offline page, no install; built by `python -m shahid.web_demo build` |
 | Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
-| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
+| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (32 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
 ## Goal coverage
