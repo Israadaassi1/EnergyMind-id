@@ -113,7 +113,10 @@ results.
   causes combined with the prior; hidden when the verdict is withheld), the explanation from
   `shahid.explain` (it gives the strength, the abstention band for an abstained group, and what would change
   the call: the unexplained energy at which detect.score crosses a band edge, searched only up to the
-  balance guard; T30), the rule, and the resolution-limit warning. The actions Approve,
+  balance guard; T30), the rule, the action line (who acts: automatic, watch or a person; the route's own
+  action text, verbatim; for a route handled automatically the ticket kind `shahid.outbox.kind_for` gives it,
+  with the note that the replay sends it nowhere; after the re-check, closed or handed to a person;
+  `tests/test_ui_action_line.py`), and the resolution-limit warning. The actions Approve,
   Override (with a reason), Defer and Escalate each enter the hash-chained operator log with the time
   taken. Override, Defer and Escalate need a reason, and Override also records the replacement cause.
   Escalate moves the item to a supervisor lane (a tab in Queues); the console never dispatches a crew or
