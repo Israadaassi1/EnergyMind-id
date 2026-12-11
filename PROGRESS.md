@@ -611,3 +611,5 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one.
 - Checked: headless Chrome (watch by day, watch at night, attack with a cut feeder), no JS errors;
   `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `be684fe`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
+  the unstamped `results/paper/` files (round 5 exception). Report in `verification_log.jsonl`.
