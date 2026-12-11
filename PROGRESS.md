@@ -590,3 +590,23 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   deck and video. The console on `phase2` now looks different from the video and from
   `docs/figures/console_situation.png` (verdict hues included, decision W11); its behaviour, data and texts are the same.
 - **Not pushed** (I8): `phase2` is `15` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
+
+## 11 Dec 2026 13:45, ACTIONLINE: the action line on the item card (branch `p2/ACTIONLINE`, after the freeze)
+
+- **Why:** the team lead asked to check more boxes of the brief (11 Dec). Goal 3 asks for "thresholds for automatic
+  corrective actions"; the rule's action text was only a hover title on the rule code, and the console named no
+  ticket (decision W12). Rollback tag `known-good-1796992499` on `2c58a43`.
+- **Change:** `ui/state.py` `action_line` (who acts, the rule code, the route's action text verbatim, the ticket kind
+  for a route handled automatically, closed or handed to a person after the re-check); `ui/panels/detail.py` shows
+  it on the card of every decided item. `tests/test_ui_action_line.py`: every decided item of `all_paths` names its
+  rule and carries its route text; the provisional comms route (R3) names `concentrator_ticket` and says the replay
+  sends it nowhere; person, watch and withheld routes name no ticket; an escalated re-check and a closed one say
+  so; no automatic action of any stored day names a dispatch or a disconnection (I5); a headless render of the
+  demo's tab 2 shows the line once. Documents: `ui/README.md` (evidence card), `READ_ME_FIRST.md`,
+  `docs/BRIEF_COVERAGE.md` (thresholds for automatic action), `docs/LIMITATIONS.md` item 16,
+  `docs/ACTION_CATALOGUE.md` (H3), `pitch/qa.md` (Q31, SHAP or LIME), `pitch/demo_script.md` (the 1:00 row points
+  at the line).
+- **Unchanged:** every route, record, replay, log, number and threshold; the speaker script, deck, report and
+  submitted video.
+- **Checks on the worktree:** `tests/test_ui_action_line.py` `15 passed`; with the console, hygiene, export and
+  video tests `143 passed`; `check_numbers --doc` unmatched `0` on each changed document.

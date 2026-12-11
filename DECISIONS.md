@@ -106,3 +106,18 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   skin bends ISA-101; every verdict keeps its glyph and coloured left edge, so no state is told by hue alone
   (`ui/README.md`, Design). The verdict hues changed in the console only: the submitted video, deck, report and
   `docs/figures/console_situation.png` keep the old palette, as they did after W10.
+
+## W12 (11 Dec, after the freeze, branch `p2/ACTIONLINE`): the item card says who acts and what the rule does
+- **Choice:** at the team lead's request (11 Dec, after a check of the brief's boxes), a decided item's card shows
+  one action line: who acts (automatic, watch or a person; after the re-check, closed automatically or handed to a
+  person), the rule code and the route's own action text, verbatim (I6). For a route handled automatically it adds
+  the ticket kind `shahid.outbox.kind_for` gives it (`concentrator_ticket`) and says the replay sends it nowhere.
+  It puts the brief's "thresholds for automatic corrective actions" where the operator looks. Display only: no
+  route, record, replay, log or number changes. The question "SHAP or LIME?" gets a prepared answer in
+  `pitch/qa.md` (the evidence strength is an exact sum in log-odds, prior plus likelihood ratio), not a sentence in
+  the timed talk, which is already close to its five minutes; the demo script points at the new line.
+- **Rejected:** writing tickets while the committed replays are written (an outbox under `results/` is refused, I7,
+  and it would change stamped days); the words "ticket opened" (no committed replay writes one); a SHAP or LIME
+  explainer on the detector (an estimate of a split that is already exact adds nothing); the SHAP sentence in the
+  speaker script (time).
+- **Tradeoff:** the card grows by one line; the submitted video, deck, report and figures do not show it.
