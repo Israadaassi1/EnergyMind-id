@@ -202,8 +202,8 @@ python -m shahid.reproduce            # every stage in order, regenerates every 
 Expected runtime: **about two hours** on one 4-worker Windows laptop. This is an ESTIMATE. Its basis is
 the full `python -m shahid.verify_repro --all` run of ledger row CP11-REPRO (which runs `shahid.reproduce`),
 6 600 s in the main working copy; the long stages (`cp6_sweep`, `cp7_heldout`) dominate, and on a 32 GB
-machine `SHAHID_WORKERS` must stay at 4 or below (more ran out of memory). It has not been timed from a
-clean clone with this layout: task T04 will measure it and replace this estimate. Everything is SIMULATED.
+machine `SHAHID_WORKERS` must stay at 4 or below (more ran out of memory). It has not been timed from a clean clone
+with this layout. Everything is SIMULATED.
 
 Shorter checks, none of which rewrite a committed result file or the ledger-cited `repro_check*.json`
 (reports go to the untracked `results/local/`):
@@ -230,7 +230,7 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 
 | Path | Content |
 |---|---|
-| `shahid/` | simulator, detector, baselines, explanations, evaluation, studies, checks |
+| `shahid/` | simulator, detector, baselines, explanations, evaluation, studies, checks ([module map](shahid/README.md)) |
 | `configs/` | assumptions and parameters, including the escalation table and the business model |
 | `dataset/` | simulated dataset, ODbL 1.0 ([dataset/README.md](dataset/README.md)), 24.6 MB tracked |
 | `results/` | stamped result files ([results/README.md](results/README.md)) |

@@ -495,3 +495,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Checks so far:** `tests/test_web_demo.py tests/test_hygiene.py` pass; `check_numbers --doc` 0 unmatched on every
   changed judge document; the export test needs the commit (it lists tracked files). Headless Chrome: no JS error
   on every tab and deep link tried. Full Verify gate next.
+
+## 11 Dec 2026 14:40, task WEBDEMO, round 2: visual layer, code map, stale promises removed
+
+- **Gate on `038d728`:** `run_all.sh WEBDEMO` FAIL on V3 (my edits were uncommitted during the run) and V9
+  (`docs/figures/web_demo.png` had no producing script). V1 full suite `766 passed`, the rest ok.
+- **Fix (`a9e7a39`):** `python -m shahid.web_demo screenshot` regenerates the README figure (headless Chrome or Edge);
+  the page's visual layer (results strip copied from the README table, network animation, reveal banner, reduced
+  motion respected); README demo table corrected. `run_all.sh WEBDEMO` on `a9e7a39`: **PASS** (V1 `766 passed`, V1
+  to V10 exit 0). `scenarios.sh` on `a9e7a39`: **PASS** (five scenarios, 15 files equal, logs verify, 154 s).
+- **This commit:** `shahid/README.md`, a module map from the modules' own docstrings, linked from the README and
+  `docs/README.md`; `docs/README.md` lists the web demo. Two stale promises removed from judge documents ("task T04
+  will measure it" in README and REPRODUCE, which T04 never did; "the first run at the task head will measure it"
+  for the scenario suite). CI portability read statically: no case-mismatched link or path literal in tracked
+  files, no Windows-only pin in the lock files. The full gate reruns on this commit.
