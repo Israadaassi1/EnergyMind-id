@@ -92,5 +92,5 @@ Phase imbalance (the power flow is balanced three-phase), fuse operation dynamic
 outages of one phase, meter clock drift and tariff-register semantics. Voltage surges, sags, swells and other
 transients shorter than a reading are not modelled either: the meters report quarter-hour energy, which averages
 them away, and the data hold no power-quality channel (power quality is OUT OF SCOPE in `docs/BRIEF_COVERAGE.md`).
-A surge that damages a meter or its modem shows here only as that meter going silent. Single-meter faults of CP8 and protocol 06
+A surge that damages a meter or its modem shows here only as that meter going silent. A demand surge (customers using much more energy for a while) is a load change in the simulated world, so the transformer meter sees it too; the constructed day `surge_or_bad_reading` (SURGEDAY) sets one beside a meter whose readings are ten times too high, which the transformer meter does not see, so consistency rule V2 flags only the bad reading. Single-meter faults of CP8 and protocol 06
 (seven-day gain, bias, noise) are injected in their study code; protocol 12 adds the classes above.
