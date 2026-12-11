@@ -9,7 +9,10 @@ const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms 
 const CSS = (name) => "#" + HUE[name].toString(16).padStart(6, "0");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-const stage = new Stage($("#gl"), $("#labels"));
+const Q = new URLSearchParams(location.search);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (Q.has("lite")) document.body.classList.add("lite");
+const stage = new Stage($("#gl"), $("#labels"), { lite: Q.has("lite"), reduced: REDUCED });
 const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set() };
 
 // ---------------------------------------------------------------- scenario
@@ -60,7 +63,10 @@ function apply(forward) {
   stage.setFlow((tr.tx ?? 0) / ui.maxTx);
 
   // KPIs: the console's own tallies at this replay time (ui/state.py kpis and tally, exported per interval)
-  ["#k-rep", "#k-out", "#k-unc", "#k-com"].forEach((id, j) => ($(id).textContent = f.k[j]));
+  ["#k-rep", "#k-out", "#k-unc", "#k-com"].forEach((id, j) => {
+    const el = $(id), v = String(f.k[j]);
+    if (el.textContent !== v) { el.textContent = v; const tile = el.parentElement; tile.classList.remove("tick"); void tile.offsetWidth; tile.classList.add("tick"); }
+  });
 
   // labels over the groups that are silent now (and over the selected one)
   const active = f.g.filter((x) => sc.groups[x.g].meters.some((i) => f.m[i] !== 0) || x.g === ui.sel);
@@ -96,7 +102,7 @@ let capTimer = null;
 function caption(title, sub, cls) {
   probe.captions.push({ ci: ui.ci, title });
   const el = $("#caption"); el.innerHTML = `<b>${esc(title)}</b><span>${esc(sub)}</span>`;
-  el.style.setProperty("--c", CSS(cls)); el.classList.add("show");
+  el.style.setProperty("--c", CSS(cls)); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
   clearTimeout(capTimer); capTimer = setTimeout(() => el.classList.remove("show"), 4200);
 }
 
@@ -123,9 +129,10 @@ function gauge(L, band) {
   const p = L.p, bx = (v) => 16 + (W - 32) * v;
   const cx = (v) => Math.max(60, Math.min(W - 60, x(v)));
   // a label beside its marker, turned inwards so it never leaves the card
-  const lab = (v, y, col, text, cls = "lab") => x(v) > W / 2
-    ? `<text class="${cls}" x="${Math.min(x(v), W - 16)}" y="${y}" text-anchor="end" fill="${col}">${text}</text>`
-    : `<text class="${cls}" x="${Math.max(x(v), 16)}" y="${y}" text-anchor="start" fill="${col}">${text}</text>`;
+  const lab = (v, y, col, text, cls = "lab") => {  // beside its marker, kept whole inside the card
+    const wpx = text.length * 6.3, x0 = Math.max(8, Math.min(x(v) - (x(v) > W / 2 ? wpx : 0), W - 8 - wpx));
+    return `<text class="${cls}" x="${x0}" y="${y}" text-anchor="start" fill="${col}">${text}</text>`;
+  };
   return `<div class="micro">The witness: unexplained energy R</div>
   <svg class="gauge" viewBox="0 0 ${W} 112" role="img" aria-label="Unexplained energy R against the two hypotheses">
     <line x1="16" x2="${W - 16}" y1="52" y2="52" stroke="rgba(148,163,184,.35)"/>
@@ -162,7 +169,9 @@ function renderCase() {
   $("#c-sub").textContent = `${g.n} meter${g.n > 1 ? "s" : ""} stopped reporting at ${g.onset} · ${silentNow} still silent now`;
   let h = "";
   const decided = x.status === "decided";
-  if (g.withheld) h += `<div class="authority unc"><b>No cause given</b>The route withholds the verdict for this group.</div>`;
+  if (g.withheld) h += decided  // the console's words (ui/panels/detail.py): no figure of the evidence, whatever the lead
+    ? `<div class="authority unc"><b>No cause given</b>The route withholds the verdict for this group.</div>`
+    : `<div class="authority unc"><b>No figure of the evidence</b>The transformer meter cannot serve as the witness for this group: no figure of the evidence is shown.</div>`;
   else {
     const li = decided ? g.decided_lead : x.lead, L = g.leads[li];
     if (!decided) h += `<div class="forming">Evidence forming: the detector waits for more intervals before it calls a cause.</div>`;
@@ -186,21 +195,22 @@ function drawTimeline() {
   const g = tctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   if (!ui.sc) return;
   const top = 6, bot = h - 16, X = (i) => (w * i) / 96, Y = (v) => bot - (bot - top) * (v / ui.maxTx);
-  g.font = "10px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#8592a8"; g.strokeStyle = "rgba(148,163,184,.14)";
+  g.font = "10px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#9aa3d6"; g.strokeStyle = "rgba(150,160,255,.12)";
   for (let k = 0; k <= 8; k++) { const xx = X(k * 12); g.beginPath(); g.moveTo(xx, top); g.lineTo(xx, bot); g.stroke(); g.fillText(hhmm(k * 12), Math.min(xx + 3, w - 30), h - 3); }
   const line = (key, col, wdt) => {
     g.beginPath(); g.strokeStyle = col; g.lineWidth = wdt;
     ui.sc.trace.forEach((t, i) => { if (i >= ui.ci) return; const v = t[key] ?? 0; i ? g.lineTo(X(i + 0.5), Y(v)) : g.moveTo(X(i + 0.5), Y(v)); });
     g.stroke();
   };
-  line("tx", "#fcd34d", 2); line("rep", "rgba(232,237,247,.75)", 1.4);
+  g.shadowColor = "rgba(160,150,255,.9)"; g.shadowBlur = 8;
+  line("tx", "#eae6ff", 2); g.shadowBlur = 0; line("rep", "rgba(139,156,255,.9)", 1.4);
   const f = ui.sc.frames[ui.ci];
   for (const x of f.g) {
     const gg = ui.sc.groups[x.g], xx = X(gg.onset_i), r = gg.n >= 2 ? 6 : 3.5;
     g.fillStyle = CSS(x.shown); g.beginPath(); g.moveTo(xx, top + 1); g.lineTo(xx - r, top + 1 + r * 1.6); g.lineTo(xx + r, top + 1 + r * 1.6); g.closePath(); g.fill();
   }
-  g.fillStyle = "#22d3ee"; g.fillRect(X(ui.c) - 1, top - 4, 2, bot - top + 8);
-  g.fillStyle = "#fcd34d"; g.fillText("transformer", w - 150, top + 10); g.fillStyle = "#e8edf7"; g.fillText("reporting meters", w - 88, top + 10);
+  g.shadowColor = "#fff"; g.shadowBlur = 10; g.fillStyle = "#ffffff"; g.fillRect(X(ui.c) - 1, top - 4, 2, bot - top + 8); g.shadowBlur = 0;
+  g.fillStyle = "#eae6ff"; g.fillText("transformer", w - 150, top + 10); g.fillStyle = "#8b9cff"; g.fillText("reporting meters", w - 88, top + 10);
 }
 let drag = false;
 const scrub = (e) => { const r = tl.getBoundingClientRect(); ui.playing = false; syncPlay(); setCursor(Math.round(((e.clientX - r.left) / r.width) * 96)); };
@@ -254,7 +264,7 @@ function loop(now) {
     if (Math.floor(ui.c) !== before) setCursor(ui.c); else drawTimeline();
     if (ui.c >= 96) { ui.playing = false; syncPlay(); }
   }
-  stage.frame(dt);
+  stage.frame(dt, ui.playing);
   requestAnimationFrame(loop);
 }
 addEventListener("resize", drawTimeline);
@@ -284,14 +294,16 @@ const probe = window.__probe = {
 document.body.classList.add("intro");
 const first = new URLSearchParams(location.search).get("s") || "showcase";
 load(SCENARIOS[first] ? first : Object.keys(SCENARIOS)[0], false);
-const o = stage.overviewPose();
-stage.setPose({ pos: o.target.clone().add(o.pos.clone().sub(o.target).multiplyScalar(1.25)).setY(o.pos.y * 1.6), target: o.target });
+stage.opening();
+$("#mega").innerHTML = [..."SHAHID"].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("");
 $("#go").onclick = () => {
-  $("#intro").style.opacity = 0; setTimeout(() => $("#intro").remove(), 600);
-  document.body.classList.remove("intro"); stage.overview(3.2);
-  setTimeout(() => { if (!ui.hold) { ui.playing = true; syncPlay(); } }, 3300);
+  const dur = REDUCED ? 0.8 : 3.4;
+  $("#intro").classList.add("leave"); setTimeout(() => $("#intro").remove(), 1400);
+  document.body.classList.add("entering"); setTimeout(() => document.body.classList.remove("entering"), 2600);
+  document.body.classList.remove("intro"); stage.enter(dur);
+  setTimeout(() => { if (!ui.hold) { ui.playing = true; syncPlay(); } }, dur * 1000 + 200);
 };
-const q = new URLSearchParams(location.search), t0 = q.get("t");
+const t0 = Q.get("t");
 if (t0) { ui.hold = true; $("#go").click(); for (let k = 1; k <= +t0; k++) setCursor(k); }
-else if (q.has("auto")) $("#go").click();
+else if (Q.has("auto")) $("#go").click();
 requestAnimationFrame(loop);

@@ -36,7 +36,9 @@ def card(scn, g, c, mv):
            "sub": f"{n} meter{'s' if n > 1 else ''} stopped reporting at {g['onset'][11:16]} · {silent} still silent now",
            "forming": not decided and not state.withheld(g), "auth": [], "explanation": None, "R": None, "M": None, "p": None}
     if state.withheld(g):
-        out["auth"].append(["No cause given", "The route withholds the verdict for this group."])
+        out["auth"].append(["No cause given", "The route withholds the verdict for this group."] if decided else
+                           ["No figure of the evidence", "The transformer meter cannot serve as the witness for this "
+                            "group: no figure of the evidence is shown."])
     else:  # the evidence at the lead the console shows: the decided lead once final, else the current lead
         ev = g["leads"][g["decided_lead"] if decided else state.lead_at(g, c)]
         out["R"] = f"R = {fmt_kwh(ev['R'], False)} kWh ± {fmt_num(ev['sd_O'])}"

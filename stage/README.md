@@ -38,8 +38,16 @@ variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are gene
 
 ## Use
 
-Open `stage/dist/shahid-stage.html`, press Enter, and the day plays. Keys: Space play or pause, Right and Left one
-interval, N next event, F camera follows new silent groups, P present mode, O overview. Click a house or a label for
-the case card: the witness gauge (unexplained energy against the two hypotheses), the evidence score with the
-abstention band, who decides, and the explanation. URL options: `?s=<scenario>` picks the day, `?t=<interval>` opens
-paused at that interval, `?auto` skips the intro.
+Open `stage/dist/shahid-stage.html` and press "Enter the replay": the ring that hangs over the network lays itself
+round it (the witness horizon), the camera comes down to the whole network and the day plays, the camera drifting
+slowly while it plays. Keys: Space play or pause, Right and Left one interval, N next event, F camera follows new
+silent groups, P present mode, O overview. Click a house or a label for the case card: the witness gauge (unexplained
+energy against the two hypotheses), the evidence strength with the abstention band, who decides, and the explanation.
+A meter that falls silent, or whose group gets its verdict, sends out a shock wave in the colour of its class.
+URL options: `?s=<scenario>` picks the day, `?t=<interval>` opens paused at that interval, `?auto` skips the
+opening, `?lite` turns off bloom, shadows and glass blur for a slow machine or projector. With reduced motion set in
+the operating system the camera does not drift and the panels do not animate.
+
+Colours: the class colours are the console's (`ui/theme.py`); a meter that reports is periwinkle, apart from the grey
+of a withheld verdict, and the energy flow is white-violet, apart from the amber of an uncertain group. The blue and
+violet of sky, ring and cables carry no meaning. `check_ui.py` checks both.

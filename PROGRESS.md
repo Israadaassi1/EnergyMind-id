@@ -629,3 +629,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Checks:** `pytest tests/test_stage_export.py tests/test_hygiene.py` 4 passed; `check_numbers --doc
   stage/README.md` unmatched 0. Not run: `run_all.sh`, `scenarios.sh`, the quickstart check. The merge waits for the
   team lead.
+- **Restyle (same day, team member's request, with a reference image for the look):** deep indigo sky and
+  electric-blue cables, a large glowing ring (shader) that hangs over the network in the opening and lies down round
+  it on Enter, a light beam and a small ring over the transformer, rising dust, shock waves when a meter falls silent
+  or its group is decided, slow camera drift while playing, pill-shaped glass controls, an opening with wide-spaced
+  letters, a flash on the tile that changes, and screen-space stacking of group labels that would overlap. Class
+  colours are unchanged (`ui/theme.py`). Reporting meters move from light grey to periwinkle (they were
+  indistinguishable from a withheld verdict), and the energy flow moves from amber to white-violet (it looked like an
+  uncertain group). `?lite` turns off bloom, shadows and blur. A withheld group still forming now reads as in the
+  console (`ui/panels/detail.py`): no figure of the evidence. The browser check also asserts one colour per class and
+  a flow colour of its own.
+- **Checks after the restyle:** `stage/expect.py` regenerated; `check_ui.py` PASS, 9 days, 873 replay times, 0
+  differences, 0 page or console errors. Screenshots in headless Edge (software rendering): opening, Enter transition,
+  showcase 10:15, calm 15:00, all_paths 21:00 with a withheld group, feeder_outage in lite and present mode.

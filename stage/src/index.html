@@ -11,7 +11,7 @@
 <div id="labels"></div>
 
 <header id="top" class="glass">
-  <div class="brand"><span class="bolt">&#x26A1;</span><b>SHAHID</b><span class="sub">Stage</span></div>
+  <div class="brand"><span class="ringmark"></span><b>SHAHID</b><span class="sub">Stage</span></div>
   <label class="pick"><span class="micro">Scenario</span><select id="scenario"></select></label>
   <div class="chips">
     <span class="chip warn" id="sim-chip">SIMULATED REPLAY</span>
@@ -70,14 +70,17 @@
   <canvas id="timeline" aria-label="Timeline of the replayed day: transformer and reporting-meter energy, silent groups"></canvas>
 </footer>
 
-<div id="intro" class="glass">
-  <div class="micro">SHAHID &middot; IEEE TSYP14 EnergyMind &middot; SIMULATED</div>
-  <h1>Did the customers lose power,<br>or only their data?</h1>
-  <p>When smart meters go silent, the meter at their transformer is the witness: it still counts the energy of
-  customers whose data stopped, and not the energy of customers who lost power.</p>
-  <p class="muted">Replay of committed simulated days, exactly as the operator console shows them. Nothing here
-  is computed in the browser: every verdict and sentence comes from the frozen detector's stored records.</p>
-  <button id="go" class="primary">Enter</button>
+<div id="intro">
+  <div class="intro-top"><span class="ringmark"></span><b>SHAHID</b><span class="chip warn">SIMULATED</span><span class="sub">IEEE TSYP14 &middot; EnergyMind</span></div>
+  <div id="mega" aria-label="SHAHID"></div>
+  <div class="intro-copy">
+    <h1>Did they lose power, or only their data?</h1>
+    <p>When smart meters go silent, the meter at their transformer is the witness: it still counts the energy of
+    customers whose data stopped, and not the energy of customers who lost power.</p>
+    <button id="go" class="pill-white">Enter the replay</button>
+    <p class="fine">Replay of committed simulated days, exactly as the operator console shows them. Nothing here is
+    computed in the browser: every verdict and sentence comes from the frozen detector's stored records.</p>
+  </div>
 </div>
 <script>/*__JS__*/</script>
 </body>
