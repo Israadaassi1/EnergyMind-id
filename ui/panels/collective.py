@@ -58,7 +58,7 @@ def render(ctx):
     st.html(section("1 · Bulletins received by the coordinator", "inbox"))
     cols = st.columns(len(s["received"]), gap="small")
     for col, r in zip(cols, s["received"]):
-        with col, st.container(border=True):
+        with col, st.container(border=True, key=f"card_node_{r['node']}"):
             st.html(f"<b>{r['node']}</b> " + (chip("accepted", "chip-ok") if r["accepted"] else chip("excluded", "chip-bad")))
             st.caption(r["reason"])
 

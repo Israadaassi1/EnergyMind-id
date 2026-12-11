@@ -41,7 +41,7 @@ def render(ctx):
     ev = load_eval(ctx["name"])
     s = episode_summary(ev)
     st.html(section("Labelled episodes", "fact_check"))
-    with st.container(horizontal=True):
+    with st.container(horizontal=True, key="eval_kpis"):
         st.metric("Labelled episodes today", s["episodes"])
         st.metric("Decided", s["decided"])
         st.metric("Coverage", fmt_num(s["coverage"]))

@@ -1,12 +1,11 @@
 """V1: situation (landing). KPI strip, grid-balance hero, analytics rail, event feed, selected item or grid health."""
-import altair as alt
 import pandas as pd
 import streamlit as st
 
 import state
 from panels import detail, trace
-from theme import (COLORS, DELTA, DELTA_BACK, GLYPH, SHORT, TEXT, VERDICTS, chart_base, chip, empty_state, fade,
-                   fmt_hm, fmt_int, fmt_kwh, fmt_num, fmt_p, fmt_pct, fmt_signed, section)
+from theme import (COLORS, DELTA, DELTA_BACK, GLYPH, SHORT, VERDICTS, chip, empty_state, fmt_hm, fmt_int, fmt_kwh,
+                   fmt_num, fmt_p, fmt_pct, fmt_signed, ring, section)
 
 KPI_H = 236  # fits the tallest tile (value, delta, sparkline, three sub lines at 12 px) without a scrollbar
 
@@ -55,16 +54,7 @@ def kpi_strip(ctx, k):
 
 
 def gauge(share, k, n):
-    v = 0 if share is None else share
-    bg = pd.DataFrame({"t": [1.0]})
-    fg = alt.Chart(pd.DataFrame({"t": [v]}))
-    th = alt.Theta("t:Q", scale=alt.Scale(domain=[0, 1]), stack=False)
-    ring = {"innerRadius": 41, "outerRadius": 51}
-    ch = (alt.Chart(bg).mark_arc(**ring, color=fade(TEXT, 0.07), theta=0, theta2=6.2832).encode()  # dim track
-          + fg.mark_arc(innerRadius=38, outerRadius=54, cornerRadius=8, color=COLORS["UNCERTAIN"], opacity=0.16).encode(theta=th)
-          + fg.mark_arc(**ring, cornerRadius=6, color=COLORS["UNCERTAIN"]).encode(theta=th)  # value arc over its glow
-          + alt.Chart(pd.DataFrame({"s": [fmt_pct(share)]})).mark_text(fontSize=20, fontWeight=600, color=TEXT).encode(text="s:N"))
-    return chart_base(ch.properties(height=116, width=116))
+    return ring(share, COLORS["UNCERTAIN"], fmt_pct(share))
 
 
 def matrix_html(m):

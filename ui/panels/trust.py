@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import AXIS, COLORS, GLYPH, SHORT, empty_state, fmt_int, fmt_pct, section, tile
+from theme import AXIS, COLORS, GLYPH, SHORT, chart_base, empty_state, fmt_int, fmt_pct, gradient, section, tile
 
 
 def outcomes():
@@ -67,7 +67,7 @@ def render(ctx):
                 st.html(section("Track record per verdict class", "verified", note="all replayed scenarios · EVALUATION ONLY") + "".join(
                     f'<div class="probrow" style="grid-template-columns:150px 1fr 150px"><span class="lead">{tile(GLYPH[r.verdict], COLORS[r.verdict])} '
                     f'{SHORT[r.verdict]}</span><div class="bar"><i style="width:{0 if r.share_confirmed is None else 100 * r.share_confirmed}%;'
-                    f'background:{COLORS[r.verdict]}"></i></div><b>{fmt_int(r.confirmed)} confirmed of {fmt_int(r.decided)}</b></div>'
+                    f'--c:{COLORS[r.verdict]}"></i></div><b>{fmt_int(r.confirmed)} confirmed of {fmt_int(r.decided)}</b></div>'
                     for r in tr.itertuples()))
                 st.caption(EVAL_LABEL + "; " + CAPTION)
         else:
@@ -102,12 +102,13 @@ def render(ctx):
                                  if e["action"] == "APPROVED" and "seconds" in e], columns=["seconds", "fast"])
             st.html(section("Approval time", "timer", note=f"under {fmt_int(ctx['fast_seconds'])} s flagged"))
             if len(secs):
-                st.altair_chart(alt.Chart(secs).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+                st.altair_chart(chart_base(alt.Chart(secs).mark_bar(cornerRadiusEnd=4).encode(
                     x=alt.X("seconds:Q", bin=alt.Bin(maxbins=20), title="seconds from opening the item to approval",
                             axis=alt.Axis(**AXIS)),
                     y=alt.Y("count()", title=None, axis=alt.Axis(**AXIS)),
-                    color=alt.condition("datum.fast", alt.value(COLORS["OUTAGE"]), alt.value(COLORS["REPORTING"]))
-                ).properties(height=140).configure_view(stroke=None), alt="Approval-time distribution")
+                    color=alt.condition("datum.fast", alt.value(gradient(COLORS["OUTAGE"], 0.95, 0.35)),
+                                        alt.value(gradient(COLORS["REPORTING"], 0.85, 0.25)))
+                ).properties(height=140)), alt="Approval-time distribution")
                 st.caption(f"Fast approvals: {fmt_pct(int(secs.fast.sum()), len(secs))}")
             else:
                 st.html(empty_state("timer", "No approval yet in this session."))

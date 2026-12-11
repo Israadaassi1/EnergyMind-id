@@ -12,6 +12,7 @@ charts); the stacks below repeat them with a system fallback for the console's o
 """
 import math
 
+import altair as alt
 import pandas as pd
 
 # surfaces and text (background kept; text tokens checked for WCAG AA on every surface, see ui/README.md)
@@ -76,6 +77,23 @@ def chart_base(chart):
     return (chart.configure(background="transparent")
             .configure_view(stroke=None)
             .configure_axis(**AXIS))
+
+
+def ring(share, colour, text=None, size=116):
+    """The one ring of the console, for a share only (abstention on Situation): a dim
+    track, the value arc over a soft copy of itself (its glow), and an optional centre text shown as given
+    (format it with fmt_* first). A missing share draws the track alone."""
+    s = size / 116
+    inner, outer = 41 * s, 51 * s
+    th = alt.Theta("t:Q", scale=alt.Scale(domain=[0, 1]), stack=False)
+    fg = alt.Chart(pd.DataFrame({"t": [0 if share is None else share]}))
+    ch = (alt.Chart(pd.DataFrame({"t": [1.0]})).mark_arc(innerRadius=inner, outerRadius=outer, color=fade(TEXT, 0.07),
+                                                         theta=0, theta2=6.2832).encode()
+          + fg.mark_arc(innerRadius=38 * s, outerRadius=54 * s, cornerRadius=8 * s, color=colour, opacity=0.16).encode(theta=th)
+          + fg.mark_arc(innerRadius=inner, outerRadius=outer, cornerRadius=6 * s, color=colour).encode(theta=th))
+    if text is not None:
+        ch += alt.Chart(pd.DataFrame({"s": [text]})).mark_text(fontSize=20, fontWeight=600, color=TEXT).encode(text="s:N")
+    return chart_base(ch.properties(height=size, width=size, padding=0))  # no inner padding: the glow arc stays inside
 
 
 # ---- formatters --------------------------------------------------------------------------------------------
@@ -405,7 +423,9 @@ div[class*="st-key-feedsel_"] button,div[class*="st-key-feedsel_"] button:hover{
 .probrow .lead{display:inline-flex;align-items:center;gap:8px}
 .vm{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px 4px;align-items:center;font-size:var(--fs-sub);color:var(--muted)}
 .vm b{font-size:17px;color:var(--text);font-weight:650;letter-spacing:var(--track-tight)}
-.vm .micro{margin:0}
+.vm .micro{margin:0;letter-spacing:.05em}
+div.st-key-card_rail_a [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child{flex:0 0 116px;width:116px;min-width:116px}
+div.st-key-card_rail_a [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:last-child{flex:1 1 0;min-width:0}
 .scale{position:relative;height:14px;background:rgba(5,9,18,.55);border-radius:7px;margin:8px 0 4px;
  box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(var(--slate-rgb),.10)}
 .scale .band{position:absolute;top:0;bottom:0;background:rgba(var(--uncertain-rgb),.28)}
@@ -413,12 +433,63 @@ div[class*="st-key-feedsel_"] button,div[class*="st-key-feedsel_"] button:hover{
  box-shadow:0 0 0 2px var(--card),0 0 10px rgba(var(--text-rgb),.45)}
 .scale-ends{display:flex;justify-content:space-between;font-size:var(--fs-label);color:var(--faint)}
 
-/* ---- tabs, tables, scrollbars ------------------------------------------------------------------------------------- */
-[data-testid="stTabs"] [data-baseweb="tab-list"]{gap:2px}
-[data-testid="stTabs"] [data-baseweb="tab"]{border-radius:8px 8px 0 0;padding:6px 10px}
-[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]{color:var(--text);
- background:linear-gradient(180deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),0))}
-[data-testid="stTabs"] [data-baseweb="tab-highlight"]{background-color:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.7)}
+/* ---- tabs: they wrap onto a second row instead of scrolling sideways (nine queues never fit one line); each tab
+   carries its own underline, the active one cyan with a glow -------------------------------------------------------- */
+[data-testid="stTabs"] [role="tablist"]{flex-wrap:wrap;overflow:visible;gap:4px 2px}
+[data-testid="stTabs"] [role="tablist"]::after{display:none}
+[data-testid="stTab"]{border-radius:8px 8px 0 0;padding:6px 10px;box-shadow:inset 0 -2px 0 rgba(var(--slate-rgb),.14);
+ transition:background-color .18s ease-out,box-shadow .18s ease-out}
+[data-testid="stTab"] p{font-size:var(--fs-body)}
+[data-testid="stTab"]:hover{background:rgba(var(--slate-rgb),.06)}
+[data-testid="stTab"][aria-selected="true"]{color:var(--accent);
+ background:linear-gradient(180deg,rgba(var(--accent-rgb),0),rgba(var(--accent-rgb),.10));
+ box-shadow:inset 0 -2px 0 var(--accent),0 10px 14px -12px rgba(var(--accent-rgb),.9)}
+
+/* ---- pills (trace group picker): the chip shape; the picked one in cyan with a glow ------------------------------- */
+button[data-variant="pills"]{border-radius:999px;background:var(--ctl-fill);border-color:rgba(var(--slate-rgb),.16);
+ font-variant-numeric:tabular-nums;box-shadow:var(--elev-1);transition:border-color .18s ease-out,box-shadow .18s ease-out}
+button[data-variant="pills"] p{font-size:var(--fs-body)}
+button[data-variant="pills"]:hover{border-color:rgba(var(--accent-rgb),.40)}
+button[data-variant="pills"][data-selected="true"]{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.60);
+ box-shadow:0 0 12px -4px rgba(var(--accent-rgb),.55)}
+
+/* ---- secondary buttons, expanders, wells: the control surface; hover and focus in the interaction colour ----------- */
+[data-testid="stBaseButton-secondary"]{background:var(--ctl-fill);border:1px solid rgba(var(--slate-rgb),.18);border-radius:10px;
+ box-shadow:var(--elev-1);transition:border-color .18s ease-out,box-shadow .18s ease-out}
+[data-testid="stBaseButton-secondary"]:hover{border-color:rgba(var(--accent-rgb),.45);color:var(--text);
+ box-shadow:0 0 12px -6px rgba(var(--accent-rgb),.6),var(--elev-1)}
+[data-testid="stBaseButton-secondary"]:focus-visible{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)}
+div[class*="st-key-view_"] [data-testid="stExpander"] details{background:var(--card-fill);border:1px solid var(--card-edge);
+ border-radius:var(--r-card);box-shadow:var(--elev-2)}
+div[class*="st-key-view_"] [data-testid="stExpander"] summary:hover{color:var(--accent)}
+div[class*="st-key-card"] div[class*="st-key-card_empty_"]{background:rgba(11,18,32,.35);border-color:rgba(var(--slate-rgb),.10);
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+
+/* ---- evaluation tiles: the KPI tile without a verdict edge; coverage is the view's one gradient numeral ------------- */
+div.st-key-eval_kpis [data-testid="stMetric"]{background:var(--card-fill);border:1px solid var(--card-edge);border-radius:14px;
+ padding:12px 16px;box-shadow:var(--elev-2)}
+div.st-key-eval_kpis [data-testid="stMetricValue"]{font-size:clamp(22px,1.8vw,30px);font-weight:650;letter-spacing:var(--track-tight)}
+div.st-key-eval_kpis [data-testid="stMetricLabel"] p{font-size:var(--fs-label);font-weight:600;text-transform:uppercase;
+ letter-spacing:var(--track-label);color:var(--faint)}
+div.st-key-eval_kpis>div:nth-child(3) [data-testid="stMetricValue"] p{display:inline-block;
+ background:linear-gradient(180deg,#ffffff 0%,var(--text) 45%,var(--muted) 100%);-webkit-background-clip:text;background-clip:text;
+ color:transparent;filter:drop-shadow(0 0 6px rgba(var(--text-rgb),.16))}
+
+/* ---- narrow windows: nothing scrolls sideways. Under 1180 px the two-column views stack (the right-hand cards go
+   full width under the main one) and the KPI row goes three to a row ------------------------------------------------ */
+@media (max-width:1180px){
+ div.st-key-topbar [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]:nth-child(3):last-child){flex-wrap:wrap}
+ div.st-key-topbar [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]:nth-child(3):last-child)>[data-testid="stColumn"]:first-child{
+  flex:1 1 100%;width:100%;min-width:100%}
+ div.st-key-topbar [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]:nth-child(3):last-child)>[data-testid="stColumn"]:not(:first-child){
+  flex:1 1 calc(50% - 1rem);width:calc(50% - 1rem);min-width:calc(50% - 1rem)}
+ div[class*="st-key-view_"]>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]{flex-wrap:wrap}
+ div[class*="st-key-view_"]>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]:nth-child(2):last-child)>[data-testid="stColumn"]{
+  flex:1 1 100%;width:100%;min-width:100%}
+ div[class*="st-key-view_"]>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]:has(div[class*="st-key-kpi_"])>[data-testid="stColumn"]{
+  flex:1 1 calc(33.333% - 1rem);width:calc(33.333% - 1rem);min-width:calc(33.333% - 1rem)}}
+
+/* ---- tables, scrollbars ----------------------------------------------------------------------------------------- */
 [data-testid="stDataFrame"]{border-radius:10px;box-shadow:var(--elev-1)}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(var(--slate-rgb),.18);border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(var(--slate-rgb),.30)}

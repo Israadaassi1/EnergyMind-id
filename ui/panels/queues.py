@@ -52,8 +52,9 @@ def render(ctx):
     decided = sum(state.status(g, c) == "decided" for g in scn["groups"])
     keys = (*state.QUEUE_ORDER, *state.LANES, *(k for k in state.OPTIONAL_LANES if q[k]))  # runtime-hook lanes
     picked = ctx.get("selected")
-    st.html(section("Queues", "inbox", note=state.POLICY_LABEL))
-    tabs = st.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
+    box = st.container(key="card_queues")  # the queue tabs sit in one card like every other block
+    box.html(section("Queues", "inbox", note=state.POLICY_LABEL))
+    tabs = box.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
     for tab, key in zip(tabs, keys):
         with tab:
             if key == "AUDIT":

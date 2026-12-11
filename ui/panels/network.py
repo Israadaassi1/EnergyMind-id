@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import COLORS, ROUND, SHORT, TEXT, chip, section
+from theme import COLORS, ROUND, SHORT, TEXT, chart_base, chip, section
 
 
 def topology(meta):
@@ -92,7 +92,7 @@ def render(ctx, topo, sel=None):
         layers.append(alt.Chart(tr).mark_square(size=260, color=COLORS["TRANSFORMER"]).encode(x="x:Q", y="y:Q"))
     with st.container(key="card_network"):
         st.html(section("LV network", "hub") + legend_html())
-        ev = st.altair_chart(alt.layer(*layers).properties(height=460).configure_view(stroke=None), on_select="rerun",
+        ev = st.altair_chart(chart_base(alt.layer(*layers).properties(height=460)), on_select="rerun",
                              key=f"net_{ctx['name']}", alt="LV network with meters coloured by state")
         st.caption("Lines and bus positions from the SimBench grid. Click a silent meter to select its group; "
                    "only the selected group glows.")
