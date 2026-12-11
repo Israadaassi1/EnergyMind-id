@@ -671,3 +671,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   equal the committed files by value, every log verifies.
 - **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `9da8f7d`: QUICKSTART PASS, exit 0;
   pytest `781 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+
+## 11 Dec 2026 23:15, SURGEDAY merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/SURGEDAY` into `phase2` as `a3d5fa3`, after the team lead asked to complete the
+  task (11 Dec). Rollback tag `known-good-1797027023` on `a27e804`. `phase2` had moved to `a27e804`, the team lead's
+  own commit, already on `origin` with CI green: browser screenshots and page snapshots under `.playwright-mcp/`
+  and two relative links to the Streamlit skill; no code, result or document. The merged tree is the branch tip
+  `c5f9d8c` (code `9da8f7d`, gate above) plus those files.
+- **Spot-check on phase2:** `check_numbers` LEVELs 1-3 unmatched 0; the V2, protocol 15, hygiene and console scenario
+  tests `132 passed`.
+- **Unchanged:** the five gate replays, the ledger's numbers, the submission tags and the uploaded report, deck and video.
+- **Not pushed** (I8): `phase2` is `9` commits ahead of `origin/phase2` (`a27e804`) with this records commit.
