@@ -1085,7 +1085,12 @@ main.wrap { padding-top: 22px; padding-bottom: 40px; }
       if (!done) return;
       const fresh = !current.scored;
       if (!current.scored) { current.scored = true; attempts.push(current); drawScore(); }
-      const o = OUT[current.outcome];
+      let o = OUT[current.outcome];
+      const esc8 = g ? g.escalation || {} : {};
+      if (current.outcome === "abstain" && esc8.handled_by === "WATCH")
+        o = ["b-uncertain", "Not sure: watched first", "Too small or too unclear to decide at once, so SHAHID did not guess: it waits for the meters' late readings before anyone is alerted (who acts, below)."];
+      if (current.outcome === "wrong" && esc8.handled_by === "AUTOMATED")
+        o = [o[0], o[1], o[2] + " The verdict is provisional, not closed: it is re-checked against the meters' stored readings (who acts, below)."];
       const ICON = { match: "&#10003;", abstain: "?", caught: "!", wrong: "&#10007;", withheld: "&#8211;", none: "&#8211;" };
       $("reveal-attack").classList.toggle("pop", fresh);
       $("reveal-attack").innerHTML = "<h3>The reveal</h3><div class=\"vs\"><div><span class=\"note\">What you did (SHAHID never saw this)</span><br><b>" + esc(current.what) + "</b></div><div><span class=\"note\">What SHAHID concluded from the meters</span><br><b>" +
@@ -1095,7 +1100,10 @@ main.wrap { padding-top: 22px; padding-bottom: 40px; }
     },
   });
   function drawScore() {
-    $("atk-score").innerHTML = attempts.map((a) => '<span class="badge ' + OUT[a.outcome][0] + '" title="' + esc(a.what) + '">' + esc(a.short) + ": " + OUT[a.outcome][1] + "</span>").join(" ");
+    $("atk-score").innerHTML = attempts.map((a) => {
+      const w = a.outcome === "abstain" && ((a.ans.group || {}).escalation || {}).handled_by === "WATCH";
+      return '<span class="badge ' + OUT[a.outcome][0] + '" title="' + esc(a.what) + '">' + esc(a.short) + ": " + (w ? "Not sure: watched first" : OUT[a.outcome][1]) + "</span>";
+    }).join(" ");
   }
   $("atk-go").addEventListener("click", () => {
     const k = kindNow(), w = $("atk-where").value;

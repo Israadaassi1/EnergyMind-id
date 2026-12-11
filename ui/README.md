@@ -181,7 +181,7 @@ SIMULATED days as this console, in four tabs:
   deleting or cutting an entry breaks the chain at that entry.
 - **How it works** repeats the README results table and how the page was built.
 
-The page computes nothing new: every verdict, record and log line is copied from `results/demo/` and
+The page decides nothing: every verdict, record and log line is copied from `results/demo/` and
 `ui/web/attacks.json`. The hash check and the evidence-strength formula run in JavaScript (`ui/web/core.js`);
 `tests/test_web_demo.py` checks them against `shahid.explain.verify_log_ex`, `ui.state.meter_view` and the stored
 posteriors with Node, when Node is installed. Rebuild after any change to `ui/web/` or the README results table:
