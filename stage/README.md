@@ -37,7 +37,10 @@ figures, evidence strength, authority line, explanation, the last two only once 
 each day twice, the second time after a rewind, and checks the captions and the Next event stops. Last, it steps the
 opening film through every frame its data panel is on screen: each count shown must be the console's "meters
 reporting" tile at the clock shown, the clock must pass every replay time in order, and the curve must rank its points
-as the console's counts rank them. Any page or console error fails it.
+as the console's counts rank them. Then the picture: every animated value stays a finite number through the end of
+every shock wave and ping, no frame is black while the showcase day plays on the GPU, and no label that is shown sits
+under a panel or the caption (labels under one fade out; the check also moves the case card over a label to prove
+it). Any page or console error fails it.
 
 Without network access, copy a `three` package into `stage/node_modules/` and point the `ESBUILD` environment
 variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are generated and not tracked.

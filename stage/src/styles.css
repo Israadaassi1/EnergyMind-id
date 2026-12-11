@@ -15,6 +15,8 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 #labels { position: fixed; inset: 0; pointer-events: none; }
+#labels > div { transition: opacity .22s ease; }
+#labels > div.occluded { opacity: 0; pointer-events: none; }  /* under a panel or the caption (src/scene.js declutter) */
 
 button, select { font: inherit; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
   border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: background .2s, border-color .2s, color .2s, box-shadow .25s, transform .2s var(--spring); }

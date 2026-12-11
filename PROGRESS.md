@@ -696,3 +696,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   console's cursor in its URL is the clock (`cursor=10:15`), and the link carries the interval (`t=41`). End to end,
   with the console served from the worktree and the button clicked in Edge: the stage opens in a new tab on the
   same day and clock (feeder_outage 10:15, showcase 06:30), paused, without the film, with no page errors.
+- **Stage: one-frame black flash during playback (11 Dec, team member's report with a screen recording):** in the
+  recording the whole 3D picture went dark for one frame about ten times in 26 s, the panels unchanged. Cause:
+  `stage/src/scene.js` ran each house's shock wave with `k = waveT / 1.6` after adding the frame's time, so in its
+  last frame k passed 1 and the opacity `0.9 * (1 - k) ** 1.5` was NaN (a negative number to the power 1.5); one NaN
+  pixel through the bloom blanks the whole picture. Found by counting black frames on the GPU while the showcase
+  day played (49), then hiding parts: with bloom off 0, with the shock waves hidden 0, other parts no change. Fix: k
+  clamped to [0, 1] for the shock wave and the ping (whose opacity went slightly negative); in the shaders, squares
+  written as products, since `pow(x, 2.0)` is undefined for x < 0 and could fail on another GPU. After: 0 black
+  frames on showcase and feeder_outage. Also from the recording: labels showed cut off under the side panels and the
+  caption; a label that would show under a panel or the caption now fades out and returns once clear (it never
+  leaves its group). `check_ui.py` gains picture checks: finite animated values at the end of every shock wave and
+  ping, no black frame while showcase plays, no label shown under a panel (with the case card moved over a label to
+  prove it), no label faded with no panel over it. Planted errors caught: the unclamped wave (NaN in four
+  timings, 15 black frames) and the fade turned off (two labels shown under the card).

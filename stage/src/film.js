@@ -139,9 +139,10 @@ export class Film {
       uniforms: { uReveal: { value: 0 }, uFlow: { value: 1 }, uTime: { value: 0 } },
       vertexShader: `attribute float aDist; varying float vD; void main() { vD = aDist; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform float uReveal, uFlow, uTime; varying float vD;
+        float sq(float x) { return x * x; }  // not pow(x, 2.0): undefined for x < 0
         void main() {
           float on = smoothstep(uReveal, uReveal - 90.0, vD);
-          float front = exp(-pow((vD - uReveal) / 30.0, 2.0)) * step(vD, uReveal + 60.0);
+          float front = exp(-sq((vD - uReveal) / 30.0)) * step(vD, uReveal + 60.0);
           float pulse = 0.5 + 0.5 * sin(vD * 0.07 - uTime * 7.0);
           vec3 c = vec3(0.26, 0.45, 0.85) * on * (0.48 + 0.4 * mix(1.0, pulse, uFlow)) + vec3(0.85, 0.92, 1.0) * front * 1.6;
           gl_FragColor = vec4(c, 1.0);
@@ -200,7 +201,7 @@ export class Film {
     this.beamMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 }, uTime: { value: 0 } },
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float uA, uTime; varying vec2 vUv; void main() { float a = pow(1.0 - vUv.y, 2.0) * (0.36 + 0.08 * sin(uTime * 3.0 + vUv.y * 18.0)) * uA;
+      fragmentShader: `uniform float uA, uTime; varying vec2 vUv; void main() { float a = pow(max(0.0, 1.0 - vUv.y), 2.0) * (0.36 + 0.08 * sin(uTime * 3.0 + vUv.y * 18.0)) * uA;
         gl_FragColor = vec4(vec3(0.6, 0.72, 1.0) * a, 1.0); }`,
     });
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 6, 360, 32, 1, true), this.beamMat); beam.position.y = 185; k.add(beam);

@@ -31,19 +31,20 @@ const RING_FS = `
 uniform float uTime, uAlpha, uComet, uCore, uSpin;
 varying vec2 vUv;
 float ang(float a, float b) { return atan(sin(a - b), cos(a - b)); }
+float sq(float x) { return x * x; }  // not pow(x, 2.0): pow is undefined for x < 0 in GLSL, and NaN on some drivers
 void main() {
   vec2 p = vUv * 2.0 - 1.0; float r = length(p), a = atan(p.y, p.x), R = 0.7;
-  float core = exp(-pow((r - R) / uCore, 2.0));
-  float glow = exp(-pow((r - R) / 0.045, 2.0)) * 0.55 + exp(-pow((r - R) / 0.15, 2.0)) * 0.16;
-  float h = ang(a, uTime * uSpin); float hot = exp(-h * h * 5.0) * 1.3 + exp(-pow(ang(a, uTime * uSpin + 3.1416), 2.0) * 9.0) * 0.5;
+  float core = exp(-sq((r - R) / uCore));
+  float glow = exp(-sq((r - R) / 0.045)) * 0.55 + exp(-sq((r - R) / 0.15)) * 0.16;
+  float h = ang(a, uTime * uSpin); float hot = exp(-h * h * 5.0) * 1.3 + exp(-sq(ang(a, uTime * uSpin + 3.1416)) * 9.0) * 0.5;
   vec3 blue = vec3(0.16, 0.3, 0.78), violet = vec3(0.42, 0.42, 0.9), magenta = vec3(0.78, 0.45, 0.9);
   vec3 col = vec3(1.0) * core * (1.0 + hot) + mix(blue, violet, 0.5 + 0.5 * sin(a * 2.0 + uTime * 0.3)) * glow * (1.0 + 1.6 * hot)
            + magenta * hot * glow * 0.55;
   float d = ang(a, -uTime * 0.55 + 1.2);
   float tail = d > 0.0 ? exp(-d * 2.2) : exp(d * 50.0);
   float Rc = 0.42;
-  col += mix(violet, vec3(1.0), tail) * (exp(-pow((r - Rc) / 0.01, 2.0)) * 1.5 + exp(-pow((r - Rc) / 0.05, 2.0)) * 0.35) * tail * uComet;
-  col += blue * exp(-pow((r - 0.48) / 0.08, 2.0)) * 0.12 * uComet;
+  col += mix(violet, vec3(1.0), tail) * (exp(-sq((r - Rc) / 0.01)) * 1.5 + exp(-sq((r - Rc) / 0.05)) * 0.35) * tail * uComet;
+  col += blue * exp(-sq((r - 0.48) / 0.08)) * 0.12 * uComet;
   gl_FragColor = vec4(col * uAlpha, 1.0);
 }`;
 export function eclipseRing(radius, core = 0.006) {
@@ -161,13 +162,13 @@ export class Stage {
       uniforms: { uTime: { value: 0 } },
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform float uTime; varying vec2 vUv;
-        void main() { float a = pow(1.0 - vUv.y, 2.2) * (0.3 + 0.06 * sin(uTime * 2.0 + vUv.y * 20.0)); gl_FragColor = vec4(vec3(0.5, 0.6, 0.9) * a * 0.8, 1.0); }`,
+        void main() { float a = pow(max(0.0, 1.0 - vUv.y), 2.2) * (0.3 + 0.06 * sin(uTime * 2.0 + vUv.y * 20.0)); gl_FragColor = vec4(vec3(0.5, 0.6, 0.9) * a * 0.8, 1.0); }`,
     }));
     beam.position.y = 225; kiosk.add(beam); this.beam = beam;
     const glowL = new THREE.PointLight(0x6f8fe0, 1.8, 260, 1.6); glowL.position.y = 40; kiosk.add(glowL);
     const tl = document.createElement("div"); tl.className = "txlabel";
     tl.innerHTML = "Transformer meter<span>the witness: it still counts the energy behind it</span>";
-    const tlo = new CSS2DObject(tl); tlo.position.set(0, 52, 0); kiosk.add(tlo);
+    const tlo = new CSS2DObject(tl); tlo.position.set(0, 52, 0); kiosk.add(tlo); this.txLabel = tlo;
 
     // houses: one per meter, beside its bus, turned to face the street
     const nearestDir = (p) => {
@@ -325,9 +326,11 @@ export class Stage {
       for (const h of this.houses) {
         h.col.material.opacity += ((h.colTarget || 0) * (0.85 + 0.15 * Math.sin(this.time * 3)) - h.col.material.opacity) * Math.min(1, dt * 4);
         h.disc.material.opacity = h.col.material.opacity * 3.2;
-        if (h.pingT < 1.2) { h.pingT += dt; const k = h.pingT / 1.2; h.ping.scale.setScalar(1 + 2.2 * k); h.ping.material.opacity = 0.65 * (1 - k); }
+        // k is clamped to [0, 1]: past the end, (1 - k) ** 1.5 is NaN, and one NaN pixel through the bloom blanks the
+        // whole picture for a frame (the flash at the end of every shock wave); a negative opacity darkens instead
+        if (h.pingT < 1.2) { h.pingT += dt; const k = Math.min(1, h.pingT / 1.2); h.ping.scale.setScalar(1 + 2.2 * k); h.ping.material.opacity = 0.65 * (1 - k); }
         else h.ping.material.opacity = 0;
-        if (h.waveT < 1.6) { h.waveT += dt; const k = h.waveT / 1.6; h.wave.scale.setScalar(6 + 70 * ease(k)); h.wave.material.opacity = 0.9 * (1 - k) ** 1.5; }
+        if (h.waveT < 1.6) { h.waveT += dt; const k = Math.min(1, h.waveT / 1.6); h.wave.scale.setScalar(6 + 70 * ease(k)); h.wave.material.opacity = 0.9 * (1 - k) ** 1.5; }
         else h.wave.material.opacity = 0;
         if (h.code) h.beacon.scale.setScalar(1.8 + 0.3 * Math.sin(this.time * 5));
       }
@@ -353,6 +356,20 @@ export class Stage {
 
   // labels whose pills would overlap on screen are stacked upwards, smoothly (screen space, every frame)
   declutter(dt) {
+    // the glass panels and the caption sit over the picture: a label that would show under one fades out (it never
+    // moves away from the group it names) and comes back once the camera brings it clear
+    const pads = [];
+    for (const sel of ["#top", "#left", "#case", "#bottom", "#caption.show"]) {
+      const e = document.querySelector(sel);
+      if (!e || e.hidden) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && getComputedStyle(e).display !== "none") pads.push(r);
+    }
+    const under = (x0, x1, y0, y1) => pads.some((r) => x0 < r.right + 6 && x1 > r.left - 6 && y0 < r.bottom + 6 && y1 > r.top - 6);
+    if (this.txLabel && this.txLabel.visible) {
+      const r = this.txLabel.element.getBoundingClientRect();
+      this.txLabel.element.classList.toggle("occluded", r.width > 0 && under(r.left, r.right, r.top, r.bottom));
+    }
     const items = [];
     for (const o of this.groupLabels.values()) {
       if (!o.visible || o.element.style.display === "none") continue;
@@ -371,6 +388,8 @@ export class Stage {
       const want = top - it.base;
       it.el.dy += (want - it.el.dy) * Math.min(1, dt * 10);
       it.p.style.translate = `0 ${it.el.dy.toFixed(1)}px`;
+      const y = it.base + it.el.dy;  // where it is drawn now, not where it is heading
+      it.el.classList.toggle("occluded", under(it.x0, it.x1, y, y + it.h));
     }
   }
 }

@@ -8,7 +8,10 @@ captions, and walks the "Next event" button. Last, the opening film: its one pan
 the showcase day) is stepped through every film frame it is on screen (?film=<s>, then the probe's filmAt): every
 count it shows must be the console's "meters reporting" tile at the clock it shows, the clock moving forward only and
 reaching every replay time the panel passes; and its curve must rank the 96 points as the console's counts rank them.
-Any page error or console error fails the check.
+Then the picture itself: every animated material value stays a finite number in range through the end of every shock
+wave and ping (one NaN through the bloom blanks the whole picture for a frame), and while a day plays on the GPU no
+frame is black; and no label that is shown sits under a panel or the caption. Any page error or console error fails
+the check.
 
 Needs Playwright with Microsoft Edge or Chromium (pip install playwright); run after `python stage/expect.py` and
 `node build.mjs`:
@@ -62,6 +65,59 @@ FILM_PANEL = """([a, b, d]) => { const out = [], P = window.__probe, el = docume
   return { frames: out, label: el.querySelector("header").textContent,
     path: el.querySelector("path.ln").getAttribute("d") };
 }"""
+
+
+FINITE = """() => {  // every house's shock wave and ping at its last frame, then every material value in the scene
+  const S = window.__probe.stage, bad = [];
+  for (const dt of [0.004, 0.016, 0.05, 0.1]) {
+    for (const h of S.houses) { h.waveT = 1.6 - dt / 2; h.pingT = 1.2 - dt / 2; }
+    S.frame(dt);
+    S.scene.traverse((o) => {
+      const ms = o.material ? [].concat(o.material) : [];
+      for (const m of ms) {
+        if (!Number.isFinite(m.opacity) || m.opacity < 0) bad.push(`${o.type} opacity ${m.opacity} (dt ${dt})`);
+        for (const [k, u] of Object.entries(m.uniforms || {})) if (typeof u.value === "number" && !Number.isFinite(u.value)) bad.push(`${o.type} ${k} ${u.value}`);
+      }
+      for (const v of [o.scale.x, o.scale.y, o.scale.z, o.position.x, o.position.y, o.position.z]) if (!Number.isFinite(v)) { bad.push(`${o.type} transform ${v}`); break; }
+    });
+  }
+  return [...new Set(bad)].slice(0, 8);
+}"""
+BLACK = """async ([name, a, b]) => {  // play intervals a..b fast on the GPU; read a few pixels back after every frame
+  const P = window.__probe, S = P.stage, gl = S.renderer.getContext(), px = new Uint8Array(4), black = [];
+  let frames = 0; const orig = S.composer.render.bind(S.composer);
+  S.composer.render = (...args) => {
+    orig(...args); frames++;
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let sum = 0;
+    for (const [fx, fy] of [[0.3, 0.8], [0.5, 0.9], [0.5, 0.5], [0.7, 0.4], [0.2, 0.3]]) {
+      gl.readPixels(Math.floor(w * fx), Math.floor(h * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sum += px[0] + px[1] + px[2];
+    }
+    if (sum < 15) black.push(P.ui.ci);
+  };
+  P.load(name); P.seek(a); P.ui.speed = 0.25; P.ui.playing = true;
+  await new Promise((res) => { const t = setInterval(() => { if (P.ui.ci >= b || !P.ui.playing) { clearInterval(t); res(); } }, 50); });
+  P.ui.playing = false; S.composer.render = orig;
+  return { frames, black };
+}"""
+LABELS = """() => {  // every shown label against the glass panels and the caption, once the camera has settled
+  const pads = ["#top", "#left", "#case", "#bottom", "#caption.show"].map((s) => document.querySelector(s))
+    .filter((e) => e && !e.hidden && getComputedStyle(e).display !== "none").map((e) => [e.id, e.getBoundingClientRect()]);
+  const gap = (r, q) => Math.max(q.left - r.right, r.left - q.right, q.top - r.bottom, r.top - q.bottom);
+  const under = [], stale = []; let overlapping = 0;
+  for (const el of document.querySelectorAll("#labels > div")) {
+    if (el.style.display === "none") continue;  // not drawn
+    const r = (el.firstElementChild && el.firstElementChild.classList.contains("glabel") ? el.firstElementChild : el).getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;  // off screen
+    const near = pads.filter(([, q]) => gap(r, q) < 0).map(([id]) => id), faded = el.classList.contains("occluded");
+    if (near.length) overlapping++;
+    if (near.length && !faded) under.push(`${el.textContent.slice(0, 40)} under #${near[0]}`);
+    if (faded && !pads.some(([, q]) => gap(r, q) < 8)) stale.push(el.textContent.slice(0, 40));
+  }
+  return { under, stale, overlapping };
+}"""
+LABEL_VIEWPORTS = [{"width": 1600, "height": 900}, {"width": 1852, "height": 916}, {"width": 1366, "height": 768}]
+LABEL_TIMES = [("showcase", 26), ("showcase", 40), ("showcase", 52), ("showcase", 62), ("feeder_outage", 41)]
+BLACK_SPAN = ("showcase", 24, 66)  # the morning outage, the concentrator failure and the midday groups: many shock waves
 
 
 def main(names):
@@ -142,6 +198,65 @@ def main(names):
             if play["stops"] != [e for e in want_day["events"] if e > 0]:
                 bad(name, "Next event stops", play["stops"], [e for e in want_day["events"] if e > 0])
             print(f"{name}: {len(got)} replay times checked", flush=True)
+
+        page.goto(PAGE.as_uri() + "?t=0")
+        page.wait_for_function("window.__probe !== undefined && window.__probe.ui.ci >= 0")
+        nonfinite = page.evaluate(FINITE)
+        for b_ in nonfinite:
+            bad("picture", "animated value", b_, "a finite number in range")
+        bk = page.evaluate(BLACK, list(BLACK_SPAN))
+        if bk["black"]:
+            bad("picture", f"black frames while {BLACK_SPAN[0]} plays (at intervals)", bk["black"][:10], "none")
+        if bk["frames"] < 50:
+            bad("picture", "frames drawn while playing", bk["frames"], "at least 50")
+        under = faded = 0
+        for vw in LABEL_VIEWPORTS:
+            page.set_viewport_size(vw)
+            for day, c in LABEL_TIMES:  # with the case card of the first group open, as an operator would have it
+                page.evaluate("([d, c]) => { const P = window.__probe; P.load(d); P.seek(c); const f = P.ui.sc.frames[c].g; if (f.length) P.select(f[0].g); }", [day, c])
+                page.wait_for_function("!window.__probe.stage.tween", timeout=20000)  # the camera move has ended
+                page.wait_for_timeout(900)  # the label stacking and the fade settle
+                g = page.evaluate(LABELS)
+                at = f"labels {vw['width']}x{vw['height']} {day} c={c}"
+                faded += g["overlapping"]
+                for x in g["under"]:
+                    under += 1
+                    bad(at, "label shown under a panel", x, "faded out")
+                for x in g["stale"]:
+                    bad(at, "label faded with no panel over it", x, "shown")
+        page.set_viewport_size({"width": 1600, "height": 900})
+        # settled views rarely put a label under a panel (it happens while the camera moves), so move the case card
+        # over a shown label: it must fade, and come back once the card moves away (in a fresh page)
+        main_page, page = page, browser.new_page(viewport={"width": 1600, "height": 900})
+        page.on("pageerror", lambda e: errors.append(f"page error: {e}"))
+        page.on("console", on_console)
+        page.goto(PAGE.as_uri() + "?t=0")
+        page.wait_for_function("window.__probe !== undefined && window.__probe.ui.ci >= 0")
+        page.evaluate("() => { const P = window.__probe; P.load('showcase'); P.seek(40); P.select(P.ui.sc.frames[40].g[0].g); }")
+        page.wait_for_function("!window.__probe.stage.tween", timeout=20000)
+        page.wait_for_timeout(900)
+        moved = page.evaluate("""() => { const shown = (e) => { const r = e.firstElementChild.getBoundingClientRect();
+            return e.style.display !== "none" && r.left > 340 && r.right < innerWidth - 40 && r.top > 120 && r.bottom < innerHeight - 140; };
+          const el = [...document.querySelectorAll("#labels > div")].find((e) => e.firstElementChild && e.firstElementChild.classList.contains("glabel") && shown(e));
+          if (!el) return null; const r = el.firstElementChild.getBoundingClientRect(), c = document.querySelector("#case");
+          Object.assign(c.style, { left: `${r.left - 30}px`, top: `${r.top - 20}px`, right: "auto" }); return el.textContent.slice(0, 40); }""")
+        page.wait_for_timeout(700)
+        g = page.evaluate(LABELS)
+        faded += g["overlapping"]
+        if moved is None or not g["overlapping"]:
+            bad("labels", "a label under the moved case card", moved, "one")
+        for x in g["under"]:
+            bad("labels, case card moved over a label", "label shown under a panel", x, "faded out")
+        page.evaluate("() => { const c = document.querySelector('#case'); c.style.left = c.style.top = c.style.right = ''; }")
+        page.wait_for_timeout(700)
+        for x in page.evaluate(LABELS)["stale"]:
+            bad("labels, case card moved back", "label faded with no panel over it", x, "shown")
+        page.close()
+        page = main_page
+        if not faded:
+            bad("labels", "labels that reach a panel", 0, "some: the check would prove nothing")
+        print(f"picture: {len(nonfinite)} animated values out of range; {bk['frames']} frames played, "
+              f"{len(bk['black'])} black; labels at {len(LABEL_TIMES)} replay times, {faded} reach a panel, {under} shown under one", flush=True)
 
         if not names or "showcase" in names:  # the opening film's data panel against the console's tile
             frames = exp["days"]["showcase"]["frames"]
