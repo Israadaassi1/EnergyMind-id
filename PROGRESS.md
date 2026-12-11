@@ -729,3 +729,8 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   3 of 3 open the same day, time and view. pytest stage_export + hygiene + stage_link: 7 passed, 1 skipped.
   check_numbers on stage/README, ui/README, stage/COMPARISON: 0 unmatched. Not run: run_all.sh, scenarios.sh,
   quickstart check, full pytest (needed before any merge). Not merged, not pushed.
+- Follow-up, same day: tour step 5 opened the 09:30 group instead of the midday one (12:30); fixed, all nine steps
+  walked. The Results counter said "decided without a person"; an outage verdict waits for a person, so it now says
+  "of events given a cause (the rest abstain)". Correction to the entry above: the planted jump-search error had not
+  been seen in the output when that entry was written; it was rerun alone and is caught (2 differences). Full
+  `check_ui.py` again on the final build: PASS, 9 days, 873 replay times, 0 differences, 0 errors.

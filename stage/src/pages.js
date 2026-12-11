@@ -343,7 +343,7 @@ export function initPages(ctx) {
         <button class="go" data-day="${n}">${icon("open_in_new")}Open this day</button></div>`;
     }).join("");
     return card(section("A naive rule against SHAHID", "bar_chart", `the same held-out episodes · urban network, test weeks · SIMULATED`)
-      + `<div class="counters">${big(R.rows[0].shahid_t, "decided without a person")}${big(R.rows[1].shahid_t, "false outages: a crew sent for lost data")}${big(R.rows[2].shahid_t, "missed outages")}</div>
+      + `<div class="counters">${big(R.rows[0].shahid_t, "of events given a cause (the rest abstain)")}${big(R.rows[1].shahid_t, "false outages: a crew sent for lost data")}${big(R.rows[2].shahid_t, "missed outages")}</div>
       <div class="legend-row">${chip(`<i class="sw" style="background:#64748b"></i>naive share rule`)}${chip(`<i class="sw" style="background:#e2e8f0"></i>SHAHID`)}</div>${bars}
       <div class="cap">Same held-out episodes (${esc(R.episodes)}): a naive rule decides more, and errs more. SHAHID 95% intervals: decides ${esc(R.ci.coverage[0])}–${esc(R.ci.coverage[1])}, false outages ${esc(R.ci.false[0])}–${esc(R.ci.false[1])}, missed ${esc(R.ci.missed[0])}–${esc(R.ci.missed[1])}; accuracy when it decides ${esc(R.accuracy)}; median latency ${esc(R.latency)} intervals; ${esc(R.fault_free)}.</div>
       <div class="src">${icon("verified")}<span>${esc(R.file)} (stamp ${esc(R.commit)}; ${esc(R.label)}) · ledger ${esc(R.ledger)}</span></div>`)
@@ -358,7 +358,7 @@ export function initPages(ctx) {
     { title: "They become one item for a person", sub: "showcase · Queues: outages awaiting approval", day: "showcase", g: () => big("showcase")[0], at: "decided", tab: "queues", lane: "OUTAGE" },
     { title: "The evidence card", sub: "expected against visible energy, evidence strength, what would change the call", day: "showcase", g: () => big("showcase")[0], at: "decided", tab: "trace" },
     { title: "Data lost, not power", sub: "showcase · a provisional communication-failure verdict with its re-check", day: "showcase", g: () => SCENARIOS.showcase.groups.find((x) => x.final === "COMMS_FAILURE" && x.n > 1), at: "decided", tab: "queues", lane: "PROVISIONAL" },
-    { title: "No call: a person decides", sub: "showcase · an abstention on a midday outage", day: "showcase", g: () => SCENARIOS.showcase.groups.find((x) => x.final === "UNCERTAIN" && x.n > 1), at: "decided", tab: "situation" },
+    { title: "No call: a person decides", sub: "showcase · an abstention on a midday outage", day: "showcase", g: () => SCENARIOS.showcase.groups.find((x) => x.final === "UNCERTAIN" && x.n > 1 && x.onset >= "12:00"), at: "decided", tab: "situation" },
     { title: "Every step is logged", sub: "the hash-chained decision log and a tamper test", day: "showcase", g: null, at: "end", tab: "audit" },
     { title: "Three nodes, one excluded bulletin", sub: "Collective: one bulletin carries a meter id", day: "showcase", g: null, at: "end", tab: "collective", run: "privacy" },
     { title: "A confident wrong verdict", sub: () => SCENARIOS.feeder_outage.shows[0], day: "feeder_outage", g: () => big("feeder_outage")[0], at: "decided", tab: "situation" },
