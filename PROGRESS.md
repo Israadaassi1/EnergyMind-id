@@ -623,3 +623,14 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `349cc4a`: QUICKSTART PASS, exit 0;
   pytest `772 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
 - **Merge:** waits for the team lead (made after the feature freeze; the submission tags unchanged).
+
+## 11 Dec 2026 19:15, ACTIONLINE merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/ACTIONLINE` into `phase2` as `a988e7a`, after the team lead said to continue to
+  the merge (11 Dec). Rollback tag `known-good-1797018063` on `2c58a43`. The merged tree equals the branch tip
+  `9c00434`, whose code is `349cc4a`, where the full Verify gate passed (entries above).
+- **Spot-check on phase2:** `check_numbers` exit 0 (LEVELs 1-3 unmatched 0); `tests/test_ui_action_line.py` and
+  `tests/test_hygiene.py` `18 passed`.
+- **Unchanged:** every route, record, replay, log and number; the submission tags `submission-2026-12-10` and
+  `submission-2026-12-10b`; the uploaded report, deck and video.
+- **Not pushed** (I8): `phase2` is `20` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
