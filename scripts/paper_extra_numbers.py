@@ -4,7 +4,9 @@ import json, sys
 sys.path.insert(0, ".")
 import pandas as pd
 from shahid.evaluate import wilson
-out = {}
+from shahid.stamp import stamp
+out = {"stamp": stamp({"inputs": ["results/cp7/heldout_urban6_episodes.parquet", "results/paper/map_error_runs.jsonl"]},
+                     "python -I scripts/paper_extra_numbers.py")}
 d = pd.read_parquet("results/cp7/heldout_urban6_episodes.parquet")
 dec = d[(d.method == "bayes") & d.verdict.isin(["OUTAGE", "COMMS_FAILURE"])]
 out["heldout_latency"] = {"decided": int(len(dec)), "share_at_2": round(float((dec.latency_intervals == 2).mean()), 3),
