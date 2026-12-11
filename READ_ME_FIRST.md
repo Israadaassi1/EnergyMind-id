@@ -39,8 +39,8 @@ In the console, open the scenario `feeder_outage_morning`.
 | Repository | this one; map in [README.md](README.md); documents in [docs/README.md](docs/README.md) |
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
-| Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
-| Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf); source `docs/paper/main.tex` |
+| Video | `submission/Demo_Video.mp4`: the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
+| Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf); source `docs/paper/main.tex`; LaTeX package [submission/latex/Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
 | Pitch | [submission/Presentation.pdf](submission/Presentation.pdf); source [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 

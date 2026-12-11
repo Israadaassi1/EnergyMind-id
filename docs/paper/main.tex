@@ -32,7 +32,7 @@
 \title{SHAHID: Telling Power Outages from Lost Smart-Meter Data with a Transformer-Side Energy Balance, Abstention and Human Escalation}
 
 \author{\IEEEauthorblockN{Maether Guennichi, Israa Daassi, Zeineb Megaadi, Hiba Allah Msallem, Zeineb Almagbari}
-\IEEEauthorblockA{\textit{Mediterranean Institute of Technology (MedTech), South Mediterranean University (SMU)}\\
+\IEEEauthorblockA{\textit{South Mediterranean University (SMU)}\\
 Tunis, Tunisia}}
 
 \maketitle
@@ -575,7 +575,9 @@ events in every row (a few drop out when a missing customer was the whole group)
 \textbf{What it buys.} Under 10~kW of theft, missed outages fall from 139 to 6 of 560 (paired difference $-$0.238, 95\%
 interval $-$0.275 to $-$0.202). With three customers missing from the map they fall from 0.092 to 0.010, and the number
 of maps that break a safety limit from 23 to 3 of 40 (foreign customers: 24 to 5). For outages that start inside an
-interval it costs no coverage: coverage rises from 0.57 to 0.60 and outage recall from 0.34 to 0.48.
+interval it costs no coverage: coverage rises from 0.57 to 0.60 and outage recall from 0.34 to 0.48. Verdicts under
+theft also become reliable: only 0.67 of version 1's outage verdicts were correct at 10~kW (0.75 at 5~kW), while the
+robust balance keeps outage precision at 0.993 or more in every condition (nominal: 0.996 against 1.000).
 
 \textbf{What it costs.} Safety is bought with abstention. Under 10~kW of theft only 0.26 of events still get a verdict,
 half of version 1's share, and the rest go to a person. With a wrong map the median time to an outcome doubles from three
@@ -587,6 +589,15 @@ version 1, from 9 verdicts.
 mid-interval starts from 0.111 to 0.016 but did nothing for theft; the gap model alone cut them under 10~kW of theft from
 0.270 to 0.016 but did nothing for mid-interval starts. The dropped third change raised false outages under theft to
 0.131.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.86\textwidth]{console.jpg}
+\caption{Operator console on a constructed demonstration day (SIMULATED). A 37-meter feeder outage at 06:15 was
+decided as OUTAGE two intervals later and waits in the approval queue (rule R1). Centre: the transformer reading
+(grey) against what it would show if only data had been lost (dotted). Right: the evidence card with the expected and
+visible energy, the score, decisive because it lies outside the abstention band, the generated explanation and the alternative cause.}
+\label{fig:console}
+\end{figure*}
 
 \subsection{Drift, bias and falsified readings of one meter}\label{sec:meters}
 A meter that keeps reporting wrong values is a different problem: the balance shows that some meter is wrong, not which.
@@ -657,6 +668,11 @@ low-consumption customer's backlog is near zero at night. As first built, the po
 communication failures as outage alarms on the never-used rural network. The profile v1.2m requires at least half of the
 tested meters to show no power and lowers this to 0.011. The detector's false-outage rate of 0.000 is therefore not the
 system's.
+
+\textbf{Console.} The console runs the detector and policy v1.2 on replayed simulated days and lets an operator
+approve, override or reject each item with a reason; every action enters the operator log. Fig.~\ref{fig:console}
+shows an outage waiting for approval with its evidence. A live mode injects a new fault into a replayed day and
+recomputes it.
 
 \textbf{Case study.} The console runs this policy on replayed simulated days. On one of them, a 37-meter feeder outage at
 10:00 merged with one delayed large consumer into a 38-meter group, and the detector returned a confident communication

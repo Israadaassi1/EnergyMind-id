@@ -16,12 +16,15 @@ yourself, follow the Quickstart below and the walkthrough in [ui/README.md](ui/R
 
 | Deliverable | Finished file | Source |
 |---|---|---|
-| Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | [report/](report/main.tex) |
-| Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex) |
+| Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | [report/](report/main.tex), LaTeX package [Project_Report_LaTeX.zip](submission/latex/Project_Report_LaTeX.zip) |
+| Demo video | `submission/Demo_Video.mp4` | [video/](video/README.md) |
+| Research paper (IEEE format) | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex), LaTeX package [Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
 | Presentation | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | [pitch/](pitch/deck.md) |
 | Solution code | [shahid/](shahid/) | |
 | Trained models | [models/](models/MANIFEST.yaml) | |
 | Application | [ui/](ui/README.md) | |
+
+Team: [TEAM.md](TEAM.md). Submission index: [submission/README.md](submission/README.md).
 
 ## What it does
 

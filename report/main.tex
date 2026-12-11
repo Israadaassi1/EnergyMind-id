@@ -18,7 +18,7 @@
 % hyperref is not used: its dependency gettitlestring.sty is not installed on this build machine.
 \usepackage{cite}
 
-\graphicspath{{../results/figs/}{../docs/figures/}}
+\graphicspath{{../results/figs/}{../docs/figures/}{../docs/paper/figures/}}
 
 \setlength{\extrarowheight}{1pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -39,14 +39,14 @@
 \AtEndDocument{\typeout{^^JOPEN TODO ITEMS (\the\reporttodocount):\reporttodolist^^J}}
 \makeatother
 
-\newcommand{\authorline}{Anonymous submission}  % or: Team code: <code from the submission form>
+\newcommand{\authorline}{Maether Guennichi, Israa Daassi, Zeineb Megaadi, Hiba Allah Msallem, Zeineb Almagbari}
 
 \begin{document}
 
 \title{SHAHID: Telling Power Outages from\\Lost Meter Data at the Distribution Transformer\\
 \large Phase 2 full project report (all results SIMULATED)}
 \author{\IEEEauthorblockN{\authorline}
-\IEEEauthorblockA{IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2}}
+\IEEEauthorblockA{\textit{South Mediterranean University (SMU)}, Tunis, Tunisia\\IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2}}
 \maketitle
 
 \input{sections/00_abstract}
