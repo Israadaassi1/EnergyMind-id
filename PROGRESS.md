@@ -521,3 +521,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   QUICKSTART PASS (`762 passed`, console HTTP 200). On a clone of it, the CI workflow's remaining steps:
   `check_tables` 0 unmatched, `shahid.demo` exit 0, `run_all.sh baseline` **PASS** (V1 to V10 exit 0).
 - **Not done here:** no merge into `phase2` and no push (the user pushes the export to a new repository).
+
+## 11 Dec 2026 16:40, task WEBDEMO, round 3: `python -m shahid.run` (the integration guard as a runner)
+
+- **Why:** the user asked for the project itself to be stronger, not only the demo. `docs/INTEGRATION.md` required
+  a guard before `detect.arrays` that was never built (LIMITATIONS item 36, CR-01), so the product could not be run
+  safely on a utility's own files. User decision (16:35): keep the new module; change no core code (`DECISIONS.md` W11).
+- **Change:** `shahid/run.py` (new; calls `demo_day.replay`, no core file changed: `git diff 5057e41 -- shahid/`
+  lists only new files and `shahid/README.md`), `tests/test_run.py` (9 tests: parity with the frozen detector on the
+  committed dataset written as CSV, every guard case, contract of the outputs), docs INTEGRATION, LIMITATIONS item
+  36, CHANGELOG, `shahid/README.md`, CLAUDE.md map. README.md and READ_ME_FIRST.md untouched (a teammate edits them).
+- **Checks so far:** `tests/test_run.py` 9 passed; module-wide tests 38 passed; check_numbers 0 unmatched on the
+  changed documents; the documented example decides the 35-meter outage of 2016-01-31 10:15 as an outage, a person
+  decides. Full gate next.

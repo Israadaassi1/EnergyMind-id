@@ -153,7 +153,7 @@ checkpoints, decisions) stay as written. Then run `check_numbers`.
 
 ## Repository map (PROJ)
 `shahid/` method, studies, checks (frozen v1: `detect.py`, `results/detector_params.json`; runtime hooks in
-`shahid/hooks/`) · `ui/` Streamlit console (`ui/web/` the source of the offline web demo) · `web/` the built web demo
+`shahid/hooks/`; `shahid/run.py` the same pipeline on a utility's own files, behind the input guard) · `ui/` Streamlit console (`ui/web/` the source of the offline web demo) · `web/` the built web demo
 (`web/shahid_demo.html`, `python -m shahid.web_demo build`; a test checks it equals a fresh build) · `tests/` · `configs/` (`escalation.yaml` is the authority
 table; `demo_scenarios.yaml` the replay days) · `results/` stamped artefacts (`results/demo/` the replays;
 `results/local/` untracked reports) · `dataset/` (ODbL, read-only) · `models/` fitted artefacts, hashes,

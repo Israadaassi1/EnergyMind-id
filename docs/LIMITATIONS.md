@@ -172,7 +172,8 @@ Read these before any number in this repository.
     both up with `get_indexer`, which returns -1 for an unknown value, so the reading is written into the last
     row or column (`shahid/detect.py:46-51`). Simulated input always matches, so no result here is affected; a
     real head-end feed may not. Detector v1 is frozen (I1), so the guard belongs at the integration boundary:
-    [INTEGRATION.md](INTEGRATION.md), section "Guard before `detect.arrays`".
+    [INTEGRATION.md](INTEGRATION.md), section "Guard before `detect.arrays`". `python -m shahid.run` applies that
+    guard before every call (`tests/test_run.py`); code that calls `detect.arrays` directly still gets no guard.
 37. **The decision log's head anchor is not signed and sits next to the log (CR-05).** The log is hash-chained and
     its anchor (entry count and head hash) is a file beside it (`shahid/explain.py:451-470`). Anyone who can
     write both files can truncate the tail of the log undetected. This is enough for a replay; a deployment

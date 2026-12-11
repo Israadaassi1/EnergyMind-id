@@ -16,6 +16,11 @@ built, what was tested and failed, and what was withdrawn.
   ([configs/demo_scenarios.yaml](configs/demo_scenarios.yaml), `results/demo/`), the operator queues, the
   meter-health lane, the Collective and Trust views, and live injection of a simulated event (only events the frozen
   detector can decide).
+- **Run on your own files** (`python -m shahid.run`, [docs/INTEGRATION.md](docs/INTEGRATION.md)): the frozen pipeline on
+  a utility's own Parquet or CSV files, one day at a time, behind the integration guard that the input contract
+  required (LIMITATIONS item 36): unknown meters and timestamps are dropped and reported, and a mapping error stops
+  the run before anything is scored. It calls the existing pipeline and changes no method code; `tests/test_run.py`
+  shows the same verdicts as the frozen detector on the committed dataset. SIMULATED data only.
 - **Web demo** ([web/shahid_demo.html](web/shahid_demo.html), `shahid/web_demo.py`, `ui/web/`): one offline page with
   no install. It replays the stored days, offers a library of precomputed injected events (power cuts, concentrator
   failures, one-meter data losses) computed by the Live injection pipeline, and re-checks the decision-log hash chain

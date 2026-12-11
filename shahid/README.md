@@ -32,6 +32,9 @@ If you read three files, read these:
 | Labels | [`evaluate.py`](evaluate.py) | episode-level scoring; reads labels on the evaluation side only (never imported by the detector, `tests/test_no_leak.py`) |
 
 [`smoke.py`](smoke.py) runs the whole path once: simulate, observe, detect, compare with the truth.
+[`run.py`](run.py) runs the same pipeline on your own files (`python -m shahid.run`): it checks them against the
+input contract, drops and reports unknown meters and timestamps (the guard of [docs/INTEGRATION.md](../docs/INTEGRATION.md)),
+then writes verdicts, the hash-chained log and outbox tickets per day.
 
 ## What a visitor runs
 

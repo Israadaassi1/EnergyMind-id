@@ -91,3 +91,14 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Tradeoff:** the visitor chooses only from the precomputed events (feeder, concentrator or one-meter, at fixed
   hours), not any event; the page grows the repository by about 4.7 MB. Whether the submission uses it (a new tag
   and export) is the team lead's call.
+
+## W11 (11 Dec, after the freeze): the integration guard as a runner, `python -m shahid.run`
+- **Choice:** a new module that reads a utility's files in the documented input contract (Parquet or CSV), applies
+  the guard that `docs/INTEGRATION.md` required before `detect.arrays` (LIMITATIONS item 36, CR-01) and runs each day
+  through `shahid.demo_day.replay`, the function that wrote the committed replays. The user confirmed: keep it, and
+  change no core code (a research paper describes the method). No core file changes; `tests/test_run.py` shows the
+  same verdicts as the frozen detector on the committed dataset.
+- **Rejected:** the guard inside `detect.arrays` (frozen, I1; it would change the method the paper describes); a
+  second implementation of the pipeline for real data (it could drift from the replays).
+- **Tradeoff:** one more module to maintain; the drop threshold (`0.01` of a day's readings) is a design choice, not
+  a measured value; tested on SIMULATED data only.

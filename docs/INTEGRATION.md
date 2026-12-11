@@ -1,6 +1,6 @@
 # Integration contract
 
-Status: IMPLEMENTED as files and schemas; SIMULATED. No utility system, network or hardware was involved, and
+Status: IMPLEMENTED as files, schemas and a runner (`python -m shahid.run`, below); SIMULATED. No utility system, network or hardware was involved, and
 no outage-management system has read the outbox. Nothing here is a measured result.
 
 ## Prerequisites
@@ -38,6 +38,28 @@ Ticket kinds, as the action catalogue allows them:
 | `integrity_queue` | a case flagged as an integrity violation (H5) | an investigator only |
 | `maintenance_ticket` | meter faults (H4); no detector writes it yet | a meter technician |
 
+## Run SHAHID on your own files
+
+```
+python -m shahid.run <input_dir> --out <out_dir> [--day YYYY-MM-DD ...] [--outbox <dir>]
+python -m shahid.run dataset/episodes_semiurb5_seed101 --day 2016-01-31 --out results/local/run   # an example
+```
+
+Run it from the repository root. `<input_dir>` holds the four tables of the input contract and of
+[data_contract.md](data_contract.md) (`observed/meter_readings`, `observed/transformer`, `context/meters`,
+`context/zones`), each as `.parquet` or `.csv`. For each day it applies the guard below, then runs the same
+pipeline that wrote the committed replays (`shahid.demo_day.replay`: frozen detector v1, witness check, policy v1.2
+under the console profile, template explanations, weekly meter-health review) on that day and its history. It
+writes, per day, `verdicts.json`, the hash-chained `log.jsonl` with its anchor (verified after writing) and
+`guard.json`; with `--outbox`, one ticket per routed item, as the replay's outbox hook writes them. A day needs the
+transformer series to cover the day and the history the detector reads before it; otherwise the run stops with a
+sentence saying why (exit code 2).
+
+`tests/test_run.py` writes the committed dataset out as CSV, runs it, and checks that every verdict and evidence
+strength equals the frozen detector's on the original files, that the large communication failure and the large
+outage of the test days are decided correctly, and every guard case. It has been run on SIMULATED data only: no
+utility feed has been through it, and it reports no rate.
+
 ## Guard before `detect.arrays`
 
 `detect.arrays` looks every reading's `interval_start` up in the transformer index and every `meter_id` in the
@@ -50,6 +72,12 @@ frozen, so the integration must add the guard before the call:
 1. Reject, or drop and log, every reading whose `meter_id` is not in the meter context.
 2. Reject, or drop and log, every reading whose `interval_start` is not in the transformer series.
 3. Stop the run if either happens often enough to suggest a mapping error, instead of scoring it.
+
+`shahid.run` does all three, and more: it stops on a missing column, a timestamp with a timezone, or a transformer
+series that is not one row per 15 minutes; it drops and reports a reading with an unknown meter, an interval outside
+the transformer series, an energy that is not a finite number, a missing arrival time or one before its interval,
+and a repeated reading (it keeps the earliest arrival). It stops, scoring nothing, when the dropped share of a day's
+window exceeds `--max-drop-share` (default `0.01`, a design choice for the integrator to set).
 
 ## How an outage-management system reads the outbox
 

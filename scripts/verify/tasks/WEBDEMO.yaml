@@ -3,7 +3,9 @@ title: "WEBDEMO (11 Dec, after the freeze, at the team's request): one offline w
 kind: none
 results: []
 dod:
-  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py
+  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py tests/test_run.py
+  - $PY -m shahid.check_numbers --doc docs/INTEGRATION.md
+  - $PY -m shahid.check_numbers --doc docs/LIMITATIONS.md
   - $PY -m shahid.check_numbers --doc README.md
   - $PY -m shahid.check_numbers --doc READ_ME_FIRST.md
   - $PY -m shahid.check_numbers --doc ui/README.md
@@ -15,6 +17,10 @@ dod:
   - git diff --quiet "$BASE" HEAD -- results/ configs/ proposal/ report/ models/ dataset/ schemas/ shahid/detect.py shahid/policy.py shahid/explain.py shahid/live.py ui/app.py ui/state.py
 allowed_paths:
   - shahid/web_demo.py
+  - shahid/run.py
+  - tests/test_run.py
+  - docs/INTEGRATION.md
+  - docs/LIMITATIONS.md
   - ui/web/*
   - web/*
   - tests/test_web_demo.py
