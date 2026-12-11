@@ -541,3 +541,5 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   The console on `phase2` now looks different from the video and from `docs/figures/console_situation.png`;
   its behaviour, data and texts are the same.
 - **Not pushed** (I8): `phase2` is now two commits ahead of `origin/phase2` (`7697bd7`, `3da51d3` and its branch).
+- **Correction** (same entry): `phase2` is `7` commits ahead of `origin/phase2` (`5057e41`), not two: the
+  records commit `7697bd7`, the four UIPOLISH branch commits, the merge `3da51d3` and its records commit.
