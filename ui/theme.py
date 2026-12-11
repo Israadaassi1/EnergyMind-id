@@ -1,5 +1,10 @@
-"""Design tokens, formatters and the one stylesheet of the operator console (ISA-101 style: grey
-surfaces, saturated colour only for verdict classes, green only for a verified chain).
+"""Design tokens, formatters and the one stylesheet of the operator console.
+
+Neon-dark skin on the ISA-101 principle: surfaces carry no hue (one blue-grey background with a slight gradient,
+translucent cards over it), and saturation marks state only: outage rose, uncertain amber, communication failure
+cyan, verified chain mint. Cyan is also the one interaction colour (selection, focus, primary actions); a verdict
+always carries its glyph and left edge as well, so no state is told by hue alone. Glow is layered low-alpha shadow,
+strongest on the selected verdict card, softer on KPI tiles, faintest on chips.
 
 Every numeral on screen goes through the fmt_* functions below (checked by tests/test_ui_panels.py).
 Fonts: Inter and JetBrains Mono come from .streamlit/config.toml (the only route to native widgets, tables and
@@ -9,15 +14,15 @@ import math
 
 import pandas as pd
 
-# surfaces and text
+# surfaces and text (background kept; text tokens checked for WCAG AA on every surface, see ui/README.md)
 BG, CARD, RAISED, BORDER, HOVER = "#0b1220", "#111a2e", "#16233a", "#1e293b", "#1c2a42"
-TEXT, MUTED, FAINT = "#e2e8f0", "#94a3b8", "#64748b"
+TEXT, MUTED, FAINT = "#e8edf7", "#9aa7bf", "#8592a8"
 OK = "#34d399"  # ONLY for "chain intact" and verified states
-COLORS = {"OUTAGE": "#ef4444", "UNCERTAIN": "#f59e0b", "COMMS_FAILURE": "#3b82f6",
+ACCENT = "#22d3ee"  # the one interaction colour (selection, focus, primary actions); also the communication-failure hue
+COLORS = {"OUTAGE": "#fb7185", "UNCERTAIN": "#fbbf24", "COMMS_FAILURE": ACCENT,
           "UNSUPPORTED": "#a8b3c7", "UPSTREAM": "#a8b3c7",  # T29: no verdict is given; neutral, never a cause colour
           "REPORTING": FAINT, "PV": "#a3e635", "LINE": "#334155", "TRANSFORMER": TEXT, "ABSTAIN": "#475569"}
 VERDICTS = ("OUTAGE", "UNCERTAIN", "COMMS_FAILURE")
-GLOW = {"OUTAGE": "glow-red", "UNCERTAIN": "glow-amber", "COMMS_FAILURE": "glow-blue"}
 SHORT = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms failure",
          "UNSUPPORTED": "Unsupported", "UPSTREAM": "Upstream item"}
 TABS = {"OUTAGE": "Outages awaiting approval", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms unconfirmed",
@@ -44,10 +49,13 @@ DELTA_BACK = 4  # intervals
 FONT_SANS = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif"
 FONT_MONO = "'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace"
 
-# charts (Altair): axes and grid on BORDER, labels on MUTED, rounded line ends; colours per class from COLORS only
-AXIS = {"gridColor": BORDER, "domainColor": BORDER, "tickColor": BORDER, "labelColor": MUTED, "titleColor": MUTED,
-        "titleFontWeight": 400, "labelFontSize": 11, "titleFontSize": 11, "labelPadding": 6}
+# charts (Altair): quiet grid, no domain lines or ticks, labels on FAINT, rounded line ends; colours per class from COLORS
+GRID = "rgba(148,163,184,0.07)"
+AXIS = {"gridColor": GRID, "gridWidth": 1, "domain": False, "ticks": False, "labelColor": FAINT, "titleColor": FAINT,
+        "titleFontWeight": 400, "labelFontSize": 11, "titleFontSize": 11, "labelPadding": 8, "titlePadding": 10}
 ROUND = {"strokeCap": "round", "strokeJoin": "round"}
+SMOOTH = {"interpolate": "monotone"}  # lines and areas between the 15-min samples: no overshoot past a sample
+HALO = {"stroke": BG, "strokeWidth": 1}  # verdict points stay legible over a gradient fill
 
 
 def fade(hex_colour, alpha):
@@ -60,6 +68,14 @@ def gradient(colour, top=0.16, bottom=0.0):
     """Vertical Vega-Lite gradient of one palette colour, for the fill under or between lines."""
     return {"gradient": "linear", "x1": 1, "x2": 1, "y1": 0, "y2": 1,
             "stops": [{"offset": 0, "color": fade(colour, top)}, {"offset": 1, "color": fade(colour, bottom)}]}
+
+
+def chart_base(chart):
+    """The shared frame of every chart, applied to the top-level chart only (a layer's parts take no config):
+    transparent background, no view border, the quiet axes above."""
+    return (chart.configure(background="transparent")
+            .configure_view(stroke=None)
+            .configure_axis(**AXIS))
 
 
 # ---- formatters --------------------------------------------------------------------------------------------
@@ -145,223 +161,278 @@ def empty_state(glyph, title, note=""):
 # ---- the one stylesheet ------------------------------------------------------------------------------------
 # Every rule is scoped to an st.key class (div[class*="st-key-..."]) or to the console's own HTML classes. The few
 # surfaces that take no key (app background, header, sidebar, tabs, tables, pop-overs) use Streamlit's data-testid.
+def _rgb(hex_colour):
+    h = hex_colour.lstrip("#")
+    return ",".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+
+
 _ROOT = (":root{"
          f"--bg:{BG};--card:{CARD};--raised:{RAISED};--border:{BORDER};--hover:{HOVER};"
-         f"--text:{TEXT};--muted:{MUTED};--faint:{FAINT};--ok:{OK};"
+         f"--text:{TEXT};--muted:{MUTED};--faint:{FAINT};--ok:{OK};--accent:{ACCENT};"
          f"--outage:{COLORS['OUTAGE']};--uncertain:{COLORS['UNCERTAIN']};--comms:{COLORS['COMMS_FAILURE']};"
          f"--neutral:{COLORS['UNSUPPORTED']};--line:{COLORS['LINE']};"
+         f"--outage-rgb:{_rgb(COLORS['OUTAGE'])};--uncertain-rgb:{_rgb(COLORS['UNCERTAIN'])};"
+         f"--comms-rgb:{_rgb(COLORS['COMMS_FAILURE'])};--ok-rgb:{_rgb(OK)};--accent-rgb:{_rgb(ACCENT)};"
+         f"--text-rgb:{_rgb(TEXT)};--slate-rgb:148,163,184;"
          f"--font-sans:{FONT_SANS};--font-mono:{FONT_MONO};"
-         # type scale
-         "--fs-display:30px;--fs-h1:24px;--fs-h2:15px;--fs-label:10.5px;--fs-body:13px;--fs-micro:11px;--fs-mono:12px;"
-         "--track-tight:-.022em;--track-label:.1em;"
-         # surfaces: CARD to RAISED, glass over CARD
-         f"--surface:linear-gradient(180deg,{CARD} 0%,{RAISED} 100%);"
-         "--glass:rgba(17,26,46,.72);--glass-edge:rgba(255,255,255,.08);"
-         "--r-card:14px;--r-tile:8px;"
-         # elevation: 1 px top highlight, inset shade, outer shadow on the dark background
-         "--elev-1:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.40);"
-         "--elev-2:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.30),"
-         "0 8px 20px -8px rgba(0,0,0,.60);"
-         "--elev-3:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.30),0 4px 10px rgba(0,0,0,.35),"
-         "0 20px 44px -14px rgba(0,0,0,.75)}")
+         # type scale: nothing under 11 px; uppercase labels loose, large numerals tight
+         "--fs-display:34px;--fs-h1:26px;--fs-h2:15px;--fs-body:13px;--fs-sub:12px;--fs-label:11px;--fs-mono:12px;"
+         "--track-tight:-.025em;--track-label:.09em;"
+         "--r-card:16px;--r-ctl:12px;--r-tile:8px;"
+         # surfaces: the background with a slight gradient of its own shade; translucent cards over it (no blur);
+         # glass with blur only where content moves beneath (top bar, sidebar, pop-overs)
+         f"--canvas:radial-gradient(1200px 520px at 16% -12%,rgba(22,35,58,.62) 0%,rgba(11,18,32,0) 62%),"
+         f"linear-gradient(168deg,#0e172a 0%,{BG} 48%,#090f1a 100%);"
+         "--card-fill:linear-gradient(180deg,rgba(22,35,58,.58) 0%,rgba(17,26,46,.50) 100%);"
+         "--card-edge:rgba(148,163,184,.10);--ctl-fill:rgba(22,35,58,.52);"
+         "--glass:rgba(17,26,46,.72);--glass-edge:rgba(255,255,255,.08);--blur:blur(14px) saturate(140%);"
+         # elevation, three levels (card, raised control, overlay); each with the 1 px top highlight
+         "--elev-1:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.35);"
+         "--elev-2:inset 0 1px 0 rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.22),0 12px 26px -14px rgba(0,0,0,.70);"
+         "--elev-3:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.28),0 22px 48px -16px rgba(0,0,0,.78);"
+         # neon: hairline + near bloom + far bloom; "-2" is the hover step
+         + "".join(f"--glow-{n}:0 0 0 1px rgba(var(--{n}-rgb),.35),0 0 12px -2px rgba(var(--{n}-rgb),.28),"
+                   f"0 0 36px -8px rgba(var(--{n}-rgb),.22);"
+                   f"--glow-{n}-2:0 0 0 1px rgba(var(--{n}-rgb),.48),0 0 14px -2px rgba(var(--{n}-rgb),.38),"
+                   f"0 0 44px -8px rgba(var(--{n}-rgb),.30);"
+                   for n in ("outage", "uncertain", "comms", "ok", "accent"))
+         + "}")
 
 _SHEET = """
-/* ---- base, type scale --------------------------------------------------------------------------------- */
-.stApp{background:radial-gradient(1400px 560px at 64% -14%,rgba(22,35,58,.85) 0%,rgba(11,18,32,0) 70%),var(--bg)}
+/* ---- canvas and type ------------------------------------------------------------------------------------------- */
+.stApp{background:var(--canvas);background-attachment:fixed}
 .stHtml{font-family:var(--font-sans)}
 .block-container{padding-top:3.2rem;padding-bottom:1.5rem;max-width:100%}
-header[data-testid="stHeader"]{pointer-events:none}header[data-testid="stHeader"] *{pointer-events:auto}
-[data-testid="stMetricValue"],.kpi-value,.hero-num,td,.tnum,[data-testid="stMetricDelta"],.chip{font-variant-numeric:tabular-nums}
+header[data-testid="stHeader"]{background:transparent;pointer-events:none}header[data-testid="stHeader"] *{pointer-events:auto}
+[data-testid="stMetricValue"],[data-testid="stMetricDelta"],.hero-num,.vm b,.probrow b,.meta-strip b,.chip,.railcard,
+.kpi-sub,td{font-variant-numeric:tabular-nums}
 .msym{font-family:'Material Symbols Rounded';font-weight:400;line-height:1;vertical-align:middle;display:inline-block}
 .mono,.clock{font-family:var(--font-mono);font-size:var(--fs-mono);font-variant-numeric:tabular-nums;letter-spacing:0}
 .micro{font-size:var(--fs-label);font-weight:600;text-transform:uppercase;letter-spacing:var(--track-label);
- color:var(--muted);margin:0 0 6px 0;line-height:1.3}
-.kpi-sub{font-size:var(--fs-micro);color:var(--muted);margin-top:-4px;line-height:1.4}
-.kpi-value{font-size:var(--fs-display);font-weight:600;letter-spacing:var(--track-tight);color:var(--text)}
-.unit{font-size:12px;color:var(--muted);font-weight:450;margin-left:4px;letter-spacing:0}
-.hero-num{font-size:var(--fs-h1);font-weight:600;letter-spacing:var(--track-tight);color:var(--text);line-height:1.1;margin-top:2px}
-.railcard{font-size:var(--fs-body);color:var(--text);line-height:1.45}
+ color:var(--faint);margin:0 0 6px 0;line-height:1.3}
+.kpi-sub{font-size:var(--fs-sub);color:var(--muted);margin-top:-2px;line-height:1.45}
+.unit{font-size:var(--fs-sub);color:var(--muted);font-weight:450;margin-left:4px;letter-spacing:0}
+.hero-num{font-size:var(--fs-h1);font-weight:650;letter-spacing:var(--track-tight);color:var(--text);line-height:1.1;margin-top:2px}
+.railcard{font-size:var(--fs-body);color:var(--text);line-height:1.5}
 .card-title{font-size:var(--fs-h2);font-weight:650;color:var(--text);letter-spacing:-.005em;line-height:1.3}
-.shows{margin:0 0 6px 0;padding-left:16px;font-size:12px;color:var(--muted)}.shows li{margin:2px 0}
+.shows{margin:0 0 6px 0;padding-left:16px;font-size:var(--fs-sub);color:var(--muted)}.shows li{margin:2px 0}
 
-/* ---- section header: icon tile, title, count chip, hairline rule ----------------------------------------- */
-.sec{display:flex;align-items:center;gap:10px;min-height:30px;margin:0 0 10px 0}
+/* ---- section header: icon tile, title, count chip, hairline rule ----------------------------------------------- */
+.sec{display:flex;align-items:center;gap:10px;min-height:30px;margin:0 0 12px 0}
 .sec-title{flex:0 1 auto;min-width:0;font-size:var(--fs-h2);font-weight:600;color:var(--text);letter-spacing:-.005em;line-height:1.3}
-.sec-rule{flex:1 1 24px;min-width:16px;height:1px;background:linear-gradient(90deg,rgba(148,163,184,.26) 0%,rgba(148,163,184,0) 100%)}
-.sec-note{font-size:var(--fs-micro);color:var(--muted);margin:-6px 0 10px 40px;line-height:1.45}
+.sec-rule{flex:1 1 24px;min-width:16px;height:1px;background:linear-gradient(90deg,rgba(var(--slate-rgb),.24) 0%,rgba(var(--slate-rgb),0) 100%)}
+.sec-note{font-size:var(--fs-sub);color:var(--muted);margin:-8px 0 12px 40px;line-height:1.45}
 .sec .chip{margin:0}
 
-/* ---- icon tile (30 px, RAISED) and empty states ------------------------------------------------------------ */
-.tile,.feed-icon{flex:none;width:30px;height:30px;border-radius:var(--r-tile);display:inline-flex;align-items:center;
- justify-content:center;background:linear-gradient(180deg,var(--hover),var(--raised));
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px var(--border),0 2px 6px -2px rgba(0,0,0,.5)}
-.tile .msym,.feed-icon .msym{line-height:1}
+/* ---- icon tile (30 px) and empty states ------------------------------------------------------------------------- */
+.tile{flex:none;width:30px;height:30px;border-radius:var(--r-tile);display:inline-flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,var(--hover),var(--raised));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(var(--slate-rgb),.12)}
+.tile .msym{line-height:1}
 .empty{display:flex;align-items:flex-start;gap:12px;padding:4px 2px}
 .empty b{display:block;font-size:var(--fs-body);font-weight:600;color:var(--text);line-height:30px}
-.empty .note{display:block;font-size:12px;color:var(--muted);margin-top:-4px;line-height:1.45}
+.empty .note{display:block;font-size:var(--fs-sub);color:var(--muted);margin-top:-4px;line-height:1.45}
 
-/* ---- chips -------------------------------------------------------------------------------------------------- */
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:1px 10px;border:1px solid var(--border);
- border-radius:999px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted);
- background:linear-gradient(180deg,var(--raised),var(--card));box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
- white-space:nowrap;margin:0 6px 4px 0}
-.chip-active,.chip-count{border-color:rgba(226,232,240,.22);color:var(--text)}
-.chip-amber{border-color:rgba(245,158,11,.6);color:#f59e0b;background:rgba(245,158,11,.06)}
-.chip-ok{border-color:rgba(52,211,153,.55);color:#34d399;background:rgba(52,211,153,.06)}
-.chip-bad{border-color:rgba(239,68,68,.6);color:#ef4444;background:rgba(239,68,68,.06)}
-.chip-OUTAGE{border-color:rgba(239,68,68,.6);color:#fca5a5;background:rgba(239,68,68,.07)}
-.chip-UNCERTAIN{border-color:rgba(245,158,11,.6);color:#fcd34d;background:rgba(245,158,11,.07)}
-.chip-COMMS_FAILURE{border-color:rgba(59,130,246,.6);color:#93c5fd;background:rgba(59,130,246,.07)}
-.chip-UNSUPPORTED,.chip-UPSTREAM{border-color:#a8b3c7;color:#cbd5e1;background:transparent}
-.delta-up{color:#34d399}.delta-down{color:#ef4444}
+/* ---- chips: the faintest glow ----------------------------------------------------------------------------------- */
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:1px 10px;border:1px solid rgba(var(--slate-rgb),.16);
+ border-radius:999px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted);background:rgba(22,35,58,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05);white-space:nowrap;margin:0 6px 4px 0}
+.chip-active,.chip-count{border-color:rgba(var(--text-rgb),.22);color:var(--text)}
+.chip-amber,.chip-UNCERTAIN{border-color:rgba(var(--uncertain-rgb),.55);color:var(--uncertain);background:rgba(var(--uncertain-rgb),.10);
+ box-shadow:0 0 10px -4px rgba(var(--uncertain-rgb),.55)}
+.chip-ok{border-color:rgba(var(--ok-rgb),.50);color:var(--ok);background:rgba(var(--ok-rgb),.09);box-shadow:0 0 10px -4px rgba(var(--ok-rgb),.50)}
+.chip-bad,.chip-OUTAGE{border-color:rgba(var(--outage-rgb),.55);color:var(--outage);background:rgba(var(--outage-rgb),.10);
+ box-shadow:0 0 10px -4px rgba(var(--outage-rgb),.55)}
+.chip-COMMS_FAILURE{border-color:rgba(var(--comms-rgb),.55);color:var(--comms);background:rgba(var(--comms-rgb),.10);
+ box-shadow:0 0 10px -4px rgba(var(--comms-rgb),.55)}
+.chip-UNSUPPORTED,.chip-UPSTREAM{border-color:rgba(168,179,199,.6);color:var(--neutral);background:transparent}
 
-/* ---- top bar (sticky, glass) ------------------------------------------------------------------------------- */
+/* ---- top bar (sticky glass) with the SIMULATED banner: amber, never toned down; the LINK chip breathes ------------ */
 div[data-testid="stLayoutWrapper"]:has(>div.st-key-topbar){position:sticky;top:10px;z-index:100}
-div.st-key-topbar{padding:10px 14px 8px;margin-bottom:4px;border-radius:16px;
- background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
- border:1px solid var(--glass-edge);box-shadow:var(--elev-2)}
+section[data-testid="stMain"]{scroll-padding-top:184px}
+div.st-key-topbar{padding:10px 14px 8px;margin-bottom:4px;border-radius:var(--r-card);background:var(--glass);
+ -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge);box-shadow:var(--elev-3)}
 .topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:34px}
 .topbar .chip{margin-bottom:0}
 .brand{display:inline-flex;align-items:center;gap:10px;margin-right:6px}
 .mark{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--text)}
 .clock{font-size:14px;color:var(--text);margin-right:6px}
-.simline{font-size:11px;color:#f59e0b;letter-spacing:.04em;margin-top:6px}
-div.st-key-topbar [data-baseweb="input"]{border:1px solid var(--border);border-radius:10px;background:rgba(11,18,32,.55);
- box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.simline{display:flex;align-items:center;gap:8px;font-size:var(--fs-sub);font-weight:600;letter-spacing:.05em;
+ color:var(--uncertain);margin-top:6px}
+.simline::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--uncertain);
+ box-shadow:0 0 0 3px rgba(var(--uncertain-rgb),.18),0 0 10px rgba(var(--uncertain-rgb),.75)}
+div.st-key-topbar .chip-amber{font-weight:600;animation:sh-breathe 2.5s ease-in-out infinite}
+@keyframes sh-breathe{0%,100%{box-shadow:0 0 0 1px rgba(var(--uncertain-rgb),.18),0 0 8px -3px rgba(var(--uncertain-rgb),.45)}
+ 50%{box-shadow:0 0 0 1px rgba(var(--uncertain-rgb),.40),0 0 16px -2px rgba(var(--uncertain-rgb),.65)}}
+div.st-key-topbar [data-baseweb="input"]{border:1px solid rgba(var(--slate-rgb),.16);border-radius:10px;background:rgba(11,18,32,.55);
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.35);transition:border-color .18s ease-out,box-shadow .18s ease-out}
+div.st-key-topbar [data-baseweb="input"]:focus-within{border-color:rgba(var(--accent-rgb),.6);
+ box-shadow:0 0 0 1px rgba(var(--accent-rgb),.22),0 0 14px -4px rgba(var(--accent-rgb),.45)}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
  font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text);background:linear-gradient(180deg,var(--hover),var(--raised));
- box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--border)}
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(var(--slate-rgb),.16)}
 
-/* ---- sidebar (glass) --------------------------------------------------------------------------------------- */
-section[data-testid="stSidebar"]{background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(140%);
- backdrop-filter:blur(12px) saturate(140%);border-right:1px solid var(--glass-edge);box-shadow:var(--elev-2)}
+/* ---- sidebar (glass) ---------------------------------------------------------------------------------------------- */
+section[data-testid="stSidebar"]{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+ border-right:1px solid var(--glass-edge);box-shadow:var(--elev-2)}
 section[data-testid="stSidebar"]>div,[data-testid="stSidebarContent"]{background:transparent}
-section[data-testid="stSidebar"] [data-testid="stExpander"] details{border-radius:12px;border-color:var(--border);
+section[data-testid="stSidebar"] [data-testid="stExpander"] details{border-radius:12px;border-color:rgba(var(--slate-rgb),.14);
  background:rgba(11,18,32,.35)}
 
-/* ---- pop-overs, tooltips and dialogs (glass) ----------------------------------------------------------------- */
+/* ---- pop-overs, tooltips, dialogs and chart tooltips (glass) ------------------------------------------------------- */
 div[data-baseweb="popover"]>div,[data-testid="stTooltipContent"],div[role="dialog"]{background:var(--glass)!important;
- -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
- border:1px solid var(--glass-edge);border-radius:12px;box-shadow:var(--elev-3)}
+ -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge);border-radius:12px;box-shadow:var(--elev-3)}
 div[data-baseweb="popover"] ul[role="listbox"]{background:transparent!important}
+#vg-tooltip-element,.vg-tooltip{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+ border:1px solid rgba(var(--accent-rgb),.35)!important;border-radius:10px!important;color:var(--text)!important;
+ font-family:var(--font-sans)!important;font-size:12px!important;font-variant-numeric:tabular-nums;box-shadow:var(--elev-3)!important}
+#vg-tooltip-element td.key,.vg-tooltip td.key{color:var(--muted)!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  div.st-key-topbar,section[data-testid="stSidebar"],div[data-baseweb="popover"]>div,[data-testid="stTooltipContent"],
- div[role="dialog"]{background:var(--card)!important}}
+ div[role="dialog"],#vg-tooltip-element,.vg-tooltip{background:var(--card)!important}}
 
-/* ---- cards: elevation 2; the hero card elevation 3 with a 1 px gradient border ---------------------------------- */
+/* ---- cards: translucent, no blur; the hero cards with a 1 px gradient border over an opaque fill -------------------- */
 [data-testid="stVerticalBlockBorderWrapper"],div[class*="st-key-card"]{border-radius:var(--r-card)}
-div[class*="st-key-card"]{background:var(--surface);border:1px solid var(--border);padding:16px 18px;box-shadow:var(--elev-2)}
-div[class*="st-key-card_hero"]{border-color:transparent;box-shadow:var(--elev-3);
- background:var(--surface) padding-box,
-  linear-gradient(180deg,rgba(226,232,240,.18) 0%,rgba(226,232,240,.04) 40%,var(--border) 100%) border-box}
-/* a decided verdict keeps its ring, softened; a forming, unsupported or upstream card gets none */
-div[class*="st-key-card_hero_OUTAGE"]:has(.chip-OUTAGE){background:var(--surface);border-color:rgba(239,68,68,.55);
- box-shadow:0 0 0 1px rgba(239,68,68,.16),0 0 26px -8px rgba(239,68,68,.32),var(--elev-3)}
-div[class*="st-key-card_hero_UNCERTAIN"]:has(.chip-UNCERTAIN){background:var(--surface);border-color:rgba(245,158,11,.55);
- box-shadow:0 0 0 1px rgba(245,158,11,.14),0 0 26px -8px rgba(245,158,11,.28),var(--elev-3)}
-div[class*="st-key-card_hero_COMMS_FAILURE"]:has(.chip-COMMS_FAILURE){background:var(--surface);border-color:rgba(59,130,246,.55);
- box-shadow:0 0 0 1px rgba(59,130,246,.16),0 0 26px -8px rgba(59,130,246,.32),var(--elev-3)}
-.glow-red{box-shadow:0 0 0 1px rgba(239,68,68,.55),0 0 22px -6px rgba(239,68,68,.30)}
-.glow-amber{box-shadow:0 0 0 1px rgba(245,158,11,.55),0 0 22px -6px rgba(245,158,11,.26)}
-.glow-blue{box-shadow:0 0 0 1px rgba(59,130,246,.55),0 0 22px -6px rgba(59,130,246,.30)}
+div[class*="st-key-card"]{background:var(--card-fill);border:1px solid var(--card-edge);padding:16px 18px;box-shadow:var(--elev-2)}
+div[class*="st-key-card_hero_"]{border-color:transparent;box-shadow:var(--elev-3);transition:box-shadow .18s ease-out,border-color .18s ease-out;
+ background:linear-gradient(180deg,#131f35 0%,#111a2e 100%) padding-box,
+  linear-gradient(180deg,rgba(var(--text-rgb),.20) 0%,rgba(var(--text-rgb),.05) 40%,rgba(var(--slate-rgb),.12) 100%) border-box}
+/* a decided verdict glows in its colour (the strongest glow on screen); a forming, unsupported or upstream card does not;
+   the card's own chips do not glow on top of it */
+div[class*="st-key-card_hero_OUTAGE"]:has(.chip-OUTAGE){background:linear-gradient(180deg,#131f35,#111a2e);
+ border-color:rgba(var(--outage-rgb),.50);box-shadow:var(--glow-outage),var(--elev-3)}
+div[class*="st-key-card_hero_OUTAGE"]:has(.chip-OUTAGE):hover{box-shadow:var(--glow-outage-2),var(--elev-3)}
+div[class*="st-key-card_hero_UNCERTAIN"]:has(.chip-UNCERTAIN){background:linear-gradient(180deg,#131f35,#111a2e);
+ border-color:rgba(var(--uncertain-rgb),.50);box-shadow:var(--glow-uncertain),var(--elev-3)}
+div[class*="st-key-card_hero_UNCERTAIN"]:has(.chip-UNCERTAIN):hover{box-shadow:var(--glow-uncertain-2),var(--elev-3)}
+div[class*="st-key-card_hero_COMMS_FAILURE"]:has(.chip-COMMS_FAILURE){background:linear-gradient(180deg,#131f35,#111a2e);
+ border-color:rgba(var(--comms-rgb),.50);box-shadow:var(--glow-comms),var(--elev-3)}
+div[class*="st-key-card_hero_COMMS_FAILURE"]:has(.chip-COMMS_FAILURE):hover{box-shadow:var(--glow-comms-2),var(--elev-3)}
+div[class*="st-key-card_hero_"] .chip{box-shadow:none}
 div[class*="st-key-card"] .stMarkdown p{font-size:var(--fs-body);line-height:1.55}
 div[class*="st-key-card"] [data-testid="stAlert"]{border-radius:10px}
-div[class*="st-key-card"] [data-testid="stAlert"] p{font-size:12px}
-div[class*="st-key-card"] svg.marks,div[class*="st-key-kpi_"] svg.marks{background-color:transparent!important}
+div[class*="st-key-card"] [data-testid="stAlert"] p{font-size:var(--fs-sub)}
+.stApp svg.marks{background-color:transparent!important}
 div[class*="st-key-card"] [data-testid="stSkeleton"]{border-radius:10px;
- background:linear-gradient(90deg,var(--card) 0%,var(--raised) 50%,var(--card) 100%)}
+ background:linear-gradient(90deg,rgba(17,26,46,.6) 0%,rgba(28,42,66,.6) 50%,rgba(17,26,46,.6) 100%)}
 
-/* ---- KPI tiles: elevation 1, a verdict-tinted left edge at 8% -------------------------------------------------- */
-div[class*="st-key-kpi_"]{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;
- gap:4px;box-shadow:var(--elev-1);scrollbar-width:none}
+/* ---- KPI tiles: a verdict left edge that glows outward, an 8% tint; the outage count is the view's one gradient numeral */
+div[class*="st-key-kpi_"]{background:var(--card-fill);border:1px solid var(--card-edge);border-radius:14px;padding:12px 16px;
+ gap:4px;box-shadow:var(--elev-2);scrollbar-width:none;transition:box-shadow .18s ease-out}
 div[class*="st-key-kpi_"]::-webkit-scrollbar{display:none}
-div.st-key-kpi_OUTAGE{border-left:3px solid #ef4444;
- background:linear-gradient(90deg,rgba(239,68,68,.08) 0%,rgba(239,68,68,0) 55%),var(--surface)}
-div.st-key-kpi_UNCERTAIN{border-left:3px solid #f59e0b;
- background:linear-gradient(90deg,rgba(245,158,11,.08) 0%,rgba(245,158,11,0) 55%),var(--surface)}
-div.st-key-kpi_COMMS_FAILURE{border-left:3px solid #3b82f6;
- background:linear-gradient(90deg,rgba(59,130,246,.08) 0%,rgba(59,130,246,0) 55%),var(--surface)}
+div.st-key-kpi_OUTAGE{border-left:3px solid var(--outage);
+ background:linear-gradient(90deg,rgba(var(--outage-rgb),.08) 0%,rgba(var(--outage-rgb),0) 60%),var(--card-fill);
+ box-shadow:-8px 0 24px -16px rgba(var(--outage-rgb),.95),var(--elev-2)}
+div.st-key-kpi_OUTAGE:hover{box-shadow:-8px 0 28px -12px rgba(var(--outage-rgb),.95),var(--elev-2)}
+div.st-key-kpi_UNCERTAIN{border-left:3px solid var(--uncertain);
+ background:linear-gradient(90deg,rgba(var(--uncertain-rgb),.08) 0%,rgba(var(--uncertain-rgb),0) 60%),var(--card-fill);
+ box-shadow:-8px 0 24px -16px rgba(var(--uncertain-rgb),.95),var(--elev-2)}
+div.st-key-kpi_UNCERTAIN:hover{box-shadow:-8px 0 28px -12px rgba(var(--uncertain-rgb),.95),var(--elev-2)}
+div.st-key-kpi_COMMS_FAILURE{border-left:3px solid var(--comms);
+ background:linear-gradient(90deg,rgba(var(--comms-rgb),.08) 0%,rgba(var(--comms-rgb),0) 60%),var(--card-fill);
+ box-shadow:-8px 0 24px -16px rgba(var(--comms-rgb),.95),var(--elev-2)}
+div.st-key-kpi_COMMS_FAILURE:hover{box-shadow:-8px 0 28px -12px rgba(var(--comms-rgb),.95),var(--elev-2)}
 div[class*="st-key-kpi_"] [data-testid="stMetric"]{padding:0;border:none;background:transparent}
-div[class*="st-key-kpi_"] [data-testid="stMetricValue"]{font-size:var(--fs-display);font-weight:600;
- letter-spacing:var(--track-tight);line-height:1.15}
+div[class*="st-key-kpi_"] [data-testid="stMetricValue"]{font-size:clamp(24px,1.95vw,var(--fs-display));font-weight:650;
+ letter-spacing:var(--track-tight);line-height:1.12;color:var(--text)}
 div[class*="st-key-kpi_"] [data-testid="stMetricLabel"] p{font-size:var(--fs-label);font-weight:600;text-transform:uppercase;
- letter-spacing:var(--track-label);color:var(--muted)}
+ letter-spacing:var(--track-label);color:var(--faint)}
+div.st-key-kpi_OUTAGE [data-testid="stMetricValue"] p{display:inline-block;background:linear-gradient(180deg,#ffffff 0%,var(--text) 45%,var(--muted) 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(var(--text-rgb),.16))}
 
-/* ---- icon rail: 44 px targets, the active view neutral (no verdict colour), tooltips name each view --------------- */
+/* ---- primary buttons: a cyan outline that glows (white text on a cyan fill would fail contrast) -------------------- */
+.stApp button[data-testid="stBaseButton-primary"]{background:rgba(var(--accent-rgb),.12);color:var(--accent);
+ border:1px solid rgba(var(--accent-rgb),.50);box-shadow:0 0 12px -5px rgba(var(--accent-rgb),.55);
+ transition:background-color .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out}
+.stApp button[data-testid="stBaseButton-primary"]:hover,.stApp button[data-testid="stBaseButton-primary"]:focus-visible{
+ background:rgba(var(--accent-rgb),.18);border-color:rgba(var(--accent-rgb),.70);color:var(--accent);box-shadow:var(--glow-accent)}
+.stApp button[data-testid="stBaseButton-primary"] p{color:inherit}
+
+/* ---- icon rail: 44 px targets; the active view in cyan with a glowing indicator; tooltips name each view ----------- */
 div.st-key-rail{padding-top:2px}
 div.st-key-rail button{position:relative;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;
- justify-content:center;border:1px solid transparent}
+ justify-content:center;border:1px solid transparent;transition:background-color .18s ease-out,box-shadow .18s ease-out,color .18s ease-out}
 div.st-key-rail button [role="img"]{font-size:22px!important;vertical-align:middle!important}
 div.st-key-rail button[kind="tertiary"]{color:var(--muted)}
-div.st-key-rail button[kind="tertiary"]:hover{background:var(--hover);color:var(--text);border-color:var(--border);box-shadow:var(--elev-1)}
+div.st-key-rail button[kind="tertiary"]:hover{background:var(--hover);color:var(--text);border-color:rgba(var(--slate-rgb),.16);box-shadow:var(--elev-1)}
 div.st-key-rail button[kind="primary"],div.st-key-rail button[kind="primary"]:hover,div.st-key-rail button[kind="primary"]:focus{
- background:linear-gradient(180deg,var(--hover),var(--raised));border:1px solid rgba(226,232,240,.18);color:var(--text);
- box-shadow:var(--elev-2)}
+ background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.45);color:var(--accent);
+ box-shadow:0 0 14px -4px rgba(var(--accent-rgb),.45),var(--elev-1)}
 div.st-key-rail button[kind="primary"]::before{content:"";position:absolute;left:-6px;top:12px;bottom:12px;width:3px;
- border-radius:2px;background:var(--text)}
+ border-radius:2px;background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),.8)}
 div.st-key-nav_Evaluation button{opacity:.5}
-div.st-key-nav_Evaluation button::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:#f59e0b}
+div.st-key-nav_Evaluation button::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;
+ background:var(--uncertain)}
 
-/* ---- event feed: rows with a 30 px icon tile in the verdict colour, the route on a second line ---------------------- */
-div[class*="st-key-feed"] button{width:100%;justify-content:flex-start;text-align:left;background:rgba(22,35,58,.55);
- border:1px solid var(--border);border-radius:12px;padding:8px 12px;min-height:54px;box-shadow:var(--elev-1);
- transition:background .12s ease,border-color .12s ease}
-div[class*="st-key-feed"] button:hover{background:var(--hover);border-color:var(--line)}
+/* ---- event feed: rows with a tinted 30 px glyph tile in the verdict colour, the route on a second line --------------- */
+div[class*="st-key-feed"] button{width:100%;justify-content:flex-start;text-align:left;background:var(--ctl-fill);
+ border:1px solid var(--card-edge);border-radius:var(--r-ctl);padding:8px 12px;min-height:54px;box-shadow:var(--elev-1);
+ transition:background-color .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out}
+div[class*="st-key-feed"] button:hover{background:var(--hover);border-color:rgba(var(--slate-rgb),.24)}
 div[class*="st-key-feed"] button div{justify-content:flex-start;text-align:left;width:100%}
 div[class*="st-key-feed"] button p{font-size:var(--fs-body);text-align:left;line-height:1.35}
 div[class*="st-key-feed"] button p>[role="img"]:first-child{display:inline-flex!important;align-items:center;justify-content:center;
  width:30px;height:30px;margin-right:10px;border-radius:var(--r-tile);font-size:18px;vertical-align:middle!important;
- background:linear-gradient(180deg,var(--hover),var(--raised));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px var(--border)}
+ background:linear-gradient(180deg,var(--hover),var(--raised));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(var(--slate-rgb),.12)}
 div[class*="st-key-feed"] button p strong{font-weight:600}
-div[class*="st-key-feed"] button .stMarkdownColoredText{display:block;margin:-6px 0 0 40px;font-size:var(--fs-micro);
+div[class*="st-key-feed"] button .stMarkdownColoredText{display:block;margin:-6px 0 0 40px;font-size:var(--fs-sub);
  color:var(--muted)!important;letter-spacing:.01em}
-div[class*="st-key-feed"] [aria-label="power_off icon"]{color:#ef4444}
-div[class*="st-key-feed"] [aria-label="help icon"]{color:#f59e0b}
-div[class*="st-key-feed"] [aria-label="signal_wifi_off icon"]{color:#3b82f6}
-div[class*="st-key-feed"] [aria-label="block icon"],div[class*="st-key-feed"] [aria-label="electric_bolt icon"]{color:#a8b3c7}
-div[class*="st-key-feedsel_"] button,div[class*="st-key-feedsel_"] button:hover{background:var(--hover);
- border-color:rgba(226,232,240,.28);box-shadow:var(--elev-2)}
+div[class*="st-key-feed"] button p>[aria-label="power_off icon"]:first-child{color:var(--outage);
+ background:rgba(var(--outage-rgb),.10);box-shadow:inset 0 0 0 1px rgba(var(--outage-rgb),.30)}
+div[class*="st-key-feed"] button p>[aria-label="help icon"]:first-child{color:var(--uncertain);
+ background:rgba(var(--uncertain-rgb),.10);box-shadow:inset 0 0 0 1px rgba(var(--uncertain-rgb),.30)}
+div[class*="st-key-feed"] button p>[aria-label="signal_wifi_off icon"]:first-child{color:var(--comms);
+ background:rgba(var(--comms-rgb),.10);box-shadow:inset 0 0 0 1px rgba(var(--comms-rgb),.30)}
+div[class*="st-key-feed"] button p>[aria-label="block icon"]:first-child,
+div[class*="st-key-feed"] button p>[aria-label="electric_bolt icon"]:first-child{color:var(--neutral)}
+div[class*="st-key-feedsel_"] button,div[class*="st-key-feedsel_"] button:hover{background:rgba(var(--accent-rgb),.07);
+ border-color:rgba(var(--accent-rgb),.50);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.16),0 0 18px -6px rgba(var(--accent-rgb),.40)}
 
-/* ---- bars, scales and strips ------------------------------------------------------------------------------------ */
+/* ---- bars, scales and strips: fills in the state colour, dim to bright, with a soft glow ------------------------------ */
 .feed-row{display:flex;gap:12px;align-items:center}
-.meta-strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);margin-top:10px}
-.meta-strip>div{padding:8px 10px;border-left:1px solid var(--border)}.meta-strip>div:first-child{border-left:none;padding-left:0}
+.meta-strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(var(--slate-rgb),.12);margin-top:10px}
+.meta-strip>div{padding:8px 10px;border-left:1px solid rgba(var(--slate-rgb),.12)}.meta-strip>div:first-child{border-left:none;padding-left:0}
 .meta-strip b{display:block;font-size:var(--fs-body);color:var(--text);font-weight:600;margin-top:2px}
 .meta-strip b.mono{font-size:var(--fs-mono);font-weight:500}
-.meta-strip span{font-size:10px;text-transform:uppercase;letter-spacing:var(--track-label);color:var(--faint)}
+.meta-strip span{font-size:var(--fs-label);text-transform:uppercase;letter-spacing:var(--track-label);color:var(--faint)}
 .tickbar{display:flex;gap:3px;align-items:flex-end;height:28px;flex-wrap:nowrap;overflow:hidden}
 .tickbar i{display:block;width:3px;height:28px;border-radius:2px}
-.probrow{display:grid;grid-template-columns:minmax(96px,1.1fr) 1fr 40px;gap:10px;align-items:center;font-size:12px;
- color:var(--muted);margin:7px 0}
-.probrow .bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px var(--border)}
-.probrow .bar i{display:block;height:8px;border-radius:4px}
+.probrow{display:grid;grid-template-columns:minmax(96px,1.1fr) 1fr 44px;gap:10px;align-items:center;font-size:var(--fs-sub);
+ color:var(--muted);margin:8px 0}
+.probrow .bar{height:8px;background:rgba(5,9,18,.55);border-radius:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(var(--slate-rgb),.10)}
+.probrow .bar i{display:block;height:8px;border-radius:4px;background:var(--c,var(--muted));
+ background-image:linear-gradient(90deg,rgba(11,18,32,.55) 0%,rgba(11,18,32,0) 100%);box-shadow:0 0 10px -2px var(--c,transparent)}
 .probrow b{color:var(--text);font-weight:600;text-align:right}
 .probrow .lead{display:inline-flex;align-items:center;gap:8px}
-.vm{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 4px;align-items:center;font-size:12px;color:var(--muted)}
-.vm b{font-size:16px;color:var(--text);font-weight:600;letter-spacing:var(--track-tight)}
+.vm{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px 4px;align-items:center;font-size:var(--fs-sub);color:var(--muted)}
+.vm b{font-size:17px;color:var(--text);font-weight:650;letter-spacing:var(--track-tight)}
 .vm .micro{margin:0}
-.scale{position:relative;height:14px;background:var(--bg);border-radius:7px;margin:8px 0 4px;
- box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px var(--border)}
-.scale .band{position:absolute;top:0;bottom:0;background:rgba(245,158,11,.30)}
+.scale{position:relative;height:14px;background:rgba(5,9,18,.55);border-radius:7px;margin:8px 0 4px;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(var(--slate-rgb),.10)}
+.scale .band{position:absolute;top:0;bottom:0;background:rgba(var(--uncertain-rgb),.28)}
 .scale .mk{position:absolute;top:-3px;width:4px;height:20px;border-radius:2px;background:#f8fafc;
- box-shadow:0 0 0 2px var(--card),0 2px 6px rgba(0,0,0,.6)}
-.scale-ends{display:flex;justify-content:space-between;font-size:10px;color:var(--faint)}
-.swatch{display:inline-block;width:14px;height:2px;border-radius:1px}
+ box-shadow:0 0 0 2px var(--card),0 0 10px rgba(var(--text-rgb),.45)}
+.scale-ends{display:flex;justify-content:space-between;font-size:var(--fs-label);color:var(--faint)}
 
-/* ---- tabs, tables, scrollbars ------------------------------------------------------------------------------------ */
+/* ---- tabs, tables, scrollbars ------------------------------------------------------------------------------------- */
 [data-testid="stTabs"] [data-baseweb="tab-list"]{gap:2px}
 [data-testid="stTabs"] [data-baseweb="tab"]{border-radius:8px 8px 0 0;padding:6px 10px}
 [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]{color:var(--text);
- background:linear-gradient(180deg,var(--raised),rgba(22,35,58,0))}
-[data-testid="stTabs"] [data-baseweb="tab-highlight"]{background-color:var(--text)}
+ background:linear-gradient(180deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),0))}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"]{background-color:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.7)}
 [data-testid="stDataFrame"]{border-radius:10px;box-shadow:var(--elev-1)}
-[data-testid="stDataFrame"] [role="columnheader"]{text-transform:uppercase;font-size:11px;letter-spacing:.06em}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(var(--slate-rgb),.18);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(var(--slate-rgb),.30)}
+
+/* ---- motion: one fade on view switch, the breathing LINK chip; nothing else moves ---------------------------------- */
+div[class*="st-key-view_"]{animation:sh-fade .24s ease-out both}
+@keyframes sh-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){div[class*="st-key-view_"],div.st-key-topbar .chip-amber{animation:none}
+ .stApp *{transition:none!important}}
 
 /* ---- presentation mode (the Present switch): larger type, no extra markup ------------------------------------------ */
 .stApp:has(.st-key-presentation input:checked) .stMarkdown p,
 .stApp:has(.st-key-presentation input:checked) .railcard{font-size:1.1rem}
-.stApp:has(.st-key-presentation input:checked) [data-testid="stMetricValue"]{font-size:34px!important}
+.stApp:has(.st-key-presentation input:checked) [data-testid="stMetricValue"]{font-size:38px!important}
 """
 
 CSS = "<style>\n" + _ROOT + _SHEET + "</style>\n"

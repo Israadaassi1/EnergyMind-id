@@ -5,10 +5,10 @@ import streamlit as st
 
 import state
 from panels import detail, trace
-from theme import (BORDER, COLORS, DELTA, DELTA_BACK, GLYPH, SHORT, TEXT, VERDICTS, chip, empty_state, fmt_hm,
-                   fmt_int, fmt_kwh, fmt_num, fmt_p, fmt_pct, fmt_signed, section)
+from theme import (COLORS, DELTA, DELTA_BACK, GLYPH, SHORT, TEXT, VERDICTS, chart_base, chip, empty_state, fade,
+                   fmt_hm, fmt_int, fmt_kwh, fmt_num, fmt_p, fmt_pct, fmt_signed, section)
 
-KPI_H = 216  # fits the tallest tile (value, delta, sparkline, two sub lines) without a scrollbar
+KPI_H = 236  # fits the tallest tile (value, delta, sparkline, three sub lines at 12 px) without a scrollbar
 
 
 def strip(scn, c):
@@ -57,12 +57,14 @@ def kpi_strip(ctx, k):
 def gauge(share, k, n):
     v = 0 if share is None else share
     bg = pd.DataFrame({"t": [1.0]})
-    fg = pd.DataFrame({"t": [v]})
+    fg = alt.Chart(pd.DataFrame({"t": [v]}))
     th = alt.Theta("t:Q", scale=alt.Scale(domain=[0, 1]), stack=False)
-    ch = (alt.Chart(bg).mark_arc(innerRadius=46, outerRadius=58, color=BORDER, theta=0, theta2=6.2832).encode()
-          + alt.Chart(fg).mark_arc(innerRadius=46, outerRadius=58, cornerRadius=4, color=COLORS["UNCERTAIN"]).encode(theta=th)
-          + alt.Chart(pd.DataFrame({"s": [fmt_pct(share)]})).mark_text(fontSize=22, fontWeight=600, color=TEXT).encode(text="s:N"))
-    return ch.properties(height=130, width=130).configure_view(stroke=None)
+    ring = {"innerRadius": 41, "outerRadius": 51}
+    ch = (alt.Chart(bg).mark_arc(**ring, color=fade(TEXT, 0.07), theta=0, theta2=6.2832).encode()  # dim track
+          + fg.mark_arc(innerRadius=38, outerRadius=54, cornerRadius=8, color=COLORS["UNCERTAIN"], opacity=0.16).encode(theta=th)
+          + fg.mark_arc(**ring, cornerRadius=6, color=COLORS["UNCERTAIN"]).encode(theta=th)  # value arc over its glow
+          + alt.Chart(pd.DataFrame({"s": [fmt_pct(share)]})).mark_text(fontSize=20, fontWeight=600, color=TEXT).encode(text="s:N"))
+    return chart_base(ch.properties(height=116, width=116))
 
 
 def matrix_html(m):
@@ -80,7 +82,7 @@ def confidence_html(q, c):
         name = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms"}[k]
         w = 0 if m is None else 100 * m
         out.append(f'<div class="probrow"><span>{name} · {lab}</span><div class="bar"><i style="width:{w}%;'
-                   f'background:{COLORS[k]}"></i></div><b>{fmt_pct(m) if m is not None else "—"}</b></div>')
+                   f'--c:{COLORS[k]}"></i></div><b>{fmt_pct(m) if m is not None else "—"}</b></div>')
     return "".join(out)
 
 
