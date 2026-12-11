@@ -338,7 +338,7 @@ const probe = window.__probe = {
 const seek = (c) => { ui.playing = false; syncPlay(); ui.sel = null; ui.ci = -1; setCursor(c); };
 pages = initPages({ ui, PROJECT, SCENARIOS, esc, hhmm, SHORT, load: (n) => load(n, false), seek, select: (gi, fly) => select(gi, fly) });
 function onScene() { return !pages || pages.tab === "network"; }
-probe.pages = pages;
+probe.pages = pages; probe.PROJECT = PROJECT;
 
 // ---------------------------------------------------------------- start
 document.body.classList.add("intro");

@@ -710,3 +710,22 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   ping, no black frame while showcase plays, no label shown under a panel (with the case card moved over a label to
   prove it), no label faded with no panel over it. Planted errors caught: the unclamped wave (NaN in four
   timings, 15 black frames) and the fade turned off (two labels shown under the card).
+
+### 2026-12-11 · STAGE3D · the console's views in the stage (after the feature freeze, at the user's request)
+- Request: the stage looked polished but showed far less than the console in the demo video; make the site show the
+  whole project, with the console's icon rail opening the equivalent pages, content first.
+- `stage/COMPARISON.md`: feature by feature, the console (as in the 3-minute demo video, `p2/DEMO3` `71cf782`) against
+  the stage before and after. The console itself lost nothing since the video (UIPOLISH and UINEON were styling only).
+- New: the icon rail (the console's Material Symbols, drawn as paths by `stage/icons.py`), pages Situation, Queues,
+  Trace, Audit, Trust, Collective, Evaluation, plus How it works (two answers, trust-layer diagram, what SHAHID never
+  does, a guided tour of the video's steps) and Results (naive rule against SHAHID from
+  `results/studies/classifier_comparison/summary.json`, ledger CLF-03 and CLF-07; the documented failures). Jump box.
+  Data from `stage/pages_export.py` through the console's panels; actions that write the operator log link to the
+  console (`?scenario=&cursor=&view=`).
+- Checks: `expect.py` gains a page oracle (console panels, results file, `shahid.collective` run again,
+  `state.jump`); `check_ui.py` compares the pages. Full run: PASS, 9 days, 873 replay times, 346 of them on the
+  pages, 0 differences, 0 page or console errors. Planted errors caught: queue waiting time, detail meta strip,
+  hypothesis line one point short, feed order, jump cursor. Stage-to-console link, end to end on a running console:
+  3 of 3 open the same day, time and view. pytest stage_export + hygiene + stage_link: 7 passed, 1 skipped.
+  check_numbers on stage/README, ui/README, stage/COMPARISON: 0 unmatched. Not run: run_all.sh, scenarios.sh,
+  quickstart check, full pytest (needed before any merge). Not merged, not pushed.

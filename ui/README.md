@@ -197,3 +197,9 @@ in a new tab, paused at the console's day and replay time, without the opening f
 `ui/static/shahid-stage.html` (not tracked), and Streamlit serves that folder at `app/static/`
 (`enableStaticServing` in `.streamlit/config.toml`). Without the file there is no button; a live injection has none
 either, since it exists only in the console. `tests/test_ui_stage_link.py` tests the button.
+
+The stage carries this console's views as pages behind the same icon rail (Situation, Queues, Network, Trace, Audit,
+Trust, Collective, Evaluation), filled by the panels' own code (`stage/pages_export.py`), plus two story pages (How it
+works, Results). What needs a person's action stays here: approve, override, defer, escalate, the operator log, the
+trust measures taken from it, the shift report and live injection. The stage's pages link back to this console at the
+same day, replay time and view (`?scenario=&cursor=&view=`). `stage/COMPARISON.md` compares the two feature by feature.

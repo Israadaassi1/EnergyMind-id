@@ -9,12 +9,15 @@ It computes nothing. `stage/export.py` reads each replay through the operator co
 so at every replay time the stage shows the same class, evidence and route as the console, and a verdict, route or
 explanation appears only once the console would show it. Explanations are the console's template text, unchanged
 (I6). The event configuration (the replay's `stamp`) is not exported; the day's description and its `shows` list are, as in the console, and they name the planted events: present in Present mode (P), which hides that panel, so the audience does not read the answer before the witness decides. `tests/test_stage_export.py` and the browser check below test the rest. The operator console
-(`ui/app.py`) stays the working tool: live injection, queues, operator actions and the operator log are there.
+(`ui/app.py`) stays the working tool: operator actions (approve, override, defer, escalate), the operator log, the
+trust measures taken from it, the shift report and live injection are there; the stage's pages name them and link to
+the console. `COMPARISON.md` lists, feature by feature, what the console shows and what the stage shows.
 
 ## Build
 
 ```bash
-python stage/export.py          # stage/data/scenarios.js from results/demo (project venv)
+python stage/export.py          # stage/data/scenarios.js from results/demo (project venv), about 2 minutes
+python stage/icons.py           # only when the icon list changes: src/icons.js from the console's icon font (needs brotli)
 cd stage && npm install         # three.js and esbuild
 node build.mjs                  # stage/dist/shahid-stage.html, and a copy in ui/static/ for the console
 ```
@@ -30,8 +33,8 @@ python stage/expect.py          # stage/data/expected.json, from the console's c
 python stage/check_ui.py        # any Python with Playwright and Edge or Chromium; exit 0 = no difference
 ```
 
-`expect.py` computes what the console shows (`ui/state.py`, `ui/panels/network.py`, `ui/theme.py`), without the
-exporter. `check_ui.py` opens the built page and, for every day and every replay time, compares the clock, the four
+`expect.py` computes what the console shows (`ui/state.py`, `ui/panels/*.py`, `ui/theme.py`), without the
+exporters. `check_ui.py` opens the built page and, for every day and every replay time, compares the clock, the four
 tiles, the class colour of every house, the group labels and the case card of every visible group (class, energy
 figures, evidence strength, authority line, explanation, the last two only once the verdict is final). It then plays
 each day twice, the second time after a rewind, and checks the captions and the Next event stops. Last, it steps the
@@ -40,7 +43,12 @@ reporting" tile at the clock shown, the clock must pass every replay time in ord
 as the console's counts rank them. Then the picture: every animated value stays a finite number through the end of
 every shock wave and ping, no frame is black while the showcase day plays on the GPU, and no label that is shown sits
 under a panel or the caption (labels under one fade out; the check also moves the case card over a label to prove
-it). Any page or console error fails it.
+it). Then the pages: every rail button opens its page; at every sixth replay time of every day, and at every onset
+and decision, the Situation tiles, event feed, verdict matrix and abstention ring, every queue lane with its rows, the
+Trace chart's "if only data were lost" line and the item detail of every visible group (title, meta strip, notes,
+log-odds line, alternative cause, explanation); per day the decision log's entries and verdict, its tamper test and
+the evaluation; once the held-out comparison against the results file, the four collective exchanges (run again) and
+eleven jump searches against `state.jump`. Any page or console error fails it.
 
 Without network access, copy a `three` package into `stage/node_modules/` and point the `ESBUILD` environment
 variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are generated and not tracked.
@@ -56,6 +64,45 @@ A meter that falls silent, or whose group gets its verdict, sends out a shock wa
 URL options: `?s=<scenario>` picks the day, `?t=<interval>` opens paused at that interval, `?auto` skips the
 opening, `?lite` turns off bloom, shadows and glass blur for a slow machine or projector. With reduced motion set in
 the operating system the camera does not drift and the panels do not animate.
+
+## Pages: the console's views
+
+The icon rail on the left is the console's (same icons, drawn from its font by `stage/icons.py`, same order):
+Situation, Queues, Network, Trace, Audit, Trust, Collective and Evaluation, then two story pages, How it works and
+Results. Network is the 3D scene; every other button opens a page over the dimmed scene, at the same replay time:
+play, step or scrub the timeline and the page follows. The address keeps the page (`#queues`, `#trace`, ...), and the
+jump box in the top bar takes the console's three forms (a meter id `m042`, a group number `7`, a time `10:15`).
+
+- **Situation**: the six KPI tiles (with the one-hour deltas and sparklines), the grid balance, the event feed, the
+  abstention ring, the verdict matrix, the open-item evidence strength, the decisions bar, and the item detail or grid
+  health.
+- **Queues**: the three queues, never merged, and the lanes beside them (provisional, audit sample, supervisor, meter
+  health, and planned work and runtime flags when they hold an item), with the console's columns and captions; a row
+  opens the item detail and its grid balance.
+- **Trace**: the grid balance with the "if only data were lost" line of the chosen group, the gap, the onset-to-verdict
+  bands and the verdict triangles.
+- **Item detail** (Situation, Queues, Trace): expected against visible energy with their spreads, the evidence strength
+  on the abstention band with the prior and log-likelihood ratio, the explanation, the alternative cause, the meta strip
+  (onset, decided, handled, rule), the re-check notes and the resolution warning. Approve, Override, Defer and Escalate
+  are listed with their rules and a link: the console records them.
+- **Audit**: the day's decision log (`results/demo/<day>_log.jsonl`) entry by entry, the verifier's verdict and its
+  anchor, and a tamper test run when the page is built (one entry of a copy edited, the same verifier finds it).
+- **Trust**: the track record per verdict class behind the evaluation switch, the audit sample, and what the operator
+  log measures (overrides, trust flags, approval times), with the link.
+- **Collective**: the four exchanges of the sharing protocol, run by `shahid.collective` when the page is built as a
+  fresh console runs them (no confirmed events yet): bulletins accepted or excluded, aggregate, tighten-only receipts,
+  noise multipliers, peer signatures, the exchange log's verdict.
+- **Evaluation**: behind its switch and banner (decision 0007), the day's labelled episodes and confusion table; a day
+  without outcomes says so.
+- **How it works**: the two answers to one alarm, the trust layer as a diagram (each box opens its page), what SHAHID
+  never does, and a guided tour that sets the day, time and page for each step of the demo video.
+- **Results**: the naive share rule against SHAHID on the held-out urban test weeks, every figure read from
+  `results/studies/classifier_comparison/summary.json` (ledger CLF-03, CLF-07) with its source line, and the documented
+  failures (`feeder_outage`, `both_at_once`, `midday_pv`) with a button that opens each day.
+
+The links to the console work when the stage is opened from it (`/app/static/shahid-stage.html`): they open the
+console at the same day, replay time and view (`?scenario=&cursor=&view=`). Opened as a file, the page says how to
+start the console instead.
 
 ## Opening film
 

@@ -245,7 +245,7 @@ export function initPages(ctx) {
       + table(["seq", "entry", "onset", "decided / at", "verdict / state", "rule", "hash", "previous"], rows, "log"))
       + (tm ? card(section("Tamper test — edit a copy of the log, then verify", "gpp_maybe") + `<div class="cap">Run when this page was built: ${esc(tm.change)} in a copy, then the same verifier as the console (shahid.explain.verify_log_ex).</div>`
         + `<div class="note ${tm.ok ? "info" : "bad"}">${icon(tm.ok ? "verified" : "gpp_maybe")}<span>${tm.ok ? "Copy verifies: no change detected" : `Verification fails: the edit is detected. ${esc(tm.reason)}${tm.line == null ? "" : ` (line ${tm.line})`}`}</span></div>`) : "")
-      + card(section("Operator log", "receipt_long", "session") + session("Approve, Override, Defer and Escalate, with their reasons; Verify chain; the tamper test on your own edits; the shift report; Reset session", "Audit"));
+      + card(section("Operator log", "receipt_long", "session") + session("Approve, Override, Defer and Escalate, with their reasons and the operator name; Verify chain; the tamper test on your own edits; the shift report; Reset session; live injection of an event", "Audit"));
   }
 
   // ------------------------------------------------------------ Trust (ui/panels/trust.py)
@@ -437,5 +437,29 @@ export function initPages(ctx) {
     refresh();
   });
 
-  return { show, refresh, jump, pg, TOUR, tour, get tab() { return pg.tab; } };
+  // ------------------------------------------------------------ what the page shows, as text (stage/check_ui.py)
+  function read() {
+    const el = $("#page"), T = (sel, root = el) => [...root.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, " ").trim());
+    const out = { tab: pg.tab, hidden: el.hidden, title: el.querySelector(".ptitle h2")?.textContent ?? null };
+    if (pg.tab === "situation") {
+      out.tiles = [...el.querySelectorAll(".ktile")].map((t) => [t.querySelector(".kval").firstChild.textContent, t.querySelector(".kd")?.textContent ?? null, t.querySelector(".ksub").textContent]);
+      out.feed = T(".feed b"); out.matrix = T(".vm > b").filter((_, i) => i % 2 === 0); out.ring = el.querySelector(".ring")?.textContent ?? null;
+    }
+    if (pg.tab === "queues") {
+      out.lanes = [...el.querySelectorAll("button.lane")].map((b) => [b.dataset.lane, b.textContent.trim()]);
+      out.rows = [...el.querySelectorAll("table.queue tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent.trim()).filter((_, i) => i !== 4));
+      out.other = el.querySelectorAll("table.ptable:not(.queue) tbody tr").length;
+    }
+    out.hyp = T(".bal circle title"); out.legend = T(".legend-row .pchip");
+    const d = el.querySelector(".detail");
+    if (d) out.detail = { title: T(".dtitle", d)[0], meta: T(".meta b", d), notes: T(".note span", d), caps: T(".cap", d), explanation: d.querySelector(".dexp").textContent };
+    if (pg.tab === "audit") out.audit = { rows: el.querySelectorAll("table.log tbody tr").length, chips: T(".legend-row .pchip"), notes: T(".note span") };
+    if (pg.tab === "evaluation") out.evaluation = { metrics: T(".metric b"), notes: T(".note span") };
+    if (pg.tab === "results") out.results = T(".cb b.mono");
+    if (pg.tab === "collective") out.collective = { nodes: [...el.querySelectorAll(".node")].map((n) => [n.querySelector("b").textContent, n.querySelector(".pchip").textContent]),
+      published: !!el.querySelector(".note.ok"), narrowed: [...(el.querySelectorAll("table.ptable")[0]?.querySelectorAll("tbody tr") || [])].map((tr) => tr.children[3].textContent) };
+    return out;
+  }
+
+  return { show, refresh, jump, read, pg, TOUR, tour, get tab() { return pg.tab; } };
 }

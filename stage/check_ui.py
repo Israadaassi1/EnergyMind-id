@@ -10,8 +10,11 @@ count it shows must be the console's "meters reporting" tile at the clock it sho
 reaching every replay time the panel passes; and its curve must rank the 96 points as the console's counts rank them.
 Then the picture itself: every animated material value stays a finite number in range through the end of every shock
 wave and ping (one NaN through the bloom blanks the whole picture for a frame), and while a day plays on the GPU no
-frame is black; and no label that is shown sits under a panel or the caption. Any page error or console error fails
-the check.
+frame is black; and no label that is shown sits under a panel or the caption. Then the console's pages (src/pages.js)
+behind the icon rail: every rail button opens its page; at sampled replay times of every day the Situation tiles, feed,
+matrix and abstention ring, every queue lane with its rows, the Trace chart's "if only data were lost" line and the
+detail of every visible group; per day the decision log, its tamper test and the evaluation; once the held-out
+comparison, the four collective exchanges and the jump search. Any page error or console error fails the check.
 
 Needs Playwright with Microsoft Edge or Chromium (pip install playwright); run after `python stage/expect.py` and
 `node build.mjs`:
@@ -117,7 +120,40 @@ LABELS = """() => {  // every shown label against the glass panels and the capti
 }"""
 LABEL_VIEWPORTS = [{"width": 1600, "height": 900}, {"width": 1852, "height": 916}, {"width": 1366, "height": 768}]
 LABEL_TIMES = [("showcase", 26), ("showcase", 40), ("showcase", 52), ("showcase", 62), ("feeder_outage", 41)]
-BLACK_SPAN = ("showcase", 24, 66)  # the morning outage, the concentrator failure and the midday groups: many shock waves
+BLACK_SPAN = ("showcase", 24, 66)
+PAGES = """([name, times]) => {  // the console's pages at the given replay times (src/pages.js read)
+  const P = window.__probe, G = P.pages, out = {}; P.load(name);
+  for (const c of times) {
+    P.seek(c); const r = {};
+    G.show("situation"); r.sit = G.read();
+    G.show("queues"); r.lanes = {}; const lanes = G.read().lanes; r.laneLabels = lanes;
+    for (const [k] of lanes) { G.pg.lane = k; G.refresh(); const q = G.read(); r.lanes[k] = { rows: q.rows, other: q.other }; }
+    P.seek(c); G.show("trace"); r.trace = G.read();
+    r.details = {};
+    for (const x of P.ui.sc.frames[c].g) { P.select(x.g); G.refresh(); r.details[x.g] = G.read().detail || null; }
+    out[c] = r;
+  }
+  P.seek(P.ui.sc.default_cursor);
+  G.show("audit"); const audit = G.read().audit;
+  G.pg.evaluation = true; G.show("evaluation"); const ev = G.read().evaluation; G.pg.evaluation = false;
+  G.show("network");
+  return { at: out, audit, evaluation: ev };
+}"""
+PROJECT = """() => {
+  const P = window.__probe, G = P.pages, out = { rail: [], collective: {}, jump: {} };
+  P.load("showcase"); P.seek(40);
+  for (const b of document.querySelectorAll("#rail button")) {
+    b.click(); const r = G.read();
+    out.rail.push([b.dataset.tab, location.hash, r.hidden, r.title, document.body.classList.contains("paged")]);
+  }
+  G.show("results"); out.results = G.read().results;
+  G.show("collective");
+  for (const run of Object.keys(P.PROJECT.collective)) { G.pg.run = run; G.refresh(); out.collective[run] = G.read().collective; }
+  G.show("network");
+  return out;
+}"""
+JUMP = """(texts) => { const P = window.__probe; P.load("showcase"); const out = {};
+  for (const t of texts) { const r = P.pages.jump(t); out[t] = [r.g ?? null, r.c ?? null, r.hint ?? ""]; } return out; }"""  # the morning outage, the concentrator failure and the midday groups: many shock waves
 
 
 def main(names):
@@ -257,6 +293,81 @@ def main(names):
             bad("labels", "labels that reach a panel", 0, "some: the check would prove nothing")
         print(f"picture: {len(nonfinite)} animated values out of range; {bk['frames']} frames played, "
               f"{len(bk['black'])} black; labels at {len(LABEL_TIMES)} replay times, {faded} reach a panel, {under} shown under one", flush=True)
+
+        pages_checked = 0  # the console's pages
+        for name in days:
+            wp = exp["days"][name]["pages"]
+            got = page.evaluate(PAGES, [name, [int(c) for c in wp["at"]]])
+            for c, w in wp["at"].items():
+                g, at = got["at"][c], f"pages {name} c={c}"
+                pages_checked += 1
+                for key in ("tiles", "feed", "matrix", "ring"):
+                    want = [str(x) for x in w[key]] if key == "matrix" else w[key]
+                    if g["sit"][key] != want:
+                        bad(at, f"Situation {key}", g["sit"][key], want)
+                labels = {k: v for k, v in g["laneLabels"]}
+                if list(labels) != list(w["lanes"]):
+                    bad(at, "queue lanes", list(labels), list(w["lanes"]))
+                for k, wl in w["lanes"].items():
+                    n = labels.get(k, "").rsplit("· ", 1)[-1]
+                    if n != str(wl["n"]):
+                        bad(at, f"lane {k} count", n, wl["n"])
+                    gl = g["lanes"].get(k, {"rows": [], "other": 0})
+                    if wl["rows"] is not None and gl["rows"] != wl["rows"]:
+                        bad(at, f"lane {k} rows", gl["rows"], wl["rows"])
+                    if wl["rows"] is None and gl["other"] != wl["n"]:
+                        bad(at, f"lane {k} rows", gl["other"], wl["n"])
+                hyp = [(t.split(" ")[0], float(t.split(": ")[1].split(" ")[0])) for t in g["trace"]["hyp"]]
+                wh = (w["hyp"] or {"points": []})["points"]
+                if len(hyp) != len(wh) or any(a != b or abs(x - y) > 0.006 for (a, x), (b, y) in zip(hyp, wh)):
+                    bad(at, "Trace: if only data were lost", hyp[:3], wh[:3])
+                if sorted(g["details"], key=int) != sorted(w["details"], key=int):
+                    bad(at, "groups with a detail", sorted(g["details"]), sorted(w["details"]))
+                for gi, wd in w["details"].items():
+                    gd = g["details"].get(gi)
+                    if not gd:
+                        continue
+                    if gd["title"] != wd["title"]:
+                        bad(at, f"#{gi} detail title", gd["title"], wd["title"])
+                    if gd["meta"] != wd["meta"]:
+                        bad(at, f"#{gi} detail meta", gd["meta"], wd["meta"])
+                    if gd["notes"] != wd["notes"]:
+                        bad(at, f"#{gi} detail notes", gd["notes"], wd["notes"])
+                    if gd["explanation"] != wd["explanation"]:
+                        bad(at, f"#{gi} detail explanation", gd["explanation"][:60], wd["explanation"][:60])
+                    for key in ("llr", "runner_up"):
+                        if wd[key] and not any(wd[key] in x for x in gd["caps"]):
+                            bad(at, f"#{gi} detail {key}", gd["caps"], wd[key])
+            if got["audit"]["rows"] != wp["log"]["n"]:
+                bad(f"pages {name}", "decision log entries", got["audit"]["rows"], wp["log"]["n"])
+            if any("chain intact" in x for x in got["audit"]["chips"]) != wp["log"]["ok"]:
+                bad(f"pages {name}", "decision log verdict", got["audit"]["chips"][:1], wp["log"]["ok"])
+            if not any("the edit is detected" in x for x in got["audit"]["notes"]):
+                bad(f"pages {name}", "tamper test", got["audit"]["notes"], "the edit is detected")
+            if wp["evaluation"] is None:
+                if not any("No simulation outcomes" in x for x in got["evaluation"]["notes"]):
+                    bad(f"pages {name}", "evaluation", got["evaluation"], "no outcomes kept")
+            elif got["evaluation"]["metrics"] != wp["evaluation"]:
+                bad(f"pages {name}", "evaluation", got["evaluation"]["metrics"], wp["evaluation"])
+        pj, wpj = page.evaluate(PROJECT), exp["project"]
+        tabs = [r[0] for r in pj["rail"]]
+        for tab, hash_, hidden, title, paged in pj["rail"]:
+            if hash_ != "#" + tab or hidden != (tab == "network") or paged != (tab != "network") or (tab != "network" and not title):
+                bad("rail", tab, [hash_, hidden, title, paged], "its page")
+        if len(tabs) != 10:
+            bad("rail", "buttons", tabs, "eight console views and two story pages")
+        if [pj["results"][i:i + 2] for i in (0, 2, 4)] != wpj["results"]:
+            bad("Results", "naive rule against SHAHID", pj["results"], wpj["results"])
+        for run, w in wpj["collective"].items():
+            g = pj["collective"].get(run) or {"nodes": [], "published": None, "narrowed": []}
+            if [[n, st == "accepted"] for n, st in g["nodes"]] != w["accepted"] or g["published"] != w["published"] or g["narrowed"] != w["narrowed"]:
+                bad("Collective", run, g, w)
+        jumps = page.evaluate(JUMP, list(wpj["jump"]))
+        for t, w in wpj["jump"].items():
+            if jumps[t] != w:
+                bad("jump search", repr(t), jumps[t], w)
+        print(f"pages: {pages_checked} replay times on the console's pages, {len(tabs)} rail buttons, "
+              f"{len(wpj['collective'])} exchanges, {len(wpj['jump'])} jump searches", flush=True)
 
         if not names or "showcase" in names:  # the opening film's data panel against the console's tile
             frames = exp["days"]["showcase"]["frames"]
