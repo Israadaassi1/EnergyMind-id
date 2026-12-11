@@ -1,0 +1,423 @@
+- generic [active]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e11]:
+      - generic [ref=f4e12]: Scenario
+      - group [ref=f4e18]:
+        - combobox "Scenario" [ref=f4e19]: showcase
+        - button "Open" [ref=f4e20] [cursor=pointer]
+      - paragraph [ref=f4e28]: "CONSTRUCTED demonstration day, not a typical day: five events placed so that every queue has items (A-UI-SHOWCASE)"
+      - paragraph [ref=f4e33]: "policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants"
+      - list [ref=f4e36]:
+        - listitem [ref=f4e37]: 06:15 outage of the largest feeder
+        - listitem [ref=f4e38]: 09:45 data concentrator fails; stored readings arrive at 13:00
+        - listitem [ref=f4e39]: 12:30 outage of an eight-meter feeder at midday
+        - listitem [ref=f4e40]: 15:15 two meters stop sending data
+        - listitem [ref=f4e41]: 17:15 one meter stops sending data
+      - generic [ref=f4e42]: Replay
+      - generic [ref=f4e47]:
+        - paragraph [ref=f4e51]: Replay time
+        - group "Replay time" [ref=f4e52]:
+          - generic [ref=f4e53]:
+            - generic [ref=f4e54]:
+              - slider "Replay time Replay time" [ref=f4e56]: "42"
+              - generic:
+                - generic:
+                  - paragraph: 10:30
+            - generic:
+              - generic:
+                - paragraph: 00:00
+              - generic:
+                - paragraph: 23:45
+      - generic [ref=f4e58]:
+        - button "skip_next Step" [ref=f4e61] [cursor=pointer]:
+          - generic "Step" [ref=f4e62]:
+            - generic [ref=f4e63]:
+              - generic [ref=f4e64]: skip_next
+              - paragraph [ref=f4e68]: Step
+        - button "fast_forward Next event" [ref=f4e74] [cursor=pointer]:
+          - generic [ref=f4e76]:
+            - generic [ref=f4e77]: fast_forward
+            - paragraph [ref=f4e81]: Next event
+      - generic [ref=f4e84] [cursor=pointer]:
+        - switch "Play" [ref=f4e86]
+        - paragraph [ref=f4e93]: Play
+      - generic [ref=f4e96]:
+        - paragraph [ref=f4e100]: Seconds per interval
+        - group "Seconds per interval" [ref=f4e101]:
+          - generic [ref=f4e102]:
+            - generic [ref=f4e103]:
+              - slider "Seconds per interval Seconds per interval" [ref=f4e105]: "1"
+              - generic:
+                - generic:
+                  - paragraph: "1.0"
+            - generic:
+              - generic:
+                - paragraph: "0.5"
+              - generic:
+                - paragraph: "4.0"
+      - generic [ref=f4e106]: Session
+      - generic [ref=f4e110]:
+        - paragraph [ref=f4e114]: Operator
+        - textbox "Operator" [ref=f4e117]:
+          - /placeholder: ""
+          - text: operator
+      - button "restart_alt Reset session" [ref=f4e120] [cursor=pointer]:
+        - generic [ref=f4e122]:
+          - generic [ref=f4e123]: restart_alt
+          - paragraph [ref=f4e127]: Reset session
+      - group [ref=f4e130]:
+        - generic "science Evaluation" [ref=f4e131] [cursor=pointer]:
+          - generic [ref=f4e132]:
+            - generic [ref=f4e133]: science
+            - paragraph [ref=f4e137]: Evaluation
+      - group [ref=f4e140]:
+        - generic "info About" [ref=f4e141] [cursor=pointer]:
+          - generic [ref=f4e142]:
+            - generic [ref=f4e143]: info
+            - paragraph [ref=f4e147]: About
+      - group [ref=f4e150]:
+        - generic "bolt Live injection" [ref=f4e151] [cursor=pointer]:
+          - generic [ref=f4e152]:
+            - generic [ref=f4e153]: bolt
+            - paragraph [ref=f4e157]: Live injection
+      - button "download Export shift report" [ref=f4e160] [cursor=pointer]:
+        - generic [ref=f4e162]:
+          - generic [ref=f4e163]: download
+          - paragraph [ref=f4e167]: Export shift report
+    - generic [ref=f4e3]:
+      - banner
+      - generic [ref=f4e170]:
+        - generic [ref=f4e174]:
+          - generic [ref=f4e178]:
+            - generic [ref=f4e179]:
+              - generic [ref=f4e180]:
+                - generic [ref=f4e181]:
+                  - generic [ref=f4e182]: bolt
+                  - generic [ref=f4e184]: SHAHID
+                - generic [ref=f4e185]: 1-LV-semiurb5--0-sw
+                - generic [ref=f4e186]: detector v1 (frozen)
+              - generic [ref=f4e187]:
+                - generic [ref=f4e188]: scenario · showcase
+                - generic [ref=f4e189]: window 00:00–10:30
+                - generic [ref=f4e190]: 1.0 s / interval
+              - generic [ref=f4e191]:
+                - generic [ref=f4e192]: 2016-06-09 10:30
+                - generic [ref=f4e193]: "LINK: SIMULATED REPLAY"
+                - 'generic "anchored: count and head match the anchor" [ref=f4e194]': chain intact · 1
+            - generic [ref=f4e195]: SIMULATED DATA — Phase 1/2 prototype, not a deployed system.
+          - generic [ref=f4e201]:
+            - generic [ref=f4e202]: search
+            - textbox "Jump" [ref=f4e205]:
+              - /placeholder: m042 · 7 · 10:15
+          - generic [ref=f4e209]:
+            - generic [ref=f4e210]: O
+            - generic [ref=f4e215] [cursor=pointer]:
+              - switch "Present" [ref=f4e217]
+              - generic "Present" [ref=f4e221]:
+                - paragraph [ref=f4e224]: Present
+        - generic [ref=f4e226]:
+          - generic [ref=f4e230]:
+            - button [ref=f4e761] [cursor=pointer]:
+              - paragraph [ref=f4e766]:
+                - img "dashboard icon" [ref=f4e767]: dashboard
+            - button [ref=f4e990] [cursor=pointer]:
+              - paragraph [ref=f4e995]:
+                - img "inbox icon" [ref=f4e996]: inbox
+            - button [ref=f4e997] [cursor=pointer]:
+              - paragraph [ref=f4e1002]:
+                - img "hub icon" [ref=f4e1003]: hub
+            - button [ref=f4e272] [cursor=pointer]:
+              - paragraph [ref=f4e277]:
+                - img "show_chart icon" [ref=f4e278]: show_chart
+            - button [ref=f4e284] [cursor=pointer]:
+              - paragraph [ref=f4e289]:
+                - img "receipt_long icon" [ref=f4e290]: receipt_long
+            - button [ref=f4e296] [cursor=pointer]:
+              - paragraph [ref=f4e301]:
+                - img "shield_person icon" [ref=f4e302]: shield_person
+            - button [ref=f4e308] [cursor=pointer]:
+              - paragraph [ref=f4e313]:
+                - img "share icon" [ref=f4e314]: share
+            - button [disabled] [ref=f4e320]:
+              - paragraph [ref=f4e325]:
+                - img "science icon" [ref=f4e326]: science
+          - generic [ref=f4e330]:
+            - generic [ref=f4e1017]:
+              - generic [ref=f4e1019]:
+                - generic [ref=f4e1020]:
+                  - generic [ref=f4e1021]: hub
+                  - generic [ref=f4e1023]: LV network
+                - generic [ref=f4e1025]:
+                  - generic [ref=f4e1026]: Reporting
+                  - generic [ref=f4e1028]: Outage
+                  - generic [ref=f4e1030]: Uncertain
+                  - generic [ref=f4e1032]: Comms failure
+                  - generic [ref=f4e1034]: Unsupported
+                  - generic [ref=f4e1036]: Upstream item
+                  - generic [ref=f4e1038]: rooftop PV
+                  - generic [ref=f4e1040]: transformer
+                  - generic [ref=f4e1042]: size = energy on the previous day
+              - generic [ref=f4e1045]:
+                - generic [ref=f4e1047]:
+                  - 'button "Show data: LV network with meters coloured by state" [ref=f4e1050] [cursor=pointer]'
+                  - 'button "Download as PNG: LV network with meters coloured by state" [ref=f4e1056] [cursor=pointer]'
+                  - 'button "Copy Vega-Lite spec: LV network with meters coloured by state" [ref=f4e1062] [cursor=pointer]'
+                  - 'button "Fullscreen: LV network with meters coloured by state" [ref=f4e1068] [cursor=pointer]'
+                - generic "LV network with meters coloured by state" [ref=f4e1072]:
+                  - img [ref=f4e1073]:
+                    - generic [ref=f4e1078]:
+                      - generic:
+                        - 'generic "x: 11.8175; y: 53.4216; x2: 11.8175; y2: 53.422"'
+                        - 'generic "x: 11.8174; y: 53.421; x2: 11.8174; y2: 53.4213"'
+                        - 'generic "x: 11.818; y: 53.4163; x2: 11.818; y2: 53.4167"'
+                        - 'generic "x: 11.8145; y: 53.4187; x2: 11.8145; y2: 53.4191"'
+                        - 'generic "x: 11.8139; y: 53.4148; x2: 11.8139; y2: 53.4152"'
+                        - 'generic "x: 11.8177; y: 53.4149; x2: 11.8177; y2: 53.4154"'
+                        - 'generic "x: 11.8145; y: 53.4172; x2: 11.8145; y2: 53.4168"'
+                        - 'generic "x: 11.8177; y: 53.4126; x2: 11.8177; y2: 53.413"'
+                        - 'generic "x: 11.8175; y: 53.4224; x2: 11.8175; y2: 53.4227"'
+                        - 'generic "x: 11.8193; y: 53.4184; x2: 11.8192; y2: 53.4181"'
+                        - 'generic "x: 11.8153; y: 53.4211; x2: 11.8154; y2: 53.4215"'
+                        - 'generic "x: 11.8177; y: 53.4159; x2: 11.818; y2: 53.4163"'
+                        - 'generic "x: 11.8175; y: 53.422; x2: 11.8175; y2: 53.4224"'
+                        - 'generic "x: 11.8175; y: 53.4181; x2: 11.817; y2: 53.4177"'
+                        - 'generic "x: 11.8149; y: 53.4231; x2: 11.8166; y2: 53.4241"'
+                        - 'generic "x: 11.8153; y: 53.4219; x2: 11.8154; y2: 53.4223"'
+                        - 'generic "x: 11.8145; y: 53.4176; x2: 11.8145; y2: 53.4172"'
+                        - 'generic "x: 11.817; y: 53.4161; x2: 11.817; y2: 53.4158"'
+                        - 'generic "x: 11.8192; y: 53.4209; x2: 11.8192; y2: 53.4205"'
+                        - 'generic "x: 11.8177; y: 53.4154; x2: 11.8177; y2: 53.4159"'
+                        - 'generic "x: 11.8145; y: 53.4183; x2: 11.8145; y2: 53.4187"'
+                        - 'generic "x: 11.8139; y: 53.416; x2: 11.8139; y2: 53.4165"'
+                        - 'generic "x: 11.8145; y: 53.4179; x2: 11.8145; y2: 53.4183"'
+                        - 'generic "x: 11.8153; y: 53.42; x2: 11.8154; y2: 53.4203"'
+                        - 'generic "x: 11.817; y: 53.4177; x2: 11.817; y2: 53.4173"'
+                        - 'generic "x: 11.8129; y: 53.4231; x2: 11.8166; y2: 53.4241"'
+                        - 'generic "x: 11.8175; y: 53.4227; x2: 11.8175; y2: 53.4231"'
+                        - 'generic "x: 11.8177; y: 53.413; x2: 11.8177; y2: 53.4133"'
+                        - 'generic "x: 11.8174; y: 53.4198; x2: 11.8174; y2: 53.4202"'
+                        - 'generic "x: 11.8177; y: 53.4137; x2: 11.8177; y2: 53.4141"'
+                        - 'generic "x: 11.8139; y: 53.4156; x2: 11.8139; y2: 53.416"'
+                        - 'generic "x: 11.8177; y: 53.4133; x2: 11.8177; y2: 53.4137"'
+                        - 'generic "x: 11.8193; y: 53.4167; x2: 11.8192; y2: 53.4163"'
+                        - 'generic "x: 11.8141; y: 53.4211; x2: 11.8141; y2: 53.4215"'
+                        - 'generic "x: 11.8199; y: 53.4232; x2: 11.82; y2: 53.4228"'
+                        - 'generic "x: 11.8139; y: 53.4152; x2: 11.8139; y2: 53.4156"'
+                        - 'generic "x: 11.8141; y: 53.4222; x2: 11.8148; y2: 53.4227"'
+                        - 'generic "x: 11.8176; y: 53.4145; x2: 11.8177; y2: 53.4149"'
+                        - 'generic "x: 11.8166; y: 53.4241; x2: 11.8192; y2: 53.4231"'
+                        - 'generic "x: 11.8192; y: 53.4195; x2: 11.8192; y2: 53.4191"'
+                        - 'generic "x: 11.8148; y: 53.4227; x2: 11.8147; y2: 53.4223"'
+                        - 'generic "x: 11.818; y: 53.417; x2: 11.818; y2: 53.4174"'
+                        - 'generic "x: 11.8154; y: 53.4215; x2: 11.8153; y2: 53.4219"'
+                        - 'generic "x: 11.8145; y: 53.4195; x2: 11.8153; y2: 53.42"'
+                        - 'generic "x: 11.8161; y: 53.4195; x2: 11.8161; y2: 53.4192"'
+                        - 'generic "x: 11.8192; y: 53.4212; x2: 11.8192; y2: 53.4209"'
+                        - 'generic "x: 11.8192; y: 53.4228; x2: 11.8192; y2: 53.4224"'
+                        - 'generic "x: 11.8174; y: 53.4202; x2: 11.8174; y2: 53.4206"'
+                        - 'generic "x: 11.8154; y: 53.4208; x2: 11.8153; y2: 53.4211"'
+                        - 'generic "x: 11.8175; y: 53.4191; x2: 11.8175; y2: 53.4195"'
+                        - 'generic "x: 11.817; y: 53.4158; x2: 11.817; y2: 53.4154"'
+                        - 'generic "x: 11.8174; y: 53.4206; x2: 11.8174; y2: 53.421"'
+                        - 'generic "x: 11.8139; y: 53.4165; x2: 11.8139; y2: 53.4168"'
+                        - 'generic "x: 11.818; y: 53.4163; x2: 11.8182; y2: 53.4159"'
+                        - 'generic "x: 11.8192; y: 53.417; x2: 11.8193; y2: 53.4167"'
+                        - 'generic "x: 11.8175; y: 53.4181; x2: 11.8175; y2: 53.4185"'
+                        - 'generic "x: 11.8148; y: 53.4227; x2: 11.8149; y2: 53.4231"'
+                        - 'generic "x: 11.817; y: 53.415; x2: 11.817; y2: 53.4147"'
+                        - 'generic "x: 11.8175; y: 53.4231; x2: 11.8166; y2: 53.4241"'
+                        - 'generic "x: 11.8154; y: 53.4186; x2: 11.8154; y2: 53.4191"'
+                        - 'generic "x: 11.818; y: 53.4174; x2: 11.818; y2: 53.4177"'
+                        - 'generic "x: 11.8177; y: 53.4141; x2: 11.8176; y2: 53.4145"'
+                        - 'generic "x: 11.8174; y: 53.4188; x2: 11.8175; y2: 53.4191"'
+                        - 'generic "x: 11.817; y: 53.4165; x2: 11.817; y2: 53.4161"'
+                        - 'generic "x: 11.8192; y: 53.416; x2: 11.8193; y2: 53.4156"'
+                        - 'generic "x: 11.8192; y: 53.4188; x2: 11.8193; y2: 53.4184"'
+                        - 'generic "x: 11.8192; y: 53.4215; x2: 11.8192; y2: 53.4212"'
+                        - 'generic "x: 11.818; y: 53.4177; x2: 11.8175; y2: 53.4181"'
+                        - 'generic "x: 11.8129; y: 53.4227; x2: 11.8129; y2: 53.4231"'
+                        - 'generic "x: 11.8145; y: 53.4191; x2: 11.8145; y2: 53.4195"'
+                        - 'generic "x: 11.818; y: 53.4167; x2: 11.818; y2: 53.417"'
+                        - 'generic "x: 11.8139; y: 53.4144; x2: 11.8139; y2: 53.4148"'
+                        - 'generic "x: 11.817; y: 53.4173; x2: 11.817; y2: 53.4169"'
+                        - 'generic "x: 11.8192; y: 53.4224; x2: 11.8192; y2: 53.422"'
+                        - 'generic "x: 11.8175; y: 53.4185; x2: 11.8174; y2: 53.4188"'
+                        - 'generic "x: 11.8192; y: 53.422; x2: 11.8192; y2: 53.4215"'
+                        - 'generic "x: 11.8192; y: 53.4202; x2: 11.8192; y2: 53.4198"'
+                        - 'generic "x: 11.8192; y: 53.4181; x2: 11.8192; y2: 53.4177"'
+                        - 'generic "x: 11.8192; y: 53.4198; x2: 11.8192; y2: 53.4195"'
+                        - 'generic "x: 11.8141; y: 53.4219; x2: 11.8141; y2: 53.4222"'
+                        - 'generic "x: 11.8192; y: 53.4191; x2: 11.8192; y2: 53.4188"'
+                        - 'generic "x: 11.8174; y: 53.4213; x2: 11.8175; y2: 53.4216"'
+                        - 'generic "x: 11.8141; y: 53.4215; x2: 11.8141; y2: 53.4219"'
+                        - 'generic "x: 11.8192; y: 53.4205; x2: 11.8192; y2: 53.4202"'
+                        - 'generic "x: 11.8192; y: 53.4177; x2: 11.8192; y2: 53.4174"'
+                        - 'generic "x: 11.8192; y: 53.4231; x2: 11.8192; y2: 53.4228"'
+                        - 'generic "x: 11.8139; y: 53.4168; x2: 11.8139; y2: 53.4172"'
+                        - 'generic "x: 11.817; y: 53.4169; x2: 11.817; y2: 53.4165"'
+                        - 'generic "x: 11.8192; y: 53.4174; x2: 11.8192; y2: 53.417"'
+                        - 'generic "x: 11.817; y: 53.4154; x2: 11.817; y2: 53.415"'
+                        - 'generic "x: 11.8154; y: 53.4195; x2: 11.8153; y2: 53.42"'
+                        - 'generic "x: 11.8152; y: 53.4172; x2: 11.8145; y2: 53.4176"'
+                        - 'generic "x: 11.8153; y: 53.42; x2: 11.8161; y2: 53.4195"'
+                        - 'generic "x: 11.8145; y: 53.4168; x2: 11.8145; y2: 53.4165"'
+                        - 'generic "x: 11.8175; y: 53.4195; x2: 11.8174; y2: 53.4198"'
+                        - 'generic "x: 11.8154; y: 53.4191; x2: 11.8154; y2: 53.4195"'
+                        - 'generic "x: 11.8166; y: 53.4241; x2: 11.8199; y2: 53.4232"'
+                        - 'generic "x: 11.8192; y: 53.4163; x2: 11.8192; y2: 53.416"'
+                        - 'generic "x: 11.8139; y: 53.4172; x2: 11.8145; y2: 53.4176"'
+                        - 'generic "x: 11.8145; y: 53.4176; x2: 11.8145; y2: 53.4179"'
+                        - 'generic "x: 11.82; y: 53.4228; x2: 11.82; y2: 53.4224"'
+                        - 'generic "x: 11.8154; y: 53.4223; x2: 11.8148; y2: 53.4227"'
+                        - 'generic "x: 11.8154; y: 53.4203; x2: 11.8154; y2: 53.4208"'
+                        - 'generic "x: 11.8166; y: 53.4241; x2: 11.8163; y2: 53.4231"'
+                        - 'generic "x: 11.8129; y: 53.4227; x2: 11.8129; y2: 53.4223"'
+                        - 'generic "x: 11.8129; y: 53.4223; x2: 11.8129; y2: 53.4219"'
+                        - 'generic "x: 11.8129; y: 53.4219; x2: 11.8129; y2: 53.4215"'
+                        - 'generic "x: 11.8129; y: 53.4215; x2: 11.8129; y2: 53.421"'
+                        - 'generic "x: 11.8129; y: 53.421; x2: 11.8129; y2: 53.4207"'
+                      - generic [ref=f4e1079]:
+                        - 'generic "x: 11.8175; y: 53.4224; shown: Reporting; kwh: 1.065; meter: m000; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.0" [ref=f4e1080]'
+                        - 'generic "x: 11.8139; y: 53.4156; shown: Reporting; kwh: 1.239; meter: m001; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.2" [ref=f4e1081]'
+                        - 'generic "x: 11.817; y: 53.4158; shown: Reporting; kwh: 1.95; meter: m002; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.8" [ref=f4e1082]'
+                        - 'generic "x: 11.8153; y: 53.4219; shown: Reporting; kwh: 1.938; meter: m003; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.7" [ref=f4e1083]'
+                        - 'generic "x: 11.8129; y: 53.4231; shown: Reporting; kwh: 6.365; meter: m004; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.1" [ref=f4e1084]'
+                        - 'generic "x: 11.818; y: 53.4177; shown: Reporting; kwh: 11.49; meter: m005; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.7" [ref=f4e1085]'
+                        - 'generic "x: 11.8177; y: 53.4159; shown: Reporting; kwh: 40.471; meter: m006; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.2" [ref=f4e1086]'
+                        - 'generic "x: 11.8192; y: 53.4205; shown: Comms failure; kwh: 3.158; meter: m007; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 234.8" [ref=f4e1087]'
+                        - 'generic "x: 11.8192; y: 53.4228; shown: Comms failure; kwh: 2.941; meter: m008; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.9" [ref=f4e1088]'
+                        - 'generic "x: 11.8175; y: 53.4216; shown: Reporting; kwh: 8.152; meter: m009; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1089]'
+                        - 'generic "x: 11.8193; y: 53.4156; shown: Comms failure; kwh: 0; meter: m010; state: Comms failure; feeder: 2; PV kW: 7.6; intervals since last reading: 3; last voltage V: 235.8" [ref=f4e1090]'
+                        - 'generic "x: 11.8192; y: 53.4191; shown: Comms failure; kwh: 3.917; meter: m011; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.2" [ref=f4e1091]'
+                        - 'generic "x: 11.818; y: 53.4167; shown: Reporting; kwh: 3.908; meter: m012; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1092]'
+                        - 'generic "x: 11.8192; y: 53.4202; shown: Uncertain; kwh: 5.892; meter: m013; state: Uncertain; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 236.1" [ref=f4e1093]'
+                        - 'generic "x: 11.8174; y: 53.4202; shown: Reporting; kwh: 5.242; meter: m014; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.1" [ref=f4e1094]'
+                        - 'generic "x: 11.8174; y: 53.421; shown: Reporting; kwh: 7.807; meter: m015; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.7" [ref=f4e1095]'
+                        - 'generic "x: 11.8175; y: 53.422; shown: Reporting; kwh: 1.384; meter: m016; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.2" [ref=f4e1096]'
+                        - 'generic "x: 11.8161; y: 53.4192; shown: Reporting; kwh: 2.913; meter: m017; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.7" [ref=f4e1097]'
+                        - 'generic "x: 11.8192; y: 53.4215; shown: Comms failure; kwh: 4.024; meter: m018; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.7" [ref=f4e1098]'
+                        - 'generic "x: 11.82; y: 53.4228; shown: Reporting; kwh: 5.187; meter: m019; state: Reporting; feeder: 4; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.0" [ref=f4e1099]'
+                        - 'generic "x: 11.8149; y: 53.4231; shown: Reporting; kwh: 6.115; meter: m020; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.6" [ref=f4e1100]'
+                        - 'generic "x: 11.8192; y: 53.4163; shown: Comms failure; kwh: 3.396; meter: m021; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 236.6" [ref=f4e1101]'
+                        - 'generic "x: 11.8199; y: 53.4232; shown: Reporting; kwh: 6.224; meter: m022; state: Reporting; feeder: 4; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1102]'
+                        - 'generic "x: 11.8154; y: 53.4195; shown: Reporting; kwh: 3.509; meter: m023; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.1" [ref=f4e1103]'
+                        - 'generic "x: 11.8141; y: 53.4219; shown: Reporting; kwh: 1.687; meter: m024; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1104]'
+                        - 'generic "x: 11.8147; y: 53.4223; shown: Reporting; kwh: 2.356; meter: m025; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1105]'
+                        - 'generic "x: 11.8153; y: 53.4211; shown: Reporting; kwh: 0.343; meter: m026; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.5" [ref=f4e1106]'
+                        - 'generic "x: 11.8174; y: 53.4213; shown: Reporting; kwh: 1.714; meter: m027; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1107]'
+                        - 'generic "x: 11.8154; y: 53.4215; shown: Reporting; kwh: 2.55; meter: m028; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.6" [ref=f4e1108]'
+                        - 'generic "x: 11.817; y: 53.4169; shown: Reporting; kwh: 15.46; meter: m029; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.9" [ref=f4e1109]'
+                        - 'generic "x: 11.8154; y: 53.4208; shown: Reporting; kwh: 3.277; meter: m030; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.9" [ref=f4e1110]'
+                        - 'generic "x: 11.8141; y: 53.4222; shown: Reporting; kwh: 1.816; meter: m031; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.3" [ref=f4e1111]'
+                        - 'generic "x: 11.8154; y: 53.4203; shown: Reporting; kwh: 2.938; meter: m032; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 233.9" [ref=f4e1112]'
+                        - 'generic "x: 11.8139; y: 53.4148; shown: Reporting; kwh: 4.6; meter: m033; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.1" [ref=f4e1113]'
+                        - 'generic "x: 11.8182; y: 53.4159; shown: Reporting; kwh: 105.185; meter: m034; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.6" [ref=f4e1114]'
+                        - 'generic "x: 11.817; y: 53.4147; shown: Reporting; kwh: 51.982; meter: m035; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1115]'
+                        - 'generic "x: 11.8154; y: 53.4223; shown: Reporting; kwh: 2.028; meter: m036; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.5" [ref=f4e1116]'
+                        - 'generic "x: 11.8175; y: 53.4231; shown: Reporting; kwh: 1.598; meter: m037; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.0" [ref=f4e1117]'
+                        - 'generic "x: 11.817; y: 53.4161; shown: Reporting; kwh: 3.847; meter: m038; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1118]'
+                        - 'generic "x: 11.817; y: 53.4165; shown: Reporting; kwh: 1.372; meter: m039; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.9" [ref=f4e1119]'
+                        - 'generic "x: 11.8145; y: 53.4172; shown: Reporting; kwh: 6.398; meter: m040; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1120]'
+                        - 'generic "x: 11.8141; y: 53.4215; shown: Reporting; kwh: 7.041; meter: m041; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1121]'
+                        - 'generic "x: 11.8174; y: 53.4188; shown: Reporting; kwh: 3.371; meter: m042; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.9" [ref=f4e1122]'
+                        - 'generic "x: 11.8192; y: 53.4231; shown: Comms failure; kwh: 2.688; meter: m043; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.7" [ref=f4e1123]'
+                        - 'generic "x: 11.8192; y: 53.4198; shown: Comms failure; kwh: 2.061; meter: m044; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.1" [ref=f4e1124]'
+                        - 'generic "x: 11.8177; y: 53.4126; shown: Reporting; kwh: 21.367; meter: m045; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 236.0" [ref=f4e1125]'
+                        - 'generic "x: 11.817; y: 53.4177; shown: Reporting; kwh: 24.315; meter: m046; state: Reporting; feeder: 3; PV kW: 3.5; intervals since last reading: 0; last voltage V: 235.2" [ref=f4e1126]'
+                        - 'generic "x: 11.8177; y: 53.4149; shown: Reporting; kwh: 0; meter: m047; state: Reporting; feeder: 3; PV kW: 7.8; intervals since last reading: 0; last voltage V: 236.0" [ref=f4e1127]'
+                        - 'generic "x: 11.8145; y: 53.4191; shown: Reporting; kwh: 1.627; meter: m048; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1128]'
+                        - 'generic "x: 11.8175; y: 53.4227; shown: Reporting; kwh: 0; meter: m049; state: Reporting; feeder: 3; PV kW: 5.5; intervals since last reading: 0; last voltage V: 234.5" [ref=f4e1129]'
+                        - 'generic "x: 11.8174; y: 53.4198; shown: Reporting; kwh: 2.894; meter: m050; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.8" [ref=f4e1130]'
+                        - 'generic "x: 11.8145; y: 53.4183; shown: Reporting; kwh: 1.738; meter: m051; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.6" [ref=f4e1131]'
+                        - 'generic "x: 11.8139; y: 53.416; shown: Reporting; kwh: 0; meter: m052; state: Reporting; feeder: 0; PV kW: 8.3; intervals since last reading: 0; last voltage V: 235.9" [ref=f4e1132]'
+                        - 'generic "x: 11.8192; y: 53.4224; shown: Comms failure; kwh: 5.636; meter: m053; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.0" [ref=f4e1133]'
+                        - 'generic "x: 11.8192; y: 53.422; shown: Comms failure; kwh: 2.239; meter: m054; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.2" [ref=f4e1134]'
+                        - 'generic "x: 11.8139; y: 53.4165; shown: Reporting; kwh: 2.888; meter: m055; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1135]'
+                        - 'generic "x: 11.818; y: 53.417; shown: Reporting; kwh: 5.428; meter: m056; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.8" [ref=f4e1136]'
+                        - 'generic "x: 11.8177; y: 53.413; shown: Reporting; kwh: 24.589; meter: m057; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 236.0" [ref=f4e1137]'
+                        - 'generic "x: 11.8161; y: 53.4195; shown: Reporting; kwh: 3.236; meter: m058; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.4" [ref=f4e1138]'
+                        - 'generic "x: 11.8175; y: 53.4195; shown: Reporting; kwh: 2.913; meter: m059; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.1" [ref=f4e1139]'
+                        - 'generic "x: 11.8129; y: 53.4227; shown: Reporting; kwh: 1.747; meter: m060; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.7" [ref=f4e1140]'
+                        - 'generic "x: 11.8139; y: 53.4172; shown: Reporting; kwh: 6.477; meter: m061; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1141]'
+                        - 'generic "x: 11.8154; y: 53.4186; shown: Reporting; kwh: 0; meter: m062; state: Reporting; feeder: 0; PV kW: 17.0; intervals since last reading: 0; last voltage V: 235.5" [ref=f4e1142]'
+                        - 'generic "x: 11.8145; y: 53.4187; shown: Reporting; kwh: 1.715; meter: m063; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1143]'
+                        - 'generic "x: 11.8192; y: 53.4195; shown: Comms failure; kwh: 3.188; meter: m064; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.7" [ref=f4e1144]'
+                        - 'generic "x: 11.8139; y: 53.4168; shown: Reporting; kwh: 1.254; meter: m065; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 1; last voltage V: 235.4" [ref=f4e1145]'
+                        - 'generic "x: 11.817; y: 53.4173; shown: Reporting; kwh: 2.709; meter: m066; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 236.1" [ref=f4e1146]'
+                        - 'generic "x: 11.8141; y: 53.4211; shown: Reporting; kwh: 4.994; meter: m067; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 1; last voltage V: 235.3" [ref=f4e1147]'
+                        - 'generic "x: 11.8176; y: 53.4145; shown: Reporting; kwh: 0.921; meter: m068; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1148]'
+                        - 'generic "x: 11.8193; y: 53.4184; shown: Comms failure; kwh: 0; meter: m069; state: Comms failure; feeder: 2; PV kW: 25.0; intervals since last reading: 3; last voltage V: 235.7" [ref=f4e1149]'
+                        - 'generic "x: 11.8192; y: 53.416; shown: Comms failure; kwh: 2.823; meter: m070; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.7" [ref=f4e1150]'
+                        - 'generic "x: 11.8177; y: 53.4141; shown: Reporting; kwh: 1.861; meter: m071; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1151]'
+                        - 'generic "x: 11.8139; y: 53.4152; shown: Reporting; kwh: 8.426; meter: m072; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.7" [ref=f4e1152]'
+                        - 'generic "x: 11.817; y: 53.4154; shown: Reporting; kwh: 2.936; meter: m073; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.5" [ref=f4e1153]'
+                        - 'generic "x: 11.8175; y: 53.4185; shown: Reporting; kwh: 4.03; meter: m074; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.0" [ref=f4e1154]'
+                        - 'generic "x: 11.8177; y: 53.4137; shown: Reporting; kwh: 1.418; meter: m075; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1155]'
+                        - 'generic "x: 11.8145; y: 53.4195; shown: Reporting; kwh: 3.013; meter: m076; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.0" [ref=f4e1156]'
+                        - 'generic "x: 11.82; y: 53.4224; shown: Reporting; kwh: 4.554; meter: m077; state: Reporting; feeder: 4; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.2" [ref=f4e1157]'
+                        - 'generic "x: 11.8177; y: 53.4154; shown: Reporting; kwh: 0; meter: m078; state: Reporting; feeder: 3; PV kW: 51.2; intervals since last reading: 0; last voltage V: 235.9" [ref=f4e1158]'
+                        - 'generic "x: 11.8175; y: 53.4191; shown: Reporting; kwh: 1.333; meter: m079; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.6" [ref=f4e1159]'
+                        - 'generic "x: 11.8139; y: 53.4144; shown: Reporting; kwh: 55.232; meter: m080; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.7" [ref=f4e1160]'
+                        - 'generic "x: 11.8174; y: 53.4206; shown: Reporting; kwh: 0.886; meter: m081; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.6" [ref=f4e1161]'
+                        - 'generic "x: 11.817; y: 53.415; shown: Reporting; kwh: 2.096; meter: m082; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.2" [ref=f4e1162]'
+                        - 'generic "x: 11.8145; y: 53.4168; shown: Reporting; kwh: 5.231; meter: m083; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.9" [ref=f4e1163]'
+                        - 'generic "x: 11.8192; y: 53.4177; shown: Comms failure; kwh: 16.379; meter: m084; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 236.4" [ref=f4e1164]'
+                        - 'generic "x: 11.818; y: 53.4174; shown: Outage; kwh: 5.766; meter: m085; state: Outage; feeder: 3; PV kW: 0.0; intervals since last reading: 1; last voltage V: 235.5" [ref=f4e1165]'
+                        - 'generic "x: 11.8192; y: 53.417; shown: Comms failure; kwh: 7.767; meter: m086; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.3" [ref=f4e1166]'
+                        - 'generic "x: 11.8177; y: 53.4133; shown: Reporting; kwh: 3.141; meter: m087; state: Reporting; feeder: 3; PV kW: 0.0; intervals since last reading: 0; last voltage V: 236.2" [ref=f4e1167]'
+                        - 'generic "x: 11.8192; y: 53.4174; shown: Comms failure; kwh: 6.635; meter: m088; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.4" [ref=f4e1168]'
+                        - 'generic "x: 11.8192; y: 53.4181; shown: Comms failure; kwh: 3.237; meter: m089; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.8" [ref=f4e1169]'
+                        - 'generic "x: 11.8192; y: 53.4209; shown: Comms failure; kwh: 6.025; meter: m090; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.9" [ref=f4e1170]'
+                        - 'generic "x: 11.8152; y: 53.4172; shown: Reporting; kwh: 4.919; meter: m091; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1171]'
+                        - 'generic "x: 11.8154; y: 53.4191; shown: Reporting; kwh: 7.46; meter: m092; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.8" [ref=f4e1172]'
+                        - 'generic "x: 11.8192; y: 53.4188; shown: Comms failure; kwh: 38.046; meter: m093; state: Comms failure; feeder: 2; PV kW: 0.0; intervals since last reading: 3; last voltage V: 235.3" [ref=f4e1173]'
+                        - 'generic "x: 11.8145; y: 53.4165; shown: Reporting; kwh: 1.573; meter: m094; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 1; last voltage V: 235.2" [ref=f4e1174]'
+                        - 'generic "x: 11.8193; y: 53.4167; shown: Comms failure; kwh: 0; meter: m095; state: Comms failure; feeder: 2; PV kW: 11.3; intervals since last reading: 3; last voltage V: 236.0" [ref=f4e1175]'
+                        - 'generic "x: 11.8145; y: 53.4179; shown: Reporting; kwh: 1.066; meter: m096; state: Reporting; feeder: 0; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.8" [ref=f4e1176]'
+                        - 'generic "x: 11.8192; y: 53.4212; shown: Uncertain; kwh: 1.427; meter: m097; state: Uncertain; feeder: 2; PV kW: 0.0; intervals since last reading: 4; last voltage V: 235.2" [ref=f4e1177]'
+                        - 'generic "x: 11.8163; y: 53.4231; shown: Reporting; kwh: 297.998; meter: m098; state: Reporting; feeder: 5; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.3" [ref=f4e1178]'
+                        - 'generic "x: 11.8129; y: 53.4223; shown: Reporting; kwh: 7.493; meter: m099; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 234.4" [ref=f4e1179]'
+                        - 'generic "x: 11.8129; y: 53.4219; shown: Reporting; kwh: 7.925; meter: m100; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.1" [ref=f4e1180]'
+                        - 'generic "x: 11.8129; y: 53.4215; shown: Reporting; kwh: 8.247; meter: m101; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.2" [ref=f4e1181]'
+                        - 'generic "x: 11.8129; y: 53.421; shown: Reporting; kwh: 2.084; meter: m102; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.0" [ref=f4e1182]'
+                        - 'generic "x: 11.8129; y: 53.4207; shown: Reporting; kwh: 5.411; meter: m103; state: Reporting; feeder: 1; PV kW: 0.0; intervals since last reading: 0; last voltage V: 235.4" [ref=f4e1183]'
+                      - generic:
+                        - 'generic "x: 11.8166; y: 53.4241"'
+              - paragraph [ref=f4e1188]: Lines and bus positions from the SimBench grid. Click a silent meter to select its group; only the selected group glows.
+            - generic [ref=f4e954]:
+              - generic [ref=f4e956]:
+                - generic [ref=f4e957]:
+                  - generic [ref=f4e958]: monitor_heart
+                  - generic [ref=f4e960]: Grid health
+                - generic [ref=f4e962]: nothing selected
+                - generic [ref=f4e963]:
+                  - generic [ref=f4e964]:
+                    - text: Gap now
+                    - generic [ref=f4e965]: "-1.60 kWh ± 0.018"
+                  - generic [ref=f4e966]:
+                    - text: Gap baseline
+                    - generic [ref=f4e967]: 0.02 kWh
+                - generic [ref=f4e968]:
+                  - generic [ref=f4e969]:
+                    - text: Outstanding
+                    - generic [ref=f4e970]: "415"
+                  - generic [ref=f4e971]:
+                    - text: Late today
+                    - generic [ref=f4e972]: "125"
+                  - generic [ref=f4e973]:
+                    - text: Link
+                    - generic [ref=f4e974]: simulated replay
+                - generic [ref=f4e975]:
+                  - generic [ref=f4e976]:
+                    - text: Decided
+                    - generic [ref=f4e977]: "8"
+                  - generic [ref=f4e978]:
+                    - text: Audit pending
+                    - generic [ref=f4e979]: "1"
+                  - generic [ref=f4e980]:
+                    - text: Fast approvals
+                    - generic [ref=f4e981]: "0"
+              - paragraph [ref=f4e986]: "Gap: transformer minus reporting meters, with its fitted per-interval spread; baseline: median gap of the previous day. Select an item in the event feed, a queue or the network to see its evidence."
+  - generic:
+    - tooltip "Network":
+      - paragraph [ref=f4e1015]: Network

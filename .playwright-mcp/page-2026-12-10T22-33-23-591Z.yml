@@ -1,0 +1,340 @@
+- generic [ref=f4e2]:
+  - generic [ref=f4e11]:
+    - generic [ref=f4e12]: Scenario
+    - group [ref=f4e18]:
+      - combobox "Scenario" [ref=f4e19]: showcase
+      - button "Open" [ref=f4e20] [cursor=pointer]
+    - paragraph [ref=f4e28]: "CONSTRUCTED demonstration day, not a typical day: five events placed so that every queue has items (A-UI-SHOWCASE)"
+    - paragraph [ref=f4e33]: "policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants"
+    - list [ref=f4e36]:
+      - listitem [ref=f4e37]: 06:15 outage of the largest feeder
+      - listitem [ref=f4e38]: 09:45 data concentrator fails; stored readings arrive at 13:00
+      - listitem [ref=f4e39]: 12:30 outage of an eight-meter feeder at midday
+      - listitem [ref=f4e40]: 15:15 two meters stop sending data
+      - listitem [ref=f4e41]: 17:15 one meter stops sending data
+    - generic [ref=f4e42]: Replay
+    - generic [ref=f4e47]:
+      - paragraph [ref=f4e51]: Replay time
+      - group "Replay time" [ref=f4e52]:
+        - generic [ref=f4e53]:
+          - generic [ref=f4e54]:
+            - slider "Replay time Replay time" [ref=f4e56]: "42"
+            - generic:
+              - generic:
+                - paragraph: 10:30
+          - generic:
+            - generic:
+              - paragraph: 00:00
+            - generic:
+              - paragraph: 23:45
+    - generic [ref=f4e58]:
+      - button "skip_next Step" [ref=f4e61] [cursor=pointer]:
+        - generic "Step" [ref=f4e62]:
+          - generic [ref=f4e63]:
+            - generic [ref=f4e64]: skip_next
+            - paragraph [ref=f4e68]: Step
+      - button "fast_forward Next event" [ref=f4e74] [cursor=pointer]:
+        - generic [ref=f4e76]:
+          - generic [ref=f4e77]: fast_forward
+          - paragraph [ref=f4e81]: Next event
+    - generic [ref=f4e84] [cursor=pointer]:
+      - switch "Play" [ref=f4e86]
+      - paragraph [ref=f4e93]: Play
+    - generic [ref=f4e96]:
+      - paragraph [ref=f4e100]: Seconds per interval
+      - group "Seconds per interval" [ref=f4e101]:
+        - generic [ref=f4e102]:
+          - generic [ref=f4e103]:
+            - slider "Seconds per interval Seconds per interval" [ref=f4e105]: "1"
+            - generic:
+              - generic:
+                - paragraph: "1.0"
+          - generic:
+            - generic:
+              - paragraph: "0.5"
+            - generic:
+              - paragraph: "4.0"
+    - generic [ref=f4e106]: Session
+    - generic [ref=f4e110]:
+      - paragraph [ref=f4e114]: Operator
+      - textbox "Operator" [ref=f4e117]:
+        - /placeholder: ""
+        - text: operator
+    - button "restart_alt Reset session" [ref=f4e120] [cursor=pointer]:
+      - generic [ref=f4e122]:
+        - generic [ref=f4e123]: restart_alt
+        - paragraph [ref=f4e127]: Reset session
+    - group [ref=f4e130]:
+      - generic "science Evaluation" [ref=f4e131] [cursor=pointer]:
+        - generic [ref=f4e132]:
+          - generic [ref=f4e133]: science
+          - paragraph [ref=f4e137]: Evaluation
+    - group [ref=f4e140]:
+      - generic "info About" [ref=f4e141] [cursor=pointer]:
+        - generic [ref=f4e142]:
+          - generic [ref=f4e143]: info
+          - paragraph [ref=f4e147]: About
+    - group [ref=f4e150]:
+      - generic "bolt Live injection" [ref=f4e151] [cursor=pointer]:
+        - generic [ref=f4e152]:
+          - generic [ref=f4e153]: bolt
+          - paragraph [ref=f4e157]: Live injection
+    - button "download Export shift report" [ref=f4e160] [cursor=pointer]:
+      - generic [ref=f4e162]:
+        - generic [ref=f4e163]: download
+        - paragraph [ref=f4e167]: Export shift report
+  - generic [ref=f4e3]:
+    - banner
+    - generic [ref=f4e170]:
+      - generic [ref=f4e174]:
+        - generic [ref=f4e178]:
+          - generic [ref=f4e179]:
+            - generic [ref=f4e180]:
+              - generic [ref=f4e181]:
+                - generic [ref=f4e182]: bolt
+                - generic [ref=f4e184]: SHAHID
+              - generic [ref=f4e185]: 1-LV-semiurb5--0-sw
+              - generic [ref=f4e186]: detector v1 (frozen)
+            - generic [ref=f4e187]:
+              - generic [ref=f4e188]: scenario · showcase
+              - generic [ref=f4e189]: window 00:00–10:30
+              - generic [ref=f4e190]: 1.0 s / interval
+            - generic [ref=f4e191]:
+              - generic [ref=f4e192]: 2016-06-09 10:30
+              - generic [ref=f4e193]: "LINK: SIMULATED REPLAY"
+              - 'generic "anchored: count and head match the anchor" [ref=f4e194]': chain intact · 1
+          - generic [ref=f4e195]: SIMULATED DATA — Phase 1/2 prototype, not a deployed system.
+        - generic [ref=f4e201]:
+          - generic [ref=f4e202]: search
+          - textbox "Jump" [ref=f4e205]:
+            - /placeholder: m042 · 7 · 10:15
+        - generic [ref=f4e209]:
+          - generic [ref=f4e210]: O
+          - generic [ref=f4e215] [cursor=pointer]:
+            - switch "Present" [ref=f4e217]
+            - generic "Present" [ref=f4e221]:
+              - paragraph [ref=f4e224]: Present
+      - generic [ref=f4e226]:
+        - generic [ref=f4e230]:
+          - button [ref=f4e236] [cursor=pointer]:
+            - paragraph [ref=f4e241]:
+              - img "dashboard icon" [ref=f4e242]: dashboard
+          - button [ref=f4e248] [cursor=pointer]:
+            - paragraph [ref=f4e253]:
+              - img "inbox icon" [ref=f4e254]: inbox
+          - button [ref=f4e260] [cursor=pointer]:
+            - paragraph [ref=f4e265]:
+              - img "hub icon" [ref=f4e266]: hub
+          - button [ref=f4e272] [cursor=pointer]:
+            - paragraph [ref=f4e277]:
+              - img "show_chart icon" [ref=f4e278]: show_chart
+          - button [ref=f4e284] [cursor=pointer]:
+            - paragraph [ref=f4e289]:
+              - img "receipt_long icon" [ref=f4e290]: receipt_long
+          - button [ref=f4e296] [cursor=pointer]:
+            - paragraph [ref=f4e301]:
+              - img "shield_person icon" [ref=f4e302]: shield_person
+          - button [ref=f4e308] [cursor=pointer]:
+            - paragraph [ref=f4e313]:
+              - img "share icon" [ref=f4e314]: share
+          - button [disabled] [ref=f4e320]:
+            - paragraph [ref=f4e325]:
+              - img "science icon" [ref=f4e326]: science
+        - generic [ref=f4e328]:
+          - generic [ref=f4e330]:
+            - generic [ref=f4e334]:
+              - generic [ref=f4e337]:
+                - generic [ref=f4e338]:
+                  - paragraph [ref=f4e341]: Outages
+                  - button "Help for Outages" [ref=f4e345] [cursor=pointer]
+                - paragraph [ref=f4e351]: "1"
+              - generic [ref=f4e352]: awaiting approval · of 8 decided
+            - generic [ref=f4e358]:
+              - generic [ref=f4e361]:
+                - generic [ref=f4e362]:
+                  - paragraph [ref=f4e365]: Uncertain
+                  - button "Help for Uncertain" [ref=f4e369] [cursor=pointer]
+                - paragraph [ref=f4e375]: "1"
+              - generic [ref=f4e376]: abstained · accumulating 1
+            - generic [ref=f4e382]:
+              - generic [ref=f4e385]:
+                - generic [ref=f4e386]:
+                  - paragraph [ref=f4e389]: Comms
+                  - button "Help for Comms" [ref=f4e393] [cursor=pointer]
+                - paragraph [ref=f4e399]: "0"
+              - generic [ref=f4e400]: unconfirmed · 2 provisional
+            - generic [ref=f4e406]:
+              - generic [ref=f4e409]:
+                - paragraph [ref=f4e413]: Abstention
+                - paragraph [ref=f4e416]: 75%
+              - generic [ref=f4e417]: 6 of 8 groups · band 0.03
+            - generic [ref=f4e423]:
+              - generic [ref=f4e426]:
+                - generic [ref=f4e427]:
+                  - paragraph [ref=f4e430]: Latency
+                  - button "Help for Latency" [ref=f4e434] [cursor=pointer]
+                - paragraph [ref=f4e440]: 6 int
+              - generic [ref=f4e441]: IQR 6–6 · window 2–6
+            - generic [ref=f4e447]:
+              - generic [ref=f4e450]:
+                - generic [ref=f4e451]:
+                  - paragraph [ref=f4e454]: Reporting
+                  - button "Help for Reporting" [ref=f4e458] [cursor=pointer]
+                - paragraph [ref=f4e464]: 78/104
+                - paragraph [ref=f4e471]: "-25"
+              - generic [ref=f4e472]: missing 26 · late 125 · outstanding 415
+          - generic [ref=f4e476]:
+            - generic [ref=f4e478]:
+              - generic [ref=f4e480]:
+                - generic [ref=f4e483]:
+                  - generic [ref=f4e484]: show_chart
+                  - generic [ref=f4e486]: Grid balance — replayed day
+                - generic [ref=f4e490]:
+                  - generic [ref=f4e491]: Transformer
+                  - generic [ref=f4e493]: Reporting meters
+                  - generic [ref=f4e495]: If only data were lost · group 37 m from 06:15
+                  - generic [ref=f4e497]: Gap
+                - generic [ref=f4e500]:
+                  - 'button "Copy Vega-Lite spec: Grid balance over the replayed day with the communication-failure hypothesis" [ref=f4e503] [cursor=pointer]'
+                  - 'button "Fullscreen: Grid balance over the replayed day with the communication-failure hypothesis" [ref=f4e509] [cursor=pointer]'
+                - paragraph [ref=f4e517]: If only data were lost, the transformer tracks the dotted line; if power were lost, it tracks the grey line.
+              - generic [ref=f4e519]:
+                - generic [ref=f4e522]:
+                  - generic [ref=f4e523]: dynamic_feed
+                  - generic [ref=f4e525]: Event feed
+                  - generic [ref=f4e526]: 9 active
+                - button "signal_wifi_off icon 20 m silent — Comms failure · comms strength >0.999 09:45 · feeder 2 · provisional · R3" [ref=f4e530] [cursor=pointer]:
+                  - paragraph [ref=f4e535]:
+                    - img "signal_wifi_off icon" [ref=f4e536]: signal_wifi_off
+                    - strong [ref=f4e537]: 20 m silent — Comms failure · comms strength >0.999
+                    - generic [ref=f4e538]: 09:45 · feeder 2 · provisional · R3
+                - button "help icon 4 m silent — evidence accumulating · comms strength 0.918 09:30 · feeder 2 · forming · R5" [ref=f4e541] [cursor=pointer]:
+                  - paragraph [ref=f4e546]:
+                    - img "help icon" [ref=f4e547]: help
+                    - strong [ref=f4e548]: 4 m silent — evidence accumulating · comms strength 0.918
+                    - generic [ref=f4e549]: 09:30 · feeder 2 · forming · R5
+                - button "help icon 1 m silent — Uncertain · comms strength 0.509 08:30 · feeder 2 · watch · W" [ref=f4e552] [cursor=pointer]:
+                  - paragraph [ref=f4e557]:
+                    - img "help icon" [ref=f4e558]: help
+                    - strong [ref=f4e559]: 1 m silent — Uncertain · comms strength 0.509
+                    - generic [ref=f4e560]: 08:30 · feeder 2 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.484 07:45 · feeder 0 · watch · W" [ref=f4e563] [cursor=pointer]:
+                  - paragraph [ref=f4e568]:
+                    - img "help icon" [ref=f4e569]: help
+                    - strong [ref=f4e570]: 1 m silent — Uncertain · comms strength 0.484
+                    - generic [ref=f4e571]: 07:45 · feeder 0 · watch · W
+                - button "power_off icon 37 m silent — Outage · comms strength 0.003 06:15 · feeder 3 · to human · R1" [ref=f4e574] [cursor=pointer]:
+                  - paragraph [ref=f4e579]:
+                    - img "power_off icon" [ref=f4e580]: power_off
+                    - strong [ref=f4e581]: 37 m silent — Outage · comms strength 0.003
+                    - generic [ref=f4e582]: 06:15 · feeder 3 · to human · R1
+                - button "help icon 1 m silent — Uncertain · comms strength 0.405 03:45 · feeder 2 · watch · W" [ref=f4e585] [cursor=pointer]:
+                  - paragraph [ref=f4e590]:
+                    - img "help icon" [ref=f4e591]: help
+                    - strong [ref=f4e592]: 1 m silent — Uncertain · comms strength 0.405
+                    - generic [ref=f4e593]: 03:45 · feeder 2 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.502 02:30 · feeder 3 · watch · W" [ref=f4e596] [cursor=pointer]:
+                  - paragraph [ref=f4e601]:
+                    - img "help icon" [ref=f4e602]: help
+                    - strong [ref=f4e603]: 1 m silent — Uncertain · comms strength 0.502
+                    - generic [ref=f4e604]: 02:30 · feeder 3 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.414 02:15 · feeder 3 · watch · W" [ref=f4e607] [cursor=pointer]:
+                  - paragraph [ref=f4e612]:
+                    - img "help icon" [ref=f4e613]: help
+                    - strong [ref=f4e614]: 1 m silent — Uncertain · comms strength 0.414
+                    - generic [ref=f4e615]: 02:15 · feeder 3 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.495 01:45 · feeder 0 · watch · W" [ref=f4e618] [cursor=pointer]:
+                  - paragraph [ref=f4e623]:
+                    - img "help icon" [ref=f4e624]: help
+                    - strong [ref=f4e625]: 1 m silent — Uncertain · comms strength 0.495
+                    - generic [ref=f4e626]: 01:45 · feeder 0 · watch · W
+            - generic [ref=f4e628]:
+              - generic [ref=f4e630]:
+                - generic [ref=f4e633]:
+                  - generic [ref=f4e634]: donut_large
+                  - generic [ref=f4e636]: Abstention today
+                - generic [ref=f4e639]:
+                  - generic [ref=f4e641]:
+                    - 'button "Copy Vega-Lite spec: Abstention share today" [ref=f4e644] [cursor=pointer]'
+                    - 'button "Fullscreen: Abstention share today" [ref=f4e650] [cursor=pointer]'
+                  - generic [ref=f4e657]:
+                    - generic [ref=f4e658]: 6 of 8 decided groups
+                    - generic [ref=f4e659]: abstain when 0.03 < comms strength < 0.97
+              - generic [ref=f4e663]:
+                - generic [ref=f4e664]:
+                  - generic [ref=f4e665]: grid_view
+                  - generic [ref=f4e667]: Verdict matrix
+                - generic [ref=f4e669]:
+                  - generic [ref=f4e670]: awaiting
+                  - generic [ref=f4e671]: resolved
+                  - generic [ref=f4e672]: Outage
+                  - generic [ref=f4e674]: "1"
+                  - generic [ref=f4e675]: "0"
+                  - generic [ref=f4e676]: Uncertain
+                  - generic [ref=f4e678]: "6"
+                  - generic [ref=f4e679]: "0"
+                  - generic [ref=f4e680]: Comms failure
+                  - generic [ref=f4e682]: "1"
+                  - generic [ref=f4e683]: "0"
+              - generic [ref=f4e687]:
+                - generic [ref=f4e688]:
+                  - generic [ref=f4e689]: equalizer
+                  - generic [ref=f4e691]: Open-item evidence strength
+                - generic [ref=f4e693]:
+                  - generic [ref=f4e694]: Outage · outage strength
+                  - generic [ref=f4e697]: 100%
+                - generic [ref=f4e698]:
+                  - generic [ref=f4e699]: Uncertain · comms strength
+                  - generic [ref=f4e702]: 49%
+                - generic [ref=f4e703]:
+                  - generic [ref=f4e704]: Comms · comms strength
+                  - generic [ref=f4e706]: —
+                - generic [ref=f4e707]: current evidence strength (a score, not a frequency), not validated accuracy
+              - generic [ref=f4e711]:
+                - generic [ref=f4e712]:
+                  - generic [ref=f4e713]: timeline
+                  - generic [ref=f4e715]: Decisions today
+                - generic [ref=f4e717]:
+                  - generic "03:15 Uncertain" [ref=f4e718]
+                  - generic "03:45 Uncertain" [ref=f4e719]
+                  - generic "04:00 Uncertain" [ref=f4e720]
+                  - generic "05:15 Uncertain" [ref=f4e721]
+                  - generic "06:45 Outage" [ref=f4e722]
+                  - generic "09:15 Uncertain" [ref=f4e723]
+                  - generic "10:00 Uncertain" [ref=f4e724]
+                  - generic "10:15 Comms failure" [ref=f4e725]
+                - generic [ref=f4e726]: one tick per decision in time order; grey = abstained, pale = no verdict given
+              - generic [ref=f4e728]:
+                - generic [ref=f4e730]:
+                  - generic [ref=f4e731]:
+                    - generic [ref=f4e732]: monitor_heart
+                    - generic [ref=f4e734]: Grid health
+                  - generic [ref=f4e736]: nothing selected
+                  - generic [ref=f4e737]:
+                    - generic [ref=f4e738]:
+                      - text: Gap now
+                      - generic [ref=f4e739]: "-1.60 kWh ± 0.018"
+                    - generic [ref=f4e740]:
+                      - text: Gap baseline
+                      - generic [ref=f4e741]: 0.02 kWh
+                  - generic [ref=f4e742]:
+                    - generic [ref=f4e743]:
+                      - text: Outstanding
+                      - generic [ref=f4e744]: "415"
+                    - generic [ref=f4e745]:
+                      - text: Late today
+                      - generic [ref=f4e746]: "125"
+                    - generic [ref=f4e747]:
+                      - text: Link
+                      - generic [ref=f4e748]: simulated replay
+                  - generic [ref=f4e749]:
+                    - generic [ref=f4e750]:
+                      - text: Decided
+                      - generic [ref=f4e751]: "8"
+                    - generic [ref=f4e752]:
+                      - text: Audit pending
+                      - generic [ref=f4e753]: "1"
+                    - generic [ref=f4e754]:
+                      - text: Fast approvals
+                      - generic [ref=f4e755]: "0"
+                - paragraph [ref=f4e760]: "Gap: transformer minus reporting meters, with its fitted per-interval spread; baseline: median gap of the previous day. Select an item in the event feed, a queue or the network to see its evidence."

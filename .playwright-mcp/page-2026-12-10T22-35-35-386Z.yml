@@ -1,0 +1,158 @@
+- generic [active]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e11]:
+      - generic [ref=f4e12]: Scenario
+      - group [ref=f4e18]:
+        - combobox "Scenario" [ref=f4e19]: showcase
+        - button "Open" [ref=f4e20] [cursor=pointer]
+      - paragraph [ref=f4e28]: "CONSTRUCTED demonstration day, not a typical day: five events placed so that every queue has items (A-UI-SHOWCASE)"
+      - paragraph [ref=f4e33]: "policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants"
+      - list [ref=f4e36]:
+        - listitem [ref=f4e37]: 06:15 outage of the largest feeder
+        - listitem [ref=f4e38]: 09:45 data concentrator fails; stored readings arrive at 13:00
+        - listitem [ref=f4e39]: 12:30 outage of an eight-meter feeder at midday
+        - listitem [ref=f4e40]: 15:15 two meters stop sending data
+        - listitem [ref=f4e41]: 17:15 one meter stops sending data
+      - generic [ref=f4e42]: Replay
+      - generic [ref=f4e47]:
+        - paragraph [ref=f4e51]: Replay time
+        - group "Replay time" [ref=f4e52]:
+          - generic [ref=f4e53]:
+            - generic [ref=f4e54]:
+              - slider "Replay time Replay time" [ref=f4e56]: "42"
+              - generic:
+                - generic:
+                  - paragraph: 10:30
+            - generic:
+              - generic:
+                - paragraph: 00:00
+              - generic:
+                - paragraph: 23:45
+      - generic [ref=f4e58]:
+        - button "skip_next Step" [ref=f4e61] [cursor=pointer]:
+          - generic "Step" [ref=f4e62]:
+            - generic [ref=f4e63]:
+              - generic [ref=f4e64]: skip_next
+              - paragraph [ref=f4e68]: Step
+        - button "fast_forward Next event" [ref=f4e74] [cursor=pointer]:
+          - generic [ref=f4e76]:
+            - generic [ref=f4e77]: fast_forward
+            - paragraph [ref=f4e81]: Next event
+      - generic [ref=f4e84] [cursor=pointer]:
+        - switch "Play" [ref=f4e86]
+        - paragraph [ref=f4e93]: Play
+      - generic [ref=f4e96]:
+        - paragraph [ref=f4e100]: Seconds per interval
+        - group "Seconds per interval" [ref=f4e101]:
+          - generic [ref=f4e102]:
+            - generic [ref=f4e103]:
+              - slider "Seconds per interval Seconds per interval" [ref=f4e105]: "1"
+              - generic:
+                - generic:
+                  - paragraph: "1.0"
+            - generic:
+              - generic:
+                - paragraph: "0.5"
+              - generic:
+                - paragraph: "4.0"
+      - generic [ref=f4e106]: Session
+      - generic [ref=f4e110]:
+        - paragraph [ref=f4e114]: Operator
+        - textbox "Operator" [ref=f4e117]:
+          - /placeholder: ""
+          - text: operator
+      - button "restart_alt Reset session" [ref=f4e120] [cursor=pointer]:
+        - generic [ref=f4e122]:
+          - generic [ref=f4e123]: restart_alt
+          - paragraph [ref=f4e127]: Reset session
+      - group [ref=f4e130]:
+        - generic "science Evaluation" [ref=f4e131] [cursor=pointer]:
+          - generic [ref=f4e132]:
+            - generic [ref=f4e133]: science
+            - paragraph [ref=f4e137]: Evaluation
+      - group [ref=f4e140]:
+        - generic "info About" [ref=f4e141] [cursor=pointer]:
+          - generic [ref=f4e142]:
+            - generic [ref=f4e143]: info
+            - paragraph [ref=f4e147]: About
+      - group [ref=f4e150]:
+        - generic "bolt Live injection" [ref=f4e151] [cursor=pointer]:
+          - generic [ref=f4e152]:
+            - generic [ref=f4e153]: bolt
+            - paragraph [ref=f4e157]: Live injection
+      - button "download Export shift report" [ref=f4e160] [cursor=pointer]:
+        - generic [ref=f4e162]:
+          - generic [ref=f4e163]: download
+          - paragraph [ref=f4e167]: Export shift report
+    - generic [ref=f4e3]:
+      - banner
+      - generic [ref=f4e170]:
+        - generic [ref=f4e174]:
+          - generic [ref=f4e178]:
+            - generic [ref=f4e179]:
+              - generic [ref=f4e180]:
+                - generic [ref=f4e181]:
+                  - generic [ref=f4e182]: bolt
+                  - generic [ref=f4e184]: SHAHID
+                - generic [ref=f4e185]: 1-LV-semiurb5--0-sw
+                - generic [ref=f4e186]: detector v1 (frozen)
+              - generic [ref=f4e187]:
+                - generic [ref=f4e188]: scenario · showcase
+                - generic [ref=f4e189]: window 00:00–10:30
+                - generic [ref=f4e190]: 1.0 s / interval
+              - generic [ref=f4e191]:
+                - generic [ref=f4e192]: 2016-06-09 10:30
+                - generic [ref=f4e193]: "LINK: SIMULATED REPLAY"
+                - 'generic "anchored: count and head match the anchor" [ref=f4e194]': chain intact · 1
+            - generic [ref=f4e195]: SIMULATED DATA — Phase 1/2 prototype, not a deployed system.
+          - generic [ref=f4e201]:
+            - generic [ref=f4e202]: search
+            - textbox "Jump" [ref=f4e205]:
+              - /placeholder: m042 · 7 · 10:15
+          - generic [ref=f4e209]:
+            - generic [ref=f4e210]: O
+            - generic [ref=f4e215] [cursor=pointer]:
+              - switch "Present" [ref=f4e217]
+              - generic "Present" [ref=f4e221]:
+                - paragraph [ref=f4e224]: Present
+        - generic [ref=f4e226]:
+          - generic [ref=f4e230]:
+            - button [ref=f4e761] [cursor=pointer]:
+              - paragraph [ref=f4e766]:
+                - img "dashboard icon" [ref=f4e767]: dashboard
+            - button [ref=f4e990] [cursor=pointer]:
+              - paragraph [ref=f4e995]:
+                - img "inbox icon" [ref=f4e996]: inbox
+            - button [ref=f4e1189] [cursor=pointer]:
+              - paragraph [ref=f4e1194]:
+                - img "hub icon" [ref=f4e1195]: hub
+            - button [ref=f4e1329] [cursor=pointer]:
+              - paragraph [ref=f4e1334]:
+                - img "show_chart icon" [ref=f4e1335]: show_chart
+            - button [ref=f4e1422] [cursor=pointer]:
+              - paragraph [ref=f4e1427]:
+                - img "receipt_long icon" [ref=f4e1428]: receipt_long
+            - button [ref=f4e1529] [cursor=pointer]:
+              - paragraph [ref=f4e1534]:
+                - img "shield_person icon" [ref=f4e1535]: shield_person
+            - button [ref=f4e1536] [cursor=pointer]:
+              - paragraph [ref=f4e1541]:
+                - img "share icon" [ref=f4e1542]: share
+            - button [disabled] [ref=f4e320]:
+              - paragraph [ref=f4e325]:
+                - img "science icon" [ref=f4e326]: science
+          - generic [ref=f4e328]:
+            - generic [ref=f4e1544]:
+              - generic [ref=f4e1545]:
+                - generic [ref=f4e1546]: share
+                - generic [ref=f4e1548]: Collective defence
+              - generic [ref=f4e1550]: three simulated nodes · SIMULATED
+            - paragraph [ref=f4e1555]: "Each node signs a bulletin of its noise-shape parameters and writes it to a shared folder; nothing else leaves a node (no readings, no meter ids, no verdicts). A coordinator checks every bulletin against the closed schema and the sender's key, logs each exclusion with its reason, and publishes the median only when at least three bulletins pass. Each node then takes it tighten-only: its intervals can widen, never narrow. A demonstration of docs/SHARING_PROTOCOL.md, not a measurement."
+            - generic [ref=f4e1559]:
+              - paragraph [ref=f4e1563]: Exchange
+              - group [ref=f4e1565]:
+                - combobox "Exchange" [ref=f4e1566]: All three nodes honest
+                - button "Open" [ref=f4e1567] [cursor=pointer]
+  - generic:
+    - tooltip "Collective":
+      - paragraph [ref=f4e1573]: Collective
