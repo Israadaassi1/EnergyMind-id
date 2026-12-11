@@ -13,9 +13,17 @@ streamlit run ui/app.py                # from the repository root (ui/dashboard.
 
 ## Design
 
-Control-room style after ISA-101 high-performance HMI practice. Surfaces are grey; colour marks only the
-verdict classes (outage red, uncertain amber, communication failure blue) and a verified chain (green).
-Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and the
+A dark "neon" skin on the ISA-101 high-performance HMI principle, and where the two meet: surfaces still
+carry no hue (one blue-grey background with a slight gradient of its own shade, translucent cards over it),
+and saturation still marks state only: outage rose, uncertain amber, communication failure cyan, a verified
+chain green. The neon is that state colour given off as light: a glow on a decided verdict card (the
+strongest), along the verdict edge of a KPI tile (softer) and around a chip (the faintest), never on a surface
+that carries no state. One point bends the principle, and it is stated here rather than hidden: cyan is also
+the one interaction colour (selection, focus, primary buttons), so the selected item and the
+communication-failure class share a hue. That is why every verdict also keeps its glyph and its coloured left
+edge: no state is told by hue alone. Text colours meet WCAG AA contrast on every surface. The amber SIMULATED
+banner and the LINK chip are never toned down; the chip breathes slowly, and stops when the system asks for
+reduced motion. Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and the
 evidence strength (the detector's posterior: a score from 0 to 1, not a frequency) reads ">0.999" or
 "<0.001" at the ends; the explanation text uses the same rule
 (`shahid.explain.shown_p`), so no rounded 1.0 reads as certain, and a missing or out-of-range value
@@ -24,10 +32,16 @@ reads "—". Values come from `results/demo/*.json` and `ui/operator_log.jsonl` 
 All styling sits in one stylesheet, `theme.CSS` in `ui/theme.py`, scoped to the keyed containers
 (`st-key-…` classes); the panels carry no style tags. It defines the palette, a type scale and three
 elevation levels as CSS variables. Every panel opens with the same section header (icon tile, title,
-optional count chip, hairline rule), and empty states share one card. Cards have a slight vertical
-gradient between the two card greys; the top bar, the sidebar and pop-overs are frosted glass, with a
-solid fallback where the browser lacks `backdrop-filter`. The verdict glow marks only a decided verdict
-card, never a forming group. The Present switch enlarges the type through the same stylesheet. Text is
+optional count chip, hairline rule), and empty states share one card. Cards are translucent without blur;
+frosted glass (blur) is kept for where content moves beneath: the top bar, the sidebar, pop-overs and chart
+tooltips, with a solid fallback where the browser lacks `backdrop-filter`. The verdict glow marks only a
+decided verdict card, never a forming group. Charts share one frame (`theme.chart_base`: transparent, a
+quiet grid, no axis lines); lines run smoothly between the samples without overshooting one, the transformer
+line and the hypothesis carry a soft wider copy of themselves as glow, filled areas fade downward, and the
+abstention share is the one ring (`theme.ring`). Nothing scrolls sideways: the queue tabs wrap onto further
+rows, and in a narrow window the two-column views and the top bar stack and the KPI tiles go three to a row.
+A view fades in when it opens; with reduced motion it does not. The Present switch enlarges the type through
+the same stylesheet. Text is
 set in Inter, with JetBrains Mono for timestamps, hashes and probabilities: `.streamlit/config.toml`
 loads both from Google Fonts when the machine is online, which also reaches the tables and charts;
 offline the console falls back to the system font (Segoe UI on Windows) and the bundled icon font.

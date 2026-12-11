@@ -257,7 +257,7 @@ def selected():
 
 # ---- top bar (sticky, glass: the topbar key carries the style) ---------------------------------------------------
 with st.container(key="topbar"):
-    tl, tj, tp = st.columns([7.0, 1.6, 1.4], vertical_alignment="center", gap="small")
+    tl, tj, tp = st.columns([6.6, 1.8, 1.6], vertical_alignment="center", gap="small")
 tl.html('<div class="topbar" style="justify-content:space-between">'
         '<div class="topbar"><span class="brand">' + tile("bolt", TEXT) + '<span class="mark">SHAHID</span></span>'
         + chip(scn["grid"]) + chip("detector v1 (frozen)") + "</div>"
@@ -302,8 +302,8 @@ with rail, st.container(key="rail", gap="small"):
               help="Simulation evaluation — enable the toggle under Evaluation in the sidebar (decision 0007)",
               type="primary" if evaluate and not presentation else "tertiary")
 
-with main:
-    view = ss.view if ss.view in VIEWS else "Situation"
+view = ss.view if ss.view in VIEWS else "Situation"
+with main, st.container(key="view_" + ("Evaluation" if evaluate and not presentation else view)):
     g = selected()
     ctx["selected"] = g
     if evaluate and not presentation:

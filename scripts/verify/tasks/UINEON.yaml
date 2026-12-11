@@ -1,0 +1,17 @@
+id: UINEON
+title: "UINEON (11 Dec, after the freeze): neon-dark skin of the operator console and no sideways scrolling; styling, layout and chart configuration only (ui/theme.py, .streamlit/config.toml, container keys and chart config in the panels); no behaviour, data, formatter, number or text change"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_ui_panels.py tests/test_ui_scenarios.py tests/test_ui_oplog.py tests/test_ui_meter_health.py tests/test_ui_live_guard.py tests/test_runtime_hooks.py tests/test_hygiene.py video/test_console_walk.py video/test_beats.py
+  - "! grep -rq --include='*.py' '<style' ui/app.py ui/dashboard.py ui/state.py ui/panels/"
+  - grep -q 'fonts.googleapis.com' .streamlit/config.toml
+  - grep -q 'prefers-reduced-motion' ui/theme.py
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ tests/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ video/ docs/
+allowed_paths:
+  - ui/*
+  - .streamlit/config.toml
+  - DECISIONS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/UINEON.yaml

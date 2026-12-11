@@ -89,3 +89,20 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   system font and the bundled icon font, checked with the Google Fonts host blocked. This is a visual-only branch
   made after the feature freeze; merging it changes what judges see against the recorded video, so it waits for
   the team lead.
+
+## W11 (11 Dec, after the freeze, branch `p2/UINEON`): a neon-dark skin of the console, ISA-101 kept by rule
+- **Choice:** the console takes a dark "neon" skin (team lead's brief, 11 Dec): the background kept with a slight
+  gradient of its own shade, translucent cards without blur, frosted glass only where content moves beneath (top
+  bar, sidebar, pop-overs, chart tooltips), state colours given off as glow (strongest on a decided verdict card,
+  softer on a KPI tile edge, faintest on chips), cyan as the communication-failure hue and the one interaction
+  colour, no violet. Styling and layout only: one stylesheet and the chart frame in `ui/theme.py`, container keys
+  and chart configuration in the panels; no number, threshold, verdict, route or text changes. Nothing scrolls
+  sideways: the queue tabs wrap, and a narrow window stacks the two-column views and the top bar.
+- **Rejected:** a violet second accent and a blur on every card (the reference image's look): violet would be a
+  hue on no state, and blur under static cards costs rendering for nothing; a full-viewport "fit on one screen"
+  layout (it would shrink the evidence below the projector minimum); a coverage ring in the Evaluation view
+  (Streamlit lays a chart out at half height inside a horizontal row; the Coverage tile already shows the share).
+- **Tradeoff:** cyan now marks both the selection and the communication-failure class, the one point where the
+  skin bends ISA-101; every verdict keeps its glyph and coloured left edge, so no state is told by hue alone
+  (`ui/README.md`, Design). The verdict hues changed in the console only: the submitted video, deck, report and
+  `docs/figures/console_situation.png` keep the old palette, as they did after W10.

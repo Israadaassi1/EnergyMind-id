@@ -7,8 +7,8 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import (AXIS, COLORS, FAINT, GLYPH, ROUND, SHORT, TEXT, chip, fmt_hm, fmt_int, fmt_kwh, fmt_num, fmt_p, mono,
-                   tile)
+from theme import (AXIS, COLORS, FAINT, GLYPH, ROUND, SHORT, TEXT, chart_base, chip, fmt_hm, fmt_int, fmt_kwh, fmt_num,
+                   fmt_p, mono, tile)
 
 HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic", "WATCH": "watch"}
 ACTIONS = [("Approve", "APPROVED", ":material/check:"), ("Override", "OVERRIDDEN", ":material/swap_horiz:"),
@@ -51,7 +51,7 @@ def whiskers(b):
               y=y, x=alt.X("lo:Q", title=None, axis=alt.Axis(**AXIS, tickCount=4, format=".1f")),
               x2="hi:Q", color=alt.Color("colour:N", scale=None))
           + base.mark_tick(thickness=3, size=16).encode(y=y, x="kwh:Q", color=alt.value(TEXT)))
-    return ch.properties(height=64, padding={"left": 6, "right": 18, "top": 4, "bottom": 2}).configure_view(stroke=None)
+    return chart_base(ch.properties(height=64, padding={"left": 6, "right": 18, "top": 4, "bottom": 2}))
 
 
 def pscale(p, band):

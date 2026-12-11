@@ -543,3 +543,38 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Not pushed** (I8): `phase2` is now two commits ahead of `origin/phase2` (`7697bd7`, `3da51d3` and its branch).
 - **Correction** (same entry): `phase2` is `7` commits ahead of `origin/phase2` (`5057e41`), not two: the
   records commit `7697bd7`, the four UIPOLISH branch commits, the merge `3da51d3` and its records commit.
+
+## 11 Dec 2026 10:30, UINEON: neon-dark skin of the console (branch `p2/UINEON`, after the freeze)
+
+- **Change:** the team lead's neon-dark brief (11 Dec), styling, layout and chart configuration only. `ui/theme.py`
+  rewritten (tokens with WCAG AA contrast on every surface, the background with a slight gradient, translucent
+  cards, glass only on the top bar, sidebar, pop-overs and tooltips, state glows, the chart frame `chart_base`,
+  the one ring `ring`); `.streamlit/config.toml` theme tokens; in the panels container keys (`view_<view>`,
+  `card_queues`, `card_node_<node>`, `eval_kpis`) and chart configuration (gradient areas, a glow copy of the
+  transformer line and the hypothesis, rounded gradient bars). Verdict hues in the console: outage rose, uncertain
+  amber, communication failure cyan (decision W11). Nothing scrolls sideways: the queue tabs wrap (the strip
+  scrolled sideways at every width), and under a laptop width the two-column views and the top bar stack.
+  `ui/README.md` Design section rewritten (how the skin and ISA-101 are reconciled).
+- **Unchanged:** every number, threshold, verdict, route and text; the `fmt_*` formatters; the operator path never
+  opens `*_eval.json`, `/labels/` or `/truth/`; the SIMULATED banner and the LINK chip (amber, the chip breathing).
+- **Checks on the worktree:** `tests/test_ui_panels.py` `25 passed` before (`phase2` at `8426118`) and after;
+  with `tests/test_ui_scenarios.py`, `tests/test_hygiene.py` and `video/test_console_walk.py` `99 passed`;
+  `check_numbers --doc ui/README.md` unmatched 0. In a browser: all seven views at the brief's screenshot size with
+  no exception, and no sideways overflow of the page at seven window widths from a wide desktop down to a small
+  laptop (the queue table keeps its own inner scroll).
+- **Not changed:** the submitted video, deck, report and `docs/figures/console_situation.png` keep the old look.
+
+## 11 Dec 2026 12:00, UINEON Verify gate (branch `p2/UINEON`)
+
+- **Manifest:** `scripts/verify/tasks/UINEON.yaml` (console tests, no `<style` outside `ui/theme.py`, the font
+  line, the reduced-motion rule, `check_numbers` on `ui/README.md`, nothing outside the console and its records
+  changed).
+- **Part 1:** `bash scripts/verify/run_all.sh UINEON` on `ad2eaea`: V1 to V6 and V8 to V10 exit 0 (V1 full pytest
+  `761 passed, 5 skipped, 2 xfailed`); V7 FAIL on six window widths written as bare numbers in the UINEON entry
+  above. One fix round: the line names them in words (`e296d75`, PROGRESS.md only, no code). The documents-only
+  checks on `e296d75`: V2, V3, V7, V9 and V10 exit 0.
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `e296d75`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `e296d75`: QUICKSTART PASS, exit 0;
+  pytest `757 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+- **Merge:** the team lead asked to merge (11 Dec); made after the feature freeze, the submission tag unchanged.
