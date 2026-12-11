@@ -167,3 +167,11 @@ def test_a_rule_added_after_registration_is_named(tmp_path, monkeypatch):
     doc = q.main([_log(tmp_path / "x_log.jsonl", _entries()[:1])], tmp_path / "out.json")
     cov = doc["all"]["coverage"]
     assert cov["added_after_registration"] == ["X-new"] and cov["route_rules"]["n"] == 23
+
+
+def test_default_population_is_the_registered_one():
+    """Protocol 15, section 1: the logs committed at the merge named after T29, as stamped in the result; a day added
+    later (SURGEDAY) does not enter it."""
+    doc = json.loads((q.explain.ROOT / "results" / "p15" / "explain_quality.json").read_text(encoding="utf8"))
+    assert sorted(q.default_logs()) == sorted(lg["path"] for lg in doc["logs"])
+    assert not any("surge_or_bad_reading" in p for p in q.default_logs())
