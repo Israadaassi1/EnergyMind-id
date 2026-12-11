@@ -102,3 +102,20 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   second implementation of the pipeline for real data (it could drift from the replays).
 - **Tradeoff:** one more module to maintain; the drop threshold (`0.01` of a day's readings) is a design choice, not
   a measured value; tested on SIMULATED data only.
+
+## W12 (11 Dec, after the freeze): the research paper joins this branch
+- **Choice:** the team's branch `final-submission` (b9ed50b, a packaged tree on top of `main`, not of `phase2`) holds
+  the research paper (`docs/paper/`), its robust-balance study (protocol 17, `scripts/paper_*.py`, `results/paper/`,
+  `tests/test_paper_robust.py`, ledger PAPER-01 to 08) and the built PDFs (`submission/`). Its code equals `phase2`
+  except one `LEFT_OUT` line in `shahid/restamp.py`. These files are copied unchanged into `p2/WEBDEMO`, so the export
+  the user pushes holds both the paper and this branch's work. The paper source follows the team's latest PDF (author
+  block, Fig. 6 and the Console paragraph, one precision sentence), plus three sentences on the runner and the web
+  page; its numbers trace to the ledger (PAPER-09 to 12 added for numbers that had no row; all checked against their
+  result files). `submission/Research_Paper.pdf` is the team's latest PDF; it lacks the three new sentences until the
+  paper is rebuilt (no LaTeX on this laptop).
+- **Rejected:** a git merge of `final-submission` (it deletes the internal files and replaces the history; the user
+  asked for no merge); leaving the paper out of the export (its source would then be missing from the repository the
+  paper names); taking `final-submission`'s `level4_baseline.txt` (it lists the commits missing from a fresh history;
+  this repository has the history).
+- **Tradeoff:** the robust balance stays a study, not in the console (as the paper says); the README must still link
+  the paper (a teammate edits README; READ_ME_FIRST and docs/README link it).

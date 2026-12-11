@@ -120,6 +120,11 @@ files:
     132: "[count] articles of the personal-data bill the proposal cites as reference [22] (press report businessnews.com.tn, 18 Feb 2026; proposal/sections/11_business.tex:21)"
   docs/BRIEF_COVERAGE.md:
     2004: "[identifier] number and year of Tunisia's Organic Law no. 2004-63 of 27 July 2004 on personal data (docs/SHARING_PROTOCOL.md section 5)"
+  docs/paper/main.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited in the paper as references [1] and [2] (docs/paper/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited in the paper as references [1] and [2] (docs/paper/references.bib)"
+    167000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the middle labour rate, 167049.99 TND rounded to the thousand (the phrase about 167,000 dinars)"
+    360000: "[derived] BIZ-01 operator review cost of version 1, rural2 at the middle labour rate, 359726.68 TND rounded to the thousand (the phrase about 360,000)"
 ledger:
   P13-09:
     48: "[count] rows of tighten.json cost_guarded_minus_unguarded: 45 attack cells (5 attacks x f 1-3 x 3 rules) plus the 3 no-attack rows at f 0"

@@ -558,3 +558,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   The round 4 commit `f7467f2` changes no Python; it is checked by the fast gate below.
 - Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `92fa89d`: **PASS** (V1 to V10 exit 0). Both
   gate reports appended to `docs/process/verification_log.jsonl`.
+
+## 11 Dec 2026 17:00, task WEBDEMO, round 5: the research paper (DECISIONS W12)
+
+- **Found:** the paper the user sent is built from `docs/paper/main.tex` on the team branch `final-submission`, which
+  this branch did not have. Copied in unchanged: `docs/paper/`, protocol 17, `results/paper/`, `scripts/paper_*.py`,
+  `tests/test_paper_robust.py`, `submission/`, ledger PAPER-01 to 08, the `restamp.py` line, the pptx layout.
+- **Checked:** every number of the paper (`check_numbers --doc`, then by hand for the 12 with no row): all match
+  their result files. New ledger rows PAPER-09 to 12, allowlist entries for the STEG counts and two rounded costs.
+- **Paper source:** synced to the user's PDF (author block, Fig. 6 from `docs/figures/console_queues.png`, Console
+  paragraph, one precision sentence; caption "generated explanation" now "template explanation", I6), plus the
+  runner and the offline page (no new number). `check_numbers --doc docs/paper/main.tex`: 584 numbers, 0 unmatched.
+- **Also:** export whitelist takes `submission/`; READ_ME_FIRST, docs/README, CHANGELOG link the paper.
