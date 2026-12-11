@@ -576,3 +576,12 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   the paper cites were regenerated in a scratch clone (`scripts/paper_robust_pool.py`, `paper_interval_pool.py`,
   `paper_extra_numbers.py`): `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json` identical by value. The
   per-network files (`robust_<network>.json`, hours of simulation each) were not rerun.
+
+## 11 Dec 2026 17:45, task WEBDEMO, final judge export (with the paper)
+
+- `bash scripts/export_submission.sh --build <dir>` from `6645e51`: `901 files`, one commit `6351251`, no remote; it now
+  holds `submission/` and `docs/paper/`. As a judge machine (no reference digests, empty LOCALAPPDATA): QUICKSTART PASS
+  (pytest `773 passed, 9 skipped, 2 xfailed`; check_numbers; demo; console HTTP 200). On a clone of it, the CI
+  workflow's steps: `check_tables` 0 unmatched, `run_all.sh baseline` PASS (V1 fast subset; the full suite ran in the
+  quickstart). The folder `shahid-judge-export` next to the repository now holds this export.
+- Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
