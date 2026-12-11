@@ -610,3 +610,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   submitted video.
 - **Checks on the worktree:** `tests/test_ui_action_line.py` `15 passed`; with the console, hygiene, export and
   video tests `143 passed`; `check_numbers --doc` unmatched `0` on each changed document.
+
+## 11 Dec 2026 19:00, ACTIONLINE Verify gate (branch `p2/ACTIONLINE`)
+
+- **Manifest:** `scripts/verify/tasks/ACTIONLINE.yaml` (the action-line and console tests, `check_numbers` on the
+  changed documents, nothing outside the console, its documents and its records changed).
+- **Part 1:** `bash scripts/verify/run_all.sh ACTIONLINE` on `349cc4a`: PASS, V1 to V10 exit 0 (V1 full pytest
+  `772 passed, 9 skipped, 2 xfailed`; V3 `13` changed files, all in `allowed_paths`; V7 the changed documents all
+  matched).
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `349cc4a`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `349cc4a`: QUICKSTART PASS, exit 0;
+  pytest `772 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+- **Merge:** waits for the team lead (made after the feature freeze; the submission tags unchanged).
