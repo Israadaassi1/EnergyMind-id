@@ -11,6 +11,7 @@ from theme import (AXIS, COLORS, FAINT, GLYPH, ROUND, SHORT, TEXT, chart_base, c
                    fmt_p, mono, tile)
 
 HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic", "WATCH": "watch"}
+ACTION_ICON = {"HUMAN": ":material/person:", "AUTOMATED": ":material/bolt:", "WATCH": ":material/hourglass_top:"}
 ACTIONS = [("Approve", "APPROVED", ":material/check:"), ("Override", "OVERRIDDEN", ":material/swap_horiz:"),
            ("Defer", "DEFERRED", ":material/schedule:"), ("Escalate to supervisor", "ESCALATED", ":material/supervisor_account:")]
 
@@ -123,6 +124,8 @@ def render(ctx, g):
                 f'<div><span>Handled</span><b>{HANDLED[esc["handled_by"]] if cs is None or cs["state"] != "escalated" else "human (re-check)"}</b></div>'
                 f'<div><span>Rule</span><b title="{esc["action"]}">{esc["rule"].split("-")[0]}</b></div></div>')
         if final:
+            al = state.action_line(g, cs)  # what the rule does, and who acts (route text verbatim, I6)
+            st.info(al["text"], icon=ACTION_ICON[al["who"]])
             for note in state.policy_notes(g, cs, c, with_route=False):  # templates only (I6)
                 st.info(note, icon=":material/schedule:" if cs["state"] == "pending" else ":material/rule:")
         r = state.resolution(g, ctx["snr_limit"])
