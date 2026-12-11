@@ -657,3 +657,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   written again from it.
 - **Unchanged:** every other committed replay, log and evaluation; every number in the ledger;
   `results/p15/explain_quality.json`; the detector, policy and routes; the speaker script, deck, report and video.
+
+## 11 Dec 2026 23:10, SURGEDAY Verify gate (branch `p2/SURGEDAY`)
+
+- **Reproduce check** (the protocol 15 producer changed): `python -m shahid.verify_repro` exit 0, all identical. It
+  left `results/decision_log_demo.jsonl.anchor` modified (a known defect of the check); the file was restored from git.
+- **Part 1:** `bash scripts/verify/run_all.sh SURGEDAY` on `a8d0b63`: FAIL on V3 only (V1 full pytest
+  `781 passed, 9 skipped, 2 xfailed`; every other check exit 0): the new replay was stamped `3e234b4-dirty`, written
+  before its config was committed. One fix round (`9da8f7d`): the day written again from the committed tree, equal by
+  value (`restamp.same`, `detector_version` stripped), stamp `a8d0b63`. V3 and V10 exit 0 on `9da8f7d`; the
+  full contract was not run a second time.
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `9da8f7d`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `9da8f7d`: QUICKSTART PASS, exit 0;
+  pytest `781 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
