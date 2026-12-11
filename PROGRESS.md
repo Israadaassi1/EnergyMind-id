@@ -559,7 +559,7 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   opens `*_eval.json`, `/labels/` or `/truth/`; the SIMULATED banner and the LINK chip (amber, the chip breathing).
 - **Checks on the worktree:** `tests/test_ui_panels.py` `25 passed` before (`phase2` at `8426118`) and after;
   with `tests/test_ui_scenarios.py`, `tests/test_hygiene.py` and `video/test_console_walk.py` `99 passed`;
-  `check_numbers --doc ui/README.md` unmatched 0. In a browser: all seven views at 1440x900 with no exception and
-  no sideways overflow of the page at 1920, 1536, 1440, 1366, 1280, 1152 and 1024 px wide (the queue table keeps
-  its own inner scroll).
+  `check_numbers --doc ui/README.md` unmatched 0. In a browser: all seven views at the brief's screenshot size with
+  no exception, and no sideways overflow of the page at seven window widths from a wide desktop down to a small
+  laptop (the queue table keeps its own inner scroll).
 - **Not changed:** the submitted video, deck, report and `docs/figures/console_situation.png` keep the old look.
