@@ -517,3 +517,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Not run:** the scenario suite and the fresh-clone check (no merge proposed). If the branch is merged, the
   report figure `docs/figures/console_situation.png` and the recorded demo video show the old look.
 - **Correction:** the UIPOLISH entry above is timed 23:30; it was written at about 23:45.
+
+## 11 Dec 2026 01:30, UIPOLISH Verify gate (branch `p2/UIPOLISH`, not merged)
+
+- **Manifest:** `scripts/verify/tasks/UIPOLISH.yaml` (console tests, no `<style` outside `ui/theme.py`, the font
+  line, `check_numbers` on `ui/README.md`, nothing outside the console and its records changed).
+- **Part 1:** `bash scripts/verify/run_all.sh UIPOLISH` on `fc18247`: PASS, V1 to V10 exit 0 (V1 full pytest).
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `fc18247`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `fc18247`: QUICKSTART PASS, exit 0;
+  pytest `757 passed, 9 skipped, 2 xfailed` in the clone (no reference-machine flag), check_numbers, demo, console
+  HTTP 200.
+- **Merge:** waits for the team lead (made after the feature freeze; the submission tag is unchanged).
