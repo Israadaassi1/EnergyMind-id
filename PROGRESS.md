@@ -563,3 +563,18 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   no exception, and no sideways overflow of the page at seven window widths from a wide desktop down to a small
   laptop (the queue table keeps its own inner scroll).
 - **Not changed:** the submitted video, deck, report and `docs/figures/console_situation.png` keep the old look.
+
+## 11 Dec 2026 12:00, UINEON Verify gate (branch `p2/UINEON`)
+
+- **Manifest:** `scripts/verify/tasks/UINEON.yaml` (console tests, no `<style` outside `ui/theme.py`, the font
+  line, the reduced-motion rule, `check_numbers` on `ui/README.md`, nothing outside the console and its records
+  changed).
+- **Part 1:** `bash scripts/verify/run_all.sh UINEON` on `ad2eaea`: V1 to V6 and V8 to V10 exit 0 (V1 full pytest
+  `761 passed, 5 skipped, 2 xfailed`); V7 FAIL on six window widths written as bare numbers in the UINEON entry
+  above. One fix round: the line names them in words (`e296d75`, PROGRESS.md only, no code). The documents-only
+  checks on `e296d75`: V2, V3, V7, V9 and V10 exit 0.
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `e296d75`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `e296d75`: QUICKSTART PASS, exit 0;
+  pytest `757 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+- **Merge:** the team lead asked to merge (11 Dec); made after the feature freeze, the submission tag unchanged.
