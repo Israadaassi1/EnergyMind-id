@@ -509,3 +509,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   will measure it" in README and REPRODUCE, which T04 never did; "the first run at the task head will measure it"
   for the scenario suite). CI portability read statically: no case-mismatched link or path literal in tracked
   files, no Windows-only pin in the lock files. The full gate reruns on this commit.
+
+## 11 Dec 2026 15:50, task WEBDEMO, final checks and judge export (not merged into phase2, by the user's decision)
+
+- **Fresh-clone check** (`check_quickstart.sh`, `QUICKSTART_PY`) on `3eb2548`: QUICKSTART PASS (pytest `762 passed,
+  9 skipped, 2 xfailed`; check_numbers; demo; console HTTP 200).
+- **`ca554fa`** (reveal labels follow the route; ui/README wording): `tests/test_web_demo.py` 5 passed; the page and
+  `ui/README.md` only, checked by the export run below. README.md untouched after `3eb2548` (a teammate edits it).
+- **Judge export** `bash scripts/export_submission.sh --build <dir>` from `ca554fa`: 867 files, one commit `e097e05`,
+  no remote, no internal file. In it, as a judge machine (no reference digests, empty LOCALAPPDATA):
+  QUICKSTART PASS (`762 passed`, console HTTP 200). On a clone of it, the CI workflow's remaining steps:
+  `check_tables` 0 unmatched, `shahid.demo` exit 0, `run_all.sh baseline` **PASS** (V1 to V10 exit 0).
+- **Not done here:** no merge into `phase2` and no push (the user pushes the export to a new repository).
