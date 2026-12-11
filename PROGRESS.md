@@ -578,3 +578,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `e296d75`: QUICKSTART PASS, exit 0;
   pytest `757 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
 - **Merge:** the team lead asked to merge (11 Dec); made after the feature freeze, the submission tag unchanged.
+
+## 11 Dec 2026 12:15, UINEON merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/UINEON` into `phase2` as `8157830`, after the team lead asked to merge (11 Dec).
+  Rollback tag `known-good-1796955866` on `8426118`. The merged tree equals the branch tip `cabd79c`, whose code is
+  `e296d75`, where the full Verify gate passed (entries above).
+- **Spot-check on phase2:** `check_numbers` exit 0 (LEVELs 1-3 unmatched 0); `tests/test_ui_panels.py` and
+  `tests/test_hygiene.py` `28 passed`.
+- **Unchanged:** the submission tags `submission-2026-12-10` and `submission-2026-12-10b`, and the uploaded report,
+  deck and video. The console on `phase2` now looks different from the video and from
+  `docs/figures/console_situation.png` (verdict hues included, decision W11); its behaviour, data and texts are the same.
+- **Not pushed** (I8): `phase2` is `15` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
