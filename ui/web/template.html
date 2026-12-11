@@ -13,7 +13,7 @@
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lg)"/><path d="M8 24 C14 14, 34 14, 40 24 C34 34, 14 34, 8 24 Z" fill="#06202a" opacity=".9"/><circle cx="24" cy="24" r="7" fill="#5eead4"/><path d="M25.5 17.5 L20.5 25 H24 L22.5 30.5 L27.5 23 H24 Z" fill="#06202a"/></svg></div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 38 38"><rect width="38" height="38" rx="7" fill="#f2a541"/><path d="M21.5 6 L11 21 H18 L16 32 L27 16 H20 Z" fill="#1a1206"/></svg></div>
       <div>
         <h1>SHAHID</h1>
         <p>Did the customers lose power, or only their data? The transformer meter is the witness.</p>
@@ -37,6 +37,8 @@
 <main class="wrap">
   <section class="hero" id="hero" aria-label="Measured results"></section>
   <section class="view on" id="view-watch" role="tabpanel">
+    <div class="howto"><span class="s"><i>1</i><b>Pick a simulated day</b></span><span class="s"><i>2</i><b>Press Play</b> (or drag the time bar)</span>
+      <span class="s"><i>3</i>The replay stops at each decision: <b>click a coloured home</b> or the banner to see why</span></div>
     <div class="grid">
       <div>
         <div class="card">
@@ -71,6 +73,8 @@
   </section>
 
   <section class="view" id="view-attack" role="tabpanel">
+    <div class="howto"><span class="s"><i>1</i><b>Choose what breaks</b>, where and when</span><span class="s"><i>2</i><b>Run it</b>: the map shows what really happened</span>
+      <span class="s"><i>3</i>SHAHID sees only the data: <b>compare its verdict</b> with what you did</span></div>
     <div class="attack-grid">
       <div>
         <div class="card">
@@ -81,8 +85,8 @@
           <div class="choice" id="atk-kind"></div>
           <h3>2 &middot; Where</h3>
           <select id="atk-where" style="width:100%"></select>
-          <h3>3 &middot; When (for one hour)</h3>
-          <div class="choice" id="atk-when"></div>
+          <h3>3 &middot; When (it lasts one hour)</h3>
+          <div class="choice hours" id="atk-when"></div>
           <button class="btn primary" id="atk-go" style="width:100%;margin-top:6px">Run it &rarr;</button>
           <p class="note" style="margin-top:10px" id="atk-note"></p>
         </div>
@@ -112,6 +116,8 @@
   </section>
 
   <section class="view" id="view-audit" role="tabpanel">
+    <div class="howto"><span class="s"><i>1</i><b>Verify the chain</b>: it is intact</span><span class="s"><i>2</i><b>Edit, delete or cut</b> an entry</span>
+      <span class="s"><i>3</i>Verify again: <b>it fails at the exact entry</b></span></div>
     <div class="card">
       <h2>Every decision is sealed in a hash-chained log</h2>
       <p class="sub">Each entry carries the SHA-256 hash of the entry before it, and a separate anchor records how many

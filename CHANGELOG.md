@@ -22,7 +22,7 @@ built, what was tested and failed, and what was withdrawn.
   the run before anything is scored. It calls the existing pipeline and changes no method code; `tests/test_run.py`
   shows the same verdicts as the frozen detector on the committed dataset. SIMULATED data only.
 - **Web demo** ([web/shahid_demo.html](web/shahid_demo.html), `shahid/web_demo.py`, `ui/web/`): one offline page with
-  no install. It replays the stored days, offers a library of precomputed injected events (power cuts, concentrator
+  no install. It replays the stored days on an animated city map, offers a library of precomputed injected events (power cuts, concentrator
   failures, one-meter data losses) computed by the Live injection pipeline, and re-checks the decision-log hash chain
   in the browser. It computes no new verdict; `tests/test_web_demo.py` checks the page against the stored files.
 - **Decision log, format 2** (`shahid/explain.py`): hash-chained entries with a head anchor; every explanation is a

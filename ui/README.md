@@ -168,13 +168,18 @@ event, under a LIVE INJECTION · SIMULATED banner.
 no server and no network (its Content-Security-Policy forbids every outside request). It shows the same stored
 SIMULATED days as this console, in four tabs:
 
-- **Watch a day** replays a stored day: the network, the transformer meter against the sum of the reporting
+- **Watch a day** replays a stored day on an animated city map: one street per feeder, a house per meter, the
+  concentrators, the substation's transformer meter and the utility's data center. From the stored files: whether
+  each house's reading has arrived, the silent groups and their verdicts (coloured outlines), and the transformer
+  reading. Decoration only: the street layout, parks, cars, day and night, and the moving dots of power and data.
+  A line under the map says what is happening and opens the evidence. Below it, a chart of the transformer meter against the sum of the reporting
   meters, each silent group as it forms and is decided, its explanation, the energy balance behind it and its
   decision-log entry. A what-if slider shows how the evidence strength would move if the transformer had seen
   more or less energy (an illustration of the formula, not a stored verdict).
 - **Break the grid** lets the visitor pick a power cut on any feeder, a concentrator failure or a one-meter data
   loss, at one of a fixed set of hours. Each choice is a day precomputed by `shahid.live.run` (the Live injection
-  pipeline above, frozen detector), stored in `ui/web/attacks.json` with its command and commit. The page shows
+  pipeline above, frozen detector), stored in `ui/web/attacks.json` with its command and commit. On the map, the event itself is drawn (a cut street
+  goes dark, a failed concentrator gets a red cross); SHAHID never sees it. The page shows
   whether the verdict matched the injected cause, abstained, was withheld, or was wrong; a wrong verdict that the
   policy guard sent to a person says so.
 - **Try to cheat the log** recomputes the SHA-256 hash chain of a stored decision log in the browser; editing,

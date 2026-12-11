@@ -92,7 +92,7 @@
     return day._layout;
   }
 
-  const COLOR = { ok: "#34d399", late: "#fbbf24", silent: "#334155", outage: "#f87171", comms: "#60a5fa", uncertain: "#c4b5fd", withheld: "#94a3b8", forming: "#fbbf24" };
+  const COLOR = { ok: "#3cba7a", late: "#f2c641", silent: "#59636f", outage: "#ef5b5b", comms: "#4f9cf0", uncertain: "#b08cf0", withheld: "#8d98a6", forming: "#f2c641" };
 
   function meterState(day, m, c, lag) {
     if (lag === 0) return { key: "ok", text: "reporting" };
@@ -106,59 +106,271 @@
     return lag === 1 ? { key: "late", text: "reading late" } : { key: "silent", text: "silent " + lag + " intervals" };
   }
 
-  // decoration only: animations keep their phase across re-renders (a negative delay from the wall clock)
-  const phase = (period) => "animation-delay:-" + ((performance.now() / 1000) % period).toFixed(3) + "s";
-  function drawNet(el, day, c, opts) {
-    const L = layout(day), lags = lagsAt(day, c), hi = new Set(opts && opts.highlight || []);
-    const tr = day.trace[Math.max(0, Math.min(95, c - 1))];
-    const gid = el.id + "-txg";
-    let s = '<svg class="net" viewBox="0 0 ' + L.W + " " + L.H + '" role="img" aria-label="Network: transformer and smart meters by feeder">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#0c2a3d"/></linearGradient></defs>';
-    const midY = (L.rows[0].y + L.rows[L.rows.length - 1].y) / 2;
-    s += '<line class="bus" x1="80" y1="' + L.rows[0].y + '" x2="80" y2="' + L.rows[L.rows.length - 1].y + '"/>';
-    s += '<line class="bus" x1="54" y1="' + midY + '" x2="80" y2="' + midY + '"/>';
-    s += '<line class="flow" style="' + phase(1.3) + '" x1="54" y1="' + midY + '" x2="80" y2="' + midY + '"/>';
-    s += '<rect class="ring" style="' + phase(2.4) + '" x="6" y="' + (midY - 24) + '" width="48" height="48" rx="9"/>';
-    s += '<rect class="tx" fill="url(#' + gid + ')" x="6" y="' + (midY - 24) + '" width="48" height="48" rx="9"/>' +
-      '<text x="30" y="' + (midY - 3) + '" text-anchor="middle" style="fill:#5eead4;font-weight:700;font-size:13px">T</text>' +
-      '<text x="30" y="' + (midY + 13) + '" text-anchor="middle" style="fill:#e8eefc;font-size:10px">' + fmt(tr.transformer_kwh, 1) + " kWh</text>" +
-      '<text x="30" y="' + (midY + 38) + '" text-anchor="middle">witness</text>';
-    L.rows.forEach((r) => {
-      s += '<line class="bus" x1="80" y1="' + r.y + '" x2="' + (r.x1 + 6) + '" y2="' + r.y + '"/>';
-      s += '<line class="flow" style="' + phase(1.3) + '" x1="80" y1="' + r.y + '" x2="' + (r.x1 + 6) + '" y2="' + r.y + '"/>';
-      s += '<text x="88" y="' + (r.y - 9) + '">' + (r.f < 0 ? "other" : "feeder " + r.f) + " &middot; " + r.meters.length + "</text>";
+  // ------------------------------------------------------------------ the city map (canvas)
+  // Data on the map, from the stored replay: each home's reporting state at the replay time (arrival times), SHAHID's
+  // verdict for its silent group (the halo), the transformer reading. In "Break the grid" also the event the visitor
+  // injected (reality): the cut street loses power and goes dark; a failed concentrator shows a cross. Decoration only:
+  // streets, blocks, parks, cars, day and night, the moving dots of power and data.
+  const CW = 980, CH = 560;
+  const rng = (seed) => { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
+
+  function cityLayout(day) {
+    if (day._city) return day._city;
+    const feeders = Array.from(new Set(day.feeder)).sort((a, b) => (a < 0) - (b < 0) || a - b);
+    const trunkX = 128, sub = { x: 58, y: CH / 2 };
+    const rowY = (i) => 66 + i * ((CH - 132) / Math.max(1, feeders.length - 1));
+    const homes = new Array(day.meter_id.length), streets = [];
+    feeders.forEach((f, i) => {
+      const ms = day.feeder.map((x, m) => (x === f ? m : -1)).filter((m) => m >= 0);
+      const y = rowY(i), perSide = Math.ceil(ms.length / 2), gap = Math.min(44, (CW - trunkX - 90) / Math.max(1, perSide));
+      ms.forEach((m, j) => { homes[m] = { m: m, x: trunkX + 36 + Math.floor(j / 2) * gap, y: y + (j % 2 ? 18 : -18), f: f }; });
+      streets.push({ f: f, y: y, x0: trunkX, x1: Math.max(trunkX + 36 + (perSide - 1) * gap + 30, trunkX + 120), n: ms.length });
     });
-    for (let m = 0; m < day.meter_id.length; m++) {
-      const p = L.pos[m]; if (!p) continue;
-      const st = meterState(day, m, c, lags[m]);
-      const sel = hi.has(m) ? " sel" : "";
-      const anim = st.key === "forming" || st.key === "late" ? ' style="' + phase(1.1) + '"' : "";
-      s += '<g transform="translate(' + p.x.toFixed(1) + "," + p.y + ')"><path class="house st-' + st.key + sel + '"' + anim + ' data-m="' + m + '" data-st="' + esc(st.text) +
-        '" d="M-5.5,1.5 L0,-4.5 L5.5,1.5 L5.5,7 L-5.5,7 Z" fill="' + COLOR[st.key] + '"/>' +
-        (day.pv_kw[m] > 0 ? '<circle cx="4" cy="-6" r="2" fill="#fde047"/>' : "") + "</g>";
+    const masts = {}, members = {};
+    day.concentrator_id.forEach((c, m) => { if (homes[m]) (members[c] = members[c] || []).push(homes[m]); });
+    Object.keys(members).forEach((c) => {
+      const hs = members[c], x = hs.reduce((a, h) => a + h.x, 0) / hs.length, y = hs.reduce((a, h) => a + h.y, 0) / hs.length;
+      const st = streets.reduce((b, s) => (Math.abs(s.y - y) < Math.abs(b.y - y) ? s : b), streets[0]);
+      masts[c] = { x: Math.max(trunkX + 150, Math.min(CW - 120, x + 6)), y: st.y + (st.y < CH - 60 ? 43 : -43), c: +c };
+    });
+    const head = { x: 60, y: 86 };
+    // static backdrop: ground, blocks, parks, other buildings, roads (drawn once per day)
+    const bg = document.createElement("canvas"); bg.width = CW; bg.height = CH;
+    const g = bg.getContext("2d"), r = rng(7);
+    g.fillStyle = "#151b22"; g.fillRect(0, 0, CW, CH);
+    g.fillStyle = "#1b222b";
+    for (let i = 0; i <= streets.length; i++) {
+      const y0 = i ? streets[i - 1].y + 8 : 26, y1 = i < streets.length ? streets[i].y - 8 : CH - 26;
+      if (y1 - y0 > 6) g.fillRect(trunkX + 8, y0, CW - trunkX - 34, y1 - y0);
     }
-    s += "</svg>";
-    el.innerHTML = s;
-    el.querySelectorAll(".house").forEach((h) => {
-      h.addEventListener("mousemove", (ev) => {
-        const m = +h.dataset.m;
-        tip.style.display = "block"; tip.style.left = ev.clientX + 12 + "px"; tip.style.top = ev.clientY + 12 + "px";
-        tip.innerHTML = "<b>" + esc(day.meter_id[m]) + "</b> &middot; feeder " + day.feeder[m] + " &middot; concentrator " + day.concentrator_id[m] +
-          (day.pv_kw[m] > 0 ? " &middot; rooftop PV " + fmt(day.pv_kw[m], 1) + " kW" : "") + "<br>" + esc(h.dataset.st);
-      });
-      h.addEventListener("mouseleave", () => { tip.style.display = "none"; });
-      h.addEventListener("click", () => {
-        const st = meterState(day, +h.dataset.m, c, lagsAt(day, c)[+h.dataset.m]);
-        if (st.g && opts && opts.onGroup) opts.onGroup(st.g);
-      });
+    streets.forEach((s, i) => {  // beyond each street's last home: a park on short streets, other buildings on long ones
+      const x0 = s.x1 + 26, w = CW - 26 - x0;
+      if (w < 60) return;
+      const top = s.y - 34, h = 68;
+      if (i % 2) {
+        g.fillStyle = "#16241b"; g.fillRect(x0, top + 4, w, h - 8);
+        for (let k = 0; k < w / 9; k++) { g.fillStyle = r() < .5 ? "#1f3a28" : "#24452f"; g.beginPath(); g.arc(x0 + 6 + r() * (w - 12), top + 10 + r() * (h - 20), 3 + r() * 4, 0, 7); g.fill(); }
+      } else {
+        for (let x = x0; x < x0 + w - 18; x += 22 + r() * 16) {
+          const bw = 16 + r() * 20, bh = 18 + r() * 14;
+          g.fillStyle = "#2a3441"; g.fillRect(x, s.y - 8 - bh - r() * 6, bw, bh);
+          g.fillStyle = "#25303c"; g.fillRect(x + 2, s.y + 10 + r() * 6, bw - 4, bh - 4);
+        }
+      }
     });
+    const road = (x0, y0, x1, y1, w) => { g.strokeStyle = "#252d38"; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.strokeStyle = "rgba(160,170,185,.18)"; g.lineWidth = 1; g.setLineDash([7, 9]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]); };
+    road(14, 18, CW - 14, 18, 12); road(14, CH - 18, CW - 14, CH - 18, 12); road(CW - 14, 18, CW - 14, CH - 18, 12);
+    road(trunkX, 18, trunkX, CH - 18, 12);
+    streets.forEach((s) => road(s.x0, s.y, s.x1, s.y, 13));
+    g.fillStyle = "#1d242c"; g.fillRect(sub.x - 42, sub.y - 44, 84, 88);           // substation yard
+    g.strokeStyle = "#3b4552"; g.setLineDash([3, 3]); g.strokeRect(sub.x - 42, sub.y - 44, 84, 88); g.setLineDash([]);
+    // car routes: both lanes of every street, and the ring road
+    const routes = [];
+    streets.forEach((s) => { routes.push([[s.x0 + 6, s.y - 3.5], [s.x1, s.y - 3.5]]); routes.push([[s.x1, s.y + 3.5], [s.x0 + 6, s.y + 3.5]]); });
+    routes.push([[14, 15], [CW - 14, 15], [CW - 14, CH - 15], [14, CH - 15], [14, 15]]);
+    routes.push([[trunkX + 3.5, 18], [trunkX + 3.5, CH - 18]]);
+    const cr = rng(11), cars = [];
+    for (let i = 0; i < 26; i++) cars.push({ route: routes[Math.floor(cr() * routes.length)], speed: 26 + cr() * 34, phase: cr() * 1000, rank: cr(),
+      color: ["#c8cdd4", "#8fa3b8", "#c98a5a", "#6f9c8a", "#b9b07a", "#a4677a"][Math.floor(cr() * 6)] });
+    day._city = { homes: homes, streets: streets, masts: masts, head: head, sub: sub, trunkX: trunkX, bg: bg, cars: cars };
+    return day._city;
+  }
+
+  function along(route, d) {  // point at distance d along a polyline, and its direction
+    let lens = 0;
+    for (let i = 1; i < route.length; i++) lens += Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]);
+    d = ((d % lens) + lens) % lens;
+    for (let i = 1; i < route.length; i++) {
+      const [x0, y0] = route[i - 1], [x1, y1] = route[i], L = Math.hypot(x1 - x0, y1 - y0);
+      if (d <= L) return { x: x0 + (x1 - x0) * d / L, y: y0 + (y1 - y0) * d / L, dx: (x1 - x0) / L, dy: (y1 - y0) / L };
+      d -= L;
+    }
+    return { x: route[0][0], y: route[0][1], dx: 1, dy: 0 };
+  }
+
+  const NIGHT = .55, darkness = (h) => (h < 5 ? NIGHT : h < 7 ? NIGHT * (7 - h) / 2 : h < 18 ? 0 : h < 20.5 ? NIGHT * (h - 18) / 2.5 : NIGHT);
+  const traffic = (h) => Math.max(.25, Math.exp(-((h - 8) ** 2) / 3), Math.exp(-((h - 17.5) ** 2) / 5), h > 7 && h < 21 ? .55 : 0) * (h < 5 ? .4 : 1);
+  const cities = [];
+
+  function City(el) {
+    el.innerHTML = '<div class="city"><canvas role="img"></canvas></div><div class="callout" aria-live="polite"></div>';
+    const cv = el.querySelector("canvas"), co = el.querySelector(".callout"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = CW * dpr; cv.height = CH * dpr;
+    const ctx = cv.getContext("2d");
+    const self = { el: el, cv: cv, ctx: ctx, co: co, dpr: dpr, st: null };
+    const toMap = (ev) => { const b = cv.getBoundingClientRect(); return { x: (ev.clientX - b.left) * CW / b.width, y: (ev.clientY - b.top) * CH / b.height }; };
+    const hit = (p) => {
+      if (!self.st) return null;
+      let best = null, bd = 13;
+      self.st.L.homes.forEach((h) => { if (!h) return; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < bd) { bd = d; best = h; } });
+      return best;
+    };
+    cv.addEventListener("mousemove", (ev) => {
+      const h = hit(toMap(ev));
+      cv.classList.toggle("hand", !!(h && self.st.state[h.m].g));
+      if (!h) { tip.style.display = "none"; return; }
+      const s = self.st, m = h.m, day = s.day, st = s.state[m];
+      tip.style.display = "block"; tip.style.left = ev.clientX + 12 + "px"; tip.style.top = ev.clientY + 12 + "px";
+      tip.innerHTML = "<b>Home " + esc(day.meter_id[m]) + "</b> &middot; feeder " + day.feeder[m] + " &middot; concentrator " + day.concentrator_id[m] +
+        (day.pv_kw[m] > 0 ? " &middot; rooftop solar " + fmt(day.pv_kw[m], 1) + " kW" : "") + "<br>Data: " + esc(st.text) +
+        (s.powered && !s.powered[m] ? '<br><span style="color:#f6b3b3">No power: the event you caused</span>' : "") + (st.g ? "<br><i>Click for SHAHID's evidence</i>" : "");
+    });
+    cv.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    cv.addEventListener("click", (ev) => { const h = hit(toMap(ev)); if (h && self.st.state[h.m].g && self.st.onGroup) self.st.onGroup(self.st.state[h.m].g); });
+    self.set = (day, c, opts) => {
+      const L = cityLayout(day), lags = lagsAt(day, c), hi = new Set(opts.highlight || []);
+      const state = day.meter_id.map((_, m) => meterState(day, m, c, lags[m]));
+      let powered = null, blocked = null;
+      const ev = opts.truth;
+      if (ev) {
+        const start = Math.round(ev.hour * 4), on = c > start && c <= start + (ev.duration_steps || 4), aff = new Set(C.affectedMeters(day, ev));
+        if (ev.type === "outage") powered = day.meter_id.map((_, m) => !(on && aff.has(m)));
+        if (ev.type === "comms_failure" && ev.concentrator !== undefined && on) blocked = ev.concentrator;
+      }
+      const tr = day.trace[Math.max(0, Math.min(95, c - 1))];
+      self.st = { day: day, c: c, L: L, state: state, hi: hi, powered: powered, blocked: blocked, onGroup: opts.onGroup,
+                  tkwh: tr.transformer_kwh, h: (c + .5) / 4, reporting: tr.n_reporting };
+      cv.setAttribute("aria-label", "City map at " + C.clock(c) + ": " + self.st.reporting + " of " + day.meter_id.length + " homes reporting; transformer meter " + fmt(tr.transformer_kwh, 1) + " kWh");
+    };
+    self.callout = (html, cls, onGo) => {
+      if (co._html !== html || co._cls !== cls) { co.className = "callout " + (cls || ""); co.innerHTML = html; co._html = html; co._cls = cls; }
+      const b = co.querySelector(".go"); if (b) b.onclick = onGo || null;
+    };
+    self.draw = (t) => {
+      const s = self.st; if (!s) return;
+      const L = s.L, x = ctx, dark = darkness(s.h);
+      x.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
+      x.drawImage(L.bg, 0, 0, CW, CH);
+      // power: cables and moving dots from the substation (a cut street carries none while the event lasts)
+      const deadF = new Set();
+      if (s.powered) L.streets.forEach((st) => { if (s.day.feeder.some((f, m) => f === st.f && !s.powered[m])) deadF.add(st.f); });
+      x.lineWidth = 1.4; x.strokeStyle = "rgba(242,165,65,.35)";
+      x.beginPath(); x.moveTo(L.sub.x + 30, L.sub.y); x.lineTo(L.trunkX - 5, L.sub.y); x.moveTo(L.trunkX - 5, L.streets[0].y - 7); x.lineTo(L.trunkX - 5, L.streets[L.streets.length - 1].y - 7); x.stroke();
+      L.streets.forEach((st) => { x.strokeStyle = deadF.has(st.f) ? "rgba(239,91,91,.55)" : "rgba(242,165,65,.35)"; x.setLineDash(deadF.has(st.f) ? [4, 4] : []);
+        x.beginPath(); x.moveTo(L.trunkX - 5, st.y - 7); x.lineTo(st.x1 - 8, st.y - 7); x.stroke(); });
+      x.setLineDash([]);
+      x.fillStyle = "#f2a541";
+      L.streets.forEach((st) => { if (deadF.has(st.f)) return;
+        const len = st.x1 - 8 - (L.trunkX - 5);
+        for (let d = (t * 48) % 30; d < len; d += 30) { x.beginPath(); x.arc(L.trunkX - 5 + d, st.y - 7, 1.6, 0, 7); x.fill(); } });
+      // cars (more at rush hours; headlights at night)
+      const active = Math.round(L.cars.length * traffic(s.h));
+      L.cars.forEach((car, i) => {
+        if (car.rank * L.cars.length >= active) return;
+        const p = along(car.route, car.phase + t * car.speed), ang = Math.atan2(p.dy, p.dx);
+        x.save(); x.translate(p.x, p.y); x.rotate(ang);
+        x.fillStyle = car.color; x.fillRect(-4.5, -2.2, 9, 4.4);
+        x.fillStyle = "rgba(10,12,16,.6)"; x.fillRect(-1, -1.8, 3, 3.6);
+        x.restore();
+      });
+      // homes
+      L.homes.forEach((hm) => { if (!hm) return;
+        x.fillStyle = "#2c3540"; x.fillRect(hm.x - 8, hm.y - 6.5, 16, 13);
+        x.fillStyle = "#3a4553"; x.fillRect(hm.x - 8, hm.y - 6.5, 16, 4);
+        if (s.day.pv_kw[hm.m] > 0) { x.fillStyle = "#35598a"; x.fillRect(hm.x - 6, hm.y - 5.5, 7, 2.6); } });
+      // night falls over everything drawn so far; lights are drawn after it
+      if (dark > 0) { x.fillStyle = "rgba(3,6,16," + dark + ")"; x.fillRect(0, 0, CW, CH); }
+      // substation and its transformer, and the data center: drawn above the night, they keep their own lights
+      x.fillStyle = "#2f3945"; x.fillRect(L.sub.x - 20, L.sub.y - 16, 40, 32);
+      x.strokeStyle = "#f2a541"; x.lineWidth = 1.6;
+      x.beginPath(); x.arc(L.sub.x - 5, L.sub.y, 8, 0, 7); x.stroke(); x.beginPath(); x.arc(L.sub.x + 5, L.sub.y, 8, 0, 7); x.stroke();
+      // the head-end (the utility's data center) and the masts
+      x.fillStyle = "#2a3340"; x.fillRect(L.head.x - 30, L.head.y - 16, 60, 32);
+      x.fillStyle = "#3b4757"; for (let k = 0; k < 4; k++) x.fillRect(L.head.x - 24 + k * 13, L.head.y - 9, 8, 18);
+      // windows: lit when the home has power (in this tab's reality layer) and it is dark outside
+      L.homes.forEach((hm) => { if (!hm) return;
+        const on = !s.powered || s.powered[hm.m];
+        x.fillStyle = on ? (dark > .12 ? "rgba(255,206,120," + Math.min(1, .35 + 1.2 * dark) + ")" : "#56606d") : "#0b0d10";
+        x.fillRect(hm.x - 4.5, hm.y - 1, 3.5, 3.5); x.fillRect(hm.x + 1.5, hm.y - 1, 3.5, 3.5); });
+      if (dark > .15) L.cars.forEach((car) => {  // headlights
+        if (car.rank * L.cars.length >= active) return;
+        const p = along(car.route, car.phase + t * car.speed);
+        x.fillStyle = "rgba(255,236,180," + Math.min(.8, 1.2 * dark) + ")"; x.beginPath(); x.arc(p.x + p.dx * 7, p.y + p.dy * 7, 2.6, 0, 7); x.fill(); });
+      // data: every reporting home sends its reading to its concentrator, then on to the data center
+      const P = 2.6;
+      x.lineWidth = 1; x.strokeStyle = "rgba(120,180,240,.10)";
+      Object.values(L.masts).forEach((ms) => { x.beginPath(); x.moveTo(ms.x, ms.y); x.lineTo(L.head.x, L.head.y); x.stroke(); });
+      L.homes.forEach((hm) => { if (!hm) return;
+        const st = s.state[hm.m], ms = L.masts[s.day.concentrator_id[hm.m]];
+        const blockedHere = s.blocked !== null && s.day.concentrator_id[hm.m] === s.blocked;
+        if (!ms || (st.key !== "ok" && !blockedHere)) return;
+        if (blockedHere && s.powered && !s.powered[hm.m]) return;
+        const f = ((t / P + hm.m * .137) % 1);
+        let px, py;
+        if (f < .45) { const u = f / .45; px = hm.x + (ms.x - hm.x) * u; py = hm.y + (ms.y - hm.y) * u; }
+        else { if (blockedHere) return; const u = (f - .45) / .55; px = ms.x + (L.head.x - ms.x) * u; py = ms.y + (L.head.y - ms.y) * u; }
+        x.fillStyle = "#8cc4ff"; x.beginPath(); x.arc(px, py, 1.7, 0, 7); x.fill(); });
+      // the witness: the transformer meter keeps sending, whatever the homes do
+      for (let k = 0; k < 3; k++) { const u = ((t / 2.2) + k / 3) % 1;
+        x.fillStyle = "#f2a541"; x.beginPath(); x.arc(L.sub.x + (L.head.x - L.sub.x) * u, L.sub.y + (L.head.y - L.sub.y) * u, 2.3, 0, 7); x.fill(); }
+      x.strokeStyle = "rgba(242,165,65,.22)"; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(L.sub.x, L.sub.y); x.lineTo(L.head.x, L.head.y); x.stroke(); x.setLineDash([]);
+      Object.values(L.masts).forEach((ms) => {
+        x.strokeStyle = "#9aa4b1"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(ms.x - 5, ms.y + 7); x.lineTo(ms.x, ms.y - 7); x.lineTo(ms.x + 5, ms.y + 7); x.stroke();
+        x.fillStyle = "#cfd6de"; x.beginPath(); x.arc(ms.x, ms.y - 7, 2, 0, 7); x.fill();
+        if (s.blocked === ms.c) { x.strokeStyle = "#ef5b5b"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(ms.x - 7, ms.y - 9); x.lineTo(ms.x + 7, ms.y + 5); x.moveTo(ms.x + 7, ms.y - 9); x.lineTo(ms.x - 7, ms.y + 5); x.stroke(); }
+      });
+      // each home's data state: a small light, a pulsing ring while evidence forms, a halo once SHAHID has decided
+      L.homes.forEach((hm) => { if (!hm) return;
+        const st = s.state[hm.m], col = COLOR[st.key];
+        if (["outage", "comms", "uncertain", "withheld"].includes(st.key)) {
+          x.strokeStyle = col; x.lineWidth = 2.2; x.strokeRect(hm.x - 10, hm.y - 8.5, 20, 17);
+          x.fillStyle = col.replace(/^#(..)(..)(..)$/, (_, a, b, c2) => "rgba(" + parseInt(a, 16) + "," + parseInt(b, 16) + "," + parseInt(c2, 16) + ",.16)");
+          x.fillRect(hm.x - 10, hm.y - 8.5, 20, 17);
+        } else if (st.key === "forming" || st.key === "late") {
+          x.globalAlpha = .45 + .55 * Math.abs(Math.sin(t * 3.2));
+          x.strokeStyle = col; x.lineWidth = 2; x.strokeRect(hm.x - 10, hm.y - 8.5, 20, 17); x.globalAlpha = 1;
+        }
+        x.fillStyle = st.key === "ok" ? "#3cba7a" : st.key === "silent" ? "#59636f" : col;
+        x.beginPath(); x.arc(hm.x + 6, hm.y - 6, 2.2, 0, 7); x.fill();
+        if (s.hi.has(hm.m)) { x.strokeStyle = "#ffffff"; x.lineWidth = 1.5; x.strokeRect(hm.x - 12, hm.y - 10.5, 24, 21); }
+      });
+      // labels
+      x.font = "600 11.5px Segoe UI, system-ui, sans-serif"; x.textBaseline = "middle";
+      L.streets.forEach((st) => { x.fillStyle = deadF.has(st.f) ? "#f6b3b3" : "#c3cad3";
+        x.fillText((st.f < 0 ? "Other" : "Feeder " + st.f) + " \u00b7 " + st.n + (st.n === 1 ? " home" : " homes") + (deadF.has(st.f) ? " \u00b7 NO POWER" : ""), L.trunkX + 12, st.y - 35); });
+      x.fillStyle = "#f2c37a"; x.textAlign = "center";
+      x.fillText("Transformer meter", L.sub.x, L.sub.y + 30);
+      x.font = "700 13px Segoe UI, system-ui, sans-serif"; x.fillText(fmt(s.tkwh, 1) + " kWh", L.sub.x, L.sub.y - 26);
+      x.font = "600 11px Segoe UI, system-ui, sans-serif"; x.fillStyle = "#c3cad3"; x.fillText("Utility data center", L.head.x, L.head.y + 26);
+      x.textAlign = "left";
+      x.fillStyle = "rgba(13,16,20,.82)"; x.fillRect(CW - 252, CH - 46, 238, 30);
+      x.fillStyle = "#e7eaee"; x.font = "600 12px Segoe UI, system-ui, sans-serif";
+      x.fillText(s.reporting + " of " + s.day.meter_id.length + " homes sending data", CW - 242, CH - 31);
+    };
+    cities.push(self);
+    return self;
+  }
+  function cityFor(el) { return el._city || (el._city = City(el)); }
+  (function loop() {
+    const t = performance.now() / 1000;
+    cities.forEach((cy) => { if (cy.cv.offsetParent !== null) cy.draw(t); });
+    requestAnimationFrame(loop);
+  })();
+
+  function drawNet(el, day, c, opts) {
+    opts = opts || {};
+    const cy = cityFor(el); cy.set(day, c, opts); cy.draw(performance.now() / 1000);
+    const gs = (opts.groups || day.groups).filter((g) => C.groupStatus(day, g, c, K) !== "hidden");
+    const dec = gs.filter((g) => C.groupStatus(day, g, c, K) === "decided").sort((a, b) => b.times.decided - a.times.decided)[0];
+    const frm = gs.filter((g) => C.groupStatus(day, g, c, K) === "forming").sort((a, b) => b.n_meters - a.n_meters)[0];
+    const n = (g) => g.n_meters + (g.n_meters === 1 ? " home" : " homes");
+    const now = '<span class="t">' + C.clock(c) + "</span>";
+    if (frm && (!dec || dec.times.decided < c - 6))
+      cy.callout(now + "<span><b>" + n(frm) + " went silent at " + C.clock(frm.times.onset) + ".</b> Power cut or data cut? SHAHID is reading the transformer meter; it decides by " + C.clock(frm.times.decided) + ".</span>", "k-forming");
+    else if (dec && dec.times.decided >= c - 12)
+      cy.callout(now + "<span><b>SHAHID: " + esc(titleOf(dec)) + "</b> &middot; " + n(dec) + " silent since " + C.clock(dec.times.onset) + " &middot; " +
+        ({ HUMAN: "a person decides", AUTOMATED: "held provisional, re-checked", WATCH: "watched" }[(dec.escalation || {}).handled_by] || "") +
+        '</span><button class="btn primary go">See why</button>', "k-" + kindOf(dec), () => opts.onGroup && opts.onGroup(dec));
+    else cy.callout(now + "<span>" + (cy.st.reporting === day.meter_id.length ? "Every home is sending its readings. " : cy.st.reporting + " of " + day.meter_id.length + " homes reported the last interval. ") +
+      (c < 95 ? "Press Play and watch for homes that go quiet." : "End of the day.") + "</span>", "");
   }
 
   function legend(el) {
-    const items = [["ok", "reporting"], ["late", "reading late"], ["silent", "silent"], ["forming", "silent group, evidence forming"],
-      ["outage", "verdict: power lost"], ["comms", "verdict: only data lost"], ["uncertain", "not sure: a person decides"], ["withheld", "verdict withheld"]];
-    el.innerHTML = items.map((x) => '<span><i style="background:' + COLOR[x[0]] + '"></i>' + x[1] + "</span>").join("") +
-      '<span><i style="background:#fde047;border-radius:50%"></i>rooftop PV</span>';
+    const items = [["ok", "sending data"], ["silent", "silent"], ["forming", "silent group: SHAHID is gathering evidence"],
+      ["outage", "SHAHID: power lost"], ["comms", "SHAHID: only data lost"], ["uncertain", "SHAHID: not sure, a person decides"], ["withheld", "verdict withheld"]];
+    el.innerHTML = items.map((x) => '<span><i style="background:' + (x[0] === "silent" ? "#59636f" : COLOR[x[0]]) + '"></i>' + x[1] + "</span>").join("") +
+      '<span><i style="background:#8cc4ff"></i>a reading on its way</span><span><i style="background:#f2a541"></i>power, and the transformer meter\'s own reading</span>';
   }
 
   // ------------------------------------------------------------------ energy chart
@@ -272,16 +484,19 @@
         : "No energy balance for this group.") + "</p>";
     } else {
       const post = g.posterior_comms;
-      s += "<h3>The evidence</h3>";
+      s += "<h3>The evidence, in plain words</h3>";
+      s += '<p class="plain">The silent homes usually use about <b>' + fmt(ev.M, 1) + " kWh</b> in this window. If their power was cut, the transformer would count about 0 kWh that nobody reports. " +
+        "If only their data was lost, it would count about " + fmt(ev.M, 1) + " kWh. It counted <b>" + fmt(ev.R, 1) + " kWh</b>.</p>";
+      s += '<div id="bal">' + balanceSvg(ev, ev.R, null) + "</div>";
+      s += "<h3>Evidence strength for &ldquo;only data lost&rdquo;: " + fmt(post, 3) + "</h3>" + '<div id="bar">' + strengthBar(post, null) + "</div>";
+      s += '<details class="more"><summary>The numbers, and try other values</summary>';
       s += '<div class="stat"><div><b>' + fmt(ev.R) + ' kWh</b><span>unexplained energy at the transformer</span></div><div><b>' + fmt(ev.M) +
         ' kWh</b><span>usual use of the silent meters</span></div><div><b>&plusmn;' + fmt(ev.sd_O) + '</b><span>spread if power was lost</span></div><div><b>&plusmn;' +
         fmt(ev.sd_C) + "</b><span>spread if only data was lost</span></div></div>";
-      s += '<div id="bal">' + balanceSvg(ev, ev.R, null) + "</div>";
-      s += "<h3>Evidence strength for &ldquo;only data lost&rdquo;: " + fmt(post, 3) + "</h3>" + '<div id="bar">' + strengthBar(post, null) + "</div>";
-      s += '<p class="note">A score from zero to one, not a frequency.</p>';
+      s += '<p class="note">The evidence strength is a score from zero to one, not a frequency.</p>';
       s += '<div class="whatif"><b>What if the transformer had counted a different amount?</b><input type="range" id="wi" aria-label="What-if unexplained energy">' +
         '<div id="wi-out" class="sub">Drag the slider.</div><div class="note">Computed in your browser with the frozen detector\'s formula and parameters ' +
-        "(Student-t, " + P.t_df + " degrees of freedom, abstention band " + P.abstain_band + "), tested against the Python code. SHAHID's logged decision is the one above.</div></div>";
+        "(Student-t, " + P.t_df + " degrees of freedom, abstention band " + P.abstain_band + "), tested against the Python code. SHAHID's logged decision is the one above.</div></div></details>";
     }
     const le = logEntryFor(name, g);
     if (le) {
@@ -314,7 +529,7 @@
       const day = self.day, c = self.c;
       $(cfg.clock).innerHTML = C.clock(c) + "<small>replay time</small>";
       slider.value = c;
-      drawNet($(cfg.net), day, c, { highlight: cfg.highlight ? cfg.highlight() : [], onGroup: (g) => { self.select(g); } });
+      drawNet($(cfg.net), day, c, { highlight: cfg.highlight ? cfg.highlight() : [], truth: cfg.truth ? cfg.truth() : null, groups: self.bigGroups(), onGroup: (g) => { self.select(g); } });
       drawChart($(cfg.chart), day, c, { groups: self.bigGroups() });
       if (cfg.after) cfg.after(self);
     };
@@ -424,6 +639,7 @@
     slider: "slider-attack", play: "play-attack", clock: "clock-attack", net: "net-attack", chart: "chart-attack", legend: "legend-attack",
     showTiny: () => false, speed: 140,
     highlight: () => (current ? C.affectedMeters(atk.day, current.ev) : []),
+    truth: () => (current ? current.ev : null),
     stopAt: (p, prev, c) => (current && current.ans.group && current.ans.group.times.decided > prev && current.ans.group.times.decided <= c ? current.ans.group : null),
     after: (p) => {
       if (!current) return;
