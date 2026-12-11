@@ -106,151 +106,193 @@
     return lag === 1 ? { key: "late", text: "reading late" } : { key: "silent", text: "silent " + lag + " intervals" };
   }
 
-  // ------------------------------------------------------------------ the city map (canvas)
-  // Data on the map, from the stored replay: each home's reporting state at the replay time (arrival times), SHAHID's
-  // verdict for its silent group (the glowing outline), the transformer reading. In "Break the grid" also the event the
-  // visitor injected (reality): the cut street loses power and goes dark; a failed concentrator shows a cross.
-  // Decoration only: the street layout, roofs, gardens, trees, street lights, cars, day and night, the moving dots.
-  const CW = 980, CH = 560, SS = 2;   // map units; the static city is drawn once per day at SS x resolution
+  // ------------------------------------------------------------------ the city map (canvas, 3D)
+  // Data on the map, from the stored replay: each building's reporting state at the replay time (arrival times), SHAHID's
+  // verdict for its silent group (the glowing roof), the transformer reading. In "Break the grid" also the event the
+  // visitor injected (reality): the cut street loses power and its buildings go dark; a failed concentrator shows a cross.
+  // Decoration only: the street layout, building heights, windows, parks, cars, day and night, the moving lights.
+  const CW = 1280, CH = 660, SS = 2;   // map units; the static city is drawn once per day at SS x resolution
   const rng = (seed) => { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
-  const MAP = { ground: "#0d0c1d", block: "#131229", lawn: "#112420", lawn2: "#13291f", asphalt: "#1b1a31", walk: "#2a2747",
-                lane: "rgba(214,206,255,.30)", power: "#ffc861", data: "#5ee7ff", ink: "#ece8ff", chip: "rgba(17,13,44,.78)" };
-  const ROOFS = ["#4a4266", "#3f4a6e", "#5a4a6a", "#4b3f5c", "#3c4c64", "#5d4f5e", "#46556e", "#514568"];
+  const MAP = { ground: "#0c0b1f", block: "#0f1824", walk: "#221f3d", asphalt: "#161529", lane: "rgba(214,206,255,.30)",
+                grid: "rgba(130,115,255,.09)", power: "#ffc861", data: "#5ee7ff", ink: "#ece8ff", chip: "rgba(15,12,40,.84)" };
+  // facade palettes: roof, south face, east or west face, north face
+  const PAL = [["#4a4584", "#2d2959", "#221f47", "#1b1838"], ["#3d5189", "#253562", "#1c2a4f", "#16203d"],
+               ["#57497f", "#342b59", "#282145", "#1f1a36"], ["#3c4b74", "#273151", "#1e2641", "#181e33"]];
+  const NIGHTC = [6, 5, 20];
+  const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mixc = (rgb, k) => "rgb(" + rgb.map((v, i) => Math.round(v + (NIGHTC[i] - v) * k)).join(",") + ")";
+  const PALRGB = PAL.map((p) => p.map(hexRGB));
+  const CAM = { yaw: -0.1, pitch: 0.8, dist: 2600 };   // a fixed camera south-west of the city, looking down
 
-  function sprite(r, rgb) {   // a soft round light, drawn once, stamped many times
-    const c = document.createElement("canvas"); c.width = c.height = r * 2;
-    const g = c.getContext("2d"), gr = g.createRadialGradient(r, r, 0, r, r, r);
-    gr.addColorStop(0, "rgba(" + rgb + ",1)"); gr.addColorStop(.35, "rgba(" + rgb + ",.45)"); gr.addColorStop(1, "rgba(" + rgb + ",0)");
-    g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c;
-  }
-  const GLOW = { warm: sprite(64, "255,196,120"), lamp: sprite(64, "255,236,200"), data: sprite(32, "94,231,255"),
-                 power: sprite(32, "255,200,97"), red: sprite(32, "255,77,109"), head: sprite(64, "255,240,210"), violet: sprite(64, "150,120,255") };
-  function stamp(x, img, cx, cy, r, a) { if (a <= 0) return; x.globalAlpha = Math.min(1, a); x.drawImage(img, cx - r, cy - r, r * 2, r * 2); x.globalAlpha = 1; }
   function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  const poly = (pts) => { const p = new Path2D(); p.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) p.lineTo(pts[i].x, pts[i].y); p.closePath(); return p; };
+  function camera(pts) {   // perspective projection of ground (gx, gy) and height z, scaled to fit the points in the canvas
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    pts.forEach(([u, v]) => { x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); });
+    const T = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, ca = Math.cos(CAM.yaw), sa = Math.sin(CAM.yaw), cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch), D = CAM.dist;
+    const raw = (gx, gy, z) => { const u = gx - T.x, v = gy - T.y, rx = u * ca - v * sa, ry = u * sa + v * ca, d = D - ry * cp - z * sp; return [rx / d, (ry * sp - z * cp) / d, d]; };
+    let a = 1e9, b = 1e9, c = -1e9, e = -1e9;
+    pts.forEach(([u, v, z]) => { const p = raw(u, v, z); a = Math.min(a, p[0]); c = Math.max(c, p[0]); b = Math.min(b, p[1]); e = Math.max(e, p[1]); });
+    const m = 16, s = Math.min((CW - 2 * m) / (c - a), (CH - 2 * m) / (e - b)), ox = (CW - (c - a) * s) / 2 - a * s, oy = (CH - (e - b) * s) / 2 - b * s;
+    const P = (gx, gy, z) => { const p = raw(gx, gy, z || 0); return { x: ox + p[0] * s, y: oy + p[1] * s, d: p[2] }; };
+    P.cam = { x: T.x + D * cp * sa, y: T.y + D * cp * ca };
+    return P;
+  }
+  function makeBox(P, x0, y0, x1, y1, h, z0) {   // the faces of a box the camera can see, as paths
+    z0 = z0 || 0;
+    const B = [P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)], T = [P(x0, y0, z0 + h), P(x1, y0, z0 + h), P(x1, y1, z0 + h), P(x0, y1, z0 + h)];
+    const faces = [];
+    if (P.cam.y > y1) faces.push({ k: 1, p: poly([B[3], B[2], T[2], T[3]]), a: [x0, y1], b: [x1, y1] });
+    if (P.cam.y < y0) faces.push({ k: 3, p: poly([B[0], B[1], T[1], T[0]]), a: [x1, y0], b: [x0, y0] });
+    if (P.cam.x > x1) faces.push({ k: 2, p: poly([B[1], B[2], T[2], T[1]]), a: [x1, y1], b: [x1, y0] });
+    if (P.cam.x < x0) faces.push({ k: 2, p: poly([B[0], B[3], T[3], T[0]]), a: [x0, y0], b: [x0, y1] });
+    const all = B.concat(T), xs = all.map((p) => p.x), ys = all.map((p) => p.y);
+    return { faces: faces, top: poly(T), z0: z0, h: h, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+             d: P((x0 + x1) / 2, (y0 + y1) / 2, z0 + h / 2).d };
+  }
+  function bands(P, b, fh, wfrac, hfrac, r) {   // windows (or glass bands) on the visible faces: warm, cool, unlit
+    const out = { warm: new Path2D(), cool: new Path2D(), off: new Path2D() };
+    b.faces.forEach((f) => {
+      const [ax, ay] = f.a, [bx, by] = f.b, len = Math.hypot(bx - ax, by - ay), n = wfrac ? Math.max(1, Math.floor(len / 6.5)) : 1;
+      const floors = Math.max(1, Math.floor((b.h - 4) / fh));
+      for (let fl = 0; fl < floors; fl++) for (let j = 0; j < n; j++) {
+        const t0 = wfrac ? (j + (1 - wfrac) / 2) / n : .06, t1 = wfrac ? (j + (1 + wfrac) / 2) / n : .94, z0 = b.z0 + 4 + fl * fh, z1 = z0 + fh * hfrac;
+        const at = (t, z) => P(ax + (bx - ax) * t, ay + (by - ay) * t, z), q = [at(t0, z0), at(t1, z0), at(t1, z1), at(t0, z1)];
+        const u = r(), path = u < .46 ? out.warm : u < .64 ? out.cool : out.off;
+        path.moveTo(q[0].x, q[0].y); for (let i = 1; i < 4; i++) path.lineTo(q[i].x, q[i].y); path.closePath();
+      }
+    });
+    return out;
+  }
+  const ringPts = (P, cx, cy, rad, z, sy) => Array.from({ length: 28 }, (_, i) => P(cx + rad * Math.cos(i / 28 * 6.283), cy + rad * (sy || 1) * Math.sin(i / 28 * 6.283), z || 0));
 
   function cityLayout(day) {
     if (day._city) return day._city;
     const feeders = Array.from(new Set(day.feeder)).sort((a, b) => (a < 0) - (b < 0) || a - b);
-    const trunkX = 128, sub = { x: 60, y: CH / 2 + 20 }, head = { x: 60, y: 92 };
-    const rowY = (i) => 70 + i * ((CH - 140) / Math.max(1, feeders.length - 1));
+    const TX = 70, Y0 = 70, ROW = 78, S = 25, BW = 17, BD = 17, SET = 11, r = rng(7);
     const homes = new Array(day.meter_id.length), streets = [];
     feeders.forEach((f, i) => {
-      const ms = day.feeder.map((x, m) => (x === f ? m : -1)).filter((m) => m >= 0);
-      const y = rowY(i), perSide = Math.ceil(ms.length / 2), gap = Math.min(44, (CW - trunkX - 90) / Math.max(1, perSide));
-      ms.forEach((m, j) => { homes[m] = { m: m, x: trunkX + 38 + Math.floor(j / 2) * gap + (j % 2 ? gap / 2 : 0), y: y + (j % 2 ? 21 : -21), up: !(j % 2), f: f }; });
-      streets.push({ f: f, y: y, x0: trunkX, x1: Math.max(trunkX + 38 + (perSide - 1) * gap + gap / 2 + 26, trunkX + 140), n: ms.length });
+      const ms = day.feeder.map((x, m) => (x === f ? m : -1)).filter((m) => m >= 0), y = Y0 + i * ROW, per = Math.ceil(ms.length / 2);
+      ms.forEach((m, j) => {
+        const north = !(j % 2), x0 = TX + 26 + Math.floor(j / 2) * S + (north ? 0 : S / 2);
+        homes[m] = { m: m, f: f, x0: x0, x1: x0 + BW, y0: north ? y - SET - BD : y + SET, y1: north ? y - SET : y + SET + BD,
+                     h: 15 + Math.floor(r() * 3) * 9 + r() * 3, pal: (m * 7 + i) % PAL.length };
+      });
+      streets.push({ f: f, y: y, x0: TX, x1: TX + 26 + per * S + S / 2 + 16, n: ms.length });
     });
-    const masts = {}, members = {};
+    const last = streets[streets.length - 1].y, XE = Math.max(...streets.map((s) => s.x1)) + 30;
+    const BND = { x0: -138, x1: XE, y0: Y0 - 58, y1: last + 52 };
+    const sub = { x: -78, y: Math.round((Y0 + last) / 2) + 14 }, dc = { x0: -126, y0: Y0 - 46, x1: -76, y1: Y0 + 4, h: 80 };
+    const masts = {}, members = {}, used = [];
     day.concentrator_id.forEach((c, m) => { if (homes[m]) (members[c] = members[c] || []).push(homes[m]); });
     Object.keys(members).forEach((c) => {
-      const hs = members[c], x = hs.reduce((a, h) => a + h.x, 0) / hs.length, y = hs.reduce((a, h) => a + h.y, 0) / hs.length;
-      const st = streets.reduce((b, s) => (Math.abs(s.y - y) < Math.abs(b.y - y) ? s : b), streets[0]);
-      masts[c] = { x: Math.max(trunkX + 160, Math.min(CW - 120, x + 8)), y: st.y + (st.y < CH - 70 ? 42 : -42), c: +c };
+      const hs = members[c], cx = hs.reduce((a, h) => a + (h.x0 + h.x1) / 2, 0) / hs.length, cy = hs.reduce((a, h) => a + (h.y0 + h.y1) / 2, 0) / hs.length;
+      const st = streets.reduce((b, s) => (Math.abs(s.y - cy) < Math.abs(b.y - cy) ? s : b), streets[0]);
+      let mx = Math.max(TX + 44, Math.min(st.x1 - 24, cx)); const my = st.y + 39;
+      while (used.some((u) => Math.abs(u[1] - my) < 5 && Math.abs(u[0] - mx) < 30)) mx += 30;
+      used.push([mx, my]); masts[c] = { x: mx, y: my, c: +c };
     });
+    const pts = [[BND.x0, BND.y0, 0], [BND.x1, BND.y0, 0], [BND.x0, BND.y1, -18], [BND.x1, BND.y1, -18], [dc.x0, dc.y0, dc.h + 8], [dc.x1, dc.y0, dc.h + 8]];
+    homes.forEach((h) => { if (h) pts.push([h.x0, h.y0, h.h], [h.x1, h.y0, h.h]); });
+    Object.values(masts).forEach((ms) => pts.push([ms.x, ms.y, 56]));
+    const P = camera(pts);
 
-    // ---- the static city, drawn once
+    // ---- the things that stand up, drawn every frame from the far ones to the near ones
+    const items = [];
+    homes.forEach((hm) => { if (!hm) return;
+      hm.box = makeBox(P, hm.x0, hm.y0, hm.x1, hm.y1, hm.h); hm.win = bands(P, hm.box, 9, .5, .5, r);
+      if (day.pv_kw[hm.m] > 0) { const i = 2.6, z = hm.h + .2; hm.pv = poly([P(hm.x0 + i, hm.y0 + i, z), P(hm.x1 - i, hm.y0 + i, z), P(hm.x1 - i, hm.y0 + BD * .5, z), P(hm.x0 + i, hm.y0 + BD * .5, z)]); }
+      items.push({ k: "home", d: hm.box.d, o: hm });
+    });
+    Object.values(masts).forEach((ms) => {
+      ms.box = makeBox(P, ms.x - 1.3, ms.y - 1.3, ms.x + 1.3, ms.y + 1.3, 52); ms.top = P(ms.x, ms.y, 55);
+      ms.bars = new Path2D(); [22, 36, 48].forEach((z) => { const a = P(ms.x - 5, ms.y, z), b = P(ms.x + 5, ms.y, z); ms.bars.moveTo(a.x, a.y); ms.bars.lineTo(b.x, b.y); });
+      items.push({ k: "mast", d: ms.box.d, o: ms });
+    });
+    dc.box = makeBox(P, dc.x0, dc.y0, dc.x1, dc.y1, dc.h); dc.glass = bands(P, dc.box, 8, 0, .3, rng(3)); dc.top = P((dc.x0 + dc.x1) / 2, (dc.y0 + dc.y1) / 2, dc.h + 6);
+    items.push({ k: "dc", d: dc.box.d, o: dc });
+    sub.units = [];
+    [[-44, -24], [-44, 4], [-20, -24], [-20, 4]].forEach(([dx, dy]) => { const b = makeBox(P, sub.x + dx, sub.y + dy, sub.x + dx + 15, sub.y + dy + 13, 13); sub.units.push(b); items.push({ k: "unit", d: b.d, o: b }); });
+    sub.meter = makeBox(P, sub.x + 10, sub.y - 9, sub.x + 28, sub.y + 9, 22); sub.top = P(sub.x + 19, sub.y, 24);
+    items.push({ k: "meter", d: sub.meter.d, o: sub.meter });
+    items.sort((a, b) => b.d - a.d);
+
+    // ---- the static ground, drawn once
     const bg = document.createElement("canvas"); bg.width = CW * SS; bg.height = CH * SS;
-    const g = bg.getContext("2d"), r = rng(7); g.scale(SS, SS);
-    g.fillStyle = MAP.ground; g.fillRect(0, 0, CW, CH);
-    for (let k = 0; k < 2600; k++) { g.fillStyle = r() < .5 ? "rgba(255,255,255,.018)" : "rgba(0,0,0,.12)"; g.fillRect(r() * CW, r() * CH, 1.2, 1.2); }
-    // blocks between streets
+    const g = bg.getContext("2d"); g.scale(SS, SS);
+    const Q = (x0, y0, x1, y1, z) => poly([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)]);
+    const fill = (path, c) => { g.fillStyle = c; g.fill(path); };
+    const sky = g.createLinearGradient(0, 0, 0, CH); sky.addColorStop(0, "#0b0920"); sky.addColorStop(1, "#060516");
+    g.fillStyle = sky; g.fillRect(0, 0, CW, CH);
+    g.strokeStyle = MAP.grid; g.lineWidth = 1;   // the floor under the floating city
+    for (let u = BND.x0 - 480; u <= BND.x1 + 480; u += 40) { const a = P(u, BND.y0 - 360, -70), b = P(u, BND.y1 + 170, -70); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    for (let v = BND.y0 - 360; v <= BND.y1 + 170; v += 40) { const a = P(BND.x0 - 480, v, -70), b = P(BND.x1 + 480, v, -70); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    const slab = makeBox(P, BND.x0, BND.y0, BND.x1, BND.y1, 18, -18);
+    slab.faces.forEach((f) => { const gr = g.createLinearGradient(0, P(0, BND.y1, 0).y, 0, P(0, BND.y1, -18).y); gr.addColorStop(0, f.k === 1 ? "#272063" : "#1d1849"); gr.addColorStop(1, "#0d0b26"); g.fillStyle = gr; g.fill(f.p); });
+    fill(slab.top, MAP.ground);
     g.fillStyle = MAP.block;
     for (let i = 0; i <= streets.length; i++) {
-      const y0 = i ? streets[i - 1].y + 12 : 30, y1 = i < streets.length ? streets[i].y - 12 : CH - 30;
-      if (y1 - y0 > 6) { rrect(g, trunkX + 12, y0, CW - trunkX - 38, y1 - y0, 4); g.fill(); }
+      const ya = i ? streets[i - 1].y + 11 : BND.y0 + 10, yb = i < streets.length ? streets[i].y - 11 : BND.y1 - 10;
+      if (yb > ya) g.fill(Q(TX + 11, ya, BND.x1 - 10, yb, 0));
     }
-    rrect(g, 26, 30, trunkX - 40, CH - 60, 4); g.fill();
-    // roads with sidewalks and lane marks
-    const road = (x0, y0, x1, y1, w) => {
-      g.lineCap = "butt";
-      g.strokeStyle = MAP.walk; g.lineWidth = w + 8; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      g.strokeStyle = MAP.asphalt; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      g.strokeStyle = MAP.lane; g.lineWidth = 1; g.setLineDash([8, 9]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]);
+    fill(Q(BND.x0 + 10, BND.y0 + 10, TX - 11, BND.y1 - 10, 0), "#0e1020");
+    const road = (x0, y0, x1, y1, horiz) => {
+      fill(horiz ? Q(x0, y0 - 11, x1, y1 + 11, 0) : Q(x0 - 11, y0, x1 + 11, y1, 0), MAP.walk);
+      fill(horiz ? Q(x0, y0 - 7, x1, y1 + 7, 0) : Q(x0 - 7, y0, x1 + 7, y1, 0), MAP.asphalt);
+      const a = P(x0, y0, 0), b = P(x1, y1, 0);
+      g.strokeStyle = MAP.lane; g.lineWidth = .9; g.setLineDash([7, 8]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
     };
-    road(14, 18, CW - 14, 18, 14); road(14, CH - 18, CW - 14, CH - 18, 14); road(CW - 14, 18, CW - 14, CH - 18, 14); road(14, 18, 14, CH - 18, 14);
-    road(trunkX, 18, trunkX, CH - 18, 16);
-    streets.forEach((s) => road(s.x0 + 8, s.y, s.x1, s.y, 14));
-    // crosswalks where each street meets the avenue, and a turning circle at its end
+    road(TX, BND.y0, TX, BND.y1, false);
     streets.forEach((s) => {
-      g.fillStyle = "rgba(230,226,255,.35)";
-      for (let k = -5; k <= 5; k += 2.5) g.fillRect(trunkX + 12, s.y + k - .7, 6, 1.4);
-      g.fillStyle = MAP.walk; g.beginPath(); g.arc(s.x1, s.y, 15, 0, 7); g.fill();
-      g.fillStyle = MAP.asphalt; g.beginPath(); g.arc(s.x1, s.y, 11, 0, 7); g.fill();
+      road(s.x0 + 11, s.y, s.x1, s.y, true);
+      fill(poly(ringPts(P, s.x1, s.y, 15)), MAP.walk); fill(poly(ringPts(P, s.x1, s.y, 11)), MAP.asphalt);
+      for (let k = -5.5; k <= 5.6; k += 2.2) fill(Q(TX + 12, s.y + k - .55, TX + 18, s.y + k + .55, 0), "rgba(230,226,255,.42)");
     });
-    // beyond each street's last home: a park or apartment blocks
+    // beyond each street's last building: a park with a pond, or a sports field
+    const trees = [];
     streets.forEach((s, i) => {
-      const x0 = s.x1 + 26, w = CW - 32 - x0, top = s.y - 34, h = 68;
-      if (w < 60) return;
+      const x0 = s.x1 + 22, x1 = BND.x1 - 14, y0 = s.y - 30, y1 = s.y + 30, w = x1 - x0;
+      if (w < 50) return;
       if (i % 2) {
-        g.fillStyle = "#0f2a22"; rrect(g, x0, top + 4, w, h - 8, 8); g.fill();
-        g.strokeStyle = "rgba(200,190,160,.16)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 6, s.y + 10);
-        g.bezierCurveTo(x0 + w * .3, top + 6, x0 + w * .6, top + h - 6, x0 + w - 6, s.y - 8); g.stroke();
-        if (w > 140) { g.fillStyle = "#123a4f"; g.beginPath(); g.ellipse(x0 + w * .72, s.y + 8, 22, 11, .2, 0, 7); g.fill(); }
+        fill(Q(x0, y0, x1, y1, 0), "#0f2a24");
+        if (w > 120) { const pd = poly(ringPts(P, x0 + w * .62, s.y + 4, Math.min(34, w * .18), 0, .5)); fill(pd, "#0f2d4a"); g.strokeStyle = "rgba(94,231,255,.28)"; g.lineWidth = 1; g.stroke(pd); }
+        for (let k = 0; k < Math.min(9, w / 26); k++) trees.push([x0 + 10 + r() * (w * .4), y0 + 8 + r() * 44]);
       } else {
-        for (let x = x0; x < x0 + w - 24; x += 34 + r() * 14) {
-          const bw = 22 + r() * 16, bh = 20 + r() * 8;
-          [[s.y - 12 - bh, bh], [s.y + 12, bh]].forEach(([yy, hh]) => {
-            g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x + 3, yy + 3, bw, hh);
-            g.fillStyle = "#2b2a48"; g.fillRect(x, yy, bw, hh);
-            g.fillStyle = "#34335a"; g.fillRect(x + 2, yy + 2, bw - 4, hh - 4);
-            g.fillStyle = "#454372"; g.fillRect(x + 4 + r() * (bw - 12), yy + 4 + r() * (hh - 10), 5, 4);
-          });
-        }
+        fill(Q(x0, y0, x1, y1, 0), "#10291f");
+        const fx0 = x0 + 10, fx1 = Math.min(x1 - 10, x0 + 150), fp = Q(fx0, y0 + 8, fx1, y1 - 8, 0);
+        g.strokeStyle = "rgba(220,240,230,.28)"; g.lineWidth = 1; g.stroke(fp);
+        const a = P((fx0 + fx1) / 2, y0 + 8, 0), b = P((fx0 + fx1) / 2, y1 - 8, 0); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+        g.stroke(poly(ringPts(P, (fx0 + fx1) / 2, s.y, 8)));
+        for (let k = 0; k < 4 && fx1 + 20 < x1; k++) trees.push([fx1 + 12 + r() * (x1 - fx1 - 20), y0 + 8 + r() * 44]);
       }
     });
-    // trees: rows in the back gardens and in the parks
-    const tree = (x, y, s0) => {
-      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(x + 2, y + 2, s0, 0, 7); g.fill();
-      g.fillStyle = r() < .5 ? "#1c4d3c" : "#205a45"; g.beginPath(); g.arc(x, y, s0, 0, 7); g.fill();
-      g.fillStyle = "rgba(140,255,200,.10)"; g.beginPath(); g.arc(x - s0 * .3, y - s0 * .3, s0 * .55, 0, 7); g.fill();
-    };
-    streets.forEach((s, i) => {
-      const yb = s.y + 42, yt = s.y - 42;
-      for (let x = trunkX + 30; x < s.x1; x += 11 + r() * 12) { if (yb < CH - 30 && r() < .7) tree(x, yb + (r() - .5) * 6, 3.5 + r() * 2.5); if (i === 0 && yt > 30 && r() < .6) tree(x, yt, 3 + r() * 2); }
-      const x0 = s.x1 + 26, w = CW - 32 - x0;
-      if (i % 2 && w >= 60) for (let k = 0; k < w / 6; k++) tree(x0 + 8 + r() * (w - 16), s.y - 26 + r() * 52, 3 + r() * 4);
+    trees.sort((a, b) => a[1] - b[1]).forEach(([u, v]) => {   // cone trees
+      const b0 = P(u, v, 0), tp = P(u, v, 13 + r() * 6), rr = Math.abs(P(u + 4.2, v, 0).x - b0.x) + 1;
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(b0.x + 2, b0.y, rr, rr * .45, 0, 0, 7); g.fill();
+      g.fillStyle = "#18503d"; g.beginPath(); g.moveTo(b0.x - rr, b0.y); g.lineTo(tp.x, tp.y); g.lineTo(b0.x, b0.y + rr * .35); g.closePath(); g.fill();
+      g.fillStyle = "#22684f"; g.beginPath(); g.moveTo(b0.x + rr, b0.y); g.lineTo(tp.x, tp.y); g.lineTo(b0.x, b0.y + rr * .35); g.closePath(); g.fill();
     });
-    for (let k = 0; k < 26; k++) tree(30 + r() * (trunkX - 50), 130 + r() * (CH - 260), 3 + r() * 3);
-    // homes: garden, drive, roof (hip roof, lit from the top left), solar panels on some
-    homes.forEach((hm) => {
-      if (!hm) return;
-      const lx = hm.x - 11, ly = hm.y - 9;
-      g.fillStyle = (hm.m % 3) ? MAP.lawn : MAP.lawn2; rrect(g, lx, ly, 22, 18, 2); g.fill();
-      g.fillStyle = "#2c2945"; g.fillRect(hm.x + 4, hm.up ? hm.y + 5 : hm.y - 12, 4, 7);           // drive
-      const rw = 13, rh = 10, rx = hm.x - 8, ry = hm.y - 6, col = ROOFS[(hm.m * 7) % ROOFS.length];
-      g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(rx + 2, ry + 2, rw, rh);
-      g.fillStyle = col; g.fillRect(rx, ry, rw, rh);
-      g.fillStyle = "rgba(255,255,255,.10)"; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + rw, ry); g.lineTo(rx + rw - 3, ry + rh / 2); g.lineTo(rx + 3, ry + rh / 2); g.closePath(); g.fill();
-      g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.moveTo(rx, ry + rh); g.lineTo(rx + rw, ry + rh); g.lineTo(rx + rw - 3, ry + rh / 2); g.lineTo(rx + 3, ry + rh / 2); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = .7; g.beginPath(); g.moveTo(rx + 3, ry + rh / 2); g.lineTo(rx + rw - 3, ry + rh / 2); g.stroke();
-      if (day.pv_kw[hm.m] > 0) { g.fillStyle = "#2a5fae"; g.fillRect(rx + 2, ry + rh / 2 + 1, rw - 4, 3); g.strokeStyle = "rgba(160,210,255,.45)"; g.lineWidth = .4;
-        for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(rx + 2 + k * (rw - 4) / 4, ry + rh / 2 + 1); g.lineTo(rx + 2 + k * (rw - 4) / 4, ry + rh / 2 + 4); g.stroke(); } }
-    });
-    // street lights (poles); their light is drawn at night
-    const lamps = [];
-    streets.forEach((s) => { for (let x = s.x0 + 30; x < s.x1 - 10; x += 62) { lamps.push([x, s.y - 11]); lamps.push([x + 31, s.y + 11]); } });
-    for (let y = 40; y < CH - 30; y += 58) lamps.push([trunkX - 12, y]);
-    g.fillStyle = "#6d6a90"; lamps.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.1, 0, 7); g.fill(); });
-    // substation yard (fenced) and the utility data center
-    g.fillStyle = "#17152e"; rrect(g, sub.x - 40, sub.y - 40, 80, 80, 4); g.fill();
-    g.strokeStyle = "rgba(255,200,97,.45)"; g.setLineDash([2, 3]); g.lineWidth = 1; rrect(g, sub.x - 40, sub.y - 40, 80, 80, 4); g.stroke(); g.setLineDash([]);
-    [[-22, -20], [-22, 6], [10, -20], [10, 6]].forEach(([dx, dy]) => { g.fillStyle = "#2e2b4d"; g.fillRect(sub.x + dx, sub.y + dy, 12, 14); g.fillStyle = "#3d3966"; g.fillRect(sub.x + dx + 2, sub.y + dy + 2, 8, 3); });
-    g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(head.x - 34, head.y - 20, 72, 44);
-    g.fillStyle = "#28264a"; rrect(g, head.x - 36, head.y - 22, 72, 44, 3); g.fill();
-    for (let k = 0; k < 5; k++) { g.fillStyle = "#353362"; g.fillRect(head.x - 30 + k * 13, head.y - 15, 9, 30); g.fillStyle = "#4b4890"; g.fillRect(head.x - 30 + k * 13, head.y - 15, 9, 2); }
-    // car routes: both lanes of every street, the avenue, and the ring road
+    // the substation yard (fenced) and the data center's plaza
+    const yard = Q(sub.x - 52, sub.y - 34, sub.x + 34, sub.y + 34, 0); fill(yard, "#15122e");
+    g.strokeStyle = "rgba(255,200,97,.55)"; g.lineWidth = 1; g.setLineDash([2, 3]); g.stroke(yard); g.setLineDash([]);
+    const plaza = Q(dc.x0 - 10, dc.y0 - 10, dc.x1 + 10, dc.y1 + 12, 0); fill(plaza, "#121331"); g.strokeStyle = "rgba(94,231,255,.25)"; g.stroke(plaza);
+    g.save(); g.shadowColor = "rgba(150,125,255,.95)"; g.shadowBlur = 16; g.strokeStyle = "rgba(175,155,255,.8)"; g.lineWidth = 1.5; g.stroke(slab.top); g.restore();
+
+    // power cables, under the north sidewalk of each street, fed from the substation
+    const cab = (pts) => { const p = new Path2D(); pts.forEach(([u, v], i) => { const q = P(u, v, 0); if (i) p.lineTo(q.x, q.y); else p.moveTo(q.x, q.y); }); return p; };
+    streets.forEach((s) => { s.cable = cab([[TX - 9, s.y - 9], [s.x1 - 16, s.y - 9]]); });
+    const trunk = cab([[sub.x + 28, sub.y], [TX - 9, sub.y], [TX - 9, Math.min(streets[0].y - 9, sub.y)], [TX - 9, Math.max(last - 9, sub.y)]]);
+    // car routes: a loop on every street and on the avenue
     const routes = [];
-    streets.forEach((s) => { routes.push([[s.x0 + 8, s.y - 3.5], [s.x1 - 12, s.y - 3.5]]); routes.push([[s.x1 - 12, s.y + 3.5], [s.x0 + 8, s.y + 3.5]]); });
-    routes.push([[14, 14.5], [CW - 14, 14.5], [CW - 10.5, CH - 18], [14, CH - 14.5], [10.5, 18], [14, 14.5]]);
-    routes.push([[14, 21.5], [17.5, CH - 18], [CW - 14, CH - 21.5], [CW - 17.5, 18], [14, 21.5]]);
-    routes.push([[trunkX + 4, 18], [trunkX + 4, CH - 18]]); routes.push([[trunkX - 4, CH - 18], [trunkX - 4, 18]]);
+    streets.forEach((s) => routes.push([[s.x0 + 16, s.y + 3.5], [s.x1 - 6, s.y + 3.5], [s.x1 - 6, s.y - 3.5], [s.x0 + 16, s.y - 3.5], [s.x0 + 16, s.y + 3.5]]));
+    routes.push([[TX + 3.5, BND.y1 - 14], [TX + 3.5, BND.y0 + 14], [TX - 3.5, BND.y0 + 14], [TX - 3.5, BND.y1 - 14], [TX + 3.5, BND.y1 - 14]]);
     const cr = rng(11), cars = [];
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 20; i++) {
       const route = routes[i % routes.length];
-      cars.push({ route: route, len: routeLen(route), speed: 20 + cr() * 18, phase: cr() * 2000, rank: cr(),
-        color: ["#d9d6f2", "#8a93c9", "#c78bd6", "#6fb3c9", "#e0c27a", "#c46a8a", "#7d7aa8"][Math.floor(cr() * 7)] });
+      cars.push({ route: route, len: routeLen(route), speed: 16 + cr() * 14, phase: cr() * 2000, rank: cr(),
+        rgb: hexRGB(["#d9d6f2", "#8a93c9", "#c78bd6", "#6fb3c9", "#e0c27a", "#c46a8a", "#9ea6d8"][Math.floor(cr() * 7)]) });
     }
-    day._city = { homes: homes, streets: streets, masts: masts, head: head, sub: sub, trunkX: trunkX, bg: bg, cars: cars, lamps: lamps };
+    day._city = { homes: homes, streets: streets, masts: masts, sub: sub, dc: dc, items: items, bg: bg, cars: cars, P: P, trunk: trunk, TX: TX };
     return day._city;
   }
   function routeLen(route) { let l = 0; for (let i = 1; i < route.length; i++) l += Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); return l; }
@@ -265,12 +307,13 @@
   }
 
   const NIGHT = .62, darkness = (h) => (h < 5 ? NIGHT : h < 7.5 ? NIGHT * (7.5 - h) / 2.5 : h < 17.5 ? 0 : h < 20.5 ? NIGHT * (h - 17.5) / 3 : NIGHT);
-  const traffic = (h) => Math.max(.22, Math.exp(-((h - 8) ** 2) / 3), Math.exp(-((h - 17.5) ** 2) / 5), h > 7 && h < 21 ? .55 : 0) * (h < 5 ? .4 : 1);
+  const traffic = (h) => Math.max(.25, Math.exp(-((h - 8) ** 2) / 3), Math.exp(-((h - 17.5) ** 2) / 5), h > 7 && h < 21 ? .55 : 0) * (h < 5 ? .5 : 1);
   const cities = [];
   const rgba = (hex, a) => "rgba(" + parseInt(hex.slice(1, 3), 16) + "," + parseInt(hex.slice(3, 5), 16) + "," + parseInt(hex.slice(5, 7), 16) + "," + a + ")";
+  const qpt = (a, c, b, u) => ({ x: (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * c.x + u * u * b.x, y: (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * c.y + u * u * b.y });
 
   function City(el) {
-    el.innerHTML = '<div class="city"><canvas role="img"></canvas><div class="scan" aria-hidden="true"></div></div><div class="callout" aria-live="polite"></div>';
+    el.innerHTML = '<div class="city"><canvas role="img"></canvas></div><div class="callout" aria-live="polite"></div>';
     const cv = el.querySelector("canvas"), co = el.querySelector(".callout"), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = CW * dpr; cv.height = CH * dpr;
     const ctx = cv.getContext("2d");
@@ -278,8 +321,9 @@
     const toMap = (ev) => { const b = cv.getBoundingClientRect(); return { x: (ev.clientX - b.left) * CW / b.width, y: (ev.clientY - b.top) * CH / b.height }; };
     const hit = (p) => {
       if (!self.st) return null;
-      let best = null, bd = 14;
-      self.st.L.homes.forEach((h) => { if (!h) return; const d = Math.hypot(h.x - p.x, h.y - p.y); if (d < bd) { bd = d; best = h; } });
+      let best = null;
+      self.st.L.homes.forEach((h) => { if (!h) return; const b = h.box.bb;
+        if (p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3] && (!best || h.box.d < best.box.d)) best = h; });
       return best;
     };
     cv.addEventListener("mousemove", (ev) => {
@@ -300,6 +344,8 @@
       if (!self.st || self.st.day !== day) { self.since = {}; self.lit = {}; }
       const state = day.meter_id.map((_, m) => meterState(day, m, c, lags[m]));
       state.forEach((st, m) => { if (!self.st || self.st.day !== day || self.st.state[m].key !== st.key) self.since[m] = now; });
+      const sending = {};
+      state.forEach((st, m) => { if (st.key === "ok") sending[day.concentrator_id[m]] = (sending[day.concentrator_id[m]] || 0) + 1; });
       let powered = null, blocked = null;
       const ev = opts.truth;
       if (ev) {
@@ -308,7 +354,7 @@
         if (ev.type === "comms_failure" && ev.concentrator !== undefined && on) blocked = ev.concentrator;
       }
       const tr = day.trace[Math.max(0, Math.min(95, c - 1))];
-      self.st = { day: day, c: c, L: L, state: state, hi: hi, powered: powered, blocked: blocked, onGroup: opts.onGroup,
+      self.st = { day: day, c: c, L: L, state: state, hi: hi, powered: powered, blocked: blocked, onGroup: opts.onGroup, sending: sending,
                   tkwh: tr.transformer_kwh, reporting: tr.n_reporting, tset: now, playing: !!opts.playing, speed: opts.speed || 170 };
       cv.setAttribute("aria-label", "City map at " + C.clock(c) + ": " + self.st.reporting + " of " + day.meter_id.length + " homes reporting; transformer meter " + fmt(tr.transformer_kwh, 1) + " kWh");
     };
@@ -316,129 +362,120 @@
       if (co._html !== html || co._cls !== cls) { co.className = "callout " + (cls || ""); co.innerHTML = html; co._html = html; co._cls = cls; }
       const b = co.querySelector(".go"); if (b) b.onclick = onGo || null;
     };
+    const comet = (x, a, c, b, u, col, w) => {   // a short light travelling along a curve
+      for (let k = 0; k < 7; k++) { const u0 = u - .07 * (k + 1) / 7, u1 = u - .07 * k / 7; if (u0 < 0) break;
+        const p0 = qpt(a, c, b, u0), p1 = qpt(a, c, b, u1); x.strokeStyle = rgba(col, .95 * (1 - k / 7)); x.lineWidth = w * (1 - k / 9);
+        x.beginPath(); x.moveTo(p0.x, p0.y); x.lineTo(p1.x, p1.y); x.stroke(); }
+    };
     self.draw = (t) => {
       const s = self.st; if (!s) return;
-      const L = s.L, x = ctx, now = performance.now(), dt = Math.min(.1, (now - (self.last || now)) / 1000);
+      const L = s.L, P = L.P, x = ctx, now = performance.now(), dt = Math.min(.1, (now - (self.last || now)) / 1000);
       self.last = now;
       // smooth clock: while playing, the light and the traffic move on between two 15-min steps
-      const frac = s.playing ? Math.min(1, (now - s.tset) / s.speed) : .5, h = (s.c + frac) / 4, dark = darkness(h);
+      const frac = s.playing ? Math.min(1, (now - s.tset) / s.speed) : .5, h = (s.c + frac) / 4, dark = darkness(h), nk = Math.min(1, dark / NIGHT);
       x.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
       x.drawImage(L.bg, 0, 0, CW, CH);
+      if (dark > 0) { x.fillStyle = "rgba(4,3,20," + (dark * .85) + ")"; x.fillRect(0, 0, CW, CH); }
       const deadF = new Set();
       if (s.powered) L.streets.forEach((st) => { if (s.day.feeder.some((f, m) => f === st.f && !s.powered[m])) deadF.add(st.f); });
-      // overhead power lines along each street, fed from the substation
-      const lineY = (st) => st.y - 10;
-      x.lineWidth = 1.2; x.strokeStyle = rgba(MAP.power, .45);
-      x.beginPath(); x.moveTo(L.sub.x + 40, L.sub.y); x.lineTo(L.trunkX - 9, L.sub.y);
-      x.moveTo(L.trunkX - 9, lineY(L.streets[0])); x.lineTo(L.trunkX - 9, lineY(L.streets[L.streets.length - 1])); x.stroke();
-      L.streets.forEach((st) => { const dead = deadF.has(st.f); x.strokeStyle = dead ? rgba("#ff4d6d", .75) : rgba(MAP.power, .45); x.setLineDash(dead ? [4, 4] : []);
-        x.beginPath(); x.moveTo(L.trunkX - 9, lineY(st)); x.lineTo(st.x1 - 14, lineY(st)); x.stroke(); });
-      x.setLineDash([]);
-      // cars (more at rush hours)
-      const active = Math.round(L.cars.length * traffic(h));
-      const carPos = [];
-      L.cars.forEach((car) => {
-        if (car.rank * L.cars.length >= active) return;
-        const p = along(car.route, car.len, car.phase + t * car.speed); carPos.push(p);
-        x.save(); x.translate(p.x, p.y); x.rotate(Math.atan2(p.dy, p.dx));
-        x.fillStyle = "rgba(0,0,0,.45)"; rrect(x, -4.2, -1.8, 10, 5, 1.6); x.fill();
-        x.fillStyle = car.color; rrect(x, -5, -2.4, 10, 4.8, 1.6); x.fill();
-        x.fillStyle = "rgba(20,18,40,.75)"; x.fillRect(1.2, -1.9, 2.2, 3.8); x.fillRect(-3.6, -1.7, 1.6, 3.4);
-        x.restore();
+      // power flowing in the cables (a cut street's cable turns red and stops)
+      x.lineCap = "round";
+      const cable = (path, dead) => {
+        x.strokeStyle = dead ? "rgba(255,77,109,.25)" : rgba(MAP.power, .16); x.lineWidth = 4; x.setLineDash([]); x.stroke(path);
+        x.strokeStyle = dead ? "rgba(255,77,109,.85)" : rgba(MAP.power, .9); x.lineWidth = 1.4; x.setLineDash(dead ? [3, 4] : [6, 12]); x.lineDashOffset = dead ? 0 : -t * 26; x.stroke(path);
+      };
+      cable(L.trunk, false); L.streets.forEach((st) => cable(st.cable, deadF.has(st.f))); x.setLineDash([]); x.lineDashOffset = 0;
+      // cars (more at rush hours), headlights at night
+      const active = Math.round(L.cars.length * traffic(h)), carList = [];
+      L.cars.forEach((car) => { if (car.rank * L.cars.length >= active) return; const p = along(car.route, car.len, car.phase + t * car.speed); carList.push({ car: car, p: p, d: P(p.x, p.y, 0).d }); });
+      carList.sort((a, b) => b.d - a.d);
+      if (dark > .08) { x.globalCompositeOperation = "lighter";
+        carList.forEach(({ p }) => { const nx = -p.dy, ny = p.dx, f0 = [p.x + p.dx * 4.6, p.y + p.dy * 4.6];
+          const q = [P(f0[0] + nx * 2, f0[1] + ny * 2, 0), P(f0[0] + p.dx * 22 + nx * 7, f0[1] + p.dy * 22 + ny * 7, 0), P(f0[0] + p.dx * 22 - nx * 7, f0[1] + p.dy * 22 - ny * 7, 0), P(f0[0] - nx * 2, f0[1] - ny * 2, 0)];
+          x.fillStyle = "rgba(255,230,180," + (.22 * nk) + ")"; x.fill(poly(q)); });
+        x.globalCompositeOperation = "source-over"; }
+      carList.forEach(({ car, p }) => {
+        const ax = Math.abs(p.dx) > Math.abs(p.dy), bx = ax ? 4.6 : 2.2, by = ax ? 2.2 : 4.6;
+        const body = makeBox(P, p.x - bx, p.y - by, p.x + bx, p.y + by, 2.4, .4), sh = [mixc(car.rgb, .1 + dark * .5), mixc(car.rgb, .35 + dark * .45), mixc(car.rgb, .5 + dark * .4)];
+        body.faces.forEach((f) => { x.fillStyle = f.k === 1 ? sh[1] : sh[2]; x.fill(f.p); }); x.fillStyle = sh[0]; x.fill(body.top);
+        const cb = makeBox(P, p.x - bx * .55 - p.dx * .8, p.y - by * .55 - p.dy * .8, p.x + bx * .55 - p.dx * .8, p.y + by * .55 - p.dy * .8, 1.7, 2.8);
+        cb.faces.forEach((f) => { x.fillStyle = "#1b1b3c"; x.fill(f.p); }); x.fillStyle = mixc(car.rgb, .25 + dark * .5); x.fill(cb.top);
+        if (dark > .08) { const tl = P(p.x - p.dx * 4.8, p.y - p.dy * 4.8, 1.6); x.fillStyle = "rgba(255,77,109," + nk + ")"; x.fillRect(tl.x - 1.2, tl.y - .8, 2.4, 1.6); }
       });
-      // homes: power and night (lit windows glow, a cut home goes dark)
-      if (dark > 0) {
-        x.fillStyle = "rgba(4,3,22," + dark + ")"; x.fillRect(0, 0, CW, CH);
-      }
-      x.globalCompositeOperation = "lighter";
-      L.homes.forEach((hm) => {
-        if (!hm) return;
-        const target = !s.powered || s.powered[hm.m] ? 1 : 0, cur = self.lit[hm.m] == null ? target : self.lit[hm.m];
-        const v = cur + (target - cur) * Math.min(1, dt * 5); self.lit[hm.m] = v;
-        if (dark > .05) stamp(x, GLOW.warm, hm.x, hm.y, 15, v * dark * .85 * (.85 + .15 * Math.sin(t * .7 + hm.m)));
+      // buildings, masts, the data center and the substation, far to near
+      const cols = PALRGB.map((p) => p.map((c) => mixc(c, dark * .55))), winDay = "rgba(150,190,255," + (.05 + .24 * (1 - nk)) + ")";
+      L.items.forEach((it) => {
+        const o = it.o;
+        if (it.k === "home") {
+          const b = o.box, st = s.state[o.m], cut = s.powered && !s.powered[o.m];
+          const target = cut ? 0 : 1, cur = self.lit[o.m] == null ? target : self.lit[o.m], v = cur + (target - cur) * Math.min(1, dt * 4); self.lit[o.m] = v;
+          const pc = cols[o.pal];
+          b.faces.forEach((f) => { x.fillStyle = pc[f.k]; x.fill(f.p); });
+          if (v < .99) { x.fillStyle = "rgba(3,2,12," + ((1 - v) * .5) + ")"; b.faces.forEach((f) => x.fill(f.p)); }
+          x.fillStyle = v > .5 ? winDay : "rgba(4,3,14,.7)"; x.fill(o.win.warm); x.fill(o.win.cool); x.fill(o.win.off);
+          if (dark > .04 && v > .02) { x.globalAlpha = v * nk; x.fillStyle = "#ffcf7f"; x.fill(o.win.warm); x.fillStyle = "#d8e6ff"; x.fill(o.win.cool); x.globalAlpha = 1; }
+          x.fillStyle = pc[0]; x.fill(b.top);
+          if (o.pv) { x.fillStyle = "#24519f"; x.fill(o.pv); }
+          // SHAHID's view of this home, on its roof
+          const col = COLOR[st.key], age = Math.min(1, (now - (self.since[o.m] || 0)) / 450);
+          if (st.key === "ok") { x.strokeStyle = rgba(COLOR.ok, .5); x.lineWidth = 1; x.stroke(b.top); }
+          else if (st.key === "late") { x.strokeStyle = rgba(col, .9); x.lineWidth = 1.3; x.stroke(b.top); }
+          else if (st.key === "silent") { x.fillStyle = "rgba(8,6,20,.5)"; x.fill(b.top); x.strokeStyle = "rgba(160,150,200,.25)"; x.lineWidth = 1; x.stroke(b.top); }
+          else if (st.key === "forming") { x.fillStyle = rgba(col, .18 + .3 * Math.abs(Math.sin(t * 3))); x.fill(b.top); x.strokeStyle = col; x.lineWidth = 1.4; x.stroke(b.top); }
+          else { x.fillStyle = rgba(col, .6 * age); x.fill(b.top); x.save(); x.globalAlpha = age; x.shadowColor = col; x.shadowBlur = 12; x.strokeStyle = col; x.lineWidth = 1.8; x.stroke(b.top); x.restore(); }
+          if (s.hi.has(o.m) || self.hover === o.m) { x.strokeStyle = "#ffffff"; x.lineWidth = 2; x.stroke(b.top); }
+        } else if (it.k === "mast") {
+          const bad = s.blocked === o.c;
+          o.box.faces.forEach((f) => { x.fillStyle = f.k === 1 ? "#8d89bb" : "#6a6793"; x.fill(f.p); });
+          x.strokeStyle = "#9c98cc"; x.lineWidth = 1; x.stroke(o.bars);
+          x.fillStyle = bad ? "#ff4d6d" : (Math.floor(t * 1.4 + o.c) % 2) ? "#ff4d6d" : "#6e2440"; x.beginPath(); x.arc(o.top.x, o.top.y, 2.2, 0, 7); x.fill();
+          if (bad) { x.strokeStyle = "#ff4d6d"; x.lineWidth = 2.6; x.save(); x.shadowColor = "#ff4d6d"; x.shadowBlur = 10;
+            x.beginPath(); x.moveTo(o.top.x - 8, o.top.y - 16); x.lineTo(o.top.x + 8, o.top.y); x.moveTo(o.top.x + 8, o.top.y - 16); x.lineTo(o.top.x - 8, o.top.y); x.stroke(); x.restore(); }
+        } else if (it.k === "dc") {
+          o.box.faces.forEach((f) => { x.fillStyle = f.k === 1 ? "#1f2155" : "#17183f"; x.fill(f.p); });
+          x.fillStyle = rgba(MAP.data, .3 + .12 * Math.sin(t * 1.6)); x.fill(o.glass.warm); x.fill(o.glass.cool); x.fill(o.glass.off);
+          x.fillStyle = "#262863"; x.fill(o.box.top);
+          x.save(); x.shadowColor = MAP.data; x.shadowBlur = 14; x.strokeStyle = rgba(MAP.data, .85); x.lineWidth = 1.5; x.stroke(o.box.top); x.restore();
+        } else {
+          const meter = it.k === "meter";
+          o.faces.forEach((f) => { x.fillStyle = f.k === 1 ? (meter ? "#4a3a5e" : "#3a3561") : (meter ? "#3a2e4c" : "#2b2750"); x.fill(f.p); });
+          x.fillStyle = meter ? "#5a4870" : "#4a4579"; x.fill(o.top);
+          x.save(); if (meter) { x.shadowColor = MAP.power; x.shadowBlur = 12; }
+          x.strokeStyle = rgba(MAP.power, meter ? .95 : .45); x.lineWidth = meter ? 1.6 : 1; x.stroke(o.top); x.restore();
+        }
       });
-      if (dark > .05) L.lamps.forEach(([lx, ly]) => stamp(x, GLOW.lamp, lx, ly, 12, dark * .4));
-      if (dark > .1) carPos.forEach((p) => {
-        stamp(x, GLOW.head, p.x + p.dx * 9, p.y + p.dy * 9, 7, dark * .9);
-        stamp(x, GLOW.red, p.x - p.dx * 6, p.y - p.dy * 6, 3.5, dark * .8);
-      });
-      // power particles (none on a cut street)
-      L.streets.forEach((st) => { if (deadF.has(st.f)) return;
-        const len = st.x1 - 14 - (L.trunkX - 9);
-        for (let d = (t * 42) % 34; d < len; d += 34) stamp(x, GLOW.power, L.trunkX - 9 + d, lineY(st), 4.5, .9); });
-      for (let d = (t * 42) % 34; d < L.trunkX - 9 - L.sub.x - 40; d += 34) stamp(x, GLOW.power, L.sub.x + 40 + d, L.sub.y, 4.5, .9);
-      // the witness: the transformer meter keeps reporting, whatever the homes do
-      for (let k = 0; k < 4; k++) { const u = ((t / 2.4) + k / 4) % 1;
-        stamp(x, GLOW.power, L.sub.x + (L.head.x - L.sub.x) * u, L.sub.y - 30 + (L.head.y + 22 - L.sub.y + 30) * u, 6, .95); }
-      // data: every reporting home sends its reading to its concentrator, then on to the data center
-      const P = 2.8;
-      L.homes.forEach((hm) => { if (!hm) return;
-        const st = s.state[hm.m], ms = L.masts[s.day.concentrator_id[hm.m]];
-        const blockedHere = s.blocked !== null && s.day.concentrator_id[hm.m] === s.blocked;
-        if (!ms || (st.key !== "ok" && !blockedHere)) return;
-        if (blockedHere && s.powered && !s.powered[hm.m]) return;
-        const f = ((t / P + hm.m * .137) % 1);
-        let px, py, e;
-        if (f < .45) { e = f / .45; e = e * e * (3 - 2 * e); px = hm.x + (ms.x - hm.x) * e; py = hm.y + (ms.y - hm.y) * e; }
-        else { if (blockedHere) return; e = (f - .45) / .55; e = e * e * (3 - 2 * e); px = ms.x + (L.head.x + 36 - ms.x) * e; py = ms.y + (L.head.y - ms.y) * e; }
-        stamp(x, GLOW.data, px, py, 4.5, .95); });
-      x.globalCompositeOperation = "source-over";
-      // the data center's uplinks, the substation, the masts
-      x.lineWidth = 1; x.strokeStyle = rgba(MAP.data, .09);
-      Object.values(L.masts).forEach((ms) => { x.beginPath(); x.moveTo(ms.x, ms.y); x.lineTo(L.head.x + 36, L.head.y); x.stroke(); });
-      x.strokeStyle = rgba(MAP.power, .28); x.setLineDash([3, 5]); x.beginPath(); x.moveTo(L.sub.x, L.sub.y - 30); x.lineTo(L.head.x, L.head.y + 22); x.stroke(); x.setLineDash([]);
-      x.fillStyle = MAP.power; x.globalAlpha = .75 + .25 * Math.sin(t * 2);
-      x.beginPath(); x.arc(L.sub.x - 4, L.sub.y - 2, 5, 0, 7); x.arc(L.sub.x + 4, L.sub.y - 2, 5, 0, 7); x.globalAlpha = 1;
-      x.strokeStyle = MAP.power; x.lineWidth = 1.6; x.beginPath(); x.arc(L.sub.x - 4, L.sub.y - 2, 6, 0, 7); x.stroke(); x.beginPath(); x.arc(L.sub.x + 4, L.sub.y - 2, 6, 0, 7); x.stroke();
-      const pr = (t * .8) % 1; x.strokeStyle = rgba(MAP.data, .5 * (1 - pr)); x.lineWidth = 1.5; x.beginPath(); x.arc(L.head.x, L.head.y, 26 + pr * 26, 0, 7); x.stroke();
+      // in the air: every mast sends its homes' readings to the data center; the transformer meter sends its own (the witness)
+      x.lineCap = "round";
       Object.values(L.masts).forEach((ms) => {
-        const bad = s.blocked === ms.c;
-        x.strokeStyle = "#b7b3dd"; x.lineWidth = 1.2;
-        x.beginPath(); x.moveTo(ms.x - 5, ms.y + 8); x.lineTo(ms.x, ms.y - 8); x.lineTo(ms.x + 5, ms.y + 8); x.moveTo(ms.x - 3, ms.y + 2); x.lineTo(ms.x + 3, ms.y + 2); x.stroke();
-        const q = (t * .9 + ms.c * .3) % 1;
-        x.strokeStyle = bad ? rgba("#ff4d6d", .7 * (1 - q)) : rgba(MAP.data, .55 * (1 - q)); x.lineWidth = 1.2;
-        x.beginPath(); x.arc(ms.x, ms.y - 8, 4 + q * 14, 0, 7); x.stroke();
-        x.fillStyle = (Math.floor(t * 1.5 + ms.c) % 2) ? "#ff4d6d" : "#7a2840"; x.beginPath(); x.arc(ms.x, ms.y - 8, 1.8, 0, 7); x.fill();
-        if (bad) { x.strokeStyle = "#ff4d6d"; x.lineWidth = 2.6; x.lineCap = "round"; x.beginPath(); x.moveTo(ms.x - 8, ms.y - 10); x.lineTo(ms.x + 8, ms.y + 6); x.moveTo(ms.x + 8, ms.y - 10); x.lineTo(ms.x - 8, ms.y + 6); x.stroke(); x.lineCap = "butt"; }
+        const bad = s.blocked === ms.c, a = ms.top, b = L.dc.top, c = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 70 };
+        x.strokeStyle = bad ? "rgba(255,77,109,.4)" : rgba(MAP.data, .16); x.lineWidth = 1; x.setLineDash(bad ? [4, 4] : []);
+        x.beginPath(); x.moveTo(a.x, a.y); x.quadraticCurveTo(c.x, c.y, b.x, b.y); x.stroke(); x.setLineDash([]);
+        if (!bad && s.sending[ms.c]) comet(x, a, c, b, (t / 2.8 + ms.c * .23) % 1, MAP.data, 2.4);
       });
-      // each home: a cut home's marker, the data light, SHAHID's verdict as a glowing outline (fades in)
-      L.homes.forEach((hm) => { if (!hm) return;
-        const st = s.state[hm.m], col = COLOR[st.key], age = Math.min(1, (now - (self.since[hm.m] || 0)) / 450);
-        if (s.powered && !s.powered[hm.m]) {
-          x.fillStyle = "#ff4d6d"; x.beginPath(); x.moveTo(hm.x + 1, hm.y - 7); x.lineTo(hm.x - 3, hm.y); x.lineTo(hm.x, hm.y); x.lineTo(hm.x - 1, hm.y + 6); x.lineTo(hm.x + 3, hm.y - 1); x.lineTo(hm.x, hm.y - 1); x.closePath(); x.fill();
-        }
-        if (["outage", "comms", "uncertain", "withheld"].includes(st.key)) {
-          x.save(); x.globalAlpha = age; x.shadowColor = col; x.shadowBlur = 10;
-          x.strokeStyle = col; x.lineWidth = 1.8; rrect(x, hm.x - 12.5, hm.y - 10.5, 25, 21, 4); x.stroke(); x.restore();
-          x.fillStyle = rgba(col, .13 * age); rrect(x, hm.x - 12.5, hm.y - 10.5, 25, 21, 4); x.fill();
-        } else if (st.key === "forming" || st.key === "late") {
-          x.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * 3.2));
-          x.strokeStyle = col; x.lineWidth = 1.6; x.setLineDash([3, 2]); rrect(x, hm.x - 12.5, hm.y - 10.5, 25, 21, 4); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
-        }
-        const led = st.key === "ok" ? "#38f5a8" : st.key === "silent" ? "#6b6890" : col;
-        x.fillStyle = led; x.beginPath(); x.arc(hm.x + 8, hm.y - 7, 1.9, 0, 7); x.fill();
-        if (s.hi.has(hm.m) || self.hover === hm.m) { x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 1.2; rrect(x, hm.x - 14.5, hm.y - 12.5, 29, 25, 5); x.stroke(); }
-      });
+      { const a = L.sub.top, b = L.dc.top, c = { x: (a.x + b.x) / 2 + 40, y: Math.min(a.y, b.y) - 30 };
+        x.strokeStyle = rgba(MAP.power, .3); x.lineWidth = 1.2; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(a.x, a.y); x.quadraticCurveTo(c.x, c.y, b.x, b.y); x.stroke(); x.setLineDash([]);
+        comet(x, a, c, b, (t / 2.2) % 1, MAP.power, 2.8); }
+      x.lineCap = "butt";
       // labels as glass chips
       const chip = (text, cx, cy, fg, border, align) => {
-        x.font = "600 10.5px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif";
-        const w = x.measureText(text).width + 14, x0 = Math.max(4, Math.min(CW - w - 4, align === "center" ? cx - w / 2 : cx));
-        x.fillStyle = MAP.chip; rrect(x, x0, cy - 8, w, 16, 8); x.fill();
-        x.strokeStyle = border; x.lineWidth = 1; rrect(x, x0, cy - 8, w, 16, 8); x.stroke();
-        x.fillStyle = fg; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(text, x0 + 7, cy + .5);
+        x.font = "600 11px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif";
+        const w = x.measureText(text).width + 16, x0 = Math.max(4, Math.min(CW - w - 4, align === "center" ? cx - w / 2 : align === "right" ? cx - w : cx));
+        x.fillStyle = MAP.chip; rrect(x, x0, cy - 9, w, 18, 9); x.fill();
+        x.strokeStyle = border; x.lineWidth = 1; rrect(x, x0, cy - 9, w, 18, 9); x.stroke();
+        x.fillStyle = fg; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(text, x0 + 8, cy + .5);
       };
-      L.streets.forEach((st) => { const dead = deadF.has(st.f);
-        chip((st.f < 0 ? "OTHER" : "FEEDER " + st.f) + " · " + st.n + (st.n === 1 ? " home" : " homes") + (dead ? " · NO POWER" : ""), L.trunkX + 14, st.y - 36,
-          dead ? "#ffb3c1" : MAP.ink, dead ? "rgba(255,77,109,.7)" : "rgba(160,140,255,.35)"); });
-      chip("TRANSFORMER METER", L.sub.x, L.sub.y + 52, "#ffe1a6", "rgba(255,200,97,.55)", "center");
-      x.font = "700 15px 'Cascadia Code',Consolas,monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#ffd27a";
-      x.shadowColor = "rgba(255,200,97,.8)"; x.shadowBlur = 10; x.fillText(fmt(s.tkwh, 1) + " kWh", L.sub.x, L.sub.y - 54); x.shadowBlur = 0;
-      chip("DATA CENTER", L.head.x, L.head.y + 36, MAP.ink, "rgba(94,231,255,.45)", "center");
-      x.font = "700 12px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif";
-      const txt = s.reporting + " / " + s.day.meter_id.length + " homes sending data", w = x.measureText(txt).width + 34;
-      x.fillStyle = MAP.chip; rrect(x, CW - w - 22, CH - 50, w, 24, 12); x.fill(); x.strokeStyle = "rgba(94,231,255,.4)"; rrect(x, CW - w - 22, CH - 50, w, 24, 12); x.stroke();
-      x.fillStyle = "#38f5a8"; x.beginPath(); x.arc(CW - w - 8, CH - 38, 3.2 + .8 * Math.sin(t * 4), 0, 7); x.fill();
-      x.fillStyle = MAP.ink; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(txt, CW - w + 1, CH - 37.5);
+      L.streets.forEach((st) => { const dead = deadF.has(st.f), p = P(L.TX - 15, st.y, 0);
+        chip((st.f < 0 ? "OTHER" : "FEEDER " + st.f) + " · " + st.n + (st.n === 1 ? " home" : " homes") + (dead ? " · NO POWER" : ""), p.x, p.y,
+          dead ? "#ffb3c1" : MAP.ink, dead ? "rgba(255,77,109,.75)" : "rgba(160,140,255,.4)", "right"); });
+      const sl = P(L.sub.x - 9, L.sub.y + 46, 0); chip("TRANSFORMER METER", sl.x, sl.y, "#ffe1a6", "rgba(255,200,97,.6)", "center");
+      x.font = "700 16px 'Cascadia Code',Consolas,monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#ffd27a";
+      x.shadowColor = "rgba(255,200,97,.85)"; x.shadowBlur = 12; x.fillText(fmt(s.tkwh, 1) + " kWh", L.sub.top.x, L.sub.top.y - 26); x.shadowBlur = 0;
+      const dl = P((L.dc.x0 + L.dc.x1) / 2, L.dc.y1 + 22, 0); chip("DATA CENTER", dl.x, dl.y, MAP.ink, "rgba(94,231,255,.5)", "center");
+      x.font = "700 12.5px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif";
+      const txt = s.reporting + " / " + s.day.meter_id.length + " homes sending data", w = x.measureText(txt).width + 36;
+      x.fillStyle = MAP.chip; rrect(x, CW - w - 18, CH - 44, w, 26, 13); x.fill(); x.strokeStyle = "rgba(94,231,255,.45)"; x.lineWidth = 1; rrect(x, CW - w - 18, CH - 44, w, 26, 13); x.stroke();
+      x.fillStyle = "#38f5a8"; x.beginPath(); x.arc(CW - w - 3, CH - 31, 3.4, 0, 7); x.fill();
+      x.fillStyle = MAP.ink; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(txt, CW - w + 7, CH - 30.5);
     };
     cities.push(self);
     return self;
@@ -631,7 +668,7 @@
       const day = self.day, c = self.c;
       $(cfg.clock).innerHTML = C.clock(c) + "<small>replay time</small>";
       slider.value = c;
-      drawNet($(cfg.net), day, c, { highlight: cfg.highlight ? cfg.highlight() : [], truth: cfg.truth ? cfg.truth() : null, groups: self.bigGroups(), playing: !!self.timer, speed: cfg.speed || 170, onGroup: (g) => { self.select(g); } });
+      drawNet($(cfg.net), day, c, { highlight: cfg.highlight ? cfg.highlight() : [], truth: cfg.truth ? cfg.truth() : null, groups: self.bigGroups(), playing: !!self.timer, speed: cfg.speed || 170, onGroup: (g) => { self.select(g); if (cfg.detail) setTimeout(() => $(cfg.detail).scrollIntoView({ behavior: "smooth", block: "start" }), 30); } });
       drawChart($(cfg.chart), day, c, { groups: self.bigGroups() });
       if (cfg.after) cfg.after(self);
     };
@@ -661,7 +698,7 @@
   function getDay(name) { if (!dayCache[name]) dayCache[name] = hydrate(D.days[name]); return dayCache[name]; }
 
   const watch = Player({
-    slider: "slider-watch", play: "play-watch", clock: "clock-watch", net: "net-watch", chart: "chart-watch", legend: "legend-watch",
+    slider: "slider-watch", play: "play-watch", clock: "clock-watch", net: "net-watch", chart: "chart-watch", legend: "legend-watch", detail: "detail-watch",
     showTiny: () => $("tiny-watch").checked,
     highlight: () => (watch.selected ? watch.selected.meters.map((m) => watch.day.midx[m]) : []),
     stopAt: (p, prev, c) => {
@@ -738,7 +775,7 @@
     none: ["b-withheld", "No decision", "No silent group answered this event within the day."],
   };
   const atk = Player({
-    slider: "slider-attack", play: "play-attack", clock: "clock-attack", net: "net-attack", chart: "chart-attack", legend: "legend-attack",
+    slider: "slider-attack", play: "play-attack", clock: "clock-attack", net: "net-attack", chart: "chart-attack", legend: "legend-attack", detail: "detail-attack",
     showTiny: () => false, speed: 140,
     highlight: () => (current ? C.affectedMeters(atk.day, current.ev) : []),
     truth: () => (current ? current.ev : null),
@@ -770,7 +807,7 @@
       return '<span class="badge ' + OUT[a.outcome][0] + '" title="' + esc(a.what) + '">' + esc(a.short) + ": " + (w ? "Not sure: watched first" : OUT[a.outcome][1]) + "</span>";
     }).join(" ");
   }
-  $("atk-go").addEventListener("click", () => {
+  $("atk-go").addEventListener("click", (e) => {
     const k = kindNow(), w = $("atk-where").value;
     let id;
     if (k === "one") { const [m, h] = w.slice(1).split("@"); id = "data-m" + m + "-" + String(Math.round(+h)).padStart(2, "0"); }
@@ -787,6 +824,7 @@
     $("atk-desc").innerHTML = "The ordinary calm day, recomputed with your event by <code>" + esc(day.command) + "</code>. Watch the homes go quiet; the transformer meter keeps counting.";
     atk.load(id, day, Math.max(0, start - 3));
     atk.start();
+    if (e && e.isTrusted) $("atk-stage").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   // ------------------------------------------------------------------ view 3: the log

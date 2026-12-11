@@ -39,27 +39,23 @@
   <section class="view on" id="view-watch" role="tabpanel">
     <div class="howto"><span class="s"><i>1</i><b>Pick a simulated day</b></span><span class="s"><i>2</i><b>Press Play</b> (or drag the time bar)</span>
       <span class="s"><i>3</i>The replay stops at each decision: <b>click a coloured home</b> or the banner to see why</span></div>
-    <div class="grid">
-      <div>
-        <div class="card">
-          <div class="dayhead">
-            <div>
-              <div class="row"><label for="day-pick"><b>Simulated day</b></label><select id="day-pick"></select></div>
-              <p class="daydesc" id="day-desc"></p>
-            </div>
-            <div class="clock" id="clock-watch">00:00<small>replay time</small></div>
-          </div>
-          <div id="net-watch"></div>
-          <div class="legend" id="legend-watch"></div>
-          <div id="chart-watch"></div>
-          <div class="timeline">
-            <button class="btn primary" id="play-watch" aria-label="Play or pause">&#9654; Play</button>
-            <input type="range" id="slider-watch" min="0" max="95" value="0" aria-label="Replay time">
-            <label class="row note"><input type="checkbox" id="pause-watch" checked> stop at each decision</label>
-          </div>
-          <div class="stat" id="stat-watch"></div>
+    <div class="card stage">
+      <div class="dayhead">
+        <div>
+          <div class="row"><label for="day-pick"><b>Simulated day</b></label><select id="day-pick"></select></div>
+          <p class="daydesc" id="day-desc"></p>
         </div>
+        <div class="clock" id="clock-watch">00:00<small>replay time</small></div>
       </div>
+      <div id="net-watch"></div>
+      <div class="timeline">
+        <button class="btn primary" id="play-watch" aria-label="Play or pause">&#9654; Play</button>
+        <input type="range" id="slider-watch" min="0" max="95" value="0" aria-label="Replay time">
+        <label class="row note"><input type="checkbox" id="pause-watch" checked> stop at each decision</label>
+      </div>
+      <div class="legend" id="legend-watch"></div>
+    </div>
+    <div class="grid">
       <div>
         <div class="card">
           <h2>Silent groups</h2>
@@ -67,6 +63,12 @@
             <label class="row note"><input type="checkbox" id="tiny-watch"> show one-meter silences too</label></p>
           <div class="feed" id="feed-watch"></div>
         </div>
+        <div class="card">
+          <div id="chart-watch"></div>
+          <div class="stat" id="stat-watch"></div>
+        </div>
+      </div>
+      <div>
         <div class="card" id="detail-watch"><div class="empty">Play the day, then click a silent group to see the evidence.</div></div>
       </div>
     </div>
@@ -75,41 +77,47 @@
   <section class="view" id="view-attack" role="tabpanel">
     <div class="howto"><span class="s"><i>1</i><b>Choose what breaks</b>, where and when</span><span class="s"><i>2</i><b>Run it</b>: the map shows what really happened</span>
       <span class="s"><i>3</i>SHAHID sees only the data: <b>compare its verdict</b> with what you did</span></div>
-    <div class="attack-grid">
-      <div>
-        <div class="card">
-          <h2>Break the grid</h2>
-          <p class="sub">Pick an event on an ordinary simulated day. SHAHID is never told what you picked: it sees only
-            the meters and the transformer meter, exactly as an operator would.</p>
+    <div class="card atk-bar">
+      <h2>Break the grid</h2>
+      <p class="sub">Pick an event on an ordinary simulated day. SHAHID is never told what you picked: it sees only
+        the meters and the transformer meter, exactly as an operator would.</p>
+      <div class="atk-cols">
+        <div>
           <h3>1 &middot; What happens</h3>
           <div class="choice" id="atk-kind"></div>
+        </div>
+        <div>
           <h3>2 &middot; Where</h3>
           <select id="atk-where" style="width:100%"></select>
           <h3>3 &middot; When (it lasts one hour)</h3>
           <div class="choice hours" id="atk-when"></div>
-          <button class="btn primary" id="atk-go" style="width:100%;margin-top:6px">Run it &rarr;</button>
-          <p class="note" style="margin-top:10px" id="atk-note"></p>
         </div>
-        <div class="card">
-          <h2>Your attempts</h2>
+        <div>
+          <button class="btn primary" id="atk-go" style="width:100%;margin-top:30px">Run it &rarr;</button>
+          <p class="note" style="margin-top:10px" id="atk-note"></p>
+          <h3>Your attempts</h3>
           <div class="score" id="atk-score"><span class="empty">No attempt yet.</span></div>
         </div>
       </div>
+    </div>
+    <div class="card stage" id="atk-stage">
+      <div class="dayhead">
+        <div><b id="atk-title">Pick an event and run it.</b><p class="daydesc" id="atk-desc"></p></div>
+        <div class="clock" id="clock-attack">00:00<small>replay time</small></div>
+      </div>
+      <div id="net-attack"></div>
+      <div class="timeline">
+        <button class="btn primary" id="play-attack">&#9654; Play</button>
+        <input type="range" id="slider-attack" min="0" max="95" value="0" aria-label="Replay time">
+      </div>
+      <div class="legend" id="legend-attack"></div>
+    </div>
+    <div class="grid">
       <div>
-        <div class="card">
-          <div class="dayhead">
-            <div><b id="atk-title">Pick an event and run it.</b><p class="daydesc" id="atk-desc"></p></div>
-            <div class="clock" id="clock-attack">00:00<small>replay time</small></div>
-          </div>
-          <div id="net-attack"></div>
-          <div class="legend" id="legend-attack"></div>
-          <div id="chart-attack"></div>
-          <div class="timeline">
-            <button class="btn primary" id="play-attack">&#9654; Play</button>
-            <input type="range" id="slider-attack" min="0" max="95" value="0" aria-label="Replay time">
-          </div>
-        </div>
         <div class="card" id="reveal-attack" hidden></div>
+        <div class="card"><div id="chart-attack"></div></div>
+      </div>
+      <div>
         <div class="card" id="detail-attack" hidden></div>
       </div>
     </div>

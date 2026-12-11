@@ -168,13 +168,13 @@ event, under a LIVE INJECTION · SIMULATED banner.
 no server and no network (its Content-Security-Policy forbids every outside request). It shows the same stored
 SIMULATED days as this console, in four tabs:
 
-- **Watch a day** replays a stored day on an animated city map: one street per feeder, a house per meter, the
-  concentrators, the substation's transformer meter and the utility's data center. From the stored files: whether
-  each house's reading has arrived, the silent groups and their verdicts (coloured outlines), and the transformer
-  reading. Decoration only: the street layout, parks, cars, street lamps, lit windows, day and night, the moving
-  dots of power and data, and the eased motion between two 15-minute steps (fades and glows only; every state shown
-  at a step is the stored one).
-  A line under the map says what is happening and opens the evidence. Below it, a chart of the transformer meter against the sum of the reporting
+- **Watch a day** replays a stored day on an animated 3D city map, the full width of the page: one street per
+  feeder, a building per meter, the concentrator masts, the substation's transformer meter and the utility's data
+  center. From the stored files: whether each building's reading has arrived (its roof), the silent groups and
+  their verdicts (coloured roofs), and the transformer reading. Decoration only: the street layout, building
+  heights, parks, cars, lit windows, day and night, the moving lights of power and data, and the eased motion
+  between two 15-minute steps (fades and glows only; every state shown at a step is the stored one).
+  A line under the map says what is happening and opens the evidence. Below the map, a chart of the transformer meter against the sum of the reporting
   meters, each silent group as it forms and is decided, its explanation, the energy balance behind it and its
   decision-log entry. A what-if slider shows how the evidence strength would move if the transformer had seen
   more or less energy (an illustration of the formula, not a stored verdict).

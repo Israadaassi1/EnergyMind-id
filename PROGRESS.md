@@ -598,3 +598,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
 - Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `62e12ec`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
   the unstamped `results/paper/` files, the exception explained in round 5. Report in `verification_log.jsonl`.
+
+## 11 Dec 2026, task WEBDEMO, round 7: 3D city map (user request)
+
+- **Changed:** `ui/web/app.js` city map redrawn as a 3D city on a floating platform (fixed perspective camera): one
+  building per meter with floors and windows (lit at night, dark when its power is cut), the reporting state and
+  SHAHID's verdict on its roof, concentrator masts, the data center tower, the substation with its meter. Fewer
+  lights: no per-home data dots, no lamp halos, trees only in the parks; one light per mast to the data center.
+  `ui/web/template.html` and `style.css`: the map spans the full page width in both views; the attack choices sit
+  in one row above it; the evidence and chart below; clicking a home scrolls to its evidence.
+  `ui/README.md` and `CHANGELOG.md` describe the 3D map. Rebuilt page and `docs/figures/web_demo.png`.
+- **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one.
+- Checked: headless Chrome (watch by day, watch at night, attack with a cut feeder), no JS errors;
+  `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
