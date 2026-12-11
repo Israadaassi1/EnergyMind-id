@@ -529,3 +529,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   pytest `757 passed, 9 skipped, 2 xfailed` in the clone (no reference-machine flag), check_numbers, demo, console
   HTTP 200.
 - **Merge:** waits for the team lead (made after the feature freeze; the submission tag is unchanged).
+
+## 11 Dec 2026 01:45, UIPOLISH merged into phase2 (after the freeze, with the team lead's OK)
+
+- **Merge:** `git merge --no-ff p2/UIPOLISH` into `phase2` as `3da51d3`, after the team lead chose to merge locally
+  (11 Dec). Rollback tag `known-good-1796952159` on `7697bd7`. The merged tree equals the branch tip `4d4b4e7`,
+  whose code is `fc18247`, where the full Verify gate passed (entries above).
+- **Spot-check on phase2:** `check_numbers` exit 0 (LEVELs 1-3 unmatched 0); `tests/test_ui_panels.py` and
+  `tests/test_hygiene.py` `28 passed`.
+- **Unchanged:** the submission tag `submission-2026-12-10b` (`6925e4a`) and the uploaded report, deck and video.
+  The console on `phase2` now looks different from the video and from `docs/figures/console_situation.png`;
+  its behaviour, data and texts are the same.
+- **Not pushed** (I8): `phase2` is now two commits ahead of `origin/phase2` (`7697bd7`, `3da51d3` and its branch).
