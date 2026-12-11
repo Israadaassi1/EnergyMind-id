@@ -147,7 +147,7 @@ def main(names):
             frames = exp["days"]["showcase"]["frames"]
             want = {f["time"]: f["k"][0] for f in frames}
             page.goto(PAGE.as_uri() + f"?film={FILM_SPAN[0]}")
-            page.wait_for_function("window.__probe !== undefined")
+            page.wait_for_function("document.querySelector('#hud-a .v span') && document.querySelector('#hud-a .v span').textContent !== ''")
             g = page.evaluate(FILM_PANEL, list(FILM_SPAN))
             if g is None:
                 bad("opening film", "data panel", "missing, or the film is not frozen", "shown")

@@ -674,3 +674,15 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   frames at eight film times, a full play-through to the landing page and a mid-film skip, all with no page
   errors; `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors, film panel 181 frames,
   45 replay times.
+- **Film fixes after review (11 Dec, same task):** the light at the transformer jumped to a random brightness every
+  1/24 s, in the centre of the frame (a possible flash under WCAG 2.3.1); it now swells in and breathes under one
+  cycle a second, the arcs no longer flicker in opacity, and the panels blink once instead of flickering. Measured
+  through `filmAt` at 1/60 s over the whole film (mean luminance of the centre third): at most 0.5 flash a second
+  at the WCAG threshold of 0.1, 2.5 at a stricter 10 % of the local level; the limit is 3. The previous build
+  measured under the limit too (2 in its witness act), so this removes a risk, not a measured failure. Frame
+  times on this laptop's GPU (headless Edge, Iris Xe, Direct3D 11): the first film frames stalled for about a
+  second (shader compilation), and the clock, started at that frame's timestamp, skipped the first second, so the
+  film was on screen for 12.33 s of its 13.6. The film now compiles both scenes and draws one frame of each before
+  the clock starts, and the clock starts from the current time: 13.63 s on screen, median 16.7 ms a frame, p95
+  17.0 ms, worst 33.6 ms; the dissolve's worst frame is 34 ms (it had a 466 ms stall). The axis tick at the last
+  point of panel A reads 23:45 (it read 24:00).

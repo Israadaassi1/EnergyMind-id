@@ -261,9 +261,10 @@ export class Film {
         a.setXYZ(i, x + (R() - 0.5) * j, y + (R() - 0.5) * j, z + (R() - 0.5) * j);
       });
       a.needsUpdate = true; l.geometry.setDrawRange(0, Math.min(cnt, len));
-      l.material.opacity = A * (k ? 0.45 : 0.95) * (0.7 + 0.3 * R());
+      l.material.opacity = A * (k ? 0.45 : 0.95);  // the crackle is in the thin lines' shape only, never in brightness
     });
-    this.flash.intensity = (reveal >= 1 ? 1 : 0) * A * near * (2 + 2 * R());
+    // the light at the kiosk swells in and breathes slowly (under one cycle a second): no flashing (WCAG 2.3.1)
+    this.flash.intensity = smooth(9.4, 10.0, t) * A * near * (2.6 + 0.5 * Math.sin((t - 9.4) * 2 * Math.PI * 0.7));
     const rr = smooth(12.0, 13.5, t);
     this.ring.material.uniforms.uTime.value = t; this.ring.material.uniforms.uAlpha.value = rr; this.ring.scale.setScalar(0.7 + 0.3 * rr);
     this.ring.visible = rr > 0.001;
@@ -273,10 +274,22 @@ export class Film {
     this.comp.render();
   }
 
-  time(now) { if (this.freeze != null) return this.freeze; if (this.start == null) this.start = now; return (now - this.start) / 1000; }
+  // compile every shader program and draw one frame of the landing page and one of the film before the clock starts,
+  // so the first second and the dissolve play at full rate (measured: about a second of start-up moves here)
+  async warm(stage) {
+    const par = this.r.extensions.has("KHR_parallel_shader_compile");  // without it, compile in place (no warning)
+    const pre = (sc, cam) => (par ? this.r.compileAsync(sc, cam) : Promise.resolve(this.r.compile(sc, cam)));
+    await Promise.all([pre(this.scene, this.cam), pre(stage.scene, stage.camera)])
+      .catch((e) => console.warn("shader precompile failed; the film starts anyway", e));
+    if (this.disposed) return;  // skipped during the warm-up
+    stage.frame(0); this.at(0); this.ready = true;
+  }
+
+  // the clock starts now, not at the frame's timestamp: that can date from before a long task (the warm-up)
+  time(now) { if (this.freeze != null) return this.freeze; if (this.start == null) this.start = performance.now(); return Math.max(0, (now - this.start) / 1000); }
 
   dispose() {
-    removeEventListener("resize", this.resize);
+    this.disposed = true; removeEventListener("resize", this.resize);
     this.scene.traverse((o) => { o.geometry?.dispose(); if (o.material) o.material.dispose(); });
     this.comp.dispose?.();
   }
@@ -297,7 +310,7 @@ class Hud {
       const W = 330, H = 112, top = Math.max(...this.series) * 1.08, X = (i) => 8 + (W - 16) * i / 95, Y = (v) => H - 14 - (H - 26) * v / top;
       const d = this.series.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
       const area = `${d}L${X(95)},${H - 14}L${X(0)},${H - 14}Z`;
-      const ticks = [0, 24, 48, 72, 95].map((i) => `<text x="${X(i)}" y="${H - 2}" text-anchor="${i ? (i === 95 ? "end" : "middle") : "start"}">${i === 95 ? "24:00" : hhmm(i)}</text>`).join("");
+      const ticks = [0, 24, 48, 72, 95].map((i) => `<text x="${X(i)}" y="${H - 2}" text-anchor="${i ? (i === 95 ? "end" : "middle") : "start"}">${hhmm(i)}</text>`).join("");
       this.a.querySelector("svg").innerHTML = `<defs><linearGradient id="ha-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fb4ff" stop-opacity=".45"/><stop offset="1" stop-color="#8fb4ff" stop-opacity="0"/></linearGradient>
         <clipPath id="ha-clip"><rect id="ha-rect" x="0" y="0" width="0" height="${H}"/></clipPath></defs>
         ${[0.25, 0.5, 0.75].map((f) => `<line x1="8" x2="${W - 8}" y1="${(H - 14) * f + 6}" y2="${(H - 14) * f + 6}" class="gl"/>`).join("")}
@@ -326,8 +339,8 @@ class Hud {
     this.mk = this.c.querySelector("#hc-m");
   }
 
-  show(el, t, a, b) {  // a scan-line wipe in, a short flicker, then out
-    const k = win(t, a, b, 0.45), flick = t < a + 0.5 ? (Math.floor(t * 30) % 3 ? 1 : 0.55) : 1;
+  show(el, t, a, b) {  // a scan-line wipe in with a single soft blink, then out
+    const k = win(t, a, b, 0.45), flick = 1 - 0.4 * win(t, a + 0.16, a + 0.34, 0.08);
     el.style.opacity = (k * flick).toFixed(3);
     el.style.clipPath = `inset(0 0 ${((1 - smooth(a, a + 0.55, t)) * 100).toFixed(1)}% 0)`;
     el.style.visibility = k > 0.001 ? "visible" : "hidden";

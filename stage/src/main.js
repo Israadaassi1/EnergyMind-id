@@ -261,6 +261,7 @@ const FILM_ON = !(Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite"
 let film = null, filmCap = null;
 if (FILM_ON) {
   film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null, $("#hud"));
+  film.warm(stage);  // the clock starts at the first frame after this
   document.body.classList.add("film"); $("#film").hidden = false;
   $("#film-skip").onclick = () => { if (film) film.skip = true; };
   addEventListener("keydown", (e) => {  // while the film plays, keys only skip it: they never reach the replay underneath
@@ -270,6 +271,7 @@ if (FILM_ON) {
   }, true);
 }
 function filmFrame(now) {
+  if (!film.ready) { if (film.skip) endFilm(true); return; }
   const t = film.time(now), cs = captionState(t), cap = $("#film-cap");
   if (cs.cap !== filmCap) { filmCap = cs.cap; cap.innerHTML = cs.cap || ""; }
   cap.style.opacity = cs.capA; cap.style.filter = `blur(${(1 - cs.capA) * 8}px)`; cap.style.translate = `0 ${(1 - cs.capA) * 12}px`;
@@ -315,7 +317,7 @@ const probe = window.__probe = {
   load(name) { load(name, false); },
   select(g) { select(g, false); },
   deselect() { ui.sel = null; apply(false); },
-  filmAt(t) { if (!film || film.freeze == null) return false; film.freeze = t; filmFrame(performance.now()); return true; },  // a frozen film only (?film=)
+  filmAt(t) { if (!film || !film.ready || film.freeze == null) return false; film.freeze = t; filmFrame(performance.now()); return true; },  // a frozen film only (?film=)
   snapshot() {
     const txt = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
     const labels = [...stage.groupLabels.values()].filter((o) => o.visible).map((o) => o.element.textContent).sort();

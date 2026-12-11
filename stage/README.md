@@ -81,7 +81,10 @@ The city is procedural and carries an "illustration, SIMULATED" tag. The caption
 
 Skip it with the button or Esc, Enter, Space or S (while it plays, keys do nothing else). It does not play with `?t`,
 `?auto`, `?lite`, `?nofilm` or reduced motion. `?film=<seconds>` freezes it at that time, for review. Every frame
-depends only on the film's clock, so a slow machine drops frames but keeps the timing.
+depends only on the film's clock, so a slow machine drops frames but keeps the timing. Before the clock starts, the
+page compiles every shader and draws one frame of the film and one of the landing page (about a second of dark
+screen on a laptop GPU), so the first second and the dissolve are not cut short. No light in the film flashes: the
+transformer's light swells and breathes slowly, and the arc crackles in its thin lines only, never in brightness.
 
 Colours: the class colours are the console's (`ui/theme.py`); a meter that reports is periwinkle, apart from the grey
 of a withheld verdict, and the energy flow is white-violet, apart from the amber of an uncertain group. The blue and
