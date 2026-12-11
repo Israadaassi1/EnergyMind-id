@@ -642,3 +642,7 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Checks after the restyle:** `stage/expect.py` regenerated; `check_ui.py` PASS, 9 days, 873 replay times, 0
   differences, 0 page or console errors. Screenshots in headless Edge (software rendering): opening, Enter transition,
   showcase 10:15, calm 15:00, all_paths 21:00 with a withheld group, feeder_outage in lite and present mode.
+- **Navy (same day, team member's request: "the blue is too light"):** sky, fog, ground, cables, houses, ring glow,
+  glass panels and shadows moved from electric blue and violet to navy; bloom and exposure lowered for softer
+  light. Class colours unchanged. The R value in the gauge is now drawn bright, as intended (the stylesheet had
+  greyed it). `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors.

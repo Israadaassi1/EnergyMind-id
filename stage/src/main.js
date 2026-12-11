@@ -195,14 +195,14 @@ function drawTimeline() {
   const g = tctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   if (!ui.sc) return;
   const top = 6, bot = h - 16, X = (i) => (w * i) / 96, Y = (v) => bot - (bot - top) * (v / ui.maxTx);
-  g.font = "10px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#9aa3d6"; g.strokeStyle = "rgba(150,160,255,.12)";
+  g.font = "10px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#93a1c2"; g.strokeStyle = "rgba(140,165,215,.12)";
   for (let k = 0; k <= 8; k++) { const xx = X(k * 12); g.beginPath(); g.moveTo(xx, top); g.lineTo(xx, bot); g.stroke(); g.fillText(hhmm(k * 12), Math.min(xx + 3, w - 30), h - 3); }
   const line = (key, col, wdt) => {
     g.beginPath(); g.strokeStyle = col; g.lineWidth = wdt;
     ui.sc.trace.forEach((t, i) => { if (i >= ui.ci) return; const v = t[key] ?? 0; i ? g.lineTo(X(i + 0.5), Y(v)) : g.moveTo(X(i + 0.5), Y(v)); });
     g.stroke();
   };
-  g.shadowColor = "rgba(160,150,255,.9)"; g.shadowBlur = 8;
+  g.shadowColor = "rgba(140,170,230,.8)"; g.shadowBlur = 6;
   line("tx", "#eae6ff", 2); g.shadowBlur = 0; line("rep", "rgba(139,156,255,.9)", 1.4);
   const f = ui.sc.frames[ui.ci];
   for (const x of f.g) {

@@ -3,8 +3,8 @@
 /* Chrome: deep indigo glass, white pills, an electric-blue and violet glow (no meaning). Class colours are the
    console's (ui/theme.py) and appear only where a class is shown. */
 :root {
-  --bg: #03041a; --panel: rgba(12, 14, 52, 0.56); --line: rgba(160, 168, 255, 0.17); --text: #eef0ff; --muted: #9aa3d6;
-  --soft: #c9cff5; --blue: #3d4bff; --violet: #8b7bff; --glow: rgba(120, 110, 255, 0.55);
+  --bg: #02050d; --panel: rgba(8, 16, 36, 0.6); --line: rgba(140, 165, 215, 0.16); --text: #eef2fb; --muted: #93a1c2;
+  --soft: #c6cfe4; --blue: #3a64c8; --violet: #7f95d8; --glow: rgba(90, 125, 210, 0.42);
   --cyan: #22d3ee; --rose: #fb7185; --amber: #fbbf24; --green: #34d399; --lime: #a3e635; --grey: #a8b3c7; --flow: #eae6ff; --rep: #8b9cff;
   --r: 18px; --font: "InterV", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
@@ -19,19 +19,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 button, select { font: inherit; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
   border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: background .2s, border-color .2s, color .2s, box-shadow .25s, transform .2s var(--spring); }
 select { padding-right: 10px; }
-select option { background: #0c0f3a; }
-button:hover, select:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(170, 160, 255, .6); box-shadow: 0 0 18px var(--glow); }
+select option { background: #0a1428; }
+button:hover, select:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(150, 175, 230, .55); box-shadow: 0 0 18px var(--glow); }
 button:active { transform: scale(.96); }
 button:focus-visible, select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 button.primary, .pill-white { background: #fff; color: #0a0c2e; border-color: transparent; font-weight: 700;
-  box-shadow: 0 0 22px rgba(170, 160, 255, .55), inset 0 -2px 0 rgba(10, 12, 46, .12); }
-button.primary:hover, .pill-white:hover { background: #fff; box-shadow: 0 0 34px rgba(190, 180, 255, .9); }
-button.tog.on { border-color: rgba(190, 180, 255, .8); color: #fff; background: rgba(139, 123, 255, .22); box-shadow: 0 0 16px var(--glow); }
+  box-shadow: 0 0 20px rgba(150, 175, 230, .45), inset 0 -2px 0 rgba(8, 16, 36, .12); }
+button.primary:hover, .pill-white:hover { background: #fff; box-shadow: 0 0 30px rgba(170, 195, 240, .75); }
+button.tog.on { border-color: rgba(160, 185, 235, .75); color: #fff; background: rgba(70, 105, 190, .25); box-shadow: 0 0 16px var(--glow); }
 
-.glass { background: linear-gradient(180deg, rgba(30, 34, 110, .38), rgba(8, 10, 40, .58)); border: 1px solid var(--line); border-radius: var(--r);
+.glass { background: linear-gradient(180deg, rgba(20, 34, 70, .42), rgba(4, 9, 22, .64)); border: 1px solid var(--line); border-radius: var(--r);
   backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 18px 60px rgba(0, 0, 20, .55); }
-body.lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 12, 44, .9); }
+body.lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(6, 12, 28, .92); }
 .micro { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
 .muted { color: var(--muted); }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: 11.5px;
@@ -40,8 +40,8 @@ body.lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; backgro
 .chip.ok { color: var(--green); border-color: rgba(52, 211, 153, .5); }
 .chip.bad { color: var(--rose); border-color: rgba(251, 113, 133, .5); }
 .ringmark { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; display: inline-block; align-self: center;
-  box-shadow: 0 0 10px #a99bff, 0 0 22px #5b4dff, inset 0 0 6px #a99bff; animation: breathe 3.2s ease-in-out infinite; }
-@keyframes breathe { 50% { box-shadow: 0 0 14px #c7bcff, 0 0 34px #6b5dff, inset 0 0 8px #c7bcff; } }
+  box-shadow: 0 0 10px #a9bde8, 0 0 22px #3c64c8, inset 0 0 6px #a9bde8; animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 14px #c5d4f2, 0 0 30px #4a72d6, inset 0 0 8px #c5d4f2; } }
 
 /* ---------------------------------------------------------------- top bar: one pill */
 #top { position: fixed; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 18px; padding: 9px 12px 9px 22px; z-index: 5; border-radius: 999px; }
@@ -58,7 +58,7 @@ body.lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; backgro
 
 /* ---------------------------------------------------------------- left panel */
 #left { position: fixed; top: 90px; left: 14px; width: 304px; bottom: 124px; padding: 4px 18px 16px; overflow: auto; z-index: 4;
-  transition: transform .6s var(--spring), opacity .45s; scrollbar-width: thin; scrollbar-color: rgba(160, 168, 255, .3) transparent; }
+  transition: transform .6s var(--spring), opacity .45s; scrollbar-width: thin; scrollbar-color: rgba(140, 165, 215, .3) transparent; }
 #left p { margin: 6px 0; color: var(--soft); }
 #left .note { color: var(--amber); font-size: 12.5px; }
 #shows { margin: 6px 0; padding-left: 18px; color: var(--soft); }
@@ -99,6 +99,7 @@ body.lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; backgro
 svg.gauge { width: 100%; height: auto; display: block; margin-top: 4px; }
 svg.gauge text { font: 10px var(--mono); fill: var(--muted); }
 svg.gauge .lab { fill: var(--soft); font-family: var(--font); font-size: 11.5px; }
+svg.gauge .g-R { fill: #fff; font-weight: 700; }
 
 /* ---------------------------------------------------------------- transport */
 #bottom { position: fixed; left: 14px; right: 14px; bottom: 14px; height: 94px; display: flex; align-items: stretch; gap: 14px; padding: 10px 16px; z-index: 5; border-radius: 26px; }
@@ -117,28 +118,28 @@ svg.gauge .lab { fill: var(--soft); font-family: var(--font); font-size: 11.5px;
   pointer-events: auto; cursor: pointer; transform: translateY(-6px); transition: box-shadow .3s; }
 .glabel:hover { box-shadow: 0 0 30px var(--c); }
 .txlabel { font: 600 11.5px var(--font); color: var(--text); padding: 6px 12px; border-radius: 14px; white-space: nowrap;
-  background: rgba(8, 10, 40, .78); border: 1px solid rgba(200, 192, 255, .45); box-shadow: 0 0 22px rgba(139, 123, 255, .35); }
+  background: rgba(5, 10, 24, .8); border: 1px solid rgba(170, 190, 235, .4); box-shadow: 0 0 20px rgba(80, 115, 200, .3); }
 .txlabel span { display: block; color: var(--muted); font-weight: 500; font-size: 10.5px; }
 
 /* ---------------------------------------------------------------- the opening */
 #intro { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 120%, rgba(3, 4, 26, .85), transparent 60%); }
+  background: radial-gradient(ellipse at 50% 120%, rgba(2, 5, 13, .88), transparent 60%); }
 #intro > * { pointer-events: auto; }
 .intro-top { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
-  padding: 11px 22px; border-radius: 999px; border: 1px solid var(--line); background: rgba(10, 12, 46, .5);
+  padding: 11px 22px; border-radius: 999px; border: 1px solid var(--line); background: rgba(6, 12, 28, .55);
   backdrop-filter: blur(14px); font: 600 15px var(--display); letter-spacing: .32em; animation: fadein 1.2s .2s both; }
 .intro-top .sub { color: var(--muted); font: 500 11.5px var(--font); letter-spacing: .14em; }
 #mega { position: absolute; top: 40vh; left: 6vw; right: 6vw; display: flex; justify-content: space-between;
   font: 700 clamp(56px, 9.5vw, 168px)/1 var(--display); color: #fff; pointer-events: none;
-  text-shadow: 0 0 30px rgba(180, 170, 255, .55), 0 0 80px rgba(90, 80, 255, .35); }
+  text-shadow: 0 0 28px rgba(160, 185, 235, .45), 0 0 70px rgba(50, 90, 190, .3); }
 #mega span { display: inline-block; animation: letter 1.4s calc(.35s + var(--i) * .09s) both var(--spring); }
 @keyframes letter { from { opacity: 0; transform: translateY(40px) scale(.9); filter: blur(14px); } }
 .intro-copy { position: absolute; top: 61vh; width: min(760px, 90vw); text-align: center; animation: fadein 1.4s 1s both; }
 .intro-copy h1 { font: 600 clamp(22px, 2.4vw, 36px)/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 12px;
-  text-shadow: 0 0 24px rgba(160, 150, 255, .4); }
+  text-shadow: 0 0 22px rgba(140, 170, 230, .35); }
 .intro-copy p { color: var(--soft); margin: 0 auto 18px; max-width: 640px; }
 .intro-copy .pill-white { padding: 14px 44px; font-size: 16px; animation: halo 2.6s 2.4s ease-in-out infinite; }
-@keyframes halo { 50% { box-shadow: 0 0 46px rgba(200, 190, 255, .95), 0 0 90px rgba(110, 90, 255, .5); } }
+@keyframes halo { 50% { box-shadow: 0 0 40px rgba(180, 200, 240, .8), 0 0 80px rgba(60, 100, 200, .4); } }
 .intro-copy .fine { font-size: 12px; color: var(--muted); margin-top: 18px; }
 @keyframes fadein { from { opacity: 0; transform: translateY(14px); } }
 #intro.leave .intro-copy, #intro.leave .intro-top { opacity: 0; transform: translateY(-20px); transition: opacity .6s, transform .8s; }
@@ -160,7 +161,7 @@ body.present #case { width: 470px; font-size: 15px; }
 
 /* ---------------------------------------------------------------- captions */
 #caption { position: fixed; left: 50%; top: 100px; transform: translate(-50%, -12px); opacity: 0; z-index: 6; pointer-events: none;
-  padding: 11px 26px; border-radius: 999px; background: rgba(8, 10, 40, .78); border: 1px solid var(--c, var(--violet));
+  padding: 11px 26px; border-radius: 999px; background: rgba(5, 10, 24, .8); border: 1px solid var(--c, var(--violet));
   backdrop-filter: blur(12px); box-shadow: 0 0 34px color-mix(in srgb, var(--c, var(--violet)) 40%, transparent); text-align: center;
   transition: opacity .45s, transform .45s; }
 #caption.show { opacity: 1; transform: translate(-50%, 0); animation: capin .7s var(--spring); }
