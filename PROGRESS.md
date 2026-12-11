@@ -634,3 +634,26 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Unchanged:** every route, record, replay, log and number; the submission tags `submission-2026-12-10` and
   `submission-2026-12-10b`; the uploaded report, deck and video.
 - **Not pushed** (I8): `phase2` is `20` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
+
+## 11 Dec 2026 20:00, SURGEDAY: the constructed day `surge_or_bad_reading` and V2 on intervals whose missing meters cannot export (branch `p2/SURGEDAY`, after the freeze)
+
+- **Why:** the team lead asked to check more boxes of the brief (11 Dec); the brief's example of a genuine event
+  against a data-quality problem had no day of its own (decision W13). Rollback tags `known-good-1796993435` on
+  `2c58a43` (start) and `known-good-1797018141` on `d54fbce` (before the merge of `phase2` with ACTIONLINE).
+- **Change:** `shahid/hooks/t43_consistency.py` rule V2 also checks an interval when the transformer reading exists
+  and every missing meter has `pv_kw` `0`; `shahid/p15_explain_quality.py` reads the registered population
+  (`POPULATION`) instead of every log under `results/demo/`; `tests/test_demo_route.py` skips the runtime entry kinds and reads a flag's `text` in the probability-of-one check;
+  `configs/demo_scenarios.yaml` adds `surge_or_bad_reading` (runtime key `consistency`); the replay
+  `results/demo/surge_or_bad_reading.json`, its log and anchor, written by `python -m shahid.demo_day
+  surge_or_bad_reading` (no evaluation file). Documents: `ui/README.md`, `docs/BRIEF_COVERAGE.md` (A1.9 and the Goal 1
+  rows), `docs/LIMITATIONS.md` item 34, `docs/anomaly_generation.md`, `docs/ASSUMPTIONS.md` (A-UI-SURGEDAY),
+  `pitch/qa.md` (Q32), `CLAUDE.md` (scenario count).
+- **What the day shows:** V2 flags the intervals `57` to `59` (14:15 to 14:45) and nothing in the surge hour; the
+  `14` silent groups equal the calm day's by onset and meters. A negative result, kept: the group at 14:45 (meter
+  `m006`, a communication failure, called so on the calm day) becomes a confident wrong outage verdict (route
+  W-outage-watch) because the bad reading falls in its hour; the watch hands it to a person at 16:15 on both days.
+  Three other groups change their score but not their cause, route or outcome. Seen after the day was first
+  written; the config was not changed to avoid it (W13); only its `shows` text now says so, and the day was
+  written again from it.
+- **Unchanged:** every other committed replay, log and evaluation; every number in the ledger;
+  `results/p15/explain_quality.json`; the detector, policy and routes; the speaker script, deck, report and video.

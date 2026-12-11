@@ -121,3 +121,26 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   explainer on the detector (an estimate of a split that is already exact adds nothing); the SHAP sentence in the
   speaker script (time).
 - **Tradeoff:** the card grows by one line; the submitted video, deck, report and figures do not show it.
+
+## W13 (11 Dec, after the freeze, branch `p2/SURGEDAY`): a constructed day for the brief's "real surge or bad reading", and V2 on intervals whose missing meters cannot export
+- **Choice:** at the team lead's request (11 Dec, after a check of the brief's boxes), the constructed day
+  `surge_or_bad_reading` puts the brief's example of a genuine event against a data-quality problem on one day: a
+  demand surge (one small zone at three times its load for an hour, a load change the transformer meter also sees)
+  and a decimal-shift fault (one meter ten times too high for an hour). Consistency rule V2 used to skip every
+  interval with a missing meter, which on these days is most of them; it now also checks an interval when every
+  missing meter has no PV, because such a meter can only add energy to the total, so the check stays one-sided
+  and safe. Only the bad reading is flagged. Protocol 15 keeps its registered population of logs
+  (`shahid/p15_explain_quality.py` `POPULATION`), so a new day does not change `results/p15/explain_quality.json`.
+- **Negative result, kept (I4):** the day's silent groups are the calm day's, and the one at 14:45, a
+  communication failure, falls in the hour of the bad reading: the inflated reading tips the detector to a
+  confident wrong outage verdict (the watch route still hands it to a person at the same time as on the calm day).
+  Seen after the day was written; the day stays as configured, because moving the fault to avoid it would be
+  choosing the day on its outcome. The detector does not read the V2 flag; feeding it in is method work after the
+  freeze and is not done.
+- **Rejected:** a voltage-transient surge (the simulator has no such event, and voltage is out of scope); a rate
+  for V2 on this day (one constructed day measures nothing); an outcomes file for the day (the Trust panel would
+  count a hand-placed day, as with `all_paths`); a new line in the timed demo (the day gets a prepared answer,
+  Q32).
+- **Tradeoff:** V2 now checks more intervals on every day with `consistency` on; its tolerance is the declared
+  one-sigma error, unchanged, and the clean stored test day stays without a flag. The submitted video, deck and
+  report do not show the day.
