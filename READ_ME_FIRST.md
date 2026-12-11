@@ -75,7 +75,7 @@ to 0.103 and raises missed outages to 0.513 (C7-06), so the decisions come from 
 
 Crew dispatch and customer contact always need a person ([configs/escalation.yaml](configs/escalation.yaml),
 [docs/ACTION_CATALOGUE.md](docs/ACTION_CATALOGUE.md)). The only automatic handling is to hold a confident
-communication verdict as provisional and re-check it later; the table permits a data ticket, but the console opens none. The first version of that rule
+communication verdict as provisional and re-check it later; the table permits a data ticket, which the console's item card names (kind `concentrator_ticket`) but no committed replay writes. The first version of that rule
 closed real outages without a person in 0.9 to 1.8% of cases, and in 24.1% under heavy load-shaped
 unmetered energy (CP10-T0), so it was made provisional. Policy v1.2 never closes a real outage without a
 person on the stored families, by construction in this simulator (P11-01) and sends the ones version 1 called communication failures to a person

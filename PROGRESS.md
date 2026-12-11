@@ -734,3 +734,110 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   "of events given a cause (the rest abstain)". Correction to the entry above: the planted jump-search error had not
   been seen in the output when that entry was written; it was rerun alone and is caught (2 differences). Full
   `check_ui.py` again on the final build: PASS, 9 days, 873 replay times, 0 differences, 0 errors.
+
+## 11 Dec 2026 13:45, ACTIONLINE: the action line on the item card (branch `p2/ACTIONLINE`, after the freeze)
+
+- **Why:** the team lead asked to check more boxes of the brief (11 Dec). Goal 3 asks for "thresholds for automatic
+  corrective actions"; the rule's action text was only a hover title on the rule code, and the console named no
+  ticket (decision W12). Rollback tag `known-good-1796992499` on `2c58a43`.
+- **Change:** `ui/state.py` `action_line` (who acts, the rule code, the route's action text verbatim, the ticket kind
+  for a route handled automatically, closed or handed to a person after the re-check); `ui/panels/detail.py` shows
+  it on the card of every decided item. `tests/test_ui_action_line.py`: every decided item of `all_paths` names its
+  rule and carries its route text; the provisional comms route (R3) names `concentrator_ticket` and says the replay
+  sends it nowhere; person, watch and withheld routes name no ticket; an escalated re-check and a closed one say
+  so; no automatic action of any stored day names a dispatch or a disconnection (I5); a headless render of the
+  demo's tab 2 shows the line once. Documents: `ui/README.md` (evidence card), `READ_ME_FIRST.md`,
+  `docs/BRIEF_COVERAGE.md` (thresholds for automatic action), `docs/LIMITATIONS.md` item 16,
+  `docs/ACTION_CATALOGUE.md` (H3), `pitch/qa.md` (Q31, SHAP or LIME), `pitch/demo_script.md` (the 1:00 row points
+  at the line).
+- **Unchanged:** every route, record, replay, log, number and threshold; the speaker script, deck, report and
+  submitted video.
+- **Checks on the worktree:** `tests/test_ui_action_line.py` `15 passed`; with the console, hygiene, export and
+  video tests `143 passed`; `check_numbers --doc` unmatched `0` on each changed document.
+
+## 11 Dec 2026 19:00, ACTIONLINE Verify gate (branch `p2/ACTIONLINE`)
+
+- **Manifest:** `scripts/verify/tasks/ACTIONLINE.yaml` (the action-line and console tests, `check_numbers` on the
+  changed documents, nothing outside the console, its documents and its records changed).
+- **Part 1:** `bash scripts/verify/run_all.sh ACTIONLINE` on `349cc4a`: PASS, V1 to V10 exit 0 (V1 full pytest
+  `772 passed, 9 skipped, 2 xfailed`; V3 `13` changed files, all in `allowed_paths`; V7 the changed documents all
+  matched).
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `349cc4a`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `349cc4a`: QUICKSTART PASS, exit 0;
+  pytest `772 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+- **Merge:** waits for the team lead (made after the feature freeze; the submission tags unchanged).
+
+## 11 Dec 2026 19:15, ACTIONLINE merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/ACTIONLINE` into `phase2` as `a988e7a`, after the team lead said to continue to
+  the merge (11 Dec). Rollback tag `known-good-1797018063` on `2c58a43`. The merged tree equals the branch tip
+  `9c00434`, whose code is `349cc4a`, where the full Verify gate passed (entries above).
+- **Spot-check on phase2:** `check_numbers` exit 0 (LEVELs 1-3 unmatched 0); `tests/test_ui_action_line.py` and
+  `tests/test_hygiene.py` `18 passed`.
+- **Unchanged:** every route, record, replay, log and number; the submission tags `submission-2026-12-10` and
+  `submission-2026-12-10b`; the uploaded report, deck and video.
+- **Not pushed** (I8): `phase2` is `20` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
+
+## 11 Dec 2026 20:00, SURGEDAY: the constructed day `surge_or_bad_reading` and V2 on intervals whose missing meters cannot export (branch `p2/SURGEDAY`, after the freeze)
+
+- **Why:** the team lead asked to check more boxes of the brief (11 Dec); the brief's example of a genuine event
+  against a data-quality problem had no day of its own (decision W13). Rollback tags `known-good-1796993435` on
+  `2c58a43` (start) and `known-good-1797018141` on `d54fbce` (before the merge of `phase2` with ACTIONLINE).
+- **Change:** `shahid/hooks/t43_consistency.py` rule V2 also checks an interval when the transformer reading exists
+  and every missing meter has `pv_kw` `0`; `shahid/p15_explain_quality.py` reads the registered population
+  (`POPULATION`) instead of every log under `results/demo/`; `tests/test_demo_route.py` skips the runtime entry kinds and reads a flag's `text` in the probability-of-one check;
+  `configs/demo_scenarios.yaml` adds `surge_or_bad_reading` (runtime key `consistency`); the replay
+  `results/demo/surge_or_bad_reading.json`, its log and anchor, written by `python -m shahid.demo_day
+  surge_or_bad_reading` (no evaluation file). Documents: `ui/README.md`, `docs/BRIEF_COVERAGE.md` (A1.9 and the Goal 1
+  rows), `docs/LIMITATIONS.md` item 34, `docs/anomaly_generation.md`, `docs/ASSUMPTIONS.md` (A-UI-SURGEDAY),
+  `pitch/qa.md` (Q32), `CLAUDE.md` (scenario count).
+- **What the day shows:** V2 flags the intervals `57` to `59` (14:15 to 14:45) and nothing in the surge hour; the
+  `14` silent groups equal the calm day's by onset and meters. A negative result, kept: the group at 14:45 (meter
+  `m006`, a communication failure, called so on the calm day) becomes a confident wrong outage verdict (route
+  W-outage-watch) because the bad reading falls in its hour; the watch hands it to a person at 16:15 on both days.
+  Three other groups change their score but not their cause, route or outcome. Seen after the day was first
+  written; the config was not changed to avoid it (W13); only its `shows` text now says so, and the day was
+  written again from it.
+- **Unchanged:** every other committed replay, log and evaluation; every number in the ledger;
+  `results/p15/explain_quality.json`; the detector, policy and routes; the speaker script, deck, report and video.
+
+## 11 Dec 2026 23:10, SURGEDAY Verify gate (branch `p2/SURGEDAY`)
+
+- **Reproduce check** (the protocol 15 producer changed): `python -m shahid.verify_repro` exit 0, all identical. It
+  left `results/decision_log_demo.jsonl.anchor` modified (a known defect of the check); the file was restored from git.
+- **Part 1:** `bash scripts/verify/run_all.sh SURGEDAY` on `a8d0b63`: FAIL on V3 only (V1 full pytest
+  `781 passed, 9 skipped, 2 xfailed`; every other check exit 0): the new replay was stamped `3e234b4-dirty`, written
+  before its config was committed. One fix round (`9da8f7d`): the day written again from the committed tree, equal by
+  value (`restamp.same`, `detector_version` stripped), stamp `a8d0b63`. V3 and V10 exit 0 on `9da8f7d`; the
+  full contract was not run a second time.
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `9da8f7d`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `9da8f7d`: QUICKSTART PASS, exit 0;
+  pytest `781 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+
+## 11 Dec 2026 23:15, SURGEDAY merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/SURGEDAY` into `phase2` as `a3d5fa3`, after the team lead asked to complete the
+  task (11 Dec). Rollback tag `known-good-1797027023` on `a27e804`. `phase2` had moved to `a27e804`, the team lead's
+  own commit, already on `origin` with CI green: browser screenshots and page snapshots under `.playwright-mcp/`
+  and two relative links to the Streamlit skill; no code, result or document. The merged tree is the branch tip
+  `c5f9d8c` (code `9da8f7d`, gate above) plus those files.
+- **Spot-check on phase2:** `check_numbers` LEVELs 1-3 unmatched 0; the V2, protocol 15, hygiene and console scenario
+  tests `132 passed`.
+- **Unchanged:** the five gate replays, the ledger's numbers, the submission tags and the uploaded report, deck and video.
+- **Not pushed** (I8): `phase2` is `9` commits ahead of `origin/phase2` (`a27e804`) with this records commit.
+
+## 12 Dec 2026, STAGE3D: brought up to phase2 before its Verify gate (branch `p2/STAGE3D`, not merged)
+
+- **Why:** the branch started at `2c58a43`; phase2 (`e4c1209`) has the action line (ACTIONLINE) and a tenth day
+  (SURGEDAY). phase2 merged into the branch; the only conflict was this file (both sides kept).
+- **Change:** the stage shows the tenth day with its Runtime flags lane, and the console's action line on every decided
+  item. Fixed, found on the way: the Audit page called meter-health entries (all_paths) and runtime flags "verdict";
+  the queue tables' rows did not sit under their headers (a style name shared with the scenario picker; the earlier
+  check compared text only); a link or reload at a page (`#queues`) played the film over it; two chart labels overlapped
+  or were cut. `stage/check_ui.py` now also compares the action line, the kinds of the log entries, the text of the
+  flag and meter-health rows, and the position of each column. Planted errors seen caught: action line, entry kind,
+  column position.
+- **Check:** `stage/check_ui.py` PASS: 10 days, 970 replay times, 0 differences, 0 page or console errors; 382 replay
+  times on the pages. Manifest `scripts/verify/tasks/STAGE3D.yaml` added; `stage/` added to CLAUDE.md's map.

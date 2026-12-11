@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from shahid import explain
+from shahid import explain, runtime_hooks
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ui"))
@@ -82,7 +82,7 @@ def test_chained_entries_carry_the_policy_route(log):
     es = _entries(log)
     assert es
     for e in es:
-        if e.get("kind") in ("recheck", "meter_health"):  # T26 outcomes: test_ui_scenarios; T28 findings: test_ui_meter_health
+        if e.get("kind") in ("recheck", "meter_health", *runtime_hooks.entry_kinds()):  # T26 outcomes: test_ui_scenarios; T28 findings: test_ui_meter_health; runtime flags (no record, never a verdict): test_t43_consistency, test_t44_drift
             continue
         assert e["escalation"] == explain.policy_route(e["record"]), (e["seq"], e["escalation"]["rule"])
         assert e["explanation"] == explain.explain_policy(e["record"], e["escalation"]), e["seq"]
@@ -104,7 +104,8 @@ def test_no_stored_text_prints_a_probability_of_one():
         if not f.name.endswith("_eval.json"):
             assert not ONE.search(" ".join(g["explanation"] for g in json.loads(f.read_text(encoding="utf8"))["groups"])), f
     for log in LOGS:
-        assert not ONE.search(" ".join(e["explanation"] for e in _entries(log))), log
+        # a runtime flag (kind consistency, SURGEDAY) carries its sentence as "text"; it is checked too
+        assert not ONE.search(" ".join(e.get("explanation", e.get("text", "")) for e in _entries(log))), log
 
 
 def test_demo_01_counts_are_unchanged():

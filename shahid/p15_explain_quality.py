@@ -8,7 +8,6 @@ no label, no *_eval.json. Development-only.
 
   python -m shahid.p15_explain_quality      -> results/p15/explain_quality.json (stamped, deterministic)
 """
-import glob
 import hashlib
 import json
 import re
@@ -244,8 +243,16 @@ def entry_row(name, entry, monitor):
             "withheld_leaks": [s for s in WITHHELD_FORBIDDEN if s in text] if withheld else []}
 
 
+# Protocol 15, section 1: the population is the decision logs committed at the merge named after T29. A day added
+# later (SURGEDAY, 11 Dec 2026: surge_or_bad_reading) is outside it, so a rerun keeps the registered population
+# (tests/test_p15.py checks this list against the stamped result).
+POPULATION = tuple(f"results/demo/{n}_log.jsonl" for n in (
+    "all_paths", "both_at_once", "calm", "concentrator_comms", "feeder_outage", "feeder_outage_morning", "midday_pv",
+    "showcase", "small_group"))
+
+
 def default_logs():
-    return sorted(glob.glob("results/demo/*_log.jsonl")) + ["results/decision_log_demo.jsonl"]
+    return list(POPULATION) + ["results/decision_log_demo.jsonl"]
 
 
 def main(paths=None, out=OUT):

@@ -1,0 +1,546 @@
+- generic [ref=f3e2]:
+  - generic [ref=f3e11]:
+    - generic [ref=f3e12]: Scenario
+    - group [ref=f3e18]:
+      - combobox "Scenario" [ref=f3e19]: showcase
+      - button "Open" [ref=f3e20] [cursor=pointer]
+    - paragraph [ref=f3e28]: "CONSTRUCTED demonstration day, not a typical day: five events placed so that every queue has items (A-UI-SHOWCASE)"
+    - paragraph [ref=f3e33]: "policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants"
+    - list [ref=f3e36]:
+      - listitem [ref=f3e37]: 06:15 outage of the largest feeder
+      - listitem [ref=f3e38]: 09:45 data concentrator fails; stored readings arrive at 13:00
+      - listitem [ref=f3e39]: 12:30 outage of an eight-meter feeder at midday
+      - listitem [ref=f3e40]: 15:15 two meters stop sending data
+      - listitem [ref=f3e41]: 17:15 one meter stops sending data
+    - generic [ref=f3e42]: Replay
+    - generic [ref=f3e47]:
+      - paragraph [ref=f3e51]: Replay time
+      - group "Replay time" [ref=f3e52]:
+        - generic [ref=f3e53]:
+          - generic [ref=f3e54]:
+            - slider "Replay time Replay time" [ref=f3e56]: "42"
+            - generic:
+              - generic:
+                - paragraph: 10:30
+          - generic:
+            - generic:
+              - paragraph: 00:00
+            - generic:
+              - paragraph: 23:45
+    - generic [ref=f3e58]:
+      - button "skip_next Step" [ref=f3e61] [cursor=pointer]:
+        - generic "Step" [ref=f3e62]:
+          - generic [ref=f3e63]:
+            - generic [ref=f3e64]: skip_next
+            - paragraph [ref=f3e68]: Step
+      - button "fast_forward Next event" [ref=f3e74] [cursor=pointer]:
+        - generic [ref=f3e76]:
+          - generic [ref=f3e77]: fast_forward
+          - paragraph [ref=f3e81]: Next event
+    - generic [ref=f3e84] [cursor=pointer]:
+      - switch "Play" [ref=f3e86]
+      - paragraph [ref=f3e93]: Play
+    - generic [ref=f3e96]:
+      - paragraph [ref=f3e100]: Seconds per interval
+      - group "Seconds per interval" [ref=f3e101]:
+        - generic [ref=f3e102]:
+          - generic [ref=f3e103]:
+            - slider "Seconds per interval Seconds per interval" [ref=f3e105]: "1"
+            - generic:
+              - generic:
+                - paragraph: "1.0"
+          - generic:
+            - generic:
+              - paragraph: "0.5"
+            - generic:
+              - paragraph: "4.0"
+    - generic [ref=f3e106]: Session
+    - generic [ref=f3e110]:
+      - paragraph [ref=f3e114]: Operator
+      - textbox "Operator" [ref=f3e117]:
+        - /placeholder: ""
+        - text: operator
+    - button "restart_alt Reset session" [ref=f3e120] [cursor=pointer]:
+      - generic [ref=f3e122]:
+        - generic [ref=f3e123]: restart_alt
+        - paragraph [ref=f3e127]: Reset session
+    - group [ref=f3e130]:
+      - generic "science Evaluation" [ref=f3e131] [cursor=pointer]:
+        - generic [ref=f3e132]:
+          - generic [ref=f3e133]: science
+          - paragraph [ref=f3e137]: Evaluation
+    - group [ref=f3e140]:
+      - generic "info About" [ref=f3e141] [cursor=pointer]:
+        - generic [ref=f3e142]:
+          - generic [ref=f3e143]: info
+          - paragraph [ref=f3e147]: About
+    - group [ref=f3e150]:
+      - generic "bolt Live injection" [ref=f3e151] [cursor=pointer]:
+        - generic [ref=f3e152]:
+          - generic [ref=f3e153]: bolt
+          - paragraph [ref=f3e157]: Live injection
+    - button "download Export shift report" [ref=f3e642] [cursor=pointer]:
+      - generic [ref=f3e644]:
+        - generic [ref=f3e645]: download
+        - paragraph [ref=f3e649]: Export shift report
+  - generic [ref=f3e3]:
+    - banner
+    - generic [ref=f3e162]:
+      - generic [ref=f3e166]:
+        - generic [ref=f3e170]:
+          - generic [ref=f3e650]:
+            - generic [ref=f3e651]:
+              - generic [ref=f3e652]:
+                - generic [ref=f3e653]: bolt
+                - generic [ref=f3e655]: SHAHID
+              - generic [ref=f3e656]: 1-LV-semiurb5--0-sw
+              - generic [ref=f3e657]: detector v1 (frozen)
+            - generic [ref=f3e658]:
+              - generic [ref=f3e659]: scenario · showcase
+              - generic [ref=f3e660]: window 00:00–10:30
+              - generic [ref=f3e661]: 1.0 s / interval
+            - generic [ref=f3e662]:
+              - generic [ref=f3e663]: 2016-06-09 10:30
+              - generic [ref=f3e664]: "LINK: SIMULATED REPLAY"
+              - 'generic "anchored: count and head match the anchor" [ref=f3e665]': chain intact · 1
+          - generic [ref=f3e666]: SIMULATED DATA — Phase 1/2 prototype, not a deployed system.
+        - generic [ref=f3e193]:
+          - generic [ref=f3e194]: search
+          - textbox "Jump" [ref=f3e197]:
+            - /placeholder: m042 · 7 · 10:15
+        - generic [ref=f3e201]:
+          - generic [ref=f3e202]: O
+          - generic [ref=f3e207] [cursor=pointer]:
+            - switch "Present" [ref=f3e209]
+            - generic "Present" [ref=f3e213]:
+              - paragraph [ref=f3e216]: Present
+      - generic [ref=f3e218]:
+        - generic [ref=f3e222]:
+          - button [ref=f3e228] [cursor=pointer]:
+            - paragraph [ref=f3e233]:
+              - img "dashboard icon" [ref=f3e234]: dashboard
+          - button [ref=f3e240] [cursor=pointer]:
+            - paragraph [ref=f3e245]:
+              - img "inbox icon" [ref=f3e246]: inbox
+          - button [ref=f3e252] [cursor=pointer]:
+            - paragraph [ref=f3e257]:
+              - img "hub icon" [ref=f3e258]: hub
+          - button [ref=f3e264] [cursor=pointer]:
+            - paragraph [ref=f3e269]:
+              - img "show_chart icon" [ref=f3e270]: show_chart
+          - button [ref=f3e276] [cursor=pointer]:
+            - paragraph [ref=f3e281]:
+              - img "receipt_long icon" [ref=f3e282]: receipt_long
+          - button [ref=f3e288] [cursor=pointer]:
+            - paragraph [ref=f3e293]:
+              - img "shield_person icon" [ref=f3e294]: shield_person
+          - button [ref=f3e300] [cursor=pointer]:
+            - paragraph [ref=f3e305]:
+              - img "share icon" [ref=f3e306]: share
+          - button [disabled] [ref=f3e312]:
+            - paragraph [ref=f3e317]:
+              - img "science icon" [ref=f3e318]: science
+        - generic [ref=f3e320]:
+          - generic [ref=f3e322]:
+            - generic [ref=f3e326]:
+              - generic [ref=f3e668]:
+                - generic [ref=f3e669]:
+                  - paragraph [ref=f3e672]: Outages
+                  - button "Help for Outages" [ref=f3e676] [cursor=pointer]
+                - paragraph [ref=f3e682]: "1"
+              - generic [ref=f3e329]: awaiting approval · of 8 decided
+            - generic [ref=f3e335]:
+              - generic [ref=f3e684]:
+                - generic [ref=f3e685]:
+                  - paragraph [ref=f3e688]: Uncertain
+                  - button "Help for Uncertain" [ref=f3e692] [cursor=pointer]
+                - paragraph [ref=f3e698]: "1"
+              - generic [ref=f3e338]: abstained · accumulating 1
+            - generic [ref=f3e344]:
+              - generic [ref=f3e700]:
+                - generic [ref=f3e701]:
+                  - paragraph [ref=f3e704]: Comms
+                  - button "Help for Comms" [ref=f3e708] [cursor=pointer]
+                - paragraph [ref=f3e714]: "0"
+              - generic [ref=f3e347]: unconfirmed · 2 provisional
+            - generic [ref=f3e353]:
+              - generic [ref=f3e715]:
+                - generic [ref=f3e716]:
+                  - paragraph [ref=f3e720]: Abstention
+                  - paragraph [ref=f3e723]: 75%
+                - generic "Vega visualization" [ref=f3e725]:
+                  - img [ref=f3e726]:
+                    - generic [ref=f3e731]:
+                      - generic:
+                        - 'generic "x: 0; y: 1"'
+                      - generic:
+                        - 'generic "x: 0; y: 1"'
+                      - generic [ref=f3e732]:
+                        - 'generic "x: 0; y: 1" [ref=f3e733]'
+                        - 'generic "x: 1; y: 1" [ref=f3e734]'
+                        - 'generic "x: 2; y: 1" [ref=f3e735]'
+                        - 'generic "x: 3; y: 1" [ref=f3e736]'
+                        - 'generic "x: 4; y: 0.8" [ref=f3e737]'
+                        - 'generic "x: 5; y: 0.833333333333" [ref=f3e738]'
+                        - 'generic "x: 6; y: 0.857142857143" [ref=f3e739]'
+                        - 'generic "x: 7; y: 0.75" [ref=f3e740]'
+              - generic [ref=f3e356]: 6 of 8 groups · band 0.03
+            - generic [ref=f3e362]:
+              - generic [ref=f3e750]:
+                - generic [ref=f3e751]:
+                  - generic [ref=f3e752]:
+                    - paragraph [ref=f3e755]: Latency
+                    - button "Help for Latency" [ref=f3e759] [cursor=pointer]
+                  - paragraph [ref=f3e765]: 6 int
+                - generic "Vega visualization" [ref=f3e767]:
+                  - img [ref=f3e768]:
+                    - generic [ref=f3e773]:
+                      - generic [ref=f3e774]:
+                        - generic [ref=f3e780]:
+                          - generic:
+                            - 'generic "x: 0; y: 6"'
+                        - generic [ref=f3e786]:
+                          - generic:
+                            - 'generic "x: 1; y: 6"'
+                        - generic [ref=f3e792]:
+                          - generic:
+                            - 'generic "x: 2; y: 6"'
+                        - generic [ref=f3e798]:
+                          - generic:
+                            - 'generic "x: 3; y: 6"'
+                        - generic [ref=f3e804]:
+                          - generic:
+                            - 'generic "x: 4; y: 2"'
+                        - generic [ref=f3e810]:
+                          - generic:
+                            - 'generic "x: 5; y: 6"'
+                        - generic [ref=f3e816]:
+                          - generic:
+                            - 'generic "x: 6; y: 6"'
+                        - generic [ref=f3e822]:
+                          - generic:
+                            - 'generic "x: 7; y: 2"'
+                      - generic [ref=f3e823]:
+                        - 'generic "x: 0; y: 6" [ref=f3e824]'
+                        - 'generic "x: 1; y: 6" [ref=f3e825]'
+                        - 'generic "x: 2; y: 6" [ref=f3e826]'
+                        - 'generic "x: 3; y: 6" [ref=f3e827]'
+                        - 'generic "x: 4; y: 2" [ref=f3e828]'
+                        - 'generic "x: 5; y: 6" [ref=f3e829]'
+                        - 'generic "x: 6; y: 6" [ref=f3e830]'
+                        - 'generic "x: 7; y: 2" [ref=f3e831]'
+              - generic [ref=f3e365]: IQR 6–6 · window 2–6
+            - generic [ref=f3e371]:
+              - generic [ref=f3e841]:
+                - generic [ref=f3e842]:
+                  - generic [ref=f3e843]:
+                    - paragraph [ref=f3e846]: Reporting
+                    - button "Help for Reporting" [ref=f3e850] [cursor=pointer]
+                  - paragraph [ref=f3e856]: 78/104
+                  - paragraph [ref=f3e863]: "-25"
+                - generic "Vega visualization" [ref=f3e865]:
+                  - img [ref=f3e866]:
+                    - generic [ref=f3e871]:
+                      - generic:
+                        - 'generic "x: 0; y: 101"'
+                      - generic [ref=f3e872]:
+                        - 'generic "x: 0; y: 101" [ref=f3e873]'
+                        - 'generic "x: 1; y: 104" [ref=f3e874]'
+                        - 'generic "x: 2; y: 101" [ref=f3e875]'
+                        - 'generic "x: 3; y: 103" [ref=f3e876]'
+                        - 'generic "x: 4; y: 98" [ref=f3e877]'
+                        - 'generic "x: 5; y: 101" [ref=f3e878]'
+                        - 'generic "x: 6; y: 98" [ref=f3e879]'
+                        - 'generic "x: 7; y: 62" [ref=f3e880]'
+                        - 'generic "x: 8; y: 66" [ref=f3e881]'
+                        - 'generic "x: 9; y: 64" [ref=f3e882]'
+                        - 'generic "x: 10; y: 65" [ref=f3e883]'
+                        - 'generic "x: 11; y: 64" [ref=f3e884]'
+                        - 'generic "x: 12; y: 63" [ref=f3e885]'
+                        - 'generic "x: 13; y: 63" [ref=f3e886]'
+                        - 'generic "x: 14; y: 62" [ref=f3e887]'
+                        - 'generic "x: 15; y: 98" [ref=f3e888]'
+                        - 'generic "x: 16; y: 97" [ref=f3e889]'
+                        - 'generic "x: 17; y: 101" [ref=f3e890]'
+                        - 'generic "x: 18; y: 102" [ref=f3e891]'
+                        - 'generic "x: 19; y: 103" [ref=f3e892]'
+                        - 'generic "x: 20; y: 95" [ref=f3e893]'
+                        - 'generic "x: 21; y: 82" [ref=f3e894]'
+                        - 'generic "x: 22; y: 81" [ref=f3e895]'
+                        - 'generic "x: 23; y: 78" [ref=f3e896]'
+              - generic [ref=f3e374]: missing 26 · late 125 · outstanding 415
+          - generic [ref=f3e378]:
+            - generic [ref=f3e380]:
+              - generic [ref=f3e382]:
+                - generic [ref=f3e385]:
+                  - generic [ref=f3e386]: show_chart
+                  - generic [ref=f3e388]: Grid balance — replayed day
+                - generic [ref=f3e392]:
+                  - generic [ref=f3e393]: Transformer
+                  - generic [ref=f3e395]: Reporting meters
+                  - generic [ref=f3e397]: If only data were lost · group 37 m from 06:15
+                  - generic [ref=f3e399]: Gap
+                - generic [ref=f3e923]:
+                  - generic [ref=f3e925]:
+                    - 'button "Show data: Grid balance over the replayed day with the communication-failure hypothesis" [ref=f3e928] [cursor=pointer]'
+                    - 'button "Download as PNG: Grid balance over the replayed day with the communication-failure hypothesis" [ref=f3e934] [cursor=pointer]'
+                    - 'button "Copy Vega-Lite spec: Grid balance over the replayed day with the communication-failure hypothesis" [ref=f3e940] [cursor=pointer]'
+                    - 'button "Fullscreen: Grid balance over the replayed day with the communication-failure hypothesis" [ref=f3e946] [cursor=pointer]'
+                  - generic "Grid balance over the replayed day with the communication-failure hypothesis" [ref=f3e950]:
+                    - img [ref=f3e951]:
+                      - generic [ref=f3e956]:
+                        - generic "X-axis for a time scale with values from 00:00 to 00:00" [ref=f3e960]:
+                          - generic [ref=f3e962]:
+                            - generic:
+                              - generic: 00:00
+                              - generic: 03:00
+                              - generic: 06:00
+                              - generic: 09:00
+                              - generic: 12:00
+                              - generic: 15:00
+                              - generic: 18:00
+                              - generic: 21:00
+                              - generic: 00:00
+                        - generic "Y-axis titled 'kWh per 15-min interval' for a linear scale with values from −2 to 10" [ref=f3e963]:
+                          - generic [ref=f3e965]:
+                            - generic:
+                              - generic: −2
+                              - generic: "0"
+                              - generic: "2"
+                              - generic: "4"
+                              - generic: "6"
+                              - generic: "8"
+                              - generic: "10"
+                            - generic: kWh per 15-min interval
+                        - generic [ref=f3e966]:
+                          - 'generic "a: Jun 09, 2016; b: Jun 09, 2016; v: OUTAGE" [ref=f3e967]'
+                          - 'generic "a: Jun 09, 2016; b: Jun 09, 2016; v: UNCERTAIN" [ref=f3e968]'
+                          - 'generic "a: Jun 09, 2016; b: Jun 09, 2016; v: COMMS_FAILURE" [ref=f3e969]'
+                        - 'generic "time: 00:00; reporting_meters_kwh: 8.712; transformer_kwh: 8.82" [ref=f3e971]'
+                        - 'generic "time: Jun 09, 2016; reporting_meters_kwh: 8.712; reporting kWh: 8.71" [ref=f3e973]'
+                        - 'generic "time: Jun 09, 2016; transformer_kwh: 8.82; transformer kWh: 8.82; gap kWh: 0.11" [ref=f3e975]'
+                        - 'generic "time: Jun 09, 2016; kwh: 6.90269413667; if only data lost, kWh: 6.90" [ref=f3e977]'
+                        - generic [ref=f3e978]:
+                          - 'generic "time: Jun 09, 2016; kwh: 6.90269413667; if only data lost, kWh: 6.90" [ref=f3e979]'
+                          - 'generic "time: Jun 09, 2016; kwh: 6.55757847438; if only data lost, kWh: 6.56" [ref=f3e980]'
+                          - 'generic "time: Jun 09, 2016; kwh: 7.3150897486; if only data lost, kWh: 7.32" [ref=f3e981]'
+                          - 'generic "time: Jun 09, 2016; kwh: 8.01194628761; if only data lost, kWh: 8.01" [ref=f3e982]'
+                          - 'generic "time: Jun 09, 2016; kwh: 5.41293726841; if only data lost, kWh: 5.41" [ref=f3e983]'
+                          - 'generic "time: Jun 09, 2016; kwh: 4.93127258407; if only data lost, kWh: 4.93" [ref=f3e984]'
+                          - 'generic "time: Jun 09, 2016; kwh: 4.99635500165; if only data lost, kWh: 5.00" [ref=f3e985]'
+                          - 'generic "time: Jun 09, 2016; kwh: 4.89228998333; if only data lost, kWh: 4.89" [ref=f3e986]'
+                        - generic [ref=f3e987]:
+                          - 'generic "t: Jun 09, 2016; y: 0; v: OUTAGE" [ref=f3e988]'
+                          - 'generic "t: Jun 09, 2016; y: 0; v: COMMS_FAILURE" [ref=f3e989]'
+                        - generic:
+                          - 'generic "t: Jun 09, 2016"'
+                - paragraph [ref=f3e407]: If only data were lost, the transformer tracks the dotted line; if power were lost, it tracks the grey line.
+              - generic [ref=f3e409]:
+                - generic [ref=f3e412]:
+                  - generic [ref=f3e413]: dynamic_feed
+                  - generic [ref=f3e415]: Event feed
+                  - generic [ref=f3e416]: 9 active
+                - button "signal_wifi_off icon 20 m silent — Comms failure · comms strength >0.999 09:45 · feeder 2 · provisional · R3" [ref=f3e420] [cursor=pointer]:
+                  - paragraph [ref=f3e425]:
+                    - img "signal_wifi_off icon" [ref=f3e426]: signal_wifi_off
+                    - strong [ref=f3e427]: 20 m silent — Comms failure · comms strength >0.999
+                    - generic [ref=f3e428]: 09:45 · feeder 2 · provisional · R3
+                - button "help icon 4 m silent — evidence accumulating · comms strength 0.918 09:30 · feeder 2 · forming · R5" [ref=f3e431] [cursor=pointer]:
+                  - paragraph [ref=f3e436]:
+                    - img "help icon" [ref=f3e437]: help
+                    - strong [ref=f3e438]: 4 m silent — evidence accumulating · comms strength 0.918
+                    - generic [ref=f3e439]: 09:30 · feeder 2 · forming · R5
+                - button "help icon 1 m silent — Uncertain · comms strength 0.509 08:30 · feeder 2 · watch · W" [ref=f3e442] [cursor=pointer]:
+                  - paragraph [ref=f3e447]:
+                    - img "help icon" [ref=f3e448]: help
+                    - strong [ref=f3e449]: 1 m silent — Uncertain · comms strength 0.509
+                    - generic [ref=f3e450]: 08:30 · feeder 2 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.484 07:45 · feeder 0 · watch · W" [ref=f3e453] [cursor=pointer]:
+                  - paragraph [ref=f3e458]:
+                    - img "help icon" [ref=f3e459]: help
+                    - strong [ref=f3e460]: 1 m silent — Uncertain · comms strength 0.484
+                    - generic [ref=f3e461]: 07:45 · feeder 0 · watch · W
+                - button "power_off icon 37 m silent — Outage · comms strength 0.003 06:15 · feeder 3 · to human · R1" [ref=f3e992] [cursor=pointer]:
+                  - paragraph [ref=f3e997]:
+                    - img "power_off icon" [ref=f3e998]: power_off
+                    - strong [ref=f3e999]: 37 m silent — Outage · comms strength 0.003
+                    - generic [ref=f3e1000]: 06:15 · feeder 3 · to human · R1
+                - button "help icon 1 m silent — Uncertain · comms strength 0.405 03:45 · feeder 2 · watch · W" [ref=f3e475] [cursor=pointer]:
+                  - paragraph [ref=f3e480]:
+                    - img "help icon" [ref=f3e481]: help
+                    - strong [ref=f3e482]: 1 m silent — Uncertain · comms strength 0.405
+                    - generic [ref=f3e483]: 03:45 · feeder 2 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.502 02:30 · feeder 3 · watch · W" [ref=f3e486] [cursor=pointer]:
+                  - paragraph [ref=f3e491]:
+                    - img "help icon" [ref=f3e492]: help
+                    - strong [ref=f3e493]: 1 m silent — Uncertain · comms strength 0.502
+                    - generic [ref=f3e494]: 02:30 · feeder 3 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.414 02:15 · feeder 3 · watch · W" [ref=f3e497] [cursor=pointer]:
+                  - paragraph [ref=f3e502]:
+                    - img "help icon" [ref=f3e503]: help
+                    - strong [ref=f3e504]: 1 m silent — Uncertain · comms strength 0.414
+                    - generic [ref=f3e505]: 02:15 · feeder 3 · watch · W
+                - button "help icon 1 m silent — Uncertain · comms strength 0.495 01:45 · feeder 0 · watch · W" [ref=f3e508] [cursor=pointer]:
+                  - paragraph [ref=f3e513]:
+                    - img "help icon" [ref=f3e514]: help
+                    - strong [ref=f3e515]: 1 m silent — Uncertain · comms strength 0.495
+                    - generic [ref=f3e516]: 01:45 · feeder 0 · watch · W
+            - generic [ref=f3e518]:
+              - generic [ref=f3e1002]:
+                - generic [ref=f3e1005]:
+                  - generic [ref=f3e1006]: power_off
+                  - generic [ref=f3e1008]:
+                    - generic [ref=f3e1009]:
+                      - text: Outage verdict
+                      - generic [ref=f3e1010]: decided
+                    - generic [ref=f3e1011]: 37 m · feeder 3 · 06:15
+                - generic [ref=f3e1013]:
+                  - generic [ref=f3e1017]:
+                    - generic [ref=f3e1018]: Expected if only data lost
+                    - generic [ref=f3e1019]: 4.42kWh ± 1.25
+                  - generic [ref=f3e1023]:
+                    - generic [ref=f3e1024]: Visible at transformer
+                    - generic [ref=f3e1025]: 0.00kWh ± 0.11
+                - generic [ref=f3e1028]:
+                  - generic [ref=f3e1030]:
+                    - 'button "Show data: Expected and visible energy with one spread each" [ref=f3e1033] [cursor=pointer]'
+                    - 'button "Download as PNG: Expected and visible energy with one spread each" [ref=f3e1039] [cursor=pointer]'
+                    - 'button "Copy Vega-Lite spec: Expected and visible energy with one spread each" [ref=f3e1045] [cursor=pointer]'
+                    - 'button "Fullscreen: Expected and visible energy with one spread each" [ref=f3e1051] [cursor=pointer]'
+                  - generic "Expected and visible energy with one spread each" [ref=f3e1055]:
+                    - img [ref=f3e1056]:
+                      - generic [ref=f3e1061]:
+                        - generic "X-axis for a linear scale with values from −0.5 to 6.0" [ref=f3e1065]:
+                          - generic [ref=f3e1067]:
+                            - generic:
+                              - generic: "0.0"
+                              - generic: "2.0"
+                              - generic: "4.0"
+                              - generic: "6.0"
+                        - generic:
+                          - 'generic "x: 0"'
+                        - generic [ref=f3e1068]:
+                          - 'generic "lo: 3.2; what: Expected if only data lost; hi: 5.67625872931; colour: #3b82f6"'
+                          - 'generic "lo: −0.1; what: Visible at transformer; hi: 0.112214866533; colour: #64748b"'
+                        - generic [ref=f3e1069]:
+                          - 'generic "kwh: 4.42227261104; what: Expected if only data lost" [ref=f3e1070]'
+                          - 'generic "kwh: 0.000217261522433; what: Visible at transformer" [ref=f3e1071]'
+                - generic [ref=f3e1073]:
+                  - generic [ref=f3e1074]: Evidence strength for a communication failure · 0.003
+                  - generic [ref=f3e1078]:
+                    - generic [ref=f3e1079]: 0 · outage
+                    - generic [ref=f3e1080]: abstention band
+                    - generic [ref=f3e1081]: comms failure · 1
+                - paragraph [ref=f3e1086]: "a score from zero to one, not a frequency: likelihood ratio combined with the prior · prior 0.50 · log-LR -5.95 · decided at lead 0"
+                - paragraph [ref=f3e1091]: "37 meters stopped reporting at 06:15. These customers most likely lost power. Over the 2 intervals checked, these meters would normally use 4.42 kWh. The transformer still shows 0.0 kWh that no reporting meter accounts for (visible share 0.0). If power were lost, that figure should be close to zero (typical spread 0.11 kWh). If only data were lost, it should be near 4.42 kWh (typical spread 1.25 kWh). Evidence strength for a communication failure: 0.003 (a score from zero to one, not a frequency: the likelihood ratio of the two causes combined with the prior). The alternative considered was COMMS_FAILURE. What would change the call (same expected energy and spreads, same decision time): abstained if the transformer showed a shortfall of more than 0.32 kWh, past that the balance would fit neither cause (balance guard); abstained if the unexplained energy were above 0.27 kWh, called a communication failure if the unexplained energy were above 1.17 kWh. Decided at 06:45, 2 intervals after the meters went silent, by the likelihood-ratio detector. Routed by policy v1.2."
+                - paragraph [ref=f3e1096]: "Alternative cause considered: Comms failure"
+                - generic [ref=f3e1099]:
+                  - generic [ref=f3e1100]:
+                    - text: Onset
+                    - generic [ref=f3e1101]: 06:15
+                  - generic [ref=f3e1102]:
+                    - text: Decided
+                    - generic [ref=f3e1103]: 06:45
+                  - generic [ref=f3e1104]:
+                    - text: Handled
+                    - generic [ref=f3e1105]: human
+                  - generic [ref=f3e1106]:
+                    - text: Rule
+                    - generic "Alert the control-room operator at once; operator confirms and decides on dispatch." [ref=f3e1107]: R1
+                - alert [ref=f3e1110]:
+                  - generic [ref=f3e1112]:
+                    - generic [ref=f3e1113]: visibility_off
+                    - paragraph [ref=f3e1117]: "Signal-to-noise 3.5 is below the measured resolution limit (6.1, Section VI-D): in simulation the balance gives the right cause less than 90% of the time at this level. Treat the verdict with extra care."
+                - textbox "Reason" [ref=f3e1122]:
+                  - /placeholder: Reason (required to override, defer or escalate)
+                - generic [ref=f3e1124]:
+                  - generic [ref=f3e1125]:
+                    - paragraph [ref=f3e1128]: "Override: replacement cause"
+                    - 'button "Help for Override: replacement cause" [ref=f3e1132] [cursor=pointer]'
+                  - group [ref=f3e1137]:
+                    - 'combobox "Override: replacement cause" [ref=f3e1138]': Comms failure
+                    - button "Open" [ref=f3e1139] [cursor=pointer]
+                - generic [ref=f3e1144]:
+                  - button "check Approve" [ref=f3e1147] [cursor=pointer]:
+                    - generic "Approve" [ref=f3e1148]:
+                      - generic [ref=f3e1149]:
+                        - generic [ref=f3e1150]: check
+                        - paragraph [ref=f3e1154]: Approve
+                  - button "swap_horiz Override" [ref=f3e1157] [cursor=pointer]:
+                    - generic "Override" [ref=f3e1158]:
+                      - generic [ref=f3e1159]:
+                        - generic [ref=f3e1160]: swap_horiz
+                        - paragraph [ref=f3e1164]: Override
+                  - button "schedule Defer" [ref=f3e1167] [cursor=pointer]:
+                    - generic "Defer" [ref=f3e1168]:
+                      - generic [ref=f3e1169]:
+                        - generic [ref=f3e1170]: schedule
+                        - paragraph [ref=f3e1174]: Defer
+                  - button "supervisor_account Escalate to supervisor" [ref=f3e1177] [cursor=pointer]:
+                    - generic "Escalate to supervisor" [ref=f3e1178]:
+                      - generic [ref=f3e1179]:
+                        - generic [ref=f3e1180]: supervisor_account
+                        - paragraph [ref=f3e1184]: Escalate to supervisor
+              - generic [ref=f3e1186]:
+                - generic [ref=f3e1189]:
+                  - generic [ref=f3e1190]: donut_large
+                  - generic [ref=f3e1192]: Abstention today
+                - generic [ref=f3e1195]:
+                  - generic [ref=f3e1200]:
+                    - generic [ref=f3e1202]:
+                      - 'button "Show data: Abstention share today" [ref=f3e1205] [cursor=pointer]'
+                      - 'button "Download as PNG: Abstention share today" [ref=f3e1211] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Abstention share today" [ref=f3e1217] [cursor=pointer]'
+                      - 'button "Fullscreen: Abstention share today" [ref=f3e1223] [cursor=pointer]'
+                    - generic "Abstention share today" [ref=f3e1227]:
+                      - img [ref=f3e1228]:
+                        - generic [ref=f3e1233]:
+                          - 'generic "t: 0.75" [ref=f3e1237]'
+                          - 'generic "s: 75%" [ref=f3e1239]': 75%
+                  - generic [ref=f3e1243]:
+                    - generic [ref=f3e1244]: 6 of 8 decided groups
+                    - generic [ref=f3e1245]: abstain when 0.03 < comms strength < 0.97
+              - generic [ref=f3e543]:
+                - generic [ref=f3e544]:
+                  - generic [ref=f3e545]: grid_view
+                  - generic [ref=f3e547]: Verdict matrix
+                - generic [ref=f3e549]:
+                  - generic [ref=f3e550]: awaiting
+                  - generic [ref=f3e551]: resolved
+                  - generic [ref=f3e552]: Outage
+                  - generic [ref=f3e554]: "1"
+                  - generic [ref=f3e555]: "0"
+                  - generic [ref=f3e556]: Uncertain
+                  - generic [ref=f3e558]: "6"
+                  - generic [ref=f3e559]: "0"
+                  - generic [ref=f3e560]: Comms failure
+                  - generic [ref=f3e562]: "1"
+                  - generic [ref=f3e563]: "0"
+              - generic [ref=f3e567]:
+                - generic [ref=f3e568]:
+                  - generic [ref=f3e569]: equalizer
+                  - generic [ref=f3e571]: Open-item evidence strength
+                - generic [ref=f3e573]:
+                  - generic [ref=f3e574]: Outage · outage strength
+                  - generic [ref=f3e577]: 100%
+                - generic [ref=f3e578]:
+                  - generic [ref=f3e579]: Uncertain · comms strength
+                  - generic [ref=f3e582]: 49%
+                - generic [ref=f3e583]:
+                  - generic [ref=f3e584]: Comms · comms strength
+                  - generic [ref=f3e586]: —
+                - generic [ref=f3e587]: current evidence strength (a score, not a frequency), not validated accuracy
+              - generic [ref=f3e591]:
+                - generic [ref=f3e592]:
+                  - generic [ref=f3e593]: timeline
+                  - generic [ref=f3e595]: Decisions today
+                - generic [ref=f3e597]:
+                  - generic "03:15 Uncertain" [ref=f3e598]
+                  - generic "03:45 Uncertain" [ref=f3e599]
+                  - generic "04:00 Uncertain" [ref=f3e600]
+                  - generic "05:15 Uncertain" [ref=f3e601]
+                  - generic "06:45 Outage" [ref=f3e602]
+                  - generic "09:15 Uncertain" [ref=f3e603]
+                  - generic "10:00 Uncertain" [ref=f3e604]
+                  - generic "10:15 Comms failure" [ref=f3e605]
+                - generic [ref=f3e606]: one tick per decision in time order; grey = abstained, pale = no verdict given

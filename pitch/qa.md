@@ -1,4 +1,4 @@
-# Judges' Q&A: 30 hard questions (SIMULATED)
+# Judges' Q&A: 32 hard questions (SIMULATED)
 
 Every answer is at most 40 words and cites a claims-ledger row (`docs/CLAIMS_LEDGER.md`) or a file in brackets.
 Everything is SIMULATED on SimBench networks. We have no utility or STEG data, and nothing here has been validated
@@ -94,3 +94,9 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 
 **Q30. Does your meter-drift monitor work?**
 **A:** Partly. Half under-reporting was caught within 14 days in 0.527 of episodes. Drift of 2% per week was never detected in 8 weeks: that hypothesis was not supported. [P12-03]
+
+**Q31. Did you use SHAP or LIME?**
+**A:** Not on the product: they estimate how inputs move a black-box score. Ours needs no estimate: the score's log-odds is exactly the prior's log-odds plus the log-likelihood ratio, both shown on the evidence card. SHAP inspected only the comparison classifiers. [ui/panels/detail.py, report/sections/07_explanation.tex]
+
+**Q32. Can you tell a real surge from a bad reading?**
+**A:** Only on a constructed day: the transformer sees a demand surge, so the balance holds; a reading ten times too high breaks it and rule V2 flags it. That reading also misled one concurrent verdict; a person still got it. [docs/LIMITATIONS.md, configs/demo_scenarios.yaml]

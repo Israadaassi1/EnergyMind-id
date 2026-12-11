@@ -1,0 +1,259 @@
+- generic [active]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e11]:
+      - generic [ref=f4e12]: Scenario
+      - group [ref=f4e18]:
+        - combobox "Scenario" [ref=f4e19]: showcase
+        - button "Open" [ref=f4e20] [cursor=pointer]
+      - paragraph [ref=f4e28]: "CONSTRUCTED demonstration day, not a typical day: five events placed so that every queue has items (A-UI-SHOWCASE)"
+      - paragraph [ref=f4e33]: "policy v1.2m (profile v1_2m), re-check run on the delivered readings and their energy, as in the stage B/C evaluation; defined after stage B, development-only; first independent check: scenario-1 variants"
+      - list [ref=f4e36]:
+        - listitem [ref=f4e37]: 06:15 outage of the largest feeder
+        - listitem [ref=f4e38]: 09:45 data concentrator fails; stored readings arrive at 13:00
+        - listitem [ref=f4e39]: 12:30 outage of an eight-meter feeder at midday
+        - listitem [ref=f4e40]: 15:15 two meters stop sending data
+        - listitem [ref=f4e41]: 17:15 one meter stops sending data
+      - generic [ref=f4e42]: Replay
+      - generic [ref=f4e47]:
+        - paragraph [ref=f4e51]: Replay time
+        - group "Replay time" [ref=f4e52]:
+          - generic [ref=f4e53]:
+            - generic [ref=f4e54]:
+              - slider "Replay time Replay time" [ref=f4e56]: "42"
+              - generic:
+                - generic:
+                  - paragraph: 10:30
+            - generic:
+              - generic:
+                - paragraph: 00:00
+              - generic:
+                - paragraph: 23:45
+      - generic [ref=f4e58]:
+        - button "skip_next Step" [ref=f4e61] [cursor=pointer]:
+          - generic "Step" [ref=f4e62]:
+            - generic [ref=f4e63]:
+              - generic [ref=f4e64]: skip_next
+              - paragraph [ref=f4e68]: Step
+        - button "fast_forward Next event" [ref=f4e74] [cursor=pointer]:
+          - generic [ref=f4e76]:
+            - generic [ref=f4e77]: fast_forward
+            - paragraph [ref=f4e81]: Next event
+      - generic [ref=f4e84] [cursor=pointer]:
+        - switch "Play" [ref=f4e86]
+        - paragraph [ref=f4e93]: Play
+      - generic [ref=f4e96]:
+        - paragraph [ref=f4e100]: Seconds per interval
+        - group "Seconds per interval" [ref=f4e101]:
+          - generic [ref=f4e102]:
+            - generic [ref=f4e103]:
+              - slider "Seconds per interval Seconds per interval" [ref=f4e105]: "1"
+              - generic:
+                - generic:
+                  - paragraph: "1.0"
+            - generic:
+              - generic:
+                - paragraph: "0.5"
+              - generic:
+                - paragraph: "4.0"
+      - generic [ref=f4e106]: Session
+      - generic [ref=f4e110]:
+        - paragraph [ref=f4e114]: Operator
+        - textbox "Operator" [ref=f4e117]:
+          - /placeholder: ""
+          - text: operator
+      - button "restart_alt Reset session" [ref=f4e120] [cursor=pointer]:
+        - generic [ref=f4e122]:
+          - generic [ref=f4e123]: restart_alt
+          - paragraph [ref=f4e127]: Reset session
+      - group [ref=f4e130]:
+        - generic "science Evaluation" [ref=f4e131] [cursor=pointer]:
+          - generic [ref=f4e132]:
+            - generic [ref=f4e133]: science
+            - paragraph [ref=f4e137]: Evaluation
+      - group [ref=f4e140]:
+        - generic "info About" [ref=f4e141] [cursor=pointer]:
+          - generic [ref=f4e142]:
+            - generic [ref=f4e143]: info
+            - paragraph [ref=f4e147]: About
+      - group [ref=f4e150]:
+        - generic "bolt Live injection" [ref=f4e151] [cursor=pointer]:
+          - generic [ref=f4e152]:
+            - generic [ref=f4e153]: bolt
+            - paragraph [ref=f4e157]: Live injection
+      - button "download Export shift report" [ref=f4e160] [cursor=pointer]:
+        - generic [ref=f4e162]:
+          - generic [ref=f4e163]: download
+          - paragraph [ref=f4e167]: Export shift report
+    - generic [ref=f4e3]:
+      - banner
+      - generic [ref=f4e170]:
+        - generic [ref=f4e174]:
+          - generic [ref=f4e178]:
+            - generic [ref=f4e179]:
+              - generic [ref=f4e180]:
+                - generic [ref=f4e181]:
+                  - generic [ref=f4e182]: bolt
+                  - generic [ref=f4e184]: SHAHID
+                - generic [ref=f4e185]: 1-LV-semiurb5--0-sw
+                - generic [ref=f4e186]: detector v1 (frozen)
+              - generic [ref=f4e187]:
+                - generic [ref=f4e188]: scenario · showcase
+                - generic [ref=f4e189]: window 00:00–10:30
+                - generic [ref=f4e190]: 1.0 s / interval
+              - generic [ref=f4e191]:
+                - generic [ref=f4e192]: 2016-06-09 10:30
+                - generic [ref=f4e193]: "LINK: SIMULATED REPLAY"
+                - 'generic "anchored: count and head match the anchor" [ref=f4e194]': chain intact · 1
+            - generic [ref=f4e195]: SIMULATED DATA — Phase 1/2 prototype, not a deployed system.
+          - generic [ref=f4e201]:
+            - generic [ref=f4e202]: search
+            - textbox "Jump" [ref=f4e205]:
+              - /placeholder: m042 · 7 · 10:15
+          - generic [ref=f4e209]:
+            - generic [ref=f4e210]: O
+            - generic [ref=f4e215] [cursor=pointer]:
+              - switch "Present" [ref=f4e217]
+              - generic "Present" [ref=f4e221]:
+                - paragraph [ref=f4e224]: Present
+        - generic [ref=f4e226]:
+          - generic [ref=f4e230]:
+            - button [ref=f4e761] [cursor=pointer]:
+              - paragraph [ref=f4e766]:
+                - img "dashboard icon" [ref=f4e767]: dashboard
+            - button [ref=f4e990] [cursor=pointer]:
+              - paragraph [ref=f4e995]:
+                - img "inbox icon" [ref=f4e996]: inbox
+            - button [ref=f4e1189] [cursor=pointer]:
+              - paragraph [ref=f4e1194]:
+                - img "hub icon" [ref=f4e1195]: hub
+            - button [ref=f4e1196] [cursor=pointer]:
+              - paragraph [ref=f4e1201]:
+                - img "show_chart icon" [ref=f4e1202]: show_chart
+            - button [ref=f4e284] [cursor=pointer]:
+              - paragraph [ref=f4e289]:
+                - img "receipt_long icon" [ref=f4e290]: receipt_long
+            - button [ref=f4e296] [cursor=pointer]:
+              - paragraph [ref=f4e301]:
+                - img "shield_person icon" [ref=f4e302]: shield_person
+            - button [ref=f4e308] [cursor=pointer]:
+              - paragraph [ref=f4e313]:
+                - img "share icon" [ref=f4e314]: share
+            - button [disabled] [ref=f4e320]:
+              - paragraph [ref=f4e325]:
+                - img "science icon" [ref=f4e326]: science
+          - generic [ref=f4e330]:
+            - generic [ref=f4e1204]:
+              - generic [ref=f4e1207]:
+                - generic [ref=f4e1208]: show_chart
+                - generic [ref=f4e1210]: Grid balance — replayed day
+              - radiogroup "Silent group" [ref=f4e1214]:
+                - radio [ref=f4e1215] [cursor=pointer]:
+                  - paragraph [ref=f4e1220]: 37 m · 06:15
+                - radio [ref=f4e1221] [cursor=pointer]:
+                  - paragraph [ref=f4e1226]: 4 m · 09:30
+                - radio [ref=f4e1227] [cursor=pointer]:
+                  - paragraph [ref=f4e1232]: 20 m · 09:45
+              - generic [ref=f4e1235]:
+                - generic [ref=f4e1236]: Transformer
+                - generic [ref=f4e1238]: Reporting meters
+                - generic [ref=f4e1240]: If only data were lost · group 37 m from 06:15
+                - generic [ref=f4e1242]: Gap
+              - generic [ref=f4e1246]:
+                - generic [ref=f4e1248]:
+                  - 'button "Show data: Transformer energy, reporting meters and the communication-failure hypothesis over the day" [ref=f4e1251] [cursor=pointer]'
+                  - 'button "Download as PNG: Transformer energy, reporting meters and the communication-failure hypothesis over the day" [ref=f4e1257] [cursor=pointer]'
+                  - 'button "Copy Vega-Lite spec: Transformer energy, reporting meters and the communication-failure hypothesis over the day" [ref=f4e1263] [cursor=pointer]'
+                  - 'button "Fullscreen: Transformer energy, reporting meters and the communication-failure hypothesis over the day" [ref=f4e1269] [cursor=pointer]'
+                - generic "Transformer energy, reporting meters and the communication-failure hypothesis over the day" [ref=f4e1273]:
+                  - img [ref=f4e1274]:
+                    - generic [ref=f4e1279]:
+                      - generic "X-axis for a time scale with values from 00:00 to 00:00" [ref=f4e1283]:
+                        - generic [ref=f4e1285]:
+                          - generic:
+                            - generic: 00:00
+                            - generic: 03:00
+                            - generic: 06:00
+                            - generic: 09:00
+                            - generic: 12:00
+                            - generic: 15:00
+                            - generic: 18:00
+                            - generic: 21:00
+                            - generic: 00:00
+                      - generic "Y-axis titled 'kWh per 15-min interval' for a linear scale with values from −2 to 10" [ref=f4e1286]:
+                        - generic [ref=f4e1288]:
+                          - generic:
+                            - generic: −2
+                            - generic: −1
+                            - generic: "0"
+                            - generic: "1"
+                            - generic: "2"
+                            - generic: "3"
+                            - generic: "4"
+                            - generic: "5"
+                            - generic: "6"
+                            - generic: "7"
+                            - generic: "8"
+                            - generic: "9"
+                            - generic: "10"
+                          - generic: kWh per 15-min interval
+                      - generic [ref=f4e1289]:
+                        - 'generic "a: Jun 09, 2016; b: Jun 09, 2016; v: OUTAGE" [ref=f4e1290]'
+                        - 'generic "a: Jun 09, 2016; b: Jun 09, 2016; v: UNCERTAIN" [ref=f4e1291]'
+                        - 'generic "a: Jun 09, 2016; b: Jun 09, 2016; v: COMMS_FAILURE" [ref=f4e1292]'
+                      - 'generic "time: 00:00; reporting_meters_kwh: 8.712; transformer_kwh: 8.82" [ref=f4e1294]'
+                      - 'generic "time: Jun 09, 2016; reporting_meters_kwh: 8.712; reporting kWh: 8.71" [ref=f4e1296]'
+                      - 'generic "time: Jun 09, 2016; transformer_kwh: 8.82; transformer kWh: 8.82; gap kWh: 0.11" [ref=f4e1298]'
+                      - 'generic "time: Jun 09, 2016; kwh: 6.90269413667; if only data lost, kWh: 6.90" [ref=f4e1300]'
+                      - generic [ref=f4e1301]:
+                        - 'generic "time: Jun 09, 2016; kwh: 6.90269413667; if only data lost, kWh: 6.90" [ref=f4e1302]'
+                        - 'generic "time: Jun 09, 2016; kwh: 6.55757847438; if only data lost, kWh: 6.56" [ref=f4e1303]'
+                        - 'generic "time: Jun 09, 2016; kwh: 7.3150897486; if only data lost, kWh: 7.32" [ref=f4e1304]'
+                        - 'generic "time: Jun 09, 2016; kwh: 8.01194628761; if only data lost, kWh: 8.01" [ref=f4e1305]'
+                        - 'generic "time: Jun 09, 2016; kwh: 5.41293726841; if only data lost, kWh: 5.41" [ref=f4e1306]'
+                        - 'generic "time: Jun 09, 2016; kwh: 4.93127258407; if only data lost, kWh: 4.93" [ref=f4e1307]'
+                        - 'generic "time: Jun 09, 2016; kwh: 4.99635500165; if only data lost, kWh: 5.00" [ref=f4e1308]'
+                        - 'generic "time: Jun 09, 2016; kwh: 4.89228998333; if only data lost, kWh: 4.89" [ref=f4e1309]'
+                      - generic [ref=f4e1310]:
+                        - 'generic "t: Jun 09, 2016; y: 0; v: OUTAGE" [ref=f4e1311]'
+                        - 'generic "t: Jun 09, 2016; y: 0; v: COMMS_FAILURE" [ref=f4e1312]'
+                      - generic:
+                        - 'generic "t: Jun 09, 2016"'
+              - paragraph [ref=f4e1317]: "If only data were lost, the transformer tracks the dotted line; if power were lost, it tracks the grey line. Triangles: verdicts of multi-meter groups; tinted bands: from onset to verdict."
+              - paragraph [ref=f4e1322]: "Dotted line for: Outage, 37 meters silent from 06:15."
+            - generic [ref=f4e954]:
+              - generic [ref=f4e956]:
+                - generic [ref=f4e957]:
+                  - generic [ref=f4e958]: monitor_heart
+                  - generic [ref=f4e960]: Grid health
+                - generic [ref=f4e962]: nothing selected
+                - generic [ref=f4e963]:
+                  - generic [ref=f4e964]:
+                    - text: Gap now
+                    - generic [ref=f4e965]: "-1.60 kWh ± 0.018"
+                  - generic [ref=f4e966]:
+                    - text: Gap baseline
+                    - generic [ref=f4e967]: 0.02 kWh
+                - generic [ref=f4e968]:
+                  - generic [ref=f4e969]:
+                    - text: Outstanding
+                    - generic [ref=f4e970]: "415"
+                  - generic [ref=f4e971]:
+                    - text: Late today
+                    - generic [ref=f4e972]: "125"
+                  - generic [ref=f4e973]:
+                    - text: Link
+                    - generic [ref=f4e974]: simulated replay
+                - generic [ref=f4e975]:
+                  - generic [ref=f4e976]:
+                    - text: Decided
+                    - generic [ref=f4e977]: "8"
+                  - generic [ref=f4e978]:
+                    - text: Audit pending
+                    - generic [ref=f4e979]: "1"
+                  - generic [ref=f4e980]:
+                    - text: Fast approvals
+                    - generic [ref=f4e981]: "0"
+              - paragraph [ref=f4e986]: "Gap: transformer minus reporting meters, with its fitted per-interval spread; baseline: median gap of the previous day. Select an item in the event feed, a queue or the network to see its evidence."
+  - generic:
+    - tooltip "Trace":
+      - paragraph [ref=f4e1325]: Trace
