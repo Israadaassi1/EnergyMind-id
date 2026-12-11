@@ -543,3 +543,23 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Not pushed** (I8): `phase2` is now two commits ahead of `origin/phase2` (`7697bd7`, `3da51d3` and its branch).
 - **Correction** (same entry): `phase2` is `7` commits ahead of `origin/phase2` (`5057e41`), not two: the
   records commit `7697bd7`, the four UIPOLISH branch commits, the merge `3da51d3` and its records commit.
+
+## 11 Dec 2026 10:30, UINEON: neon-dark skin of the console (branch `p2/UINEON`, after the freeze)
+
+- **Change:** the team lead's neon-dark brief (11 Dec), styling, layout and chart configuration only. `ui/theme.py`
+  rewritten (tokens with WCAG AA contrast on every surface, the background with a slight gradient, translucent
+  cards, glass only on the top bar, sidebar, pop-overs and tooltips, state glows, the chart frame `chart_base`,
+  the one ring `ring`); `.streamlit/config.toml` theme tokens; in the panels container keys (`view_<view>`,
+  `card_queues`, `card_node_<node>`, `eval_kpis`) and chart configuration (gradient areas, a glow copy of the
+  transformer line and the hypothesis, rounded gradient bars). Verdict hues in the console: outage rose, uncertain
+  amber, communication failure cyan (decision W11). Nothing scrolls sideways: the queue tabs wrap (the strip
+  scrolled sideways at every width), and under a laptop width the two-column views and the top bar stack.
+  `ui/README.md` Design section rewritten (how the skin and ISA-101 are reconciled).
+- **Unchanged:** every number, threshold, verdict, route and text; the `fmt_*` formatters; the operator path never
+  opens `*_eval.json`, `/labels/` or `/truth/`; the SIMULATED banner and the LINK chip (amber, the chip breathing).
+- **Checks on the worktree:** `tests/test_ui_panels.py` `25 passed` before (`phase2` at `8426118`) and after;
+  with `tests/test_ui_scenarios.py`, `tests/test_hygiene.py` and `video/test_console_walk.py` `99 passed`;
+  `check_numbers --doc ui/README.md` unmatched 0. In a browser: all seven views at 1440x900 with no exception and
+  no sideways overflow of the page at 1920, 1536, 1440, 1366, 1280, 1152 and 1024 px wide (the queue table keeps
+  its own inner scroll).
+- **Not changed:** the submitted video, deck, report and `docs/figures/console_situation.png` keep the old look.
