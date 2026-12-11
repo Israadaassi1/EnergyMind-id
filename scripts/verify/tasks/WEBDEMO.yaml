@@ -9,6 +9,7 @@ dod:
   - $PY -m shahid.check_numbers --doc ui/README.md
   - $PY -m shahid.check_numbers --doc pitch/qa.md
   - $PY -m shahid.check_numbers --doc CHANGELOG.md
+  - $PY -m shahid.check_numbers --doc docs/BRIEF_COVERAGE.md
   - git diff --quiet "$BASE" HEAD -- results/ configs/ proposal/ report/ models/ dataset/ schemas/ shahid/detect.py shahid/policy.py shahid/explain.py shahid/live.py ui/app.py ui/state.py
 allowed_paths:
   - shahid/web_demo.py
@@ -25,6 +26,7 @@ allowed_paths:
   - pitch/FALLBACK_KIT.md
   - pitch/demo_script.md
   - docs/figures/*
+  - docs/BRIEF_COVERAGE.md
   - CLAUDE.md
   - PROGRESS.md
   - DECISIONS.md

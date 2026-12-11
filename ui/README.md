@@ -189,6 +189,7 @@ posteriors with Node, when Node is installed. Rebuild after any change to `ui/we
 ```bash
 python -m shahid.web_demo precompute   # the attack library (heavy: one simulated day per event, SHAHID_WORKERS)
 python -m shahid.web_demo build        # writes web/shahid_demo.html; deterministic, checked by a test
+python -m shahid.web_demo screenshot   # docs/figures/web_demo.png, the README figure (headless Chrome or Edge)
 ```
 
 Deep links: `#view=attack&attack=cut-f3-10`, `#day=feeder_outage_morning&t=27&g=5`, `#view=audit&tamper=edit`.

@@ -106,26 +106,34 @@
     return lag === 1 ? { key: "late", text: "reading late" } : { key: "silent", text: "silent " + lag + " intervals" };
   }
 
+  // decoration only: animations keep their phase across re-renders (a negative delay from the wall clock)
+  const phase = (period) => "animation-delay:-" + ((performance.now() / 1000) % period).toFixed(3) + "s";
   function drawNet(el, day, c, opts) {
     const L = layout(day), lags = lagsAt(day, c), hi = new Set(opts && opts.highlight || []);
     const tr = day.trace[Math.max(0, Math.min(95, c - 1))];
-    let s = '<svg class="net" viewBox="0 0 ' + L.W + " " + L.H + '" role="img" aria-label="Network: transformer and smart meters by feeder">';
+    const gid = el.id + "-txg";
+    let s = '<svg class="net" viewBox="0 0 ' + L.W + " " + L.H + '" role="img" aria-label="Network: transformer and smart meters by feeder">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#0c2a3d"/></linearGradient></defs>';
     const midY = (L.rows[0].y + L.rows[L.rows.length - 1].y) / 2;
     s += '<line class="bus" x1="80" y1="' + L.rows[0].y + '" x2="80" y2="' + L.rows[L.rows.length - 1].y + '"/>';
     s += '<line class="bus" x1="54" y1="' + midY + '" x2="80" y2="' + midY + '"/>';
-    s += '<rect class="tx" x="6" y="' + (midY - 24) + '" width="48" height="48" rx="9"/>' +
+    s += '<line class="flow" style="' + phase(1.3) + '" x1="54" y1="' + midY + '" x2="80" y2="' + midY + '"/>';
+    s += '<rect class="ring" style="' + phase(2.4) + '" x="6" y="' + (midY - 24) + '" width="48" height="48" rx="9"/>';
+    s += '<rect class="tx" fill="url(#' + gid + ')" x="6" y="' + (midY - 24) + '" width="48" height="48" rx="9"/>' +
       '<text x="30" y="' + (midY - 3) + '" text-anchor="middle" style="fill:#5eead4;font-weight:700;font-size:13px">T</text>' +
       '<text x="30" y="' + (midY + 13) + '" text-anchor="middle" style="fill:#e8eefc;font-size:10px">' + fmt(tr.transformer_kwh, 1) + " kWh</text>" +
       '<text x="30" y="' + (midY + 38) + '" text-anchor="middle">witness</text>';
     L.rows.forEach((r) => {
       s += '<line class="bus" x1="80" y1="' + r.y + '" x2="' + (r.x1 + 6) + '" y2="' + r.y + '"/>';
+      s += '<line class="flow" style="' + phase(1.3) + '" x1="80" y1="' + r.y + '" x2="' + (r.x1 + 6) + '" y2="' + r.y + '"/>';
       s += '<text x="88" y="' + (r.y - 9) + '">' + (r.f < 0 ? "other" : "feeder " + r.f) + " &middot; " + r.meters.length + "</text>";
     });
     for (let m = 0; m < day.meter_id.length; m++) {
       const p = L.pos[m]; if (!p) continue;
       const st = meterState(day, m, c, lags[m]);
       const sel = hi.has(m) ? " sel" : "";
-      s += '<g transform="translate(' + p.x.toFixed(1) + "," + p.y + ')"><path class="house' + sel + '" data-m="' + m + '" data-st="' + esc(st.text) +
+      const anim = st.key === "forming" || st.key === "late" ? ' style="' + phase(1.1) + '"' : "";
+      s += '<g transform="translate(' + p.x.toFixed(1) + "," + p.y + ')"><path class="house st-' + st.key + sel + '"' + anim + ' data-m="' + m + '" data-st="' + esc(st.text) +
         '" d="M-5.5,1.5 L0,-4.5 L5.5,1.5 L5.5,7 L-5.5,7 Z" fill="' + COLOR[st.key] + '"/>' +
         (day.pv_kw[m] > 0 ? '<circle cx="4" cy="-6" r="2" fill="#fde047"/>' : "") + "</g>";
     }
@@ -168,13 +176,20 @@
       area += "M" + X(i - 1).toFixed(1) + "," + Y(Math.max(p.transformer_kwh, p.reporting_meters_kwh)).toFixed(1) + "L" + X(i).toFixed(1) + "," + Y(Math.max(x.transformer_kwh, x.reporting_meters_kwh)).toFixed(1) +
         "L" + X(i).toFixed(1) + "," + Y(x.reporting_meters_kwh).toFixed(1) + "L" + X(i - 1).toFixed(1) + "," + Y(p.reporting_meters_kwh).toFixed(1) + "Z";
     });
-    let s = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Energy per 15 minutes: transformer meter against the reporting meters">';
+    const gid = el.id + "-cg", base = Y(Math.max(0, ymin));
+    let under = "", seg = [];
+    const flush = () => { if (seg.length > 1) under += "M" + seg[0][0] + "," + base + seg.map((q) => "L" + q[0] + "," + q[1]).join("") + "L" + seg[seg.length - 1][0] + "," + base + "Z"; seg = []; };
+    tr.forEach((x, i) => { if (ok(x.transformer_kwh)) seg.push([X(i).toFixed(1), Y(x.transformer_kwh).toFixed(1)]); else flush(); });
+    flush();
+    let s = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Energy per 15 minutes: transformer meter against the reporting meters">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".28"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>';
     const step = ymax - ymin > 40 ? 20 : ymax - ymin > 16 ? 5 : 2;
     for (let v = Math.ceil(ymin / step) * step; v <= ymax; v += step) s +='<line class="axis" x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
     for (let h = 0; h <= 24; h += 3) s += '<text x="' + X(Math.min(95, h * 4)) + '" y="' + (H - 8) + '" text-anchor="middle">' + String(h).padStart(2, "0") + ":00</text>";
-    s += '<path d="' + area + '" fill="rgba(251,191,36,.22)"/>';
-    s += '<path d="' + line("transformer_kwh") + '" fill="none" stroke="#e8eefc" stroke-width="1.8"/>';
-    s += '<path d="' + line("reporting_meters_kwh") + '" fill="none" stroke="#5eead4" stroke-width="1.8"/>';
+    s += '<path d="' + under + '" fill="url(#' + gid + ')"/>';
+    s += '<path d="' + area + '" fill="rgba(251,191,36,.30)"/>';
+    s += '<path d="' + line("transformer_kwh") + '" fill="none" stroke="#e8eefc" stroke-width="2" style="filter:drop-shadow(0 0 3px rgba(232,238,252,.45))"/>';
+    s += '<path d="' + line("reporting_meters_kwh") + '" fill="none" stroke="#5eead4" stroke-width="2" style="filter:drop-shadow(0 0 3px rgba(94,234,212,.5))"/>';
     (opts && opts.groups || []).forEach((g) => {
       const st = C.groupStatus(day, g, c, K);
       if (st === "hidden") return;
@@ -415,11 +430,14 @@
       const g = current.ans.group, done = g ? p.c >= g.times.decided : p.c >= current.start + 10;
       $("reveal-attack").hidden = !done; $("detail-attack").hidden = !(done && g);
       if (!done) return;
+      const fresh = !current.scored;
       if (!current.scored) { current.scored = true; attempts.push(current); drawScore(); }
       const o = OUT[current.outcome];
+      const ICON = { match: "&#10003;", abstain: "?", caught: "!", wrong: "&#10007;", withheld: "&#8211;", none: "&#8211;" };
+      $("reveal-attack").classList.toggle("pop", fresh);
       $("reveal-attack").innerHTML = "<h3>The reveal</h3><div class=\"vs\"><div><span class=\"note\">What you did (SHAHID never saw this)</span><br><b>" + esc(current.what) + "</b></div><div><span class=\"note\">What SHAHID concluded from the meters</span><br><b>" +
         (g ? esc(titleOf(g)) + "</b><br>decided at " + C.clock(g.times.decided) + ", " + 15 * (g.times.decided - g.times.onset) + " min after the silence began" : "no decision</b>") +
-        '</div></div><p style="margin:12px 0 0"><span class="badge ' + o[0] + '">' + o[1] + "</span> " + o[2] + "</p>" + (g ? whoActs(g) : "");
+        '</div></div><div class="outcome o-' + current.outcome + '"><div class="ico">' + ICON[current.outcome] + '</div><div><div class="lbl">' + o[1] + "</div><p>" + o[2] + "</p></div></div>" + (g ? whoActs(g) : "");
       if (g) renderDetail($("detail-attack"), null, p.day, g, p.c);
     },
   });
@@ -475,8 +493,20 @@
   $("audit-cut").addEventListener("click", () => { if (auditLines.length > 1) { auditLines.pop(); tampered = null; drawAudit(C.verifyChain(auditLines, D.logs[auditName].anchor)); } });
   $("audit-reset").addEventListener("click", () => auditLoad(auditName));
 
-  // ------------------------------------------------------------------ view 4: how it works
+  // ------------------------------------------------------------------ hero: the README results rows as tiles (copied text)
   const R = D.results;
+  (function hero() {
+    const col = (name) => R.header.findIndex((h) => h.toLowerCase().indexOf(name) >= 0);
+    const iN = col("network"), iC = col("coverage"), iA = col("accuracy"), iF = col("false-outage"), iM = col("missed");
+    if ([iN, iC, iA, iF, iM].some((i) => i < 0)) return;
+    const clean = (x) => esc(String(x).replace(/`/g, ""));
+    $("hero").innerHTML = '<div class="lead"><h2>Lost power, or only lost data? <em>The transformer is the witness.</em></h2>' +
+      "<p>Frozen method, each evaluation run once, all SIMULATED. Accuracy is measured on the events SHAHID decided; the rest went to a person.</p></div>" +
+      R.rows.map((r) => '<div class="kpi"><div class="net-name">' + clean(r[iN]) + '</div><div class="acc">' + clean(r[iA]) + "<small>accuracy when deciding</small></div>" +
+        '<div class="row2"><span>false outages <b>' + clean(r[iF]) + "</b></span><span>missed <b>" + clean(r[iM]) + "</b></span><span>decided <b>" + clean(r[iC]) + "</b></span></div></div>").join("");
+  })();
+
+  // ------------------------------------------------------------------ view 4: how it works
   $("results-table").innerHTML = "<tr>" + R.header.map((h) => "<th>" + esc(h) + "</th>").join("") + "</tr>" +
     R.rows.map((r) => "<tr>" + r.map((x) => "<td>" + esc(x.replace(/`/g, "")) + "</td>").join("") + "</tr>").join("");
   $("build-note").innerHTML = "Committed days: " + D.order.map((n) => "<code>" + esc(D.days[n].command) + "</code> at " + esc(D.days[n].commit)).join(", ") +
@@ -486,6 +516,7 @@
   document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
     document.querySelectorAll("section.view").forEach((s) => s.classList.toggle("on", s.id === "view-" + b.dataset.view));
+    document.body.dataset.view = b.dataset.view;
     watch.stop(); atk.stop();
   }));
   document.addEventListener("keydown", (e) => {

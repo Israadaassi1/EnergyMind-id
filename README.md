@@ -49,10 +49,10 @@ in any recent browser, offline (its security policy forbids every network reques
 
 | Tab | What you do | What it proves |
 |---|---|---|
-| **Watch a day** | Play a simulated day; meters go quiet on the street map while the transformer keeps counting | the verdict, the evidence, the explanation and who acts, for every silent group |
-| **Break the grid yourself** | Cut power to a feeder, take down a data concentrator or silence one meter, at a time of day you choose | SHAHID is never told what you did; the reveal compares your event with its answer, right, unsure or wrong |
+| **Watch a day** | Play a simulated day; meters go quiet on the street map while the transformer keeps counting. Open a decision and drag its "what if" slider | the verdict, the evidence, the explanation and who acts, for every silent group; the slider recomputes the frozen detector's formula in your browser, tested against the Python code |
+| **Break the grid yourself** | Cut power to a feeder, take down a data concentrator or silence one meter, at one of a fixed set of times of day | SHAHID is never told what you did; the reveal compares your event with its answer, right, unsure or wrong |
 | **Try to cheat the log** | Change one word of an old decision, delete an entry or cut the tail | the hash chain fails at the exact entry, checked in your browser |
-| **How it works** | Drag the "what if" slider on any decision | the frozen detector's formula, recomputed live and tested against the Python code |
+| **How it works** | Read the idea in three steps and the measured results | the same results table as below, and the command and commit that built every day on the page |
 
 Every verdict, figure, explanation and route on the page is copied from the stored replays of the real pipeline
 (`results/demo/` for the committed days; the console's live injection, `shahid.live`, for every event of the

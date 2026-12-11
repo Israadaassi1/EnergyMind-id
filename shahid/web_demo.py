@@ -2,6 +2,7 @@
 
 Run: python -m shahid.web_demo precompute   # the attack library through shahid.live (minutes; cached in ui/web/cache/)
      python -m shahid.web_demo build        # web/shahid_demo.html from committed files only (seconds, deterministic)
+     python -m shahid.web_demo screenshot   # docs/figures/web_demo.png, the README figure (needs Chrome or Edge)
 
 Origin: ORIGINAL. Status: IMPLEMENTED; SIMULATED; a demonstration, not a measurement: it reports no rate and adds
 no ledger row (I4). Every verdict, evidence figure, explanation and route in the page is copied from a replay that
@@ -131,7 +132,6 @@ def compact(doc):
 
 def precompute(workers=2):
     """Run every attack of the library through shahid.live (cached) and write ui/web/attacks.json (packed)."""
-    from shahid import demo_day
     CACHE.mkdir(parents=True, exist_ok=True)
     lib = attacks()
     with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -202,11 +202,39 @@ def build(out=OUT):
     return out
 
 
+FIGURE = ROOT / "docs" / "figures" / "web_demo.png"
+FIGURE_VIEW = "#day=feeder_outage_morning&t=27&g=5"   # the page's deep link: day, replay interval, silent group
+BROWSERS = [r"C:/Program Files/Google/Chrome/Application/chrome.exe",
+            r"C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+            r"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+            "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+
+
+def screenshot(out=FIGURE, browser=None):
+    """The README figure: the SIMULATED page at the 06:00 feeder outage's decision, 1440x1120, headless browser.
+    The page is a local file whose policy forbids every network request; the browser profile is a temporary folder."""
+    import os
+    import subprocess
+    import tempfile
+    exe = browser or os.environ.get("SHAHID_BROWSER") or next((b for b in BROWSERS if Path(b).exists()), None)
+    if not exe:
+        raise SystemExit("no Chrome or Edge found: set SHAHID_BROWSER to the browser executable")
+    out = Path(out)
+    with tempfile.TemporaryDirectory() as prof:
+        subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
+                        f"--user-data-dir={prof}", "--virtual-time-budget=3000", "--window-size=1440,1120",
+                        f"--screenshot={out}", OUT.as_uri() + FIGURE_VIEW], check=True, capture_output=True)
+    print(f"wrote {out.relative_to(ROOT).as_posix()} (SIMULATED page, {FIGURE_VIEW})")
+
+
 def main(argv):
     if argv[:1] == ["precompute"]:
         precompute(int(argv[1]) if len(argv) > 1 else 2)
     elif argv[:1] == ["build"]:
         build(argv[1] if len(argv) > 1 else OUT)
+    elif argv[:1] == ["screenshot"]:
+        screenshot(argv[1] if len(argv) > 1 else FIGURE)
     else:
         print(__doc__)
         return 2
