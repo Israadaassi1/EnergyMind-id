@@ -613,3 +613,14 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
 - Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `be684fe`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
   the unstamped `results/paper/` files (round 5 exception). Report in `verification_log.jsonl`.
+
+## 11 Dec 2026 18:20, task WEBDEMO, round 8: stamps for the paper's pooled results
+
+- **Changed:** `scripts/paper_extra_numbers.py`, `paper_interval_pool.py`, `paper_robust_pool.py` now write the usual
+  top-level `stamp` (`shahid.stamp`, commit `ac8d971`). Regenerated with their commands from that commit:
+  `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json`, each **identical by value** to the previous file
+  (stamp aside). No number of the paper changes. No detector, policy or config change.
+- **Still open, explained:** the five per-network files `results/paper/robust_<network>.json` carry no stamp. They come
+  from `scripts/paper_robust_balance.py` (one year of simulation per family and seed, hours per network) and were not
+  rerun before the deadline; they are not stamped by hand (I7). The non-JSON files of `results/paper/` are now covered
+  by the stamped JSONs in the same folder.
