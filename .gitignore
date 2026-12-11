@@ -53,3 +53,8 @@ video/build/
 pitch/slides/deck.pptx
 pitch/slides/deck.pdf
 ui/outbox/
+
+# 3D stage: generated files (stage/README.md says how to rebuild them)
+stage/node_modules/
+stage/dist/
+stage/data/

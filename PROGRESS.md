@@ -590,3 +590,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   deck and video. The console on `phase2` now looks different from the video and from
   `docs/figures/console_situation.png` (verdict hues included, decision W11); its behaviour, data and texts are the same.
 - **Not pushed** (I8): `phase2` is `15` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
+
+## 11 Dec 2026, after the freeze, STAGE3D (branch `p2/STAGE3D`, not merged)
+
+- **Asked by:** the user, a 3D presentation view for the live pitch. Made after the feature freeze, in worktree
+  `shahid-wt-STAGE3D` from `2c58a43`; rollback tag `known-good-1796986571`. Nothing uploaded changes.
+- **Change:** new `stage/` (three.js scene, esbuild build into one offline HTML file): `stage/export.py` exports the
+  committed replays through `ui/state.py` (the console's display logic), so the stage shows the console's class,
+  evidence and route at each replay time and nothing earlier; explanations are the console's templates unchanged
+  (I6); the injected events are not exported (I3). New `tests/test_stage_export.py` checks both. `stage/README.md`,
+  a link in `ui/README.md`; `.gitignore` leaves out `stage/node_modules/`, `stage/dist/`, `stage/data/`.
+  No product code, config or result changed.
+- **Checks:** `pytest tests/test_stage_export.py tests/test_hygiene.py`: 4 passed. `check_numbers --doc` on the two
+  READMEs: exit 0. Built and driven headless in Edge (showcase at several replay times, present mode, intro): no page
+  error. No local path in the built file.
+- **Not run:** the full Verify gate (no merge proposed). The npm registry was unreachable from this machine; three.js
+  (the version pinned in `stage/package.json`) and esbuild came from local copies, as `stage/README.md` describes.
+- **Merge:** waits for the team lead.

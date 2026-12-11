@@ -1,0 +1,269 @@
+// SHAHID Stage: plays the committed replays (stage/data/scenarios.js, written by stage/export.py from results/demo).
+// Every class, number and sentence shown comes from the exported records; this file only chooses what to show when
+// and where. Verdict, route and explanation of a group appear only once the console would show them (status decided).
+import { SCENARIOS } from "../data/scenarios.js";
+import { Stage, HUE } from "./scene.js";
+
+const $ = (s) => document.querySelector(s);
+const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms failure", UNSUPPORTED: "Unsupported", UPSTREAM: "Upstream item", REPORTING: "Reporting" };
+const CSS = (name) => "#" + HUE[name].toString(16).padStart(6, "0");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fmt = (x, d = 2) => (x == null ? "n/a" : Number(x).toFixed(d));
+
+const stage = new Stage($("#gl"), $("#labels"));
+const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set() };
+
+// ---------------------------------------------------------------- scenario
+const pick = $("#scenario");
+for (const n of Object.keys(SCENARIOS)) pick.add(new Option(n.replaceAll("_", " "), n));
+pick.onchange = () => load(pick.value, true);
+
+function load(name, fly) {
+  const sc = ui.sc = SCENARIOS[name]; ui.name = name; pick.value = name;
+  if (ui.grid !== sc.grid) { stage.build(sc.topo); ui.grid = sc.grid; }
+  for (const o of stage.groupLabels.values()) o.visible = false;
+  $("#desc").textContent = sc.description;
+  $("#shows").innerHTML = sc.shows.map((s) => `<li>${esc(s)}</li>`).join("");
+  $("#note").textContent = sc.note;
+  $("#date").textContent = sc.date;
+  $("#grid-chip").textContent = `grid ${sc.grid}`;
+  const lc = $("#log-chip"); lc.textContent = sc.log_ok ? "decision log verified" : "decision log does NOT verify"; lc.className = "chip " + (sc.log_ok ? "ok" : "bad");
+  ui.events = [...new Set(sc.groups.flatMap((g) => [g.onset_i + 2, g.decided_i]))].filter((x) => x <= 96).sort((a, b) => a - b);
+  ui.maxTx = Math.max(...sc.trace.map((t) => Math.max(t.tx ?? 0, t.rep ?? 0)), 1e-6);
+  ui.sel = null; ui.seenVisible = new Set(); ui.ci = -1; setCursor(0);
+  if (fly) stage.overview(1.6);
+}
+
+// ---------------------------------------------------------------- replay time
+const hhmm = (c) => { const m = Math.min(c, 96) * 15; return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+
+function setCursor(c) {
+  ui.c = Math.max(0, Math.min(96, c));
+  const ci = Math.floor(ui.c);
+  if (ci !== ui.ci) { const forward = ci === ui.ci + 1; ui.ci = ci; apply(forward); }
+  drawTimeline();
+}
+
+function apply(forward) {
+  const sc = ui.sc, f = sc.frames[ui.ci];
+  $("#time").textContent = ui.ci >= 96 ? "24:00" : hhmm(ui.ci);
+  const arrived = forward ? [...f.a].map((x) => x === "1") : null;
+  stage.setMeters(f.m, sc.codes, arrived);
+  const tr = sc.trace[Math.min(ui.ci, 95)];
+  stage.setFlow((tr.tx ?? 0) / ui.maxTx);
+
+  // KPIs (so far today, as in the console's tallies of visible groups)
+  $("#k-rep").textContent = f.m.filter((x) => x === 0).length;
+  $("#k-out").textContent = f.g.filter((g) => g.status === "decided" && g.shown === "OUTAGE").length;
+  $("#k-unc").textContent = f.g.filter((g) => g.shown === "UNCERTAIN").length;
+  $("#k-com").textContent = f.g.filter((g) => g.status === "decided" && g.shown === "COMMS_FAILURE").length;
+
+  // labels over the groups that are silent now (and over the selected one)
+  const active = f.g.filter((x) => sc.groups[x.g].meters.some((i) => f.m[i] !== 0) || x.g === ui.sel);
+  for (const x of active) {
+    const g = sc.groups[x.g];
+    const text = `#${g.index} · ${g.n} meter${g.n > 1 ? "s" : ""} · ${SHORT[x.shown]}${x.status === "forming" ? " · forming" : ""}`;
+    stage.groupLabel(x.g, g.meters, text, CSS(x.shown), () => select(x.g, true));
+  }
+  stage.sweepLabels();
+
+  // follow: a newly visible group of two or more meters takes the camera (single meters are routine)
+  if (forward) for (const x of f.g) {
+    const g = sc.groups[x.g];
+    if (g.n < 2) continue;
+    if (x.status === "decided" && g.decided_i === ui.ci) caption(`${hhmm(ui.ci)} · ${SHORT[x.shown]} · ${g.n} meters`,
+      x.shown === "OUTAGE" ? "waits for a person: SHAHID never dispatches a crew" : x.shown === "COMMS_FAILURE" ? "provisional: the data stopped, the power did not" : "no call: a person decides", x.shown);
+    else if (!ui.seenVisible.has(x.g)) caption(`${g.n} meters silent since ${g.onset}`, "evidence forming at the transformer", "UNCERTAIN");
+  }
+  for (const x of f.g) {
+    if (ui.seenVisible.has(x.g)) continue;
+    ui.seenVisible.add(x.g);
+    const g = sc.groups[x.g];
+    if (forward && (g.n >= 2 || ui.sel == null)) select(x.g, ui.follow && g.n >= 2);
+  }
+  if (forward && ui.follow && ui.sel != null && !active.some((x) => x.g === ui.sel) && !stage.tween) stage.overview(2.2);
+  renderCase();
+}
+
+// ---------------------------------------------------------------- captions
+let capTimer = null;
+function caption(title, sub, cls) {
+  const el = $("#caption"); el.innerHTML = `<b>${esc(title)}</b><span>${esc(sub)}</span>`;
+  el.style.setProperty("--c", CSS(cls)); el.classList.add("show");
+  clearTimeout(capTimer); capTimer = setTimeout(() => el.classList.remove("show"), 4200);
+}
+
+// ---------------------------------------------------------------- the case card
+function select(gi, fly) {
+  ui.sel = gi; const g = ui.sc.groups[gi];
+  if (fly) {
+    const pts = g.meters.map((i) => stage.houses[i].g.position), c = stage.centroid(g.meters);
+    const spread = Math.max(60, ...pts.map((p) => p.distanceTo(c)));
+    stage.flyTo(c, Math.min(1400, 170 + spread * 2.2));
+  }
+  renderCase();
+}
+$("#c-close").onclick = () => { ui.sel = null; renderCase(); };
+
+function gauge(L, band) {
+  // where R falls between the two hypotheses: R near 0 if power was lost, R near M if only data was lost
+  const lo = Math.min(-2.5 * L.sdO, L.R, L.M - 2.5 * L.sdC), hi = Math.max(L.M + 2.5 * L.sdC, L.R, 2.5 * L.sdO);
+  const W = 360, x = (v) => 16 + (W - 32) * (v - lo) / Math.max(hi - lo, 1e-9);
+  const zone = (mu, sd, col, label, anchor) => `
+    <rect x="${x(mu - 2 * sd)}" y="39" width="${Math.max(2, x(mu + 2 * sd) - x(mu - 2 * sd))}" height="26" rx="6" fill="${col}" opacity=".13"/>
+    <rect x="${x(mu - sd)}" y="39" width="${Math.max(2, x(mu + sd) - x(mu - sd))}" height="26" rx="6" fill="${col}" opacity=".28"/>
+    <line x1="${x(mu)}" x2="${x(mu)}" y1="35" y2="69" stroke="${col}" stroke-width="2"/>`;
+  const p = L.p, bx = (v) => 16 + (W - 32) * v;
+  const cx = (v) => Math.max(60, Math.min(W - 60, x(v)));
+  // a label beside its marker, turned inwards so it never leaves the card
+  const lab = (v, y, col, text, cls = "lab") => x(v) > W / 2
+    ? `<text class="${cls}" x="${Math.min(x(v), W - 16)}" y="${y}" text-anchor="end" fill="${col}">${text}</text>`
+    : `<text class="${cls}" x="${Math.max(x(v), 16)}" y="${y}" text-anchor="start" fill="${col}">${text}</text>`;
+  return `<div class="micro">The witness: unexplained energy R</div>
+  <svg class="gauge" viewBox="0 0 ${W} 112" role="img" aria-label="Unexplained energy R against the two hypotheses">
+    <line x1="16" x2="${W - 16}" y1="52" y2="52" stroke="rgba(148,163,184,.35)"/>
+    ${zone(0, L.sdO, "#fb7185", "", "start")}
+    ${zone(L.M, L.sdC, "#22d3ee", "", "end")}
+    ${lab(L.M, 12, "#22d3ee", "if only data was lost: near M")}
+    ${lab(0, 27, "#fb7185", "if power was lost: near 0")}
+    <line x1="${x(L.R)}" x2="${x(L.R)}" y1="33" y2="73" stroke="#e8edf7" stroke-width="3"/>
+    <circle cx="${x(L.R)}" cy="52" r="5" fill="#e8edf7"/>
+    <text x="${cx(L.R)}" y="88" text-anchor="middle" fill="#e8edf7">R = ${fmt(L.R)} kWh</text>
+    ${lab(L.M, 106, "#8592a8", `M = ${fmt(L.M)} kWh expected`, "")}
+  </svg>
+  <div class="micro">Evidence score for a communication failure</div>
+  <svg class="gauge" viewBox="0 0 ${W} 54" role="img" aria-label="Evidence score with the abstention band">
+    <rect x="${bx(0)}" y="14" width="${bx(band) - bx(0)}" height="14" fill="#fb7185" opacity=".55"/>
+    <rect x="${bx(band)}" y="14" width="${bx(1 - band) - bx(band)}" height="14" fill="#fbbf24" opacity=".22"/>
+    <rect x="${bx(1 - band)}" y="14" width="${bx(1) - bx(1 - band)}" height="14" fill="#22d3ee" opacity=".55"/>
+    ${p == null ? "" : `<line x1="${bx(p)}" x2="${bx(p)}" y1="8" y2="34" stroke="#e8edf7" stroke-width="3"/>`}
+    <text x="${bx(0)}" y="46">outage</text><text x="${bx(0.5)}" y="46" text-anchor="middle">abstain (a person decides)</text>
+    <text x="${bx(1)}" y="46" text-anchor="end">comms failure</text>
+  </svg>
+  <div class="muted" style="font-size:11.5px">score ${fmt(p, 3)}: a score from zero to one, not a frequency</div>`;
+}
+
+function renderCase() {
+  const box = $("#case");
+  if (ui.sel == null) { box.hidden = true; return; }
+  const sc = ui.sc, g = sc.groups[ui.sel], x = sc.frames[ui.ci].g.find((y) => y.g === ui.sel);
+  if (!x) { box.hidden = true; return; }
+  box.hidden = false;
+  const chip = $("#c-chip"); chip.textContent = SHORT[x.shown]; chip.style.background = CSS(x.shown); chip.style.color = "#04121a";
+  $("#c-title").textContent = `Silent group #${g.index}`;
+  const silentNow = g.meters.filter((i) => sc.frames[ui.ci].m[i] !== 0).length;
+  $("#c-sub").textContent = `${g.n} meter${g.n > 1 ? "s" : ""} stopped reporting at ${g.onset} · ${silentNow} still silent now`;
+  let h = "";
+  const decided = x.status === "decided";
+  if (g.withheld) h += `<div class="authority unc"><b>No cause given</b>The route withholds the verdict for this group.</div>`;
+  else {
+    const li = decided ? g.decided_lead : x.lead, L = g.leads[li];
+    if (!decided) h += `<div class="forming">Evidence forming: the detector waits for more intervals before it calls a cause.</div>`;
+    if (L) h += gauge(L, sc.band);
+  }
+  if (decided) {
+    const due = g.recheck_due ? ` Re-check at ${esc(g.recheck_due)}.` : "";
+    if (x.shown === "OUTAGE") h += `<div class="authority out"><b>Waits for a person</b>SHAHID never dispatches a crew. ${esc(g.action)}</div>`;
+    else if (x.shown === "COMMS_FAILURE") h += `<div class="authority com"><b>Provisional${g.handled_by === "AUTOMATED" ? ", handled automatically" : ""}</b>${esc(g.action)}${due}</div>`;
+    else h += `<div class="authority unc"><b>${g.handled_by === "WATCH" ? "Watched" : "A person decides"}</b>${esc(g.action)}${due}</div>`;
+    h += `<details class="explain" open><summary>Explanation (from the verdict record)</summary>${esc(g.explanation)}</details>`;
+  }
+  $("#c-body").innerHTML = h;
+}
+
+// ---------------------------------------------------------------- timeline
+const tl = $("#timeline"), tctx = tl.getContext("2d");
+function drawTimeline() {
+  const dpr = Math.min(devicePixelRatio, 2), w = tl.clientWidth, h = tl.clientHeight;
+  if (tl.width !== w * dpr || tl.height !== h * dpr) { tl.width = w * dpr; tl.height = h * dpr; }
+  const g = tctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  if (!ui.sc) return;
+  const top = 6, bot = h - 16, X = (i) => (w * i) / 96, Y = (v) => bot - (bot - top) * (v / ui.maxTx);
+  g.font = "10px " + getComputedStyle(document.body).fontFamily; g.fillStyle = "#8592a8"; g.strokeStyle = "rgba(148,163,184,.14)";
+  for (let k = 0; k <= 8; k++) { const xx = X(k * 12); g.beginPath(); g.moveTo(xx, top); g.lineTo(xx, bot); g.stroke(); g.fillText(hhmm(k * 12), Math.min(xx + 3, w - 30), h - 3); }
+  const line = (key, col, wdt) => {
+    g.beginPath(); g.strokeStyle = col; g.lineWidth = wdt;
+    ui.sc.trace.forEach((t, i) => { if (i >= ui.ci) return; const v = t[key] ?? 0; i ? g.lineTo(X(i + 0.5), Y(v)) : g.moveTo(X(i + 0.5), Y(v)); });
+    g.stroke();
+  };
+  line("tx", "#fcd34d", 2); line("rep", "rgba(232,237,247,.75)", 1.4);
+  const f = ui.sc.frames[ui.ci];
+  for (const x of f.g) {
+    const gg = ui.sc.groups[x.g], xx = X(gg.onset_i), r = gg.n >= 2 ? 6 : 3.5;
+    g.fillStyle = CSS(x.shown); g.beginPath(); g.moveTo(xx, top + 1); g.lineTo(xx - r, top + 1 + r * 1.6); g.lineTo(xx + r, top + 1 + r * 1.6); g.closePath(); g.fill();
+  }
+  g.fillStyle = "#22d3ee"; g.fillRect(X(ui.c) - 1, top - 4, 2, bot - top + 8);
+  g.fillStyle = "#fcd34d"; g.fillText("transformer", w - 150, top + 10); g.fillStyle = "#e8edf7"; g.fillText("reporting meters", w - 88, top + 10);
+}
+let drag = false;
+const scrub = (e) => { const r = tl.getBoundingClientRect(); ui.playing = false; syncPlay(); setCursor(Math.round(((e.clientX - r.left) / r.width) * 96)); };
+tl.onpointerdown = (e) => { drag = true; tl.setPointerCapture(e.pointerId); scrub(e); };
+tl.onpointermove = (e) => drag && scrub(e);
+tl.onpointerup = () => (drag = false);
+
+// ---------------------------------------------------------------- transport and toggles
+const syncPlay = () => ($("#play").innerHTML = ui.playing ? "&#x275A;&#x275A;" : "&#x25B6;");
+$("#play").onclick = () => { if (ui.c >= 96) setCursor(0); ui.playing = !ui.playing; syncPlay(); };
+$("#step").onclick = () => { ui.playing = false; syncPlay(); setCursor(ui.ci + 1); };
+$("#next").onclick = () => { ui.playing = false; syncPlay(); const n = ui.events.find((e) => e > ui.ci); if (n != null) { for (let k = ui.ci + 1; k <= n; k++) setCursor(k); } };
+$("#speed").onchange = (e) => (ui.speed = +e.target.value);
+const tog = (id, key, cls) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle("on", ui[key]); if (cls) document.body.classList.toggle(cls, ui[key]); }; };
+tog("#follow", "follow"); tog("#present", "present", "present");
+$("#overview").onclick = () => stage.overview(1.6);
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); $("#play").click(); }
+  else if (k === "arrowright") $("#step").click();
+  else if (k === "arrowleft") { ui.playing = false; syncPlay(); setCursor(ui.ci - 1); }
+  else if (k === "n") $("#next").click();
+  else if (k === "f") $("#follow").click();
+  else if (k === "p") $("#present").click();
+  else if (k === "o") $("#overview").click();
+});
+
+// hover a house: its meter; click: its silent group, if it has one now
+const tip = $("#tip");
+$("#gl").addEventListener("pointermove", (e) => {
+  const i = ui.sc ? stage.pick(e.clientX, e.clientY) : null;
+  if (i == null) { tip.hidden = true; document.body.style.cursor = ""; return; }
+  const m = ui.sc.topo.meters[i], code = ui.sc.codes[ui.sc.frames[ui.ci].m[i]];
+  tip.hidden = false; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 14 + "px"; document.body.style.cursor = "pointer";
+  tip.innerHTML = `<b>${esc(m.id)}</b> · feeder ${m.feeder} · concentrator ${m.conc}${m.pv > 0 ? ` · PV ${m.pv} kW` : ""}<br>` +
+    (code === "REPORTING" ? "reporting" : `<span style="color:${CSS(code)}">silent · ${SHORT[code]}</span>`);
+});
+$("#gl").addEventListener("click", (e) => {
+  const i = stage.pick(e.clientX, e.clientY); if (i == null) return;
+  const f = ui.sc.frames[ui.ci], hit = [...f.g].reverse().find((x) => ui.sc.groups[x.g].meters.includes(i));
+  if (hit) select(hit.g, true);
+});
+
+// ---------------------------------------------------------------- loop
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (ui.playing) {
+    const before = ui.ci; ui.c = Math.min(96, ui.c + dt / ui.speed);
+    if (Math.floor(ui.c) !== before) setCursor(ui.c); else drawTimeline();
+    if (ui.c >= 96) { ui.playing = false; syncPlay(); }
+  }
+  stage.frame(dt);
+  requestAnimationFrame(loop);
+}
+addEventListener("resize", drawTimeline);
+
+// ---------------------------------------------------------------- start
+document.body.classList.add("intro");
+const first = new URLSearchParams(location.search).get("s") || "showcase";
+load(SCENARIOS[first] ? first : Object.keys(SCENARIOS)[0], false);
+const o = stage.overviewPose();
+stage.setPose({ pos: o.target.clone().add(o.pos.clone().sub(o.target).multiplyScalar(1.25)).setY(o.pos.y * 1.6), target: o.target });
+$("#go").onclick = () => {
+  $("#intro").style.opacity = 0; setTimeout(() => $("#intro").remove(), 600);
+  document.body.classList.remove("intro"); stage.overview(3.2);
+  setTimeout(() => { if (!ui.hold) { ui.playing = true; syncPlay(); } }, 3300);
+};
+const q = new URLSearchParams(location.search), t0 = q.get("t");
+if (t0) { ui.hold = true; $("#go").click(); for (let k = 1; k <= +t0; k++) setCursor(k); }
+else if (q.has("auto")) $("#go").click();
+requestAnimationFrame(loop);

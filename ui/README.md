@@ -186,3 +186,8 @@ event, under a LIVE INJECTION · SIMULATED banner.
   traceback is printed to the terminal that started the console (stderr), so a bug is not hidden (`tests/test_ui_live_guard.py`).
 - The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
   (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).
+
+## 3D stage for the pitch
+
+[stage/README.md](../stage/README.md) builds SHAHID Stage, a 3D, offline, one-file view of the same committed replays,
+exported through this console's display logic (`ui/state.py`), so it shows what the console shows and decides nothing.

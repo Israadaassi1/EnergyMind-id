@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAHID Stage: did they lose power, or only their data?</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D view of the simulated low-voltage network: transformer, cables and one house per smart meter"></canvas>
+<div id="labels"></div>
+
+<header id="top" class="glass">
+  <div class="brand"><span class="bolt">&#x26A1;</span><b>SHAHID</b><span class="sub">Stage</span></div>
+  <label class="pick"><span class="micro">Scenario</span><select id="scenario"></select></label>
+  <div class="chips">
+    <span class="chip warn" id="sim-chip">SIMULATED REPLAY</span>
+    <span class="chip">detector v1 (frozen)</span>
+    <span class="chip" id="grid-chip"></span>
+    <span class="chip ok" id="log-chip"></span>
+  </div>
+  <div class="clock"><span id="date"></span> <b id="time">00:00</b></div>
+  <div class="tools">
+    <button id="follow" class="tog on" title="Camera follows the newest silent group (F)">Follow</button>
+    <button id="present" class="tog" title="Present mode: hide the side panel (P)">Present</button>
+    <button id="overview" title="Back to the whole network (O)">Overview</button>
+  </div>
+</header>
+
+<aside id="left" class="glass">
+  <div class="micro">About this day</div>
+  <p id="desc"></p>
+  <ul id="shows"></ul>
+  <p class="note" id="note"></p>
+  <div class="micro">At this time</div>
+  <div class="kpis">
+    <div class="kpi"><span class="k" id="k-rep">0</span><span>meters reporting</span></div>
+    <div class="kpi c-out"><span class="k" id="k-out">0</span><span>outage verdicts today</span></div>
+    <div class="kpi c-unc"><span class="k" id="k-unc">0</span><span>uncertain or forming today</span></div>
+    <div class="kpi c-com"><span class="k" id="k-com">0</span><span>comms-failure verdicts today</span></div>
+  </div>
+  <div class="micro">How to read the scene</div>
+  <ul class="legend">
+    <li><i class="dot rep"></i>a meter's reading arrived (data ping)</li>
+    <li><i class="dot flow"></i>energy the transformer meter still measures</li>
+    <li><i class="dot unc"></i>silent, evidence forming or abstained</li>
+    <li><i class="dot out"></i>outage verdict, waits for a person</li>
+    <li><i class="dot com"></i>communication-failure verdict, provisional</li>
+    <li><i class="dot pv"></i>rooftop PV</li>
+  </ul>
+</aside>
+
+<section id="case" class="glass" hidden>
+  <div class="case-head"><span id="c-chip" class="vchip"></span><span id="c-title"></span><button id="c-close" title="Close">&#x2715;</button></div>
+  <div id="c-sub" class="muted"></div>
+  <div id="c-body"></div>
+</section>
+
+<div id="tip" class="glass" hidden></div>
+<div id="caption" aria-live="polite"></div>
+
+<footer id="bottom" class="glass">
+  <div class="transport">
+    <button id="play" class="primary" title="Play or pause (Space)">&#x25B6;</button>
+    <button id="step" title="One interval (Right arrow)">&#x23ED;</button>
+    <button id="next" title="Next event (N)">Next event</button>
+    <label class="speed"><span class="micro">s / interval</span>
+      <select id="speed"><option value="0.35">0.35</option><option value="0.7" selected>0.7</option><option value="1.4">1.4</option></select></label>
+  </div>
+  <canvas id="timeline" aria-label="Timeline of the replayed day: transformer and reporting-meter energy, silent groups"></canvas>
+</footer>
+
+<div id="intro" class="glass">
+  <div class="micro">SHAHID &middot; IEEE TSYP14 EnergyMind &middot; SIMULATED</div>
+  <h1>Did the customers lose power,<br>or only their data?</h1>
+  <p>When smart meters go silent, the meter at their transformer is the witness: it still counts the energy of
+  customers whose data stopped, and not the energy of customers who lost power.</p>
+  <p class="muted">Replay of committed simulated days, exactly as the operator console shows them. Nothing here
+  is computed in the browser: every verdict and sentence comes from the frozen detector's stored records.</p>
+  <button id="go" class="primary">Enter</button>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
