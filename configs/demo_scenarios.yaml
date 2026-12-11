@@ -90,7 +90,8 @@ scenarios:
     description: "CONSTRUCTED demonstration day, not a typical day and not evidence: a demand surge that really happened and a reading that did not, placed so that a juror can tell them apart (SURGEDAY); it shows a path, never a rate"
     shows: ["14:00 to 15:00 one meter's readings are ten times too high (a decimal-shift fault): the meters report more energy than the transformer delivered, so consistency rule V2 flags it to a person (Runtime flags lane); a flag, never a verdict, and no automatic action",
             "18:00 to 19:00 eight customers use three times their usual energy (a demand surge, not a voltage transient): the transformer meter sees that energy too, so the balance holds and nothing is flagged",
-            "neither event silences a meter, so the detector gives no verdict for them; ordinary random data loss still gives small silent groups"]
+            "neither event silences a meter, so the detector gives no verdict for them; ordinary random data loss still gives small silent groups, the same groups as on the calm day",
+            "a negative result, kept: at 14:45 one of those groups, a meter whose data was lost (a communication failure, called so on the calm day), falls in the hour of the bad reading, and the inflated reading tips the detector to a confident wrong outage verdict; the watch route still hands it to a person at the same time as on the calm day, and nothing is dispatched. The V2 flag covers the same intervals, but the detector does not read it and the console does not link the two"]
     default_cursor: 80
     events: [{type: load_change, zone: 9, hour: 18, duration_steps: 4, factor: 3.0}]
     inject: [{class: gain, meter: 45, value: 10.0, hour: 14, duration_steps: 4}]

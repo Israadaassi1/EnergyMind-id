@@ -104,7 +104,8 @@ def test_no_stored_text_prints_a_probability_of_one():
         if not f.name.endswith("_eval.json"):
             assert not ONE.search(" ".join(g["explanation"] for g in json.loads(f.read_text(encoding="utf8"))["groups"])), f
     for log in LOGS:
-        assert not ONE.search(" ".join(e["explanation"] for e in _entries(log))), log
+        # a runtime flag (kind consistency, SURGEDAY) carries its sentence as "text"; it is checked too
+        assert not ONE.search(" ".join(e.get("explanation", e.get("text", "")) for e in _entries(log))), log
 
 
 def test_demo_01_counts_are_unchanged():
