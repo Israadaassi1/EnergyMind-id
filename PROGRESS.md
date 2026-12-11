@@ -607,3 +607,25 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Not run:** the full Verify gate (no merge proposed). The npm registry was unreachable from this machine; three.js
   (the version pinned in `stage/package.json`) and esbuild came from local copies, as `stage/README.md` describes.
 - **Merge:** waits for the team lead.
+
+## 11 Dec 2026, after the freeze, STAGE3D round 2 (branch `p2/STAGE3D`, not merged)
+- **Correction to the entry above:** "the injected events are not exported (I3)" was wrong. The replay's event
+  configuration (`stamp`) is not exported, but the day's description and `shows` text from `configs/demo_scenarios.yaml`
+  are, as in the console, and they name the planted events. `stage/README.md`, the exporter docstring and the test
+  docstring now say so, and the README says to present in Present mode (P), which hides that panel.
+- **Fixes:** the "meters reporting" tile counted the meters drawn as reporting, not the console's figure
+  (`state.kpis`); on showcase at 00:00 it read 104 where the console reads 101. The four tiles now come from
+  `state.kpis` and `state.tally`. Every figure a person reads in the case card (R, M, spreads, evidence strength) is
+  now the console's own text (`ui/theme.py` `fmt_kwh`, `fmt_num`, `fmt_p`), so the ends read '>0.999' and '<0.001'
+  as in the console. Before, the page rounded numbers that had already been rounded to 3 decimals. Rewind or a jump no
+  longer silences captions and the follow camera on the next play. `ui/panels` goes last on `sys.path`, so
+  `ui/panels/trace.py` no longer shadows the standard library in pytest. The export test skips when `stage/` is absent
+  (judge export).
+- **New browser check:** `stage/expect.py` (oracle from `ui/state.py`, `ui/panels/network.py`, `ui/theme.py`, without
+  the exporter) and `stage/check_ui.py` (Playwright, Edge). They compare every day at every replay time (clock, tiles,
+  house colours, labels, every visible group's case card), then play each day twice with captions and walk Next
+  event. Result: PASS, 9 days, 873 replay times, 0 differences, 0 page or console errors. Three planted bugs were each
+  caught: a verdict in a label while forming, a route and explanation while forming, and the old tile formula.
+- **Checks:** `pytest tests/test_stage_export.py tests/test_hygiene.py` 4 passed; `check_numbers --doc
+  stage/README.md` unmatched 0. Not run: `run_all.sh`, `scenarios.sh`, the quickstart check. The merge waits for the
+  team lead.

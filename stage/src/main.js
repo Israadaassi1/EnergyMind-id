@@ -8,7 +8,6 @@ const $ = (s) => document.querySelector(s);
 const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms failure", UNSUPPORTED: "Unsupported", UPSTREAM: "Upstream item", REPORTING: "Reporting" };
 const CSS = (name) => "#" + HUE[name].toString(16).padStart(6, "0");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const fmt = (x, d = 2) => (x == null ? "n/a" : Number(x).toFixed(d));
 
 const stage = new Stage($("#gl"), $("#labels"));
 const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set() };
@@ -40,7 +39,15 @@ const hhmm = (c) => { const m = Math.min(c, 96) * 15; return `${String(Math.floo
 function setCursor(c) {
   ui.c = Math.max(0, Math.min(96, c));
   const ci = Math.floor(ui.c);
-  if (ci !== ui.ci) { const forward = ci === ui.ci + 1; ui.ci = ci; apply(forward); }
+  if (ci !== ui.ci) {
+    const forward = ci === ui.ci + 1;
+    if (!forward) {  // a jump or a rewind: what is visible now counts as seen, so a replay follows and captions again
+      const vis = ui.sc.frames[ci].g.map((x) => x.g);
+      ui.seenVisible = new Set(vis); ui.cleared = null;
+      if (ui.sel != null && !vis.includes(ui.sel)) ui.sel = null;
+    }
+    ui.ci = ci; apply(forward);
+  }
   drawTimeline();
 }
 
@@ -52,11 +59,8 @@ function apply(forward) {
   const tr = sc.trace[Math.min(ui.ci, 95)];
   stage.setFlow((tr.tx ?? 0) / ui.maxTx);
 
-  // KPIs (so far today, as in the console's tallies of visible groups)
-  $("#k-rep").textContent = f.m.filter((x) => x === 0).length;
-  $("#k-out").textContent = f.g.filter((g) => g.status === "decided" && g.shown === "OUTAGE").length;
-  $("#k-unc").textContent = f.g.filter((g) => g.shown === "UNCERTAIN").length;
-  $("#k-com").textContent = f.g.filter((g) => g.status === "decided" && g.shown === "COMMS_FAILURE").length;
+  // KPIs: the console's own tallies at this replay time (ui/state.py kpis and tally, exported per interval)
+  ["#k-rep", "#k-out", "#k-unc", "#k-com"].forEach((id, j) => ($(id).textContent = f.k[j]));
 
   // labels over the groups that are silent now (and over the selected one)
   const active = f.g.filter((x) => sc.groups[x.g].meters.some((i) => f.m[i] !== 0) || x.g === ui.sel);
@@ -81,13 +85,16 @@ function apply(forward) {
     const g = sc.groups[x.g];
     if (forward && (g.n >= 2 || ui.sel == null)) select(x.g, ui.follow && g.n >= 2);
   }
-  if (forward && ui.follow && ui.sel != null && !active.some((x) => x.g === ui.sel) && !stage.tween) stage.overview(2.2);
+  // once the followed group's meters all report again, the camera returns to the whole network (once per group)
+  const selSilent = ui.sel != null && sc.groups[ui.sel].meters.some((i) => f.m[i] !== 0);
+  if (forward && ui.follow && ui.sel != null && !selSilent && ui.cleared !== ui.sel) { ui.cleared = ui.sel; stage.overview(2.2); }
   renderCase();
 }
 
 // ---------------------------------------------------------------- captions
 let capTimer = null;
 function caption(title, sub, cls) {
+  probe.captions.push({ ci: ui.ci, title });
   const el = $("#caption"); el.innerHTML = `<b>${esc(title)}</b><span>${esc(sub)}</span>`;
   el.style.setProperty("--c", CSS(cls)); el.classList.add("show");
   clearTimeout(capTimer); capTimer = setTimeout(() => el.classList.remove("show"), 4200);
@@ -128,10 +135,10 @@ function gauge(L, band) {
     ${lab(0, 27, "#fb7185", "if power was lost: near 0")}
     <line x1="${x(L.R)}" x2="${x(L.R)}" y1="33" y2="73" stroke="#e8edf7" stroke-width="3"/>
     <circle cx="${x(L.R)}" cy="52" r="5" fill="#e8edf7"/>
-    <text x="${cx(L.R)}" y="88" text-anchor="middle" fill="#e8edf7">R = ${fmt(L.R)} kWh</text>
-    ${lab(L.M, 106, "#8592a8", `M = ${fmt(L.M)} kWh expected`, "")}
+    <text class="g-R" x="${cx(L.R)}" y="88" text-anchor="middle" fill="#e8edf7">R = ${esc(L.Rt)} kWh ± ${esc(L.sdOt)}</text>
+    ${lab(L.M, 106, "#8592a8", `M = ${esc(L.Mt)} kWh ± ${esc(L.sdCt)} expected`, "g-M")}
   </svg>
-  <div class="micro">Evidence score for a communication failure</div>
+  <div class="micro">Evidence strength for a communication failure</div>
   <svg class="gauge" viewBox="0 0 ${W} 54" role="img" aria-label="Evidence score with the abstention band">
     <rect x="${bx(0)}" y="14" width="${bx(band) - bx(0)}" height="14" fill="#fb7185" opacity=".55"/>
     <rect x="${bx(band)}" y="14" width="${bx(1 - band) - bx(band)}" height="14" fill="#fbbf24" opacity=".22"/>
@@ -140,7 +147,7 @@ function gauge(L, band) {
     <text x="${bx(0)}" y="46">outage</text><text x="${bx(0.5)}" y="46" text-anchor="middle">abstain (a person decides)</text>
     <text x="${bx(1)}" y="46" text-anchor="end">comms failure</text>
   </svg>
-  <div class="muted" style="font-size:11.5px">score ${fmt(p, 3)}: a score from zero to one, not a frequency</div>`;
+  <div class="muted" style="font-size:11.5px"><span class="g-p">${esc(L.pt)}</span>: a score from zero to one, not a frequency</div>`;
 }
 
 function renderCase() {
@@ -166,7 +173,7 @@ function renderCase() {
     if (x.shown === "OUTAGE") h += `<div class="authority out"><b>Waits for a person</b>SHAHID never dispatches a crew. ${esc(g.action)}</div>`;
     else if (x.shown === "COMMS_FAILURE") h += `<div class="authority com"><b>Provisional${g.handled_by === "AUTOMATED" ? ", handled automatically" : ""}</b>${esc(g.action)}${due}</div>`;
     else h += `<div class="authority unc"><b>${g.handled_by === "WATCH" ? "Watched" : "A person decides"}</b>${esc(g.action)}${due}</div>`;
-    h += `<details class="explain" open><summary>Explanation (from the verdict record)</summary>${esc(g.explanation)}</details>`;
+    h += `<details class="explain" open><summary>Explanation (from the verdict record)</summary><div class="ex-text">${esc(g.explanation)}</div></details>`;
   }
   $("#c-body").innerHTML = h;
 }
@@ -251,6 +258,27 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 addEventListener("resize", drawTimeline);
+
+// ---------------------------------------------------------------- probe (stage/check_ui.py reads the page through it)
+const probe = window.__probe = {
+  captions: [], HUE, ui, stage,
+  seek(c) { ui.playing = false; syncPlay(); ui.sel = null; ui.ci = -1; setCursor(c); },
+  step(c) { ui.playing = false; setCursor(c); },
+  load(name) { load(name, false); },
+  select(g) { select(g, false); },
+  deselect() { ui.sel = null; apply(false); },
+  snapshot() {
+    const txt = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
+    const labels = [...stage.groupLabels.values()].filter((o) => o.visible).map((o) => o.element.textContent).sort();
+    const box = $("#case"), card = box.hidden ? null : {
+      chip: txt("#c-chip"), title: txt("#c-title"), sub: txt("#c-sub"), forming: !!box.querySelector(".forming"),
+      auth: [...box.querySelectorAll(".authority")].map((b) => [b.querySelector("b").textContent, b.textContent.slice(b.querySelector("b").textContent.length)]),
+      explanation: txt("#case .ex-text"), R: txt("#case .g-R"), M: txt("#case .g-M"), p: txt("#case .g-p"),
+    };
+    return { ci: ui.ci, time: txt("#time"), k: ["#k-rep", "#k-out", "#k-unc", "#k-com"].map(txt), labels, card,
+      meters: stage.houses.map((h) => h.beacon.material.color.getHexString()), sel: ui.sel };
+  },
+};
 
 // ---------------------------------------------------------------- start
 document.body.classList.add("intro");

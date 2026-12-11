@@ -1,7 +1,8 @@
 """Export the committed replays (results/demo/<name>.json and their logs) for the 3D stage.
 
 Reads only what the operator console reads: the observed replay and its verdict records, through ui/state.py, so
-the stage shows exactly what the console shows at every replay time (nothing re-implemented, no label read, I3).
+the stage shows exactly what the console shows at every replay time (nothing re-implemented). The event
+configuration (the replay's `stamp`) is not exported; the day's description and `shows` text are, as in the console.
 The detector is not run here; every verdict, number and sentence comes from the committed files (I6, I7).
 
     python stage/export.py            -> stage/data/scenarios.js
@@ -12,10 +13,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "ui"), str(ROOT / "ui" / "panels")]
+sys.path[:0] = [str(ROOT), str(ROOT / "ui")]
+sys.path.append(str(ROOT / "ui" / "panels"))  # last: ui/panels/trace.py must not shadow the standard library
 
 import state  # noqa: E402  (ui/state.py: the console's display logic)
 import network  # noqa: E402  (ui/panels/network.py: grid topology)
+from theme import fmt_kwh, fmt_num, fmt_p  # noqa: E402  (ui/theme.py: the console's number formats)
 from shahid.world import grid_meta  # noqa: E402
 
 CODES = ["REPORTING", "UNCERTAIN", "OUTAGE", "COMMS_FAILURE", "UNSUPPORTED", "UPSTREAM"]
@@ -44,6 +47,10 @@ def r3(x):
     return None if x is None else round(float(x), 3)
 
 
+def r6(x):  # geometry only (gauge positions); every number a person reads is exported as the console's text
+    return None if x is None else round(float(x), 6)
+
+
 def group_static(scn, g):
     ids = scn["meter_id"]
     rec = g["route"].get("recheck") or {}
@@ -58,8 +65,9 @@ def group_static(scn, g):
         "decided_at": (g["record"].get("decided_at") or "")[11:16] or None,
         "explanation": state.explanation(g),
         "leads": [] if state.withheld(g) else [
-            {"R": r3(e["R"]), "M": r3(e["M"]), "sdO": r3(e["sd_O"]), "sdC": r3(e["sd_C"]),
-             "p": r3(e["posterior_comms"])} for e in g["leads"]],
+            {"R": r6(e["R"]), "M": r6(e["M"]), "sdO": r6(e["sd_O"]), "sdC": r6(e["sd_C"]), "p": r6(e["posterior_comms"]),
+             "Rt": fmt_kwh(e["R"], False), "Mt": fmt_kwh(e["M"], False), "sdOt": fmt_num(e["sd_O"]),
+             "sdCt": fmt_num(e["sd_C"]), "pt": fmt_p(e["posterior_comms"])} for e in g["leads"]],
     }
 
 
@@ -79,7 +87,10 @@ def frames(scn):
             groups.append({"g": g["index"], "status": state.status(g, c), "shown": shown,
                            "lead": state.lead_at(g, c), "strength": r3(state.strength(g, c))})
         arrived = "".join("1" if v["lag"] == 0 else "0" for v in mv)  # reading of the last interval arrived
-        out.append({"m": code, "a": arrived, "g": groups})
+        t = state.tally(scn, c)  # the console's tallies: reporting meters, outage, uncertain or forming, comms failure
+        k = [state.kpis(scn, c, [])["reporting"], t["counts"]["OUTAGE"], t["counts"]["UNCERTAIN"] + t["forming"],
+             t["counts"]["COMMS_FAILURE"]]
+        out.append({"m": code, "a": arrived, "g": groups, "k": k})
     return out
 
 
