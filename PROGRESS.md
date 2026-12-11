@@ -627,3 +627,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `5bfc978`: V1, V2, V4 to V10 exit 0; V3 down from 15 failures to 6:
   the five per-network `robust_<network>.json` above, and `docs/process/verification_log.jsonl` outside the task's
   `allowed_paths` (a process record written every round; now listed in `scripts/verify/tasks/WEBDEMO.yaml`).
+
+## 11 Dec 2026 20:06, task WEBDEMO, final judge export (3D map, stamped pooled paper results)
+
+- `bash scripts/export_submission.sh --build <dir>` from `8d5062d`: `901 files`, one commit `afee7d6`, no remote. As a
+  judge machine (no reference digests, empty LOCALAPPDATA): QUICKSTART PASS (pytest `773 passed, 9 skipped, 2 xfailed`;
+  check_numbers; demo; console HTTP 200). On a clone of it, the CI workflow's steps: `check_tables` 0 unmatched,
+  `run_all.sh baseline` PASS (V1 to V10, full pytest). The folder `shahid-judge-export` now holds this export.
+- Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
