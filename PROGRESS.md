@@ -568,5 +568,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   their result files. New ledger rows PAPER-09 to 12, allowlist entries for the STEG counts and two rounded costs.
 - **Paper source:** synced to the user's PDF (author block, Fig. 6 from `docs/figures/console_queues.png`, Console
   paragraph, one precision sentence; caption "generated explanation" now "template explanation", I6), plus the
-  runner and the offline page (no new number). `check_numbers --doc docs/paper/main.tex`: 584 numbers, 0 unmatched.
+  runner and the offline page (no new number). `check_numbers --doc docs/paper/main.tex`: `584 numbers, 0 unmatched`.
 - **Also:** export whitelist takes `submission/`; READ_ME_FIRST, docs/README, CHANGELOG link the paper.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `85acd66`: V1, V2, V4 to V6, V8 to V10 exit 0; V7 FAIL on one count
+  in this file (formatting, fixed); **V3 FAIL, kept and explained:** the 15 files of `results/paper/` carry no stamp,
+  because the team's `scripts/paper_*.py` write none. They are not stamped by hand (I7). Instead the three pooled files
+  the paper cites were regenerated in a scratch clone (`scripts/paper_robust_pool.py`, `paper_interval_pool.py`,
+  `paper_extra_numbers.py`): `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json` identical by value. The
+  per-network files (`robust_<network>.json`, hours of simulation each) were not rerun.
