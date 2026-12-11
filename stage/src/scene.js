@@ -46,7 +46,7 @@ void main() {
   col += blue * exp(-pow((r - 0.48) / 0.08, 2.0)) * 0.12 * uComet;
   gl_FragColor = vec4(col * uAlpha, 1.0);
 }`;
-function eclipseRing(radius, core = 0.006) {
+export function eclipseRing(radius, core = 0.006) {
   const s = (2 * radius) / 0.7;
   const m = new THREE.ShaderMaterial({
     vertexShader: RING_VS, fragmentShader: RING_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -60,7 +60,7 @@ export class Stage {
     this.lite = !!opts.lite; this.calm = !!opts.reduced;
     this.canvas = canvas;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    r.setPixelRatio(Math.min(window.devicePixelRatio, this.lite ? 1 : 1.5));
+    this.pixelRatio = Math.min(window.devicePixelRatio, this.lite ? 1 : 1.5); r.setPixelRatio(this.pixelRatio);
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = !this.lite; r.shadowMap.type = THREE.PCFShadowMap;
     this.labels = new CSS2DRenderer({ element: labelHost });

@@ -48,6 +48,24 @@ URL options: `?s=<scenario>` picks the day, `?t=<interval>` opens paused at that
 opening, `?lite` turns off bloom, shadows and glass blur for a slow machine or projector. With reduced motion set in
 the operating system the camera does not drift and the panels do not animate.
 
+## Opening film
+
+Before the landing page, a film of a few seconds (`src/film.js`, drawn live, no video file) flies over an illustrated
+smart city: the streets light up from the substation, every roof sends its meter's reading, one street's meters go
+quiet (their readings stop; the buildings are left as they are, so the film does not answer the question), the
+transformer meter at its corner lights up and measures, and the title SHAHID, the witness, follows. It then dissolves
+into the landing page. The city is procedural and carries an "illustration, SIMULATED" tag; no replay data is used.
+The captions:
+
+1. A smart city listens to its meters.
+2. Every home reports every fifteen minutes.
+3. A street goes silent. Power lost, or only data?
+4. Its transformer meter still counts the energy.
+
+Skip it with the button or Esc, Enter, Space or S (while it plays, keys do nothing else). It does not play with `?t`,
+`?auto`, `?lite`, `?nofilm` or reduced motion. `?film=<seconds>` freezes it at that time, for review. Every frame
+depends only on the film's clock, so a slow machine drops frames but keeps the timing.
+
 Colours: the class colours are the console's (`ui/theme.py`); a meter that reports is periwinkle, apart from the grey
 of a withheld verdict, and the energy flow is white-violet, apart from the amber of an uncertain group. The blue and
 violet of sky, ring and cables carry no meaning. `check_ui.py` checks both.

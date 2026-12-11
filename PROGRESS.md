@@ -646,3 +646,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   glass panels and shadows moved from electric blue and violet to navy; bloom and exposure lowered for softer
   light. Class colours unchanged. The R value in the gauge is now drawn bright, as intended (the stylesheet had
   greyed it). `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors.
+- **Opening film (same day, team member's request, with a reference video for the style):** `stage/src/film.js`, a
+  skippable film of a few seconds before the landing page, drawn live in the same page (one WebGL context, pixel
+  ratio 1 while it plays; no video file). It shows a procedural navy city in clay style with tilt-shift. Streets
+  light up from the substation, every roof pings, one street's pings stop (the buildings are unchanged, and a dashed
+  amber outline marks it as silent with evidence forming), and its transformer meter lights up and sends measuring
+  rings. Then come the title "SHAHID, the witness" (`docs/phase2/04_PRODUCT_VISION.md`) and a dissolve into the
+  landing page. It is tagged "illustration, SIMULATED" and uses no replay data. Skip: button, Esc, Enter, Space or S;
+  keys are captured while it plays. Bypassed by `?t`, `?auto`, `?lite`, `?nofilm` and reduced motion; `?film=<s>`
+  freezes it. Checks: frozen frames at five times, a full play-through to the landing page, and a mid-film skip,
+  all with no page errors; `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors.

@@ -169,3 +169,24 @@ body.present #case { width: 470px; font-size: 15px; }
 #caption b { display: block; font: 600 20px var(--display); letter-spacing: .05em; color: var(--c, var(--violet)); }
 #caption span { color: var(--soft); font-size: 13px; }
 body.present #caption b { font-size: 25px; }
+
+/* ---------------------------------------------------------------- the opening film (src/film.js) */
+body.film #intro { display: none; }
+#film { position: fixed; inset: 0; z-index: 20; pointer-events: none; transition: opacity .8s ease; }
+#film.out { opacity: 0; }
+#film-cap { position: absolute; left: 50%; bottom: 15vh; transform: translateX(-50%); width: min(960px, 90vw); text-align: center;
+  font: 600 clamp(22px, 2.5vw, 40px)/1.25 var(--display); letter-spacing: .03em; color: #fff; opacity: 0;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, .65), 0 0 30px rgba(110, 145, 225, .35); }
+#film-title { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); text-align: center; opacity: 0; white-space: nowrap; }
+#film-title b { display: block; font: 700 clamp(64px, 9vw, 150px)/1 var(--display); letter-spacing: var(--sp, .12em); color: #fff;
+  text-shadow: 0 0 30px rgba(160, 185, 235, .5), 0 0 80px rgba(50, 90, 190, .35); }
+#film-title span { display: block; margin-top: 14px; font: 500 clamp(13px, 1.2vw, 19px) var(--display); letter-spacing: .55em;
+  text-transform: uppercase; color: var(--soft); }
+.film-tag { position: absolute; left: 22px; bottom: 20px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--amber); padding: 4px 11px; border: 1px solid rgba(251, 191, 36, .4); border-radius: 999px; background: rgba(4, 8, 20, .5); }
+#film-skip { position: absolute; right: 22px; bottom: 16px; pointer-events: auto; background: rgba(6, 12, 28, .55); backdrop-filter: blur(10px);
+  font-size: 13px; padding: 8px 16px; }
+#film-skip kbd { font: 600 10.5px var(--mono); margin-left: 8px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+#film-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .07); }
+#film-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3a64c8, #fff); box-shadow: 0 0 10px #8fb0f0; }
+#film-fade { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 19; pointer-events: none; }

@@ -3,6 +3,7 @@
 // and where. Verdict, route and explanation of a group appear only once the console would show them (status decided).
 import { SCENARIOS } from "../data/scenarios.js";
 import { Stage, HUE } from "./scene.js";
+import { Film, FILM_LENGTH, captionState } from "./film.js";
 
 const $ = (s) => document.querySelector(s);
 const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms failure", UNSUPPORTED: "Unsupported", UPSTREAM: "Upstream item", REPORTING: "Reporting" };
@@ -255,10 +256,44 @@ $("#gl").addEventListener("click", (e) => {
   if (hit) select(hit.g, true);
 });
 
+// ---------------------------------------------------------------- the opening film (src/film.js), skippable
+const FILM_ON = !(Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
+let film = null, filmCap = null;
+if (FILM_ON) {
+  film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null);
+  document.body.classList.add("film"); $("#film").hidden = false;
+  $("#film-skip").onclick = () => { if (film) film.skip = true; };
+  addEventListener("keydown", (e) => {  // while the film plays, keys only skip it: they never reach the replay underneath
+    if (!film) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (["Escape", "Enter", " ", "s", "S", "ArrowRight"].includes(e.key)) film.skip = true;
+  }, true);
+}
+function filmFrame(now) {
+  const t = film.time(now), cs = captionState(t), cap = $("#film-cap");
+  if (cs.cap !== filmCap) { filmCap = cs.cap; cap.innerHTML = cs.cap || ""; }
+  cap.style.opacity = cs.capA; cap.style.filter = `blur(${(1 - cs.capA) * 8}px)`; cap.style.translate = `0 ${(1 - cs.capA) * 12}px`;
+  const ti = $("#film-title"); ti.style.opacity = cs.title; ti.style.setProperty("--sp", `${0.12 + 0.2 * Math.min(1, Math.max(0, (t - 8.2) / 1.2))}em`);
+  ti.style.filter = `blur(${(1 - cs.title) * 10}px)`;
+  $("#film-bar i").style.width = `${Math.min(100, (100 * t) / FILM_LENGTH)}%`;
+  film.at(t);
+  if (film.skip || (film.freeze == null && t >= FILM_LENGTH)) endFilm(film.skip);
+}
+function endFilm(fast) {  // right after a film frame: keep it on a 2D canvas and dissolve it into the landing page
+  const fade = $("#film-fade"), g = fade.getContext("2d");
+  fade.width = innerWidth; fade.height = innerHeight; g.drawImage(stage.renderer.domElement, 0, 0, innerWidth, innerHeight); fade.hidden = false;
+  film.dispose(); film = null;
+  stage.renderer.setPixelRatio(stage.pixelRatio); stage.resize();
+  document.body.classList.remove("film"); $("#film").classList.add("out");
+  requestAnimationFrame(() => { fade.style.transition = `opacity ${fast ? 0.5 : 0.9}s ease`; fade.style.opacity = 0; });
+  setTimeout(() => { fade.remove(); $("#film").remove(); }, 1300);
+}
+
 // ---------------------------------------------------------------- loop
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (film) { filmFrame(now); requestAnimationFrame(loop); return; }
   if (ui.playing) {
     const before = ui.ci; ui.c = Math.min(96, ui.c + dt / ui.speed);
     if (Math.floor(ui.c) !== before) setCursor(ui.c); else drawTimeline();
