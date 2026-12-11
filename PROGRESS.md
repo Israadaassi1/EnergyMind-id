@@ -556,3 +556,5 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   (full suite), V2, V3, V4, V5, V6, V8, V9, V10 exit 0; **V7 FAIL**, two counts in this file's 15:50 entry written
   outside a code span. Fixed (formatting only, the counts unchanged); `check_numbers --doc PROGRESS.md` now 0.
   The round 4 commit `f7467f2` changes no Python; it is checked by the fast gate below.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `92fa89d`: **PASS** (V1 to V10 exit 0). Both
+  gate reports appended to `docs/process/verification_log.jsonl`.
