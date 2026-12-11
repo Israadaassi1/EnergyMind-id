@@ -635,3 +635,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   check_numbers; demo; console HTTP 200). On a clone of it, the CI workflow's steps: `check_tables` 0 unmatched,
   `run_all.sh baseline` PASS (V1 to V10, full pytest). The folder `shahid-judge-export` now holds this export.
 - Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
+
+## 12 Dec 2026 01:10, task WEBDEMO, round 9: stamps for the five per-network robust results
+
+- **Changed:** `scripts/paper_robust_balance.py` writes the usual top-level `stamp` (commit `56ec70b`). Rerun with its
+  commands from a clean clone of `56ec70b` (scheduled task, `SHAHID_SERIAL=1`, 11 Dec 22:30 to 12 Dec 00:56):
+  `dev`, `confirm urban6`, `confirm rural3`, `confirm rural2`, `confirm semiurb4` (each rc 0, 42 to 53 min), then
+  `paper_robust_pool.py`. Every `results/paper/robust_<network>.json` and `robust_pooled.json` is **identical by
+  value** to the committed file (stamp aside); the five `robust_<network>_events.parquet` are byte-identical and
+  stay as committed. No number of the paper changes. No detector, policy or config change.
+- Why: the CI workflow's `run_all.sh baseline` step (V3) failed on the five unstamped files (run #16 on `ae3bfb9`).

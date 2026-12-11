@@ -1,4 +1,19 @@
 {
+ "stamp": {
+  "commit": "56ec70b",
+  "config_hash": "b6702e024950",
+  "config": {
+   "grid": "1-LV-urban6--0-sw",
+   "seeds": [
+    951,
+    952
+   ]
+  },
+  "command": "python -I scripts/paper_robust_balance.py confirm urban6",
+  "date": "2026-12-11T23:22:49",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "summary": {
   "foreign_3": {
    "robust": {

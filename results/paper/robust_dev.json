@@ -1,4 +1,18 @@
 {
+ "stamp": {
+  "commit": "56ec70b",
+  "config_hash": "74ced7bd1813",
+  "config": {
+   "grid": "1-LV-semiurb5--0-sw",
+   "seeds": [
+    201
+   ]
+  },
+  "command": "python -I scripts/paper_robust_balance.py dev",
+  "date": "2026-12-11T23:22:09",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "summary": {
   "foreign_1": {
    "all_three": {
