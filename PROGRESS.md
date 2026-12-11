@@ -489,3 +489,43 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `757 passed, 9 skipped, 2 xfailed`, number and table integrity, the demo, and `run_all.sh baseline` PASS
   (V1 to V10 exit 0). This confirms VIDTEST on machines without ffmpeg.
 - **Not done (team lead's choice, 10 Dec):** publishing the judge export as a public repository (D8).
+
+## 10 Dec 2026 23:30, after the freeze, UIPOLISH (branch `p2/UIPOLISH`, not merged)
+
+- **Asked by:** the user, a visual-only polish of the operator console (no behaviour, data or logic change). Made
+  after the feature freeze, in worktree `shahid-wt-UIPOLISH` from `7697bd7`; rollback tag `known-good-1796941046`.
+- **Change:** `ui/theme.py` rewritten (type scale, elevation and glass as CSS variables in the one stylesheet;
+  section-header, icon-tile, empty-state and monospace helpers; shared axis and stroke settings for the charts);
+  `.streamlit/config.toml` loads Inter and JetBrains Mono (DECISIONS W10); the panels use the shared section header
+  and empty state; the inline presentation style of `ui/app.py` moved into the stylesheet; the top bar is a keyed,
+  sticky glass container. The verdict glow selector never matched the hero card key before; it now marks decided
+  verdict cards only. All `st.key` names, texts read by the video pipeline, and formatters are unchanged.
+  `ui/README.md` describes the design.
+- **Checks:** console UI, signature, hygiene and video console-walk and beats tests: `210 passed`, exit 0. Driven in
+  a browser on the worktree console (every view, the showcase and all-paths days, the Present switch, offline
+  fonts). The full Verify gate was not run: no merge is proposed before the team lead decides.
+
+## 11 Dec 2026 00:10, UIPOLISH follow-up (branch `p2/UIPOLISH`, not merged)
+
+- **Change:** the Evaluation view uses the shared section header too (every panel now has it); the one inline style
+  this branch had added (the track-record row label) is a class in the stylesheet. The inline styles left in the
+  panels were there before and carry values (bar widths, verdict colours, legend swatches).
+- **Checks:** full pytest from the worktree (`SHAHID_REFERENCE_MACHINE=1`): `761 passed, 5 skipped, 2 xfailed`,
+  exit 0, no tracked file changed. `check_numbers` exit 0 (LEVELs 1-3 unmatched 0). The video's page locators and
+  texts (`video/console_walk.py`, `video/build.py`), counted on the old (`phase2`) and new console on the same
+  scenarios, cursors and views with navigation only: the same counts and texts everywhere.
+- **Not run:** the scenario suite and the fresh-clone check (no merge proposed). If the branch is merged, the
+  report figure `docs/figures/console_situation.png` and the recorded demo video show the old look.
+- **Correction:** the UIPOLISH entry above is timed 23:30; it was written at about 23:45.
+
+## 11 Dec 2026 01:30, UIPOLISH Verify gate (branch `p2/UIPOLISH`, not merged)
+
+- **Manifest:** `scripts/verify/tasks/UIPOLISH.yaml` (console tests, no `<style` outside `ui/theme.py`, the font
+  line, `check_numbers` on `ui/README.md`, nothing outside the console and its records changed).
+- **Part 1:** `bash scripts/verify/run_all.sh UIPOLISH` on `fc18247`: PASS, V1 to V10 exit 0 (V1 full pytest).
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `fc18247`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `fc18247`: QUICKSTART PASS, exit 0;
+  pytest `757 passed, 9 skipped, 2 xfailed` in the clone (no reference-machine flag), check_numbers, demo, console
+  HTTP 200.
+- **Merge:** waits for the team lead (made after the feature freeze; the submission tag is unchanged).

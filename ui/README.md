@@ -21,6 +21,17 @@ evidence strength (the detector's posterior: a score from 0 to 1, not a frequenc
 (`shahid.explain.shown_p`), so no rounded 1.0 reads as certain, and a missing or out-of-range value
 reads "—". Values come from `results/demo/*.json` and `ui/operator_log.jsonl` at render time.
 
+All styling sits in one stylesheet, `theme.CSS` in `ui/theme.py`, scoped to the keyed containers
+(`st-key-…` classes); the panels carry no style tags. It defines the palette, a type scale and three
+elevation levels as CSS variables. Every panel opens with the same section header (icon tile, title,
+optional count chip, hairline rule), and empty states share one card. Cards have a slight vertical
+gradient between the two card greys; the top bar, the sidebar and pop-overs are frosted glass, with a
+solid fallback where the browser lacks `backdrop-filter`. The verdict glow marks only a decided verdict
+card, never a forming group. The Present switch enlarges the type through the same stylesheet. Text is
+set in Inter, with JetBrains Mono for timestamps, hashes and probabilities: `.streamlit/config.toml`
+loads both from Google Fonts when the machine is online, which also reaches the tables and charts;
+offline the console falls back to the system font (Segoe UI on Windows) and the bundled icon font.
+
 ## Scenarios (`configs/demo_scenarios.yaml`)
 
 One simulated June day on the development grid, frozen detector, 15 days of simulated history. Each

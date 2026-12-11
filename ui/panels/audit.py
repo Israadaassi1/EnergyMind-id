@@ -8,7 +8,7 @@ import streamlit as st
 
 import oplog
 from shahid.explain import anchor_path
-from theme import chip, fmt_hm, fmt_int
+from theme import chip, empty_state, fmt_hm, fmt_int, mono, section
 
 
 NL = chr(10)
@@ -42,11 +42,11 @@ def render(ctx):
     ok, reason, bad = ctx["chain"]
     anchor = ctx["anchor"]
     head = entries[-1]["hash"][:10] + "…" if entries else "genesis"
-    st.html('<div class="topbar">'
+    st.html(section("Operator log", "receipt_long") + '<div class="topbar">'
             + (chip(f"chain intact · {fmt_int(len(entries))}", "chip-ok") if ok
                else chip("chain broken" + ("" if bad is None else f" at line {fmt_int(bad)}"), "chip-bad"))
-            + chip(f"head {head}")
-            + (chip(f"anchor: {fmt_int(anchor['count'])} entries, head {anchor['head'][:10]}…", "chip-ok") if anchor
+            + chip(f"head {mono(head)}")
+            + (chip(f"anchor: {fmt_int(anchor['count'])} entries, head {mono(anchor['head'][:10] + '…')}", "chip-ok") if anchor
                else chip("no anchor yet", "chip-amber"))
             + chip("append-only · SHA-256, same chaining as the decision log") + "</div>")
     st.caption(f"{reason}. {ANCHOR_NOTE}")
@@ -58,8 +58,8 @@ def render(ctx):
         if entries:
             st.dataframe(table(entries), hide_index=True, alt="Operator log", width="stretch")
         else:
-            st.markdown(":material/receipt_long: **No operator action yet in this session.**")
-            st.caption("Approve, override, defer or escalate an item; each action is appended here with the time it took.")
+            st.html(empty_state("receipt_long", "No operator action yet in this session.",
+                                "Approve, override, defer or escalate an item; each action is appended here with the time it took."))
         if st.button("Verify chain", icon=":material/verified:"):
             ok2, reason2, bad2 = oplog.verify_log_ex(ctx["oplog_path"])
             (st.success if ok2 else st.error)(f"Chain intact: {reason2}" if ok2 else
