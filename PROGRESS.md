@@ -1428,3 +1428,5 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Change:** the business section and `docs/BUSINESS_CASE.md` propose a paid service (setup fee and subscription, with our break-even
   and STEG's); the IEEE account page is in `submission/IEEE_Membership_Proof.jpg` and in the report. The report is 20 pages.
 - **Checks:** result in the last lines of `docs/process/verification_log.jsonl`.
+- **README table:** the row names of the results table are again those the web demo page is built from
+  (`tests/test_web_demo.py` failed on the reworded ones; V1 fast does not run it). After the fix the tests that read documents pass.
