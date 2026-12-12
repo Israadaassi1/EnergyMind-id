@@ -14,7 +14,8 @@
 # sources, schemas, public docs, protocols.
 # Left out: docs/phase2/, docs/process/ (except the scientific records judge documents cite: protocols/,
 # LOST_HISTORY.md, findings/, decisions/, checkpoints/, people_study/, business_sources.md, the CP10 candidates list
-# phase2_candidates.md and the restamp record reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md, the
+# phase2_candidates.md and the restamp record reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md, the task
+# contracts in scripts/verify/tasks/ (except README.md and baseline.yaml, which the CI workflow runs), the
 # two strategy PDFs at the root. Dated records and protocols may still name a left-out planning file in plain text;
 # the export's READ_ME_FIRST says so (step 3).
 set -u
@@ -36,12 +37,13 @@ ALLOW=(
 )
 # denied even when under an allowed prefix (checked first)
 DENY=(
-  docs/phase2/ docs/process/ docs/PHASE2_ .claude/ CLAUDE.md
+  docs/phase2/ docs/process/ docs/PHASE2_ .claude/ CLAUDE.md scripts/verify/tasks/
 )
 # re-allowed inside a denied prefix
 KEEP=( docs/process/protocols/ docs/process/LOST_HISTORY.md docs/process/findings/ docs/process/decisions/
        docs/process/checkpoints/ docs/process/people_study/ docs/process/business_sources.md
-       docs/process/phase2_candidates.md docs/process/reviews/T04_compare.md )
+       docs/process/phase2_candidates.md docs/process/reviews/T04_compare.md
+       scripts/verify/tasks/README.md scripts/verify/tasks/baseline.yaml )
 
 starts() { case "$1" in "$2"*) return 0 ;; esac; return 1; }
 inc=(); exc=()

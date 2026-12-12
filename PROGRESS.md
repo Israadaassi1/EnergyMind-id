@@ -1318,3 +1318,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Also merged:** `p2/STAGE3D` up to `820111a` (an Inject icon in the stage's rail, fewer draw calls; only `stage/` and its
   documents). Part 1 runs again on the result; parts 2 and 3 read nothing this changes, and the judge export gets its own
   quickstart check.
+- **Export:** the team's `final-submission` leaves out the task contracts (`scripts/verify/tasks/`, except README and
+  baseline), and the export whitelist now does too. Two notes the export adds to `READ_ME_FIRST.md` had come into the source
+  with the merge and would have appeared twice; removed from the source. Documents and packaging only.
+- **CI:** `final-submission` is red on GitHub at `a33f132`: its last step compares the branch with `phase2`, whose only
+  common commit was the Phase 1 one, so every Phase 1 file counted as changed. With `phase2` pushed first, the common commit
+  is `a33f132` itself.

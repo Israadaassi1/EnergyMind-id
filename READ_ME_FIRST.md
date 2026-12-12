@@ -111,7 +111,3 @@ The original git history of Phase 1 is lost, so the order of the earlier runs ca
 ([docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md)); a fresh clone reproduced 177 of 178 result
 files identically on 10 Oct 2026 (CP11-REPRO2, a dated record of commit 5ecffc9); on 8 Dec 2026
 `scripts/check_quickstart.sh` passed in a fresh clone of the current code.
-
-> Cited commits (ledger rows, result stamps) resolve only in the development repository, which the team can show on request; here `check_numbers` LEVEL 4 uses `scripts/verify/level4_baseline.txt`.
-
-> Registered protocols and dated records keep their original text, so a few of them name internal planning files (under `docs/phase2/` or `docs/process/`) that this export leaves out; those stay in the development repository and can be shown on request.
