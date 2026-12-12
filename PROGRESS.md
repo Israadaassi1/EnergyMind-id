@@ -934,3 +934,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Check:** Whisper reads "witness" for all six names and every English line as written; the name is nearly as close to the
   same voice's Arabic as take D's. `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay
   permission; `stage/check_ui.py` on the showcase day: PASS, 0 differences. The user's ear decides. Verify gate not run.
+
+## 12 Dec 2026, STAGE3D: the user chose the second confident take (branch `p2/STAGE3D`, not merged)
+
+- **Change:** `stage/media/intro_voice.mp3` and `.json` are now the take with seed `42`; same voice, direction and settings as `41`.
+- **Check:** `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay permission; `stage/check_ui.py`
+  on the showcase day: PASS, 0 differences. Verify gate not run on this commit.
