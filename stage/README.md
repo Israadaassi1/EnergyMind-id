@@ -120,7 +120,9 @@ The network is drawn in about `45` draw calls: what never moves is merged into o
 per network. Drawn house by house it took over `1300`, and frames were dropped. If a machine still drops frames, the page lowers the
 sharpness of the 3D picture step by step, after two slow stretches in a row (`keepPace` in `src/main.js`); text and panels stay sharp. On a chip that shares
 the processor's memory it starts at one pixel per pixel. Panels arrive in under a quarter of a second and animate opacity and position only:
-a blur or a changing letter spacing cost whole frames. `?lite` is the last resort.
+a blur or a changing letter spacing cost whole frames. The page's script
+(code, replays, sound) takes itself out of the document as it starts: a browser extension that rereads the document at every change read all of it
+each time, and the replay froze for seconds at every step, in a browser with that extension only. `stage/check_ui.py` checks that it is gone. `?lite` is the last resort.
 
 ## Pages: the console's views
 

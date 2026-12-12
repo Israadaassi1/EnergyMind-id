@@ -285,6 +285,9 @@ def main(names, exp=None, url=None, prepare=None):  # exp, url, prepare(page): s
         page.goto(url + "?t=0")
         page.wait_for_function("window.__probe !== undefined && window.__probe.ui.ci >= 0")
         prepare(page)
+        heavy = page.evaluate("() => document.documentElement.outerHTML.length")
+        if heavy > 500_000:  # an extension that rereads the page at every change then freezes the replay (stage/README.md, Speed)
+            bad("page", "size of the document", heavy, "under half a million characters: the script removes itself")
         nonfinite = page.evaluate(FINITE)
         for b_ in nonfinite:
             bad("picture", "animated value", b_, "a finite number in range")
