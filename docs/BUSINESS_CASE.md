@@ -199,7 +199,7 @@ so STEG's real data-loss level decides the budget.
 - **Pilot with exits.** (1) Replay: Phase A above, on substations that already have a meter; go on only inside the frozen limits. (2) Shadow:
   Phase B; go on only if STEG accepts the review load. (3) Assisted: operators use the verdicts and a person approves every
   dispatch; go on only if avoided visits reach the break-even. (4) Extend to the next district under the same gates.
-- **What could sink it.** The review load on rural2 rates is 56.5 hours a day, about seven full-time people in a district with 17 staff
+- **What could sink it.** The review load on rural2 rates is 56.5 hours a day, about seven eight-hour shifts every day in a district with 17 staff
   (`results/business/business.json`, `workload_v1_2`): too much, so the one- and two-meter silences come first. The share of substations without a meter sets most of the one-off cost. A higher data-loss level raises the load several-fold.
 - **Scale.** Calibration needs no labelled outage, and the adapters are built once. STEG has about 4.7 million subscribers (La Presse, 18
   February 2025; `configs/business.yaml`), the equivalent of about 190 districts of this size.

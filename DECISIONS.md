@@ -170,8 +170,8 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   balance in the console or the policy (no unused grid is left to confirm it, I3; the detector is frozen); reporting it
   without its price.
 - **Tradeoff:** the report states the limits beside the result: more abstention, four grids on which version 1 had been
-  run before, one grid above the fault-free limit, and a protocol that entered git with its first results. Seed
-  951 had been used once before, by protocol 06 on the development grid, and never on these four grids.
+  run before, one grid above the fault-free limit, and a protocol that entered git with its first results. One
+  of its two event seeds had been used once before, by protocol 06 on the development grid, and never on these four grids.
 
 ## W16 (12 Dec, after the freeze, branch `p2/ROBUST`): the repository is cleaned and the README rewritten
 - **Choice:** at a team member's request, files that no reader needs leave the tree: `.playwright-mcp/` (85 browser-tool

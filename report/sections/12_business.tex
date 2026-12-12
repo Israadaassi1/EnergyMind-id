@@ -25,7 +25,7 @@ Trained classifier & Labelled outages & Missed more outages under the same limit
 \textbf{Prerequisites.} An LV energy meter at each transformer, read every quarter hour. A head-end export of
 customer readings with arrival times. A zone and topology register. A map of meters to concentrators. With
 hourly readings version 1 misses 0.264 of the outages (P17-07), and one wrong customer in the register can break its safety
-limits (P17-05), so both prerequisites are firm.
+limits (P17-05), so quarter-hour readings and a checked register are firm conditions.
 
 \textbf{Main finding.} In simulation, compute and storage cost very little: one transformer-year is scored in 13.32
 seconds on one laptop process (BUS-04). The recurring cost is operator time. On rural2 rates, policy v1.2 lowers the review cost of
@@ -104,10 +104,10 @@ faster repair, which we did not measure.
 \end{tabularx}
 \end{table}
 
-\textbf{What could sink it.} \emph{Review load:} on rural2 rates it takes 56.5 hours a day, about seven full-time people in a
-district with 17 staff. That is too much, and cutting the one- and two-meter silences comes first. \emph{Meters:} they are most of
+\textbf{What could sink it.} \emph{Review load:} on rural2 rates it takes 56.5 hours a day, about seven eight-hour shifts every day in a
+district with 17 staff~\cite{managers2026douz}. That is too much, and cutting the one- and two-meter silences comes first. \emph{Meters:} they are most of
 the one-off cost if every substation lacks one, and none of it if all have one. \emph{Data loss:} at 10\% random loss
-instead of 1\%, the load rises several-fold. STEG can answer all three questions before any hardware is bought.
+instead of 1\%, the load of version 1 rises from 11.34 to 67.83 items per transformer-day on urban6 (CP10-T1). STEG can answer all three questions before any hardware is bought.
 
 \textbf{Scale.} Calibration needs no labelled outage, only each transformer's own fault-free readings, and the adapters are built
 once. With about 4.7 million subscribers~\cite{lapresse2025steg}, STEG serves the equivalent of about 190 such districts.
