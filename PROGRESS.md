@@ -663,3 +663,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `docs/process/verification_log.jsonl`). V1 is not repeated: the fix changes one caption and the PDF.
 - **Parts 2 and 3** (scenario suite, fresh clone) are skipped, as CLAUDE.md allows for a documents-only task; V10 runs
   `tests/test_hygiene.py` and `tests/test_export.py`.
+
+## 12 Dec 2026, REPORTFINAL merged into phase2 (after the freeze, at a team member's request)
+
+- **Merge:** `git merge --no-ff p2/REPORTFINAL` into the local `phase2` as `62b54b6`; base `a27e804`, the head of `origin/phase2`.
+- **Unchanged:** every result, config, threshold and line of code; the submission tags; any report already uploaded.
+- **Not pushed** (I8): the push and the upload of `report/Project_Report.pdf` are the team's.
