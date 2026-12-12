@@ -9,6 +9,23 @@ questions and defend the design choices. Every result in it is SIMULATED on SimB
 It was written at branch `phase2` commit `1171340` (6 December 2026) and updated for the submission tag `submission-2026-12-10` (10 December 2026): the withdrawn numbers (DECISIONS W9), the no-verdict windows, the live-injection limits and the submitted video. Only what is built today is in the body. Designs
 that are not built get one labelled line each.
 
+## Defence drill
+
+[SHAHID_Defence_QA.md](SHAHID_Defence_QA.md) ([PDF](SHAHID_Defence_QA.pdf)) is for practising hostile questions: 20
+dangerous ones with follow-ups and traps, the others by topic, a rapid-fire round, a score sheet and the points the
+team lead must settle. Written 12 Dec 2026 to fit both final packages, `final-submission` (`a33f132`) and the judge
+export built from `zeineb` (`ae3bfb9`); it says where they differ. The PAPER rows are in those branches' ledgers, not in this one, so check its numbers with both:
+
+```
+git show origin/final-submission:docs/CLAIMS_LEDGER.md > <scratch>/final_ledger.md
+python -m shahid.check_numbers --doc docs/process/onboarding/SHAHID_Defence_QA.md --ledger <scratch>/final_ledger.md
+```
+
+The checker reports one unmatched number, the year of the data-protection law. Three more, costs rounded to thousands
+of dinars (BIZ-07, BIZ-12), match only by accident, because the checker also reads the result file that D1 names; they
+were checked by hand. The PDF is the
+Markdown printed from a browser; print it again after an edit.
+
 ## Contents
 
 | Part | File | What it holds |

@@ -18,7 +18,10 @@ Window phases: 0 governance files · 1 `GAPS.md` · 2 `PLAN.md`, then STOP for t
 answers D1-D7 (`DECISIONS.md` W9). Phase 3 done. Phase 4 on Thu 10 Dec: the first tag `submission-2026-12-10`
 (`7c58b79`) was followed by the G5 review (`docs/process/reviews/G5.md`) and its fixes (tasks G5FIX, VIDTEST); the
 current submission tag and its checks are in the last T9 entry of PROGRESS.md. The push (I8) and the upload (D6,
-D7) are the team lead's.
+D7) are the team lead's. After the freeze, at the team's request (11 Dec), task WEBDEMO added the offline web demo
+and the judge-facing README (`DECISIONS.md` W14); it changes no detector, policy, config or stamped result.
+On 12 Dec, at the user's request, task INTEGRATE merged `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` and
+`origin/final-submission` (`DECISIONS.md` W17): the report, paper, web demo, 3D stage and console are on one branch.
 
 ## Invariants — violating any is a failure, not a tradeoff
 1. `phase2` always runs. It is the integration branch (the team lead pushes it to `origin`); `main` is the
@@ -145,22 +148,25 @@ else heavy alongside.
 ## Documentation follows every change (team lead, 26 Nov)
 Any change to code, configs, results, rules or process also updates every document that describes it, in
 the same commit or the next: README, READ_ME_FIRST, docs/*.md, ui/README, video/README and STORYBOARD,
-the report sections, the pitch kit, briefs, results/README, the guide source (docs/process/guide/), and
+the report sections, briefs, results/README, the guide source (docs/process/guide/), and
 the governance files (CLAUDE.md, AGENTS.md, SKILLS.md). Grep the repository for the changed names, numbers
 and behaviours; never touch proposal/ (I1); dated records (SESSION_LOG, PROGRESS.md entries, phase0,
 checkpoints, decisions) stay as written. Then run `check_numbers`.
 
 ## Repository map (PROJ)
 `shahid/` method, studies, checks (frozen v1: `detect.py`, `results/detector_params.json`; runtime hooks in
-`shahid/hooks/`) · `ui/` Streamlit console · `tests/` · `configs/` (`escalation.yaml` is the authority
+`shahid/hooks/`; `shahid/run.py` the same pipeline on a utility's own files, behind the input guard) · `ui/` Streamlit console (`ui/web/` the source of the offline web demo) · `web/` the built web demo
+(`web/shahid_demo.html`, `python -m shahid.web_demo build`; a test checks it equals a fresh build) · `tests/` · `configs/` (`escalation.yaml` is the authority
 table; `demo_scenarios.yaml` the replay days) · `results/` stamped artefacts (`results/demo/` the replays;
 `results/local/` untracked reports) · `dataset/` (ODbL, read-only) · `models/` fitted artefacts, hashes,
 cards · `docs/` (ledger, protocols in `docs/process/protocols/`, Phase 0 evidence in `docs/process/phase0/`,
 audit drafts in `docs/phase2/`, reviews in `docs/process/reviews/`) · `report/` Phase 2 report (IEEE LaTeX)
-· `pitch/` deck and talk kit · `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
+· `docs/paper/` the research paper (study scripts `scripts/paper_*.py`, results `results/paper/`) · `submission/` the finished PDFs, slides and LaTeX packages · `TEAM.md`
+(the pitch kit `pitch/` and the gap audit `audit/` were removed on 12 Dec, `DECISIONS.md` W18; they stay in the git history)
+· `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
 `video/` video pipeline · `stage/` the 3D presentation site, one offline HTML page built from the committed
 replays through the console's own code (`stage/README.md`; the built page is not tracked; `stage/serve.py` serves it with live injection) · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·
-`audit/` the 2 Dec gap audit PDF · `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
+`notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
 `reports/`, `research_notes/` (the last two excluded on purpose: never commit them).
 
 ## Orchestration

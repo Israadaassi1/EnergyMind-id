@@ -92,7 +92,7 @@ def test_no_automatic_action_names_a_dispatch_or_a_disconnection(name):
 
 
 def test_the_item_card_shows_the_action_line_headless():
-    """The demo's tab 2 (demo_script.md, 1:00): concentrator_comms at 15:00, the provisional comms item selected."""
+    """The demo's tab 2: concentrator_comms at 15:00, the provisional comms item selected."""
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
     scn = state.load("concentrator_comms")

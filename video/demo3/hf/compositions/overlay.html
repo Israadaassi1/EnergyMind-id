@@ -1,0 +1,69 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .ov-sim { position: absolute; right: 96px; top: 966px; padding: 8px 16px; border-radius: 6px; background: #f59e0b;
+              color: #0b1220; font: 700 28px Inter, sans-serif; letter-spacing: 0.05em; line-height: 1.2; }
+    .ov-con { position: absolute; right: 450px; top: 966px; padding: 6px 14px; border-radius: 6px; background: #111a2e;
+              border: 2px solid #f59e0b; color: #f59e0b; font: 700 28px Inter, sans-serif; letter-spacing: 0.04em; line-height: 1.2; }
+    .ov-key, .ov-comp { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+    .ov-key { top: 48px; }
+    .ov-comp { top: 120px; }
+    .ov-key-in { padding: 12px 24px; border-radius: 10px;
+              background: #16233a; border: 2px solid #334155; color: #e2e8f0; font: 600 30px Inter, sans-serif;
+              box-shadow: 0 6px 0 #0b1220; white-space: nowrap; }
+    .ov-key-in b { font-family: "JetBrains Mono", monospace; color: #94a3b8; margin-right: 8px; }
+    .ov-comp-in { padding: 10px 20px; border-radius: 8px;
+               background: #111a2e; border: 2px dashed #94a3b8; color: #e2e8f0; font: 600 28px Inter, sans-serif; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="overlay" data-width="1920" data-height="1080">
+    <div id="ov-sim0" class="clip ov-sim" data-start="0" data-duration="10" data-track-index="1">SIMULATED</div>
+    <div id="ov-sim1" class="clip ov-sim" data-start="10" data-duration="16" data-track-index="1">SIMULATED</div>
+    <div id="ov-sim2" class="clip ov-sim" data-start="26" data-duration="30" data-track-index="1">SIMULATED REPLAY</div>
+    <div id="ov-sim3" class="clip ov-sim" data-start="56" data-duration="28" data-track-index="1">SIMULATED REPLAY</div>
+    <div id="ov-sim4" class="clip ov-sim" data-start="84" data-duration="34" data-track-index="1">SIMULATED REPLAY</div>
+    <div id="ov-sim5" class="clip ov-sim" data-start="118" data-duration="18" data-track-index="1">SIMULATED REPLAY</div>
+    <div id="ov-sim6" class="clip ov-sim" data-start="136" data-duration="16" data-track-index="1">SIMULATED REPLAY</div>
+    <div id="ov-sim7" class="clip ov-sim" data-start="152" data-duration="8" data-track-index="1">SIMULATED</div>
+    <div id="ov-sim8" class="clip ov-sim" data-start="160" data-duration="10" data-track-index="1">SIMULATED</div>
+    <div id="ov-k9" class="clip ov-key" data-start="28.5" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k9-in"><b>⏎</b> Next event</div></div>
+    <div id="ov-k10" class="clip ov-key" data-start="31.468" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k10-in"><b>⏎</b> Step</div></div>
+    <div id="ov-k11" class="clip ov-key" data-start="33.536" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k11-in"><b>⏎</b> Step</div></div>
+    <div id="ov-k12" class="clip ov-key" data-start="37.104" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k12-in"><b>⏎</b> Situation</div></div>
+    <div id="ov-k13" class="clip ov-key" data-start="44.44" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k13-in"><b>⏎</b> Jump to 10:15</div></div>
+    <div id="ov-con14" class="clip ov-con" data-start="26" data-duration="30.001" data-track-index="4">CONSTRUCTED DEMONSTRATION DAY</div>
+    <div id="ov-k15" class="clip ov-key" data-start="78.552" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k15-in"><b>⏎</b> Trace</div></div>
+    <div id="ov-con16" class="clip ov-con" data-start="56" data-duration="28.0" data-track-index="4">CONSTRUCTED DEMONSTRATION DAY</div>
+    <div id="ov-k17" class="clip ov-key" data-start="85.912" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k17-in"><b>⏎</b> Approve</div></div>
+    <div id="ov-k18" class="clip ov-key" data-start="88.424" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k18-in"><b>⏎</b> Jump to 14:15</div></div>
+    <div id="ov-k19" class="clip ov-key" data-start="92.248" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k19-in"><b>⏎</b> Override: reason required</div></div>
+    <div id="ov-k20" class="clip ov-key" data-start="101.808" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k20-in"><b>⏎</b> Override</div></div>
+    <div id="ov-k21" class="clip ov-key" data-start="103.92" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k21-in"><b>⏎</b> Jump to 10:15</div></div>
+    <div id="ov-k22" class="clip ov-key" data-start="108.044" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k22-in"><b>⏎</b> Audit</div></div>
+    <div id="ov-k23" class="clip ov-key" data-start="110.156" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k23-in"><b>⏎</b> Verify chain</div></div>
+    <div id="ov-k24" class="clip ov-key" data-start="114.38" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k24-in"><b>⏎</b> Verify edited copy</div></div>
+    <div id="ov-con25" class="clip ov-con" data-start="84" data-duration="34.004" data-track-index="4">CONSTRUCTED DEMONSTRATION DAY</div>
+    <div id="ov-k26" class="clip ov-key" data-start="118.2" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k26-in"><b>⏎</b> Collective</div></div>
+    <div id="ov-k27" class="clip ov-key" data-start="127.046" data-duration="1.8" data-track-index="2"><div class="ov-key-in" id="ov-k27-in"><b>⏎</b> Run exchange</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#ov-k9-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 28.5);
+    tl.fromTo("#ov-k10-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 31.468);
+    tl.fromTo("#ov-k11-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 33.536);
+    tl.fromTo("#ov-k12-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 37.104);
+    tl.fromTo("#ov-k13-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 44.44);
+    tl.fromTo("#ov-k15-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 78.552);
+    tl.fromTo("#ov-k17-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 85.912);
+    tl.fromTo("#ov-k18-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 88.424);
+    tl.fromTo("#ov-k19-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 92.248);
+    tl.fromTo("#ov-k20-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 101.808);
+    tl.fromTo("#ov-k21-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 103.92);
+    tl.fromTo("#ov-k22-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 108.044);
+    tl.fromTo("#ov-k23-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 110.156);
+    tl.fromTo("#ov-k24-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 114.38);
+    tl.fromTo("#ov-k26-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 118.2);
+    tl.fromTo("#ov-k27-in", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 127.046);
+    tl.to({}, { duration: 0.01 }, 169.98);
+    window.__timelines["overlay"] = tl;
+  </script>
+</template>

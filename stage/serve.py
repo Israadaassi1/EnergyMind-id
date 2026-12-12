@@ -91,15 +91,18 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(200, html.replace('<html lang="en">', f'<html lang="en" data-live="{tag}">', 1).encode("utf8"), "text/html")
 
     def do_POST(self):
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            size = 0
+        # read before any refusal: Windows resets a connection that is closed with unread data
+        body = self.rfile.read(size) if 0 < size <= MAX_BODY else b""
         if not self.local() or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self.reply(403, {"error": "this machine only"})
         if self.path != "/api/inject":
             return self.reply(404, {"error": "not found"})
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= MAX_BODY:
-                raise ValueError
-            q = json.loads(self.rfile.read(size))
+            q = json.loads(body)  # an empty body (none sent, or too large) is a ValueError too
             base, events = q["base"], q["events"]
             if not isinstance(base, str) or not isinstance(events, list) or not all(isinstance(e, dict) for e in events):
                 raise ValueError
