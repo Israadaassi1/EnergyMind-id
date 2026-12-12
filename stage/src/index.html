@@ -118,6 +118,7 @@
     <button id="go" class="pill-white">Enter the replay</button>
   </div>
 </div>
-<script>/*__JS__*/</script>
+<!-- the script takes itself out of the page first: a browser extension that rereads the page at every change would read its megabytes each time, and freeze it for seconds -->
+<script>document.currentScript.remove();/*__JS__*/</script>
 </body>
 </html>
