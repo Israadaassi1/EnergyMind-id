@@ -3,7 +3,9 @@ This section sizes the cost of deploying SHAHID in one pilot district. Every fig
 SIMULATED rates, or a formula where no public unit cost exists. No price is invented.
 
 \textbf{Prerequisites.} An LV energy meter at each transformer, read every quarter hour. A head-end export of
-customer readings with arrival times. A zone and topology register. A map of meters to concentrators.
+customer readings with arrival times. A zone and topology register. A map of meters to concentrators. With
+hourly readings version 1 misses 0.264 of the outages (P17-07), and one wrong customer in the register can break its safety
+limits (P17-05), so both prerequisites are firm.
 
 \textbf{Main finding.} In simulation, compute and storage cost very little: one transformer-year is scored in 13.32
 seconds on one laptop process (BUS-04). The recurring cost is operator time. On rural2 rates, policy v1.2 lowers the review cost of

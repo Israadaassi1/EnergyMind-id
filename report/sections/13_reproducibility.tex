@@ -32,14 +32,16 @@ Start here & \texttt{READ\_ME\_FIRST.md}, \texttt{README.md} \\
 \end{tabularx}
 \end{table}
 
-\textbf{Protocols and licences.} Every Phase 2 protocol was committed before its run, checked from git; protocols 00--08 and 10 cannot be proven because the history was lost. Held-out and confirmatory grids are never used for selection. The
+\textbf{Protocols and licences.} Protocols 11 to 16 were committed before their runs, checked from git. Protocols 00--08 and 10
+cannot be checked, because the history was lost. Protocol 17 entered the repository together with its first results, so git
+does not prove that order either; its test was then repeated from the committed code and gave the same results. Held-out and confirmatory grids are never used for selection. The
 code is MIT licensed. The simulated dataset is under ODbL 1.0, derived from SimBench, and figures and tables
 contain information from the SimBench database, made available under the ODbL 1.0.
 
 \textbf{Judge quickstart.} The root \texttt{README.md} gives the install line (Python 3.11, pinned lock files) and the
 test, number-check, demo and console commands. \texttt{scripts/check\_quickstart.sh} runs them in a fresh clone.
-\texttt{python -m shahid.reproduce} regenerates everything; the estimated time is about two hours on four workers
-(basis: CP11-REPRO).
+\texttt{python -m shahid.reproduce} regenerates the core pipeline (\texttt{cp1} to \texttt{cp12}); the estimated time is about two hours on
+four workers (CP11-REPRO). Each Phase 2 study has its own command in the ledger.
 
 \textbf{Shorter checks.} A quick check reruns five stages and compares them (\texttt{python -m shahid.verify\_repro}); it
 took about 7 minutes once, on one machine. Its option \texttt{-{}-compare-only} compares the committed files with git HEAD without rerunning.

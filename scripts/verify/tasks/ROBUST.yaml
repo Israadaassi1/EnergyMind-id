@@ -1,0 +1,43 @@
+id: ROBUST
+title: "ROBUST (12 Dec, after the freeze): the robust-balance study (protocol 17) in the report with stamped reruns of its results, and the repository cleaned (tool dumps removed, loose PDFs filed, README rewritten)"
+kind: results
+results:
+  - results/paper/robust_pooled.json
+  - results/paper/extra_numbers.json
+  - results/paper/interval_pooled.json
+determinism:
+  cmd: $PY -I scripts/paper_robust_pool.py && $PY -I scripts/paper_interval_pool.py && $PY -I scripts/paper_extra_numbers.py
+  outputs:
+    - results/paper/robust_pooled.json
+    - results/paper/interval_pooled.json
+    - results/paper/extra_numbers.json
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py tests/test_numbers.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - test -s report/Project_Report.pdf
+  - grep -q 'sec:robust' report/sections/09_results.tex
+  - test -z "$(git ls-files .playwright-mcp .agents .claude/skills audit)"
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ schemas/ proposal/ models/ dataset/ video/ tests/ SHAHID_Phase1_Proposal.pdf
+allowed_paths:
+  - report/*
+  - results/paper/*
+  - results/README.md
+  - scripts/paper_*.py
+  - scripts/export_submission.sh
+  - scripts/verify/tasks/ROBUST.yaml
+  - docs/*
+  - pitch/qa.md
+  - .playwright-mcp/*
+  - .agents/*
+  - .claude/skills/*
+  - audit/*
+  - "EnergyMind Tunisia Full Project Audit & Phase 2 Strategy.pdf"
+  - "SHAHID Phase 2 Production-Level Roadmap to Win TSYP14.pdf"
+  - .gitignore
+  - README.md
+  - READ_ME_FIRST.md
+  - CHANGELOG.md
+  - CLAUDE.md
+  - DECISIONS.md
+  - PROGRESS.md

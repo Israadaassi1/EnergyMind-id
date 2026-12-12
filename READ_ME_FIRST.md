@@ -40,7 +40,7 @@ In the console, open the scenario `feeder_outage_morning`.
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
 | Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
-| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
+| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (31 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
 ## Goal coverage
@@ -88,10 +88,10 @@ The console runs profile v1_2m, the policy we propose (development-only: P11-16,
 | Limit | Measured | Ledger |
 |---|---|---|
 | No transformer energy meter | the method has no witness: policy v1.2 sends the silence to a person (route `U-witness-unsupported`); whether STEG substations have one is not public | `docs/policy_v1_2.md` |
-| Hourly readings | unsafe in a post-hoc study, half-hour inconclusive; its code is lost, so no number is quoted | `docs/process/LOST_HISTORY.md` |
+| Hourly readings | unsafe: missed-outage rate 0.264, against 0.016 with quarter-hour readings (post hoc) | P17-07 |
 | Small silent groups | below an SNR of 6.1 it abstains; on fault-free days version 1 still gives 9.3 to 33.3 false outage verdicts per transformer-year | CP10-T3, P14-04 |
 | Operator load | 4.5505 human items per transformer-day on rural2 under v1.2, against the Phase 1 promise of 1.93: not met | P11-09 |
-| Load-shaped unmetered energy | breaks the balance; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) item 13 | CP10-T0 |
+| Load-shaped unmetered energy, wrong customer maps | break the balance; the robust balance, a study that is not in the console, cuts missed outages under 10 kW of theft from 0.248 to 0.011 and abstains more; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) items 13, 39 and 40 | C6-05, P17-01, P17-05 |
 | No operator has used the console | the registered people study was not run (cut 29 Nov 2026: no outside participants before the numbers freeze) | none |
 
 Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before any number.

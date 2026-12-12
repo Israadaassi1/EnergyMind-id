@@ -32,6 +32,9 @@ built, what was tested and failed, and what was withdrawn.
   replay check `scripts/verify/scenarios.sh`.
 - **Report** (`report/`, IEEE LaTeX), **pitch kit** (`pitch/`) and **demo video** (the console short cut, built by
   `video/build.py --cut short`; [video/README.md](video/README.md)).
+- **Robust balance** (protocol 17, `scripts/paper_robust_balance.py`, `results/paper/`): a change to the evidence that keeps
+  missed outages near 0.01 under simulated theft and wrong customer maps, at the price of more abstention. A study, not
+  in the console (P17-01 to P17-04).
 
 ## Tested and not adopted, or not met
 
@@ -55,6 +58,6 @@ built, what was tested and failed, and what was withdrawn.
 
 The original git history is lost, so the order of the Phase 1 runs cannot be proven from git. Phase 2 protocols
 were committed before their runs, checked from git, except protocols 00 to 08 and 10, whose order cannot be
-proven because the history was lost. Every number in the judge-facing documents traces to a row of
+proven because the history was lost, and protocol 17, which entered git together with its first results. Every number in the judge-facing documents traces to a row of
 [docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md) or to a reasoned entry in
 [docs/number_allowlist.yaml](docs/number_allowlist.yaml).

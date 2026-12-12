@@ -300,6 +300,7 @@ transformer meter alone would read an outage where customers still have power.
 | 07a reliability | mid-range calibration (H7) | not supported over all groups (calibration error 0.494) | P2D-09 |
 | 07b people study | explanations understood alone | REGISTERED, NOT RUN (cut 29 Nov 2026) | `docs/process/people_study/` |
 | 08 shared learning | sharing speeds up calibration (H8) | supported by its criterion, negligible in practice | P2D-10 |
+| 17 robust balance | missed and false outages at most 0.05 in six conditions, fault-free at most 0.001 per meter-day, pooled over four grids | supported: missed 0.248 to 0.011 under 10 kW of load-shaped theft; coverage falls from 0.50 to 0.26; not in the console (the protocol entered git with its first results) | P17-01 to P17-04 |
 | 10 literature | verified references only | ten references fetched and quoted | `docs/literature/` |
 
 [NEWPAGE]
@@ -322,7 +323,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B10 | Groups formed by common onset | silence is the only shared signal | simultaneous outage and comms: missed 0.373 (C6-06) | merged events are a known blind spot | split by feeder (protocol 03) — DONE as an option |
 | B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (executed by policy v1.2, P11-03, P11-08) |
 | B12 | Confident wrong comms verdicts possible | merged or delayed powered meter | smoke demo 0.996 (C9-01); held-out missed 0.009 (C7-01) | R3 made provisional | DONE (provisional R3; split option) |
-| B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DEFERRED (Phase 2 plan priority 4) |
+| B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DONE as a study: the robust balance (protocol 17) misses 0.011 at 10 kW and abstains more (P17-01); not in the console |
 | B14 | Single-meter faults | the balance localises to a group, not a meter | at most 20% detected (C8-01) | goal G1 partly covered | dedicated test, see B33 |
 | B15 | One held-out grid in Phase 1 | grid supply | — | — | DONE: two further unseen grids (P2C-01) |
 | B16 | Rule R3 unsafe as first written | automatic closure of outages | 24.1% under 10 kW load-shaped energy (CP10-T0) | — | DONE: provisional R3; the re-check is executed by policy v1.2 (replay clock, from the silence onset) |
@@ -341,7 +342,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B29 | Size-dependent prior rejected | safety first | missed 0.1071–0.3214 (P2D-01) | version 1's 50/50 prior stays | DONE (registered negative) |
 | B30 | Split by feeder has a price | scattered comms failures split | abstention 0.4054 to 0.973 (P2C-03) | only for feeder-aligned concentrators | DONE (configurable) |
 | B31 | Evidence version 2 not adopted | silence of one reading at coarse intervals | missed 0.2568 against 0.1174 (P2C-05) | quarter-hour readings are a deployment prerequisite | variant with two-reading silence — DEFERRED |
-| B32 | Hourly readings outside the envelope | short events unobservable | missed 0.245 (CAD-4) | deployment needs quarter-hour data | DONE (envelope declared) |
+| B32 | Hourly readings outside the envelope | short events unobservable | missed 0.264 (P17-07, pooled from runs that can be reproduced) | deployment needs quarter-hour data | DONE (envelope declared) |
 | B33 | Single-meter faults under the stiff benchmark upstream | own-load voltage signal far below noise | gain × 0.5 detected 0.3467 (P2C-06) | not detected below large errors | DEFERRED (field voltage data) |
 | B34 | Mid-range probabilities | 50/50 prior against a high base rate of data loss | calibration error 0.494 (P2D-09) | labelled as evidence strength in the console | DONE (labelling) |
 | B35 | Shared learning negligible | local calibration is fast | P2D-10 | design rests on transferred thresholds | DONE (design changed) |

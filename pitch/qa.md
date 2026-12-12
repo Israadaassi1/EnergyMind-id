@@ -33,7 +33,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** It is class H2 in our design: the system only informs, and nothing is built. A rotating cut likely de-energises the transformer meter too, so the balance cannot run. Untested. [docs/ASSUMPTIONS.md A-ROTCUT]
 
 **Q10. Tunisia has theft and high losses. Does it survive?**
-**A:** Partly. Constant unmetered energy of 2 to 10 kW changes nothing. Load-shaped unmetered energy does: missed outages 0.122 at 5 kW and 0.241 at 10 kW. Whether real losses look like that is unknown. [C6-05]
+**A:** Partly. Constant unmetered energy of 2 to 10 kW changes nothing. Load-shaped unmetered energy does: missed outages 0.122 at 5 kW and 0.241 at 10 kW. We tested a fix, the robust balance: on four grids it cuts them from 0.248 to 0.011 at 10 kW. It abstains more, and it is not in the console yet. Whether real losses look like that is unknown. [C6-05, P17-01]
 
 **Q11. What if someone falsifies a customer meter and the transformer meter together?**
 **A:** Then any balance check fails, ours included. We did not test it. Integrity cases go to a human only. One meter under-reporting by half is tested. [docs/LIMITATIONS.md item 30, P12-06]
@@ -90,7 +90,7 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 **A:** STEG's smart-meter rollout (secondary press) will make silent meters common. But the method needs a transformer meter and quarter-hour readings. We claim no fit until STEG answers. [report/references.bib, docs/policy_v1_2.md]
 
 **Q29. What if readings come hourly, not every 15 minutes?**
-**A:** Unsafe in simulation: a post-hoc study found hourly readings missed far more outages than quarter-hour ones, and half-hour readings were inconclusive. Its code is lost, so we no longer quote its numbers. We ask for quarter-hour readings. [docs/process/LOST_HISTORY.md]
+**A:** Unsafe in simulation: the missed-outage rate is 0.016 with quarter-hour readings, 0.020 with half-hour readings and 0.264 with hourly ones. We ask for quarter-hour readings. [P17-07]
 
 **Q30. Does your meter-drift monitor work?**
 **A:** Partly. Half under-reporting was caught within 14 days in 0.527 of episodes. Drift of 2% per week was never detected in 8 weeks: that hypothesis was not supported. [P12-03]

@@ -137,3 +137,26 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Tradeoff:** the committed PDF must be rebuilt and copied after every change to `report/` (the comment at the top of
   `report/main.tex` says so). The report of the submission tags and any copy already uploaded keep the older text. The
   report is longer than before; the brief states no page limit.
+
+## W14 (12 Dec, after the freeze, branch `p2/ROBUST`): the robust-balance study enters the report
+- **Choice:** at a team member's request the study of protocol 17 (theft, wrong customer maps and the robust balance)
+  is brought from the branch `final-submission`: its scripts, protocol and result files, the report subsection, table
+  and figure, and ledger rows P17-01 to P17-08. The scripts now write stamped files and the results are run again
+  from the committed code. This replaces the rejection in W13, whose reason was that the evidence was not on `phase2`.
+- **Rejected:** merging `final-submission` (it has its own history and lacks files that `phase2` keeps); putting the robust
+  balance in the console or the policy (no unused grid is left to confirm it, I3; the detector is frozen); reporting it
+  without its price.
+- **Tradeoff:** the report states the limits beside the result: more abstention, four grids on which version 1 had been
+  run before, one grid above the fault-free limit, and a protocol that entered git with its first results. Seed
+  951 had been used once before, by protocol 06 on the development grid, and never on these four grids.
+
+## W15 (12 Dec, after the freeze, branch `p2/ROBUST`): the repository is cleaned and the README rewritten
+- **Choice:** at a team member's request, files that no reader needs leave the tree: `.playwright-mcp/` (85 browser-tool
+  dumps) and two links to a skill folder inside a local `.venv`, which are broken in every clone. `.gitignore` keeps them
+  out. The three loose strategy and audit PDFs move to `docs/process/strategy/` with plain names. The README is
+  rewritten for a first-time reader: what it is, how it works, results with what is not met, what is built, quickstart,
+  reproduction, map, limits, team.
+- **Rejected:** moving or deleting the root files GAPS, PLAN, PROGRESS, DECISIONS, AGENTS and SKILLS (CLAUDE.md fixes their
+  place; the README names them as internal, and the judge export leaves them out); deleting dated records or result
+  files (they are the evidence); rewriting history to shrink the repository (I8).
+- **Tradeoff:** the removed files stay in the git history. Dated records still name the old paths of the PDFs.

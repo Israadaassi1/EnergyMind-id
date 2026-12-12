@@ -13,8 +13,11 @@ did not reshape them. Customer diversity is our own uncalibrated model.
 energy meter is unverified. Without it the method has no witness: policy v1.2 sends such a silence to a person
 with the reason that the transformer meter cannot serve as a witness (route \texttt{U-witness-unsupported}).
 \item \textbf{Load-shaped unmetered energy breaks the balance.} Missed outages were 0.122 at 5 kW and 0.241 at
-10 kW (C6-05). A simulated Tunisia study also found that frozen version 1 does not transfer in every such
+10 kW (C6-05). The robust balance keeps them at 0.011 or less on four grids, but it decides only 0.26 of the events at
+10 kW and it is not in the console (P17-01). A simulated Tunisia study also found that frozen version 1 does not transfer in every such
 family; its code is lost, so that finding is not reproducible.
+\item \textbf{Wrong customer maps break version 1.} One missing customer can push missed outages to 0.256 in the worst random
+draw (P17-05). The map must be checked before deployment.
 \item \textbf{Single-meter faults are not detected} below large errors (P2C-06). The method diagnoses silent
 groups, not faulty meters.
 \item \textbf{Small groups are often undecidable}, and false outage verdicts on tiny groups are a base-rate effect
@@ -47,8 +50,8 @@ tighten-only guard. With it, no rule broke at $f=3$ on development data, but wid
 decisions to UNCERTAIN (P13-06, P13-09), and the guard was designed after that result was seen.
 \item \textbf{Two studies cannot be regenerated.} The code of the reporting-interval and Tunisia studies is absent, so their
 result files can be read but not rerun (\texttt{docs/process/LOST\_HISTORY.md}). Their numbers are therefore
-not reported; only their findings are, in words: quarter-hour readings are safe and hourly ones are not, and
-frozen version 1 does not transfer to every simulated Tunisian condition.
+not reported. The reading-interval finding was measured again from runs that can be reproduced (P17-07). The Tunisia
+finding is kept in words only: frozen version 1 does not transfer to every simulated Tunisian condition.
 \item \textbf{Detector version 1 has three frozen quirks.} The minimum-energy gate is inactive for the shipped method: its threshold is 0.0
 (\texttt{results/detector\_params.json}, key \texttt{min\_expected\_kwh}). A silent meter's own late readings
 are counted in the known energy while the expected energy still counts the whole group. A meter with no same-slot

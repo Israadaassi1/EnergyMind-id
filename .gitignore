@@ -53,3 +53,8 @@ video/build/
 pitch/slides/deck.pptx
 pitch/slides/deck.pdf
 ui/outbox/
+
+# Browser-automation dumps and tool skill links (never commit)
+.playwright-mcp/
+.agents/
+.claude/skills/

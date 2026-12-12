@@ -159,7 +159,7 @@ cards · `docs/` (ledger, protocols in `docs/process/protocols/`, Phase 0 eviden
 audit drafts in `docs/phase2/`, reviews in `docs/process/reviews/`) · `report/` Phase 2 report (IEEE LaTeX)
 · `pitch/` deck and talk kit · `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
 `video/` video pipeline · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·
-`audit/` the 2 Dec gap audit PDF · `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
+strategy and audit PDFs in `docs/process/strategy/` · `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
 `reports/`, `research_notes/` (the last two excluded on purpose: never commit them).
 
 ## Orchestration

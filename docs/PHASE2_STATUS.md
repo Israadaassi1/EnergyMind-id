@@ -28,7 +28,7 @@ Every result named in this file is SIMULATED on SimBench. Nothing below is pushe
 ## Status at Wed 2 Dec 2026, night (dated update; the sections below stay as written)
 
 Written for: the team lead and any session that resumes the work. Internal; not scanned by `check_numbers`.
-Every result named in this file is SIMULATED on SimBench. Scope of the night run: `audit/SHAHID_gap_audit_2026-12-02.pdf`.
+Every result named in this file is SIMULATED on SimBench. Scope of the night run: `docs/process/strategy/gap_audit_2026-12-02.pdf`.
 
 | Task | State | Where |
 |---|---|---|
