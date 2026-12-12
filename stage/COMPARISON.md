@@ -4,6 +4,8 @@ Written 11 Dec 2026, after the request: "we polished the UI but removed a lot of
 demonstrate the complete project". The reference is the console as the 3-minute demo video shows it
 (`video/build/demo3/shahid_demo_3min_vo.mp4`, branch `p2/DEMO3`, commit `71cf782`).
 
+Every day, verdict and figure named here is SIMULATED (SimBench grids; no utility data).
+
 **Reading.** The console itself lost nothing. Between the video's commit and this branch, `ui/` changed only
 by the styling tasks UIPOLISH and UINEON (each removed widget line comes back restyled) and by the
 "Open in the 3D stage" button. Two tasks merged since then added to it: the action line on the item card
