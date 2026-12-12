@@ -160,7 +160,9 @@ embedded in the page, which calls no service. The name is sent in phonemes, /ËˆÊ
 spelling alone can come out as another word. The film follows the voice (`src/voice.js`): each caption starts with its line
 and stays until it has been said. Browsers allow sound only after a click, so the page then opens on a **Play the
 introduction** button. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording;
-without a recording the film plays silent, in fourteen seconds. To make or change it:
+without a recording the film plays silent, in fourteen seconds. The recording was made on ElevenLabs' free plan, whose terms
+allow non-commercial use only and ask for the credit "elevenlabs.io": it stands on the start screen and in the film's
+tag, and must stay there. To make or change it:
 
 ```bash
 python stage/voice.py voices                       # needs ELEVENLABS_API_KEY, or the key in stage/.elevenlabs_key (untracked)

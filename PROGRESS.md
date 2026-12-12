@@ -867,3 +867,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   recording exists yet** (no API key on this side), so the film still plays silent.
 - **Found:** `video/tts.py` gives the name the stress of the other Arabic word (martyr) in the submitted videos. Not changed.
 - The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: voice-over recorded (branch `p2/STAGE3D`, not merged)
+
+- **Change:** the opening film speaks. Four takes made with ElevenLabs (`eleven_v4`, the user's key, read from their own file,
+  never stored in the repository); Sarah's is in the film (`stage/media/intro_voice.mp3`, `.json`) until the user chooses.
+  Credit "voice: elevenlabs.io" on the start screen and in the film: the free plan requires it and allows non-commercial use only.
+- **Check:** name measured in all eight utterances: first vowel the loudest, then the h, then a weaker vowel (the "witness" word);
+  nobody has judged it by ear yet. Film played with and without autoplay permission: captions follow the lines, sound
+  button, skip. `tests/test_stage_voice.py` passed. `stage/check_ui.py` on two days: PASS, 0 differences.
+- The Verify gate has not been run on this commit.

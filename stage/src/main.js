@@ -297,7 +297,7 @@ if (FILM_ON) {
   const release = () => { if (held) { held = false; begin.hidden = true; voice.ctx.resume(); } };
   const toggle = () => { if (!voice) return; const on = voice.toggle(); sound.textContent = on ? "Sound on" : "Sound off"; sound.setAttribute("aria-pressed", on); };
   if (voice) {  // wait for the first click when the browser asks for one; the film and its sound then start together
-    held = true; sound.hidden = false; sound.onclick = toggle; $("#film-play").onclick = release;
+    held = true; sound.hidden = $("#film-credit").hidden = false; sound.onclick = toggle; $("#film-play").onclick = release;
     voice.ready.catch((e) => { console.warn("the voice-over cannot be decoded; the film plays silent", e); held = false; voice = null; begin.hidden = sound.hidden = true; });
     setTimeout(() => { if (held && voice.allowed) release(); else if (held) { begin.hidden = false; $("#film-play").focus(); } }, 250);
   }
