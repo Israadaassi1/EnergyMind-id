@@ -48,15 +48,12 @@ took about 7 minutes once, on one machine. Its option \texttt{-{}-compare-only} 
 Neither rewrites a committed result or a ledger-cited report.
 
 \textbf{Model artefacts.} The file \texttt{models/MANIFEST.yaml} lists every fitted artefact with its SHA-256, loader and
-model card. The command \texttt{python -m shahid.models verify} checks them. There is no trained classifier by design
-(Section~\ref{sec:method}).
+model card. The command \texttt{python -m shahid.models verify} checks them.
 
 \textbf{Continuous integration.} Every push runs the tests on two operating systems, Ubuntu and Windows
 (\texttt{.github/workflows/tests.yml}). The run of 10 December 2026 at commit 5057e41 passed on both: tests, number
-and table checks, demonstration and verification contract. Earlier runs failed for causes in the test set-up, not in the
-method (\texttt{docs/REPRODUCE.md}).
+and table checks, demonstration and verification contract. Earlier runs failed in the test set-up (\texttt{docs/REPRODUCE.md}).
 
-\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the
-result commands at a Phase 2 commit and compared every file it wrote with the stored one: all reproduced, apart from
-differences that \texttt{docs/REPRODUCE.md} lists and explains. The lost commits that some ledger rows and stamps
-still cite are frozen in a committed baseline, and the Phase 1 protocol order cannot be shown from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the result
+commands at a Phase 2 commit: every file reproduced, apart from differences that \texttt{docs/REPRODUCE.md} explains. The
+lost commits still cited are frozen in a committed baseline (\texttt{docs/process/LOST\_HISTORY.md}).

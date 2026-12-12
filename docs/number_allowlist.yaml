@@ -4,6 +4,7 @@
 # must never be listed here (tests/test_numbers.py enforces the tags).
 # Checked by tests/test_numbers.py (shahid/check_numbers.py).
 global:
+  100582249: "[identifier] IEEE membership number, given by the team for the membership bonus (12 Dec 2026)"
   1301: "[identifier] event-stream seed (seed + 1000)"
   1303: "[identifier] event-stream seed (seed + 1000)"
   2010: "[date] year in a cited report title (Ofgem 2010-11)"
