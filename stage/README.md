@@ -159,17 +159,14 @@ captions and the title, word for word, so the captions are its subtitles. `stage
 embedded in the page, which calls no service. The name is sent in Arabic script,
 شَاهِد ("witness"), because phonemes came out, take by take, as that word or as شهيد ("martyr"): listen to every new take. The film follows the voice (`src/voice.js`): each caption starts with its line
 and stays until it has been said. Browsers allow sound only after a click, so the page then opens on a **Play the
-introduction** button. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording, and how it was processed;
+introduction** button. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording;
 without a recording the film plays silent, in fourteen seconds. The recording was made on ElevenLabs' free plan, whose terms
 allow non-commercial use only and ask for the credit "elevenlabs.io": it stands on the start screen and in the film's
-tag, and must stay there. The model has no pitch or volume control and returns a quiet, soft file, so `master` raises the
-pitch by a semitone and a half, evens out the level, lifts the clear range of speech and brings it to the usual web level;
-the words, the name and the timing stay those of the take. To make or change it:
+tag, and must stay there. To make or change it:
 
 ```bash
 python stage/voice.py voices                       # needs ELEVENLABS_API_KEY, or the key in stage/.elevenlabs_key (untracked)
 python stage/voice.py take --voice <id> <id>       # takes to listen to, in stage/takes/ (untracked)
-python stage/voice.py master stage/takes/<take>.mp3  # louder, clearer, slightly higher: <take>_up1.5.mp3 (needs ffmpeg, no key)
 python stage/voice.py use stage/takes/<take>.mp3   # then: node stage/build.mjs
 ```
 

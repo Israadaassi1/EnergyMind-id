@@ -45,6 +45,5 @@ def test_the_recording_is_the_one_described():
     m = json.loads(meta.read_text(encoding="utf8"))
     assert hashlib.sha256(mp3.read_bytes()).hexdigest() == m["sha256"]
     assert m["text"] == voice.DELIVERY + "\n\n".join(voice.spoken())
-    assert len(m["processing"]["source_sha256"]) == 64 and "formant=preserved" in m["processing"]["ffmpeg"]  # from `master`
     flat = [t for line in m["lines"] for t in line]
     assert len(m["lines"]) == len(voice.LINES) and flat == sorted(flat)

@@ -2,7 +2,6 @@
 
   python stage/voice.py voices                    list soft American female voices (name, description, preview link)
   python stage/voice.py take --voice ID [...]     one take per voice in stage/takes/ (untracked), to listen to
-  python stage/voice.py master stage/takes/X.mp3  a louder, clearer, slightly higher copy of a take (needs ffmpeg, no key)
   python stage/voice.py use stage/takes/X.mp3     choose a take: writes stage/media/intro_voice.mp3 and .json
 
 The API key comes from the ELEVENLABS_API_KEY environment variable, or from the untracked file stage/.elevenlabs_key.
@@ -16,7 +15,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -29,7 +27,7 @@ MODEL = "eleven_v4"  # reads Arabic script inside an English text, and returns t
 # The name is the Arabic word for "witness", SHAA-hid: a long first vowel, then a short i. With the lengths the other
 # way round it is another word (sha-HEED, martyr). Phonemes (IPA between slashes) came out as either of the two, take
 # by take, so the name is sent in Arabic script with its vowel marks, closed on the d (sukun) as at the end of an Arabic
-# phrase. Inside a sentence a comma follows it, or it runs into the English word after it. Listen to every take.
+# phrase. Inside a sentence a short breath follows it ("…"), or it runs into the English word after it. Listen to every take.
 NAME = "شَاهِدْ"
 # One line per caption of src/film.js (CAPTIONS), in the same words, then the title. tests/test_stage_voice.py holds
 # the two together.
@@ -42,7 +40,6 @@ LINES = [
     "SHAHID weighs the evidence. It never sends a crew.",
     "SHAHID. The witness.",
 ]
-LOUDNESS = -16  # LUFS, the usual level of speech on the web
 DELIVERY = "[warm, soft, smooth, flowing, unhurried] "
 
 
@@ -66,7 +63,7 @@ def call(path, body=None, **query):
 
 
 def spoken():
-    return [s.replace("SHAHID ", NAME + ", ").replace("SHAHID", NAME) for s in LINES]
+    return [s.replace("SHAHID ", NAME + "… ").replace("SHAHID", NAME) for s in LINES]
 
 
 def line_times(alignment):
@@ -114,27 +111,6 @@ def take(voice, seed, stability):
     print(f"{out}  {meta['lines'][-1][1]:.1f} s")
 
 
-def master(path, semitones):
-    """The service has no pitch or volume control for this model and returns a quiet file (about -25 LUFS). Raises the pitch
-    with the voice's own colour kept (formants), evens out the level, lifts the clear range of speech, and brings the
-    whole to LOUDNESS. The timing does not change, so the line times stay valid."""
-    meta = json.loads(path.with_suffix(".json").read_text(encoding="utf8"))
-    if "processing" in meta or hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
-        sys.exit(f"{path} is not a take as the service returned it")
-    chain = (f"rubberband=pitch={2 ** (semitones / 12):.5f}:formant=preserved:pitchq=quality,highpass=f=80,"
-             "acompressor=threshold=-30dB:ratio=3:attack=8:release=140:knee=6,equalizer=f=3200:t=q:w=0.9:g=3")
-    run = lambda *a: subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(path), *a],
-                                    capture_output=True, text=True, check=True).stderr
-    level = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", run("-af", chain + ",ebur128", "-f", "null", "-"))[-1])
-    chain += f",volume={LOUDNESS - level:.1f}dB,alimiter=limit=0.8:level=disabled"
-    out = path.with_name(f"{path.stem}_up{semitones:g}.mp3")
-    run("-af", chain, "-ar", "44100", "-b:a", "128k", "-map_metadata", "-1", str(out))
-    meta["processing"] = {"source_sha256": meta["sha256"], "ffmpeg": chain}
-    meta["sha256"] = hashlib.sha256(out.read_bytes()).hexdigest()
-    out.with_suffix(".json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
-    print(out)
-
-
 def use(path):
     (HERE / "media").mkdir(exist_ok=True)
     for ext in (".mp3", ".json"):
@@ -150,9 +126,6 @@ if __name__ == "__main__":
     t.add_argument("--voice", nargs="+", required=True)
     t.add_argument("--seed", type=int, nargs="+", default=[1])
     t.add_argument("--stability", type=float, default=0.7)
-    m = s.add_parser("master")
-    m.add_argument("take", type=Path)
-    m.add_argument("--semitones", type=float, default=1.5)
     s.add_parser("use").add_argument("take", type=Path)
     o = p.parse_args()
     sys.stdout.reconfigure(encoding="utf8")
@@ -162,7 +135,5 @@ if __name__ == "__main__":
         for v in o.voice:
             for n in o.seed:
                 take(v, n, o.stability)
-    elif o.cmd == "master":
-        master(o.take, o.semitones)
     else:
         use(o.take)

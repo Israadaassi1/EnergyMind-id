@@ -2,9 +2,9 @@
  "service": "ElevenLabs text to speech (synthetic voice)",
  "model": "eleven_v4",
  "voice_id": "cgSgspJ2msm6clMCkdW9",
- "seed": 21,
+ "seed": 22,
  "stability": 0.7,
- "text": "[warm, soft, smooth, flowing, unhurried] A smart city listens to its meters.\n\nEvery home reports every fifteen minutes.\n\nA street goes silent. Power lost, or only data?\n\nEach cause leaves its own trace at the transformer.\n\nIts transformer meter still counts the energy.\n\nشَاهِدْ, weighs the evidence. It never sends a crew.\n\nشَاهِدْ. The witness.",
+ "text": "[warm, soft, smooth, flowing, unhurried] A smart city listens to its meters.\n\nEvery home reports every fifteen minutes.\n\nA street goes silent. Power lost, or only data?\n\nEach cause leaves its own trace at the transformer.\n\nIts transformer meter still counts the energy.\n\nشَاهِدْ… weighs the evidence. It never sends a crew.\n\nشَاهِدْ. The witness.",
  "lines": [
   [
    0.082,
@@ -12,32 +12,28 @@
   ],
   [
    3.122,
-   5.842
+   5.802
   ],
   [
    6.082,
-   10.482
+   10.322
   ],
   [
-   10.562,
-   13.522
+   10.642,
+   13.482
   ],
   [
-   13.602,
-   16.482
+   13.762,
+   16.522
   ],
   [
-   16.522,
-   20.642
+   16.882,
+   21.202
   ],
   [
-   20.682,
-   22.642
+   21.282,
+   23.362
   ]
  ],
- "sha256": "8b7ac9e1196b9ec74417768bc44ff866f12a9307c3164cf4635579db0a6a7dc6",
- "processing": {
-  "source_sha256": "a06bf895c58546e71153edb2bb20e08c3ededc7896584496234243c3467eb809",
-  "ffmpeg": "rubberband=pitch=1.09051:formant=preserved:pitchq=quality,highpass=f=80,acompressor=threshold=-30dB:ratio=3:attack=8:release=140:knee=6,equalizer=f=3200:t=q:w=0.9:g=3,volume=16.6dB,alimiter=limit=0.8:level=disabled"
- }
+ "sha256": "640735713ba7494a0d1585b93db68ae6a91c2007359666ffd87b3c0c9c656921"
 }

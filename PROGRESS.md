@@ -916,3 +916,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   ElevenLabs quota is used up (`152` credits left, one take needs `274`).
 - **Check:** `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay permission; `stage/check_ui.py`
   on the showcase day: PASS, 0 differences. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: the voice-over change above reverted (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** "revert it back to how it was", after listening to the processed versions.
+- **Change:** `74f01c6` reverted, this log excepted: the film has Jessica's take D again, as the service returned it, and
+  `stage/voice.py` has no `master` step. The fix of the fit check (`dd0a7ff`) stays.
+- **Check:** recording, script, test and README identical to `dd0a7ff`; `tests/test_stage_voice.py` and hygiene passed;
+  page rebuilt. Verify gate not run on this commit.
