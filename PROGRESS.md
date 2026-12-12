@@ -1416,3 +1416,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   which the deliverables table and the web demo are brought. Decisions W14 to W17 of this branch are now W20 to W23.
 - **Changed for the merge:** `submission/Project_Report.pdf` and its LaTeX package are built from this report;
   `report/Project_Report.pdf` is dropped (one copy). The research paper, its source and its PDF are not touched.
+
+## 12 Dec 2026, ROBUST merged into phase2 a second time, on top of `c17f3fa`
+
+- **Gate:** `VERIFY_FAST=1 run_all.sh ROBUST` on `afa7af4`: V1 to V10 exit 0. The full suite was not repeated on this merge:
+  product code, tests and configs are those of `c17f3fa`, which has its own gate; CI runs the full suite at the push.
+- **Merge:** into the local `phase2` as `1c679e1`. **Not pushed** (I8).
