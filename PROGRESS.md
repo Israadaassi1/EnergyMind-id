@@ -985,3 +985,8 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Check:** `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `stage/check_live.py` PASS; `18` tests passed.
   One earlier test run, beside another session's full test run, had one failure whose name was not kept; the two runs since
   passed. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: landing page without the small text (branch `p2/STAGE3D`, not merged)
+
+- **Change (user):** the small paragraph under "Enter the replay" is gone; the SIMULATED badge at the top stays (I4).
+- **Check:** film, landing page and network opened in the browser without an error; hygiene passed. Verify gate not run on this commit.
