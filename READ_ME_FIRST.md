@@ -35,7 +35,7 @@ In the console, open the scenario `feeder_outage_morning`.
 
 | Deliverable | Where |
 |---|---|
-| Report | source `report/main.tex` (build: `cd report && latexmk -pdf main.tex`); full engineering record [docs/EXTENDED_REPORT.md](docs/EXTENDED_REPORT.md) |
+| Report | [report/Project_Report.pdf](report/Project_Report.pdf); source `report/main.tex` (build: `cd report && latexmk -pdf main.tex`); full engineering record [docs/EXTENDED_REPORT.md](docs/EXTENDED_REPORT.md) |
 | Repository | this one; map in [README.md](README.md); documents in [docs/README.md](docs/README.md); the judge export is a one-commit copy built by `scripts/export_submission.sh --build` |
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |

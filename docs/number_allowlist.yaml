@@ -22,6 +22,12 @@ global:
   0.697: "[derived] development test-week coverage 1 - 0.303 (abstention, C7-03), 3 decimals"
   0.527: "[derived] semiurb4 confirmatory coverage 1 - 0.4735 (abstention, P2C-01), 3 decimals"
 files:
+  report/sections/00b_introduction.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (report/references.bib)"
+  report/sections/08_governance.tex:
+    2004: "[identifier] year in the name of Organic Law 2004-63"
+  report/sections/13_reproducibility.tex:
+    772: "[count] tests passed in the fresh-clone quickstart of 11 Dec 2026 at 349cc4a (PROGRESS.md, task ACTIONLINE, part 3)"
   proposal/sections/01_introduction.tex:
     80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"
     450000: "[parameter] STEG first phase of 450,000 meters, press report cited as bib keys africanmanager2026compteurs and webdo2026compteurs (proposal/references.bib)"

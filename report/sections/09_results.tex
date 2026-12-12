@@ -1,9 +1,30 @@
 \section{Results}\label{sec:results}
 All results are SIMULATED. Coverage is always reported next to accuracy. Development data choose settings;
-held-out and confirmatory grids were run once with frozen settings. The metrics are precision and recall,
-false-outage rate, explanation quality and response latency, each with its interval or range and its baseline
-as given below. For explanation quality the evidence is faithfulness only: the explanations match the verdict
-record. Their usefulness to operators was not measured (Section~\ref{sec:explain}).
+held-out and confirmatory grids were run once with frozen settings. Table~\ref{tab:metrics} answers the evaluation
+metrics of the brief in one place; the subsections give the details.
+
+\begin{table*}[t]
+\caption{The evaluation metrics of the brief at a glance (frozen version 1 unless stated; all SIMULATED).}\label{tab:metrics}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}L{3.1cm} Y Y L{2.3cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Result} & \textbf{How to read it} & \textbf{Ledger} \\
+\midrule
+Precision of OUTAGE & 1.000 on labelled events on all five grids; 0.02 on urban6 if one real outage occurs per transformer-year, 0.17 at ten & The labelled mix is artificial; in a real year, tiny data losses dominate & P14-03, P14-05 \\
+Recall of OUTAGE & 0.424 to 0.670, depending on the grid & Almost all other outages are abstentions that go to a person, not wrong calls & P14-02 \\
+Missed outages & 2 of 391 (0.0051, exact 95\% interval 0.0006--0.0184) & Four grids not used for design & P14-15 \\
+False positives & 0 of 577 communication failures called OUTAGE; 9.3 to 33.3 false outage verdicts per fault-free transformer-year & The second figure comes from silences of a few meters & P14-16, P14-04 \\
+Explanation quality & 271 of 271 texts faithful to their record; a share of 0.8 of the 30 decided verdicts says what would change the call; median reading ease 58.42 & Properties of the text. Usefulness to operators was not measured & P15-01 to P15-03 \\
+Response latency & Median 2 to 6 intervals, 90th percentile 6 intervals (90 minutes); a median of 8.0 hours to a person for an outage called a communication failure (7 of 8 development families) & The first excludes human approval; the second is the re-check of policy v1.2 & P14-09, P11-04 \\
+Operator load & 4.5505 items per transformer-day on rural2, 1.8005 on semiurb4 (policy v1.2) & Phase 1 target 1.93: met on semiurb4 only & P11-09 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Definitions.} \emph{Coverage} is the share of labelled events that get a decided verdict. A \emph{missed outage} is a
+real outage that is called a communication failure, or that gets no verdict because no silent group matches it; an
+abstention is not a miss, because a person gets the case. A \emph{false outage} is a communication failure called OUTAGE. \emph{Accuracy
+when deciding} counts decided events only.
 
 \subsection{Held-out and Confirmatory Grids}
 \begin{table}[t]
@@ -15,13 +36,13 @@ record. Their usefulness to operators was not measured (Section~\ref{sec:explain
 \midrule
 Coverage (share decided) & 0.723 & 0.6705 & 0.5265 \\
 Missed-outage rate & 0.009 & 0.0093 & 0.0 \\
-False-outage rate & 0 & 0.0 & 0.0 \\
+False-outage rate & 0.0 & 0.0 & 0.0 \\
 Accuracy when deciding & 0.995 & 1.0 & 1.0 \\
 \bottomrule
 \end{tabularx}
-\\[2pt]\scriptsize Ledger: C7-01 (urban6), P2C-01 and RPT-01 (rural2, semiurb4). Untouched grid rural3: coverage 0.494, false and missed outage 0.000 (CP11-T2f).
+\\[2pt]\scriptsize Ledger: C7-01 (urban6), P2C-01 and RPT-01 (rural2, semiurb4). Untouched grid rural3: coverage 0.494, false and missed outage 0.000 (CP11-T2f). The missed outage on rural2 got no verdict, so it does not lower the accuracy when deciding.
 \end{table}
-Over the three Phase 1 evaluations, coverage was 0.49 to 0.72 with a false-outage rate of 0.00 and a missed-outage
+Over the three Phase 1 evaluations (development test weeks, urban6 and rural3), coverage was 0.49 to 0.72 with a false-outage rate of 0.00 and a missed-outage
 rate of 0.00 to 0.01 (CP12-T5). Fault-free false outages were 0.0004 per meter-day on rural2 (P2C-01).
 
 \textbf{Headline safety statement.} Pooled over the four grids not used for design (urban6, rural3, rural2, semiurb4;
@@ -31,15 +52,16 @@ frozen version 1, test weeks), version 1 missed 2 of 391 outages: a rate of 0.00
 are spent confirmatory grids.
 
 \subsection{Resolution Limit and Reporting Interval}
-The detector picks the right cause 0.90 of the time at a signal-to-noise ratio of 6.1 (CP10-T3). Below that
-it abstains. A post-hoc reporting-interval study found quarter-hour readings safe, half-hour readings
+The signal-to-noise ratio is the expected energy of the silent group divided by the spread of its prediction. At a
+ratio of 6.1 (95\% interval 5.2--7.3) the detector decides correctly in 0.90 of the labelled development events; at lower
+ratios it abstains more and more often (CP10-T3). A post-hoc reporting-interval study found quarter-hour readings safe, half-hour readings
 inconclusive and hourly readings unsafe. Its code is lost, so its numbers cannot be reproduced and are not
 reported here; the finding is kept in words (Section~\ref{sec:limits}). Deployment therefore asks for
 quarter-hour data.
 
 \subsection{Negative Results Kept In}
 A size-dependent prior to cut false outages was not supported: missed outages were 0.1071 to 0.3214, above the
-0.05 limit (P2D-01). Evidence accounting version 2 was not adopted (P2C-05). Per-meter fault detection was not
+0.05 limit (P2D-01). Evidence accounting version 2 was not adopted (P2C-05). Fault detection on single meters was not
 supported on the confirmatory grid: the per-meter gap regression detected a gain error of $\times 0.5$ in 0.613 of cases
 on development and in only 0.3467 on rural2 (P2D-08, P2C-06). Mid-range probabilities are
 not calibrated (P2D-09). Sharing noise parameters gave a negligible benefit (P2D-10). Policy v1.2 does not meet the
@@ -50,8 +72,8 @@ variant (Section~\ref{sec:data}).
 Table~\ref{tab:consolidated} pools the test weeks of every grid for frozen version 1. It is post-hoc and descriptive:
 nothing in it selects a setting. \emph{Coverage convention.} Protocol 14 counts a missed episode as not covered, so it
 gives 0.667 on rural2 where the abstention convention of Table~\ref{tab:heldout} gives 0.6705 (P2C-01, RPT-01). The two
-conventions agree elsewhere or differ in the third decimal; the development grid reads 0.689 here and 0.697 on the
-abstention convention. The reruns behind the table reproduce the stored results and P2C-01 exactly (P14-14), so
+conventions agree on urban6, rural3 and semiurb4; the development grid reads 0.689 here and 0.697 on the abstention
+convention. The reruns behind the table reproduce the stored results and P2C-01 exactly (P14-14), so
 the table adds no new draw on the spent grids.
 
 \begin{table*}[t]
@@ -82,16 +104,18 @@ outage recall 0.45 (P14-13). The simulator has few single-customer outages, and 
 \subsection{Precision, Calibration and Latency}
 Fault-free false outage verdicts come from thousands of tiny random-loss groups a year, so the precision of an OUTAGE
 verdict depends on how often real outages occur. On urban6, version 1 has precision 0.02 at one real outage per
-transformer-year and 0.17 at ten (P14-05). The post-hoc gate policy raises these to 0.60 and 0.94. Fig.~\ref{fig:precision} shows the
+transformer-year and 0.17 at ten (P14-05). The post-hoc gate policy CP11 v1.1, which closes small silences and is not proposed (Section~\ref{sec:escalation}),
+raises these to 0.60 and 0.94. Fig.~\ref{fig:precision} shows the
 curves with exact Poisson bands.
 
-Calibration is good on decided labelled episodes (0.005 to 0.007, P14-06) and poor over all silent groups
+Calibration (Fig.~\ref{fig:reliability}) is good on decided labelled episodes (0.005 to 0.007, P14-06) and poor over all silent groups
 (0.452 to 0.496), because almost every silent group is a one- or two-meter data loss decided under an equal prior.
 Of the groups scored below 0.1 for communication failure, between 0.41 and 0.52 were in fact communication failures
 (customers had power); among groups of three or more meters the same cell holds 0 of 67, 3 of 81, 0 of 31, 3 of 72
 and 1 of 56 (P14-07). A display map fitted on semiurb5 only brings the group-level calibration error to 0.024 or less
 (P14-08). It is shown to operators as ``P(comms given simulated base rates)'' and never re-decides a case.
-Detection latency of the 90th percentile is 6 intervals (90 minutes) on all five grids. It excludes human approval
+The 90th percentile of the detection latency is 6 intervals (90 minutes) on all five grids
+(Fig.~\ref{fig:latency}). It excludes human approval
 and the 8-hour re-check (P14-09).
 
 \begin{figure}[t]
@@ -123,7 +147,7 @@ A3 no load history (rough) & 0.341 / 0.006 / 0.000 & 0.458 / 0.013 / 0.000 & 0.1
 \bottomrule
 \end{tabularx}
 \end{table*}
-Without the energy balance, the structure baseline decides more events and calls many of them wrongly; the count
+Table~\ref{tab:ablation} removes one ingredient at a time. Without the energy balance, the structure baseline decides more events and calls many of them wrongly; the count
 baseline's false-outage rate is 0.604 to 0.673, against 0.000 for version 1 (P14-10). Without load history, coverage
 falls on every grid, for example by 0.348 on semiurb5 and 0.420 on rural2 (P14-11). On development, shortening the history to 7 days
 gives coverage 0.565 and lengthening it to 28 days gives 0.603, against 0.593 at 14 days (P14-12).

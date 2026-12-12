@@ -1,0 +1,22 @@
+id: REPORTFINAL
+title: "REPORTFINAL (12 Dec, after the freeze): the Phase 2 report finalised (authors, introduction, conclusion, metrics and grids tables, corrections against ledger and results), its built PDF committed, the console figure regenerated; documents only"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py tests/test_numbers.py
+  - $PY -m shahid.check_numbers
+  - $PY -m shahid.check_tables
+  - test -s report/Project_Report.pdf
+  - grep -q 'sections/14_conclusion' report/main.tex
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ results/ schemas/ proposal/ models/ dataset/ video/ pitch/ tests/ SHAHID_Phase1_Proposal.pdf
+allowed_paths:
+  - report/*
+  - docs/figures/console_situation.png
+  - docs/REPRODUCE.md
+  - docs/EXTENDED_REPORT.md
+  - docs/number_allowlist.yaml
+  - README.md
+  - READ_ME_FIRST.md
+  - DECISIONS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/REPORTFINAL.yaml
