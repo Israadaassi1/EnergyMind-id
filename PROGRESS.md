@@ -645,3 +645,6 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   value** to the committed file (stamp aside); the five `robust_<network>_events.parquet` are byte-identical and
   stay as committed. No number of the paper changes. No detector, policy or config change.
 - Why: the CI workflow's `run_all.sh baseline` step (V3) failed on the five unstamped files (run #16 on `ae3bfb9`).
+- CI's last step, `run_all.sh baseline` (no reference digests) on a clean clone of `a6f61ab` against `phase2` `5057e41`:
+  PASS, V1 to V10 exit 0 (pytest `773 passed, 9 skipped, 2 xfailed`; V3 "68 changed files since 5057e41: result
+  stamps fresh and clean"). Report in `verification_log.jsonl`. No push (the user pushes).
