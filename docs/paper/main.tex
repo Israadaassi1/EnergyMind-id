@@ -1,0 +1,744 @@
+% SHAHID research paper, IEEE conference format (two columns).
+% Overleaf: upload this folder, compiler pdfLaTeX, main document main.tex.
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do.\do_\do=\do?\do\&}
+\setlist{leftmargin=1.2em,itemsep=0pt,topsep=2pt,parsep=0pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\tabfont}{\footnotesize}
+\graphicspath{{figures/}}
+
+% ---- EDIT HERE: the public repository address ----
+\newcommand{\repourl}{https://github.com/Israadaassi1/EnergyMind-id}
+
+\begin{document}
+
+\title{SHAHID: Telling Power Outages from Lost Smart-Meter Data with a Transformer-Side Energy Balance, Abstention and Human Escalation}
+
+\author{\IEEEauthorblockN{Maether Guennichi, Israa Daassi, Zeineb Megaadi, Hiba Allah Msallem, Zeineb Almagbari}
+\IEEEauthorblockA{\textit{South Mediterranean University (SMU)}\\
+Tunis, Tunisia}}
+
+\maketitle
+
+\begin{abstract}
+When a group of smart meters stops reporting, a distribution operator cannot tell from the meter data alone whether the
+customers lost power, which needs a crew, or whether only their data stopped, which does not. We present SHAHID, a
+decision layer for the meters under one distribution transformer. A meter on the transformer's
+low-voltage side still measures the energy of customers whose data stopped, but not that of customers who lost power.
+SHAHID compares this unexplained energy with the consumption expected from the silent customers, decides only when the
+evidence is decisive, and otherwise sends the case to a person with an explanation and a hash-chained log entry. All
+evaluations are simulated on public benchmark networks. With thresholds frozen on one network, it decided 72.3\% of 264
+events on a held-out network: all 73 outage verdicts were correct and no communication failure was called an outage, but
+only 67.0\% of outages were identified automatically. It breaks when outages start inside a metering interval, theft
+follows the load, or customers are assigned to the wrong transformer. A robust balance that predicts
+the unexplained energy as one more customer, with no new fitted parameter, cut missed outages from 24.8\% to 1.1\% under
+heavy theft and from 9.2\% to 1.0\% with three customers missing from the map, on four other networks. The price is
+abstention: under heavy theft it decides only 26\% of events. A routing policy closed no real outage without
+a person and halved the review load, though not to its target.
+\end{abstract}
+
+\begin{IEEEkeywords}
+advanced metering infrastructure, outage detection, communication failure, energy balance, selective prediction,
+explainability, human oversight, smart meters
+\end{IEEEkeywords}
+
+\section{Introduction}
+The Tunisian utility, the Soci\'et\'e Tunisienne de l'\'Electricit\'e et du Gaz (STEG), is deploying smart meters.
+Press reports of a STEG briefing put the count at about 80,000 low-voltage (LV) meters in pilot zones by the end of
+March 2026, with a first phase of 450,000 electricity meters \cite{africanmanager2026compteurs,webdo2026compteurs},
+and in the summer of 2026 the network went through rotating power cuts during a heatwave
+\cite{newarab2026heatwave,webdo2026delestages}. These facts motivate the problem; they enter no result.
+
+As advanced metering infrastructure (AMI) grows, operators will routinely see groups of meters go silent. From the
+meter data alone they cannot tell an \emph{outage}, which needs a crew, from a \emph{communication failure}, which does
+not. A wrong call either wastes a truck roll or leaves customers without power and unattended. Last-gasp messages and
+meter pinging help when they exist and work \cite{doe2016ami}, but they are least reliable when they matter most:
+Pacific Gas and Electric found, as reported in \cite{baik2022cable}, that a last gasp reached its outage management
+system 82\% of the time when one meter lost power, but under 20\% during a widespread outage.
+
+\textbf{Scope.} SHAHID targets the middle of the outage spectrum: a section of one LV network loses power while its
+transformer stays energised. It does not diagnose medium-voltage events such as rotating load shedding, where the
+transformer meter goes dark too; those are sent to a person as one upstream item (Section~\ref{sec:escalation}). Nor
+does it resolve single-customer faults, which fall below its measured resolution limit (Section~\ref{sec:envelope}).
+
+\textbf{Hypothesis.} A meter on the LV side of the transformer still measures the energy of customers whose data
+stopped, and no longer measures the energy of customers who lost power. If this difference is large compared with the
+uncertainty of the expected consumption, the two causes can be separated; when it is not, the system should say so.
+
+\textbf{Contributions.} All results are simulated.
+\begin{enumerate}
+\item A transformer-side energy-balance test with abstention (SHAHID) that, with thresholds frozen on one network,
+called none of 577 communication failures an outage on four networks not used for design. The price is coverage: 0.42
+to 0.67 of outages were identified automatically (Sections~\ref{sec:heldout},~\ref{sec:all}).
+\item A measured operating envelope, including conditions that field data will contain: slower readings, outages that
+start inside an interval, load-shaped theft and wrong customer-to-transformer maps
+(Sections~\ref{sec:envelope},~\ref{sec:maps}).
+\item A \emph{robust balance}: two changes to the evidence that address three of these weaknesses with one idea and no
+new fitted parameter, with its price in coverage (Sections~\ref{sec:robustmethod},~\ref{sec:robust}).
+\item Governance that is measured, not assumed: a routing policy that never changes a verdict and closed no real
+outage without a person on any evaluated table (partly by construction of the simulator), with the rule we had to
+correct (Sections~\ref{sec:escalation},~\ref{sec:policy}).
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Outage detection from AMI messages.} Meters with outage notification send a ``last gasp'' when power is lost,
+and utilities can ping meters to bound an outage \cite{doe2016ami}; pinging is also used to monitor grid-edge devices
+\cite{huang2021pinging}, and ping responses can enter a joint estimate of topology and outages
+\cite{gandluru2019joint}. Last gasps are lost most often in large outages \cite{baik2022cable}, and where rooftop PV,
+batteries or electric vehicles keep supplying a customer after a line outage, the meter may never send one
+\cite{liao2022quick}. SHAHID uses neither: its decision rests on interval energy alone, for the case where messages
+are missing or unreliable.
+
+\textbf{Outages from flows and forecasts.} Sevlian et al.\ detect outages by combining line-flow measurements with load
+forecasts at the nodes of a distribution tree \cite{sevlian2018outage}; Wang et al.\ \cite{wang2024outage} and Yuan et
+al.\ \cite{yuan2020gan} learn the distribution of meter data per zone with generative adversarial networks; Liao et
+al.\ identify line outages from voltage change points \cite{liao2022quick}. SHAHID shares the principle of comparing a
+measured upstream flow with a forecast of downstream consumption, and applies it to a narrower question: which cause
+explains a group of meters that stopped reporting.
+
+\textbf{Meter data quality, theft and map errors.} Reviews of smart-meter analytics cover load forecasting, profiling
+and anomaly detection \cite{wang2018review}; Moghaddass and Wang detect anomalies hierarchically across meters and
+transformers \cite{moghaddass2018hierarchical}. Transformer meters are also used to short-list areas with theft
+\cite{jokar2016theft}, and customer-to-transformer records are known to contain errors that can be found from AMI data
+\cite{blakely2021pairing}. We do not detect theft or map errors; we measure what they do to an outage decision that
+relies on the same transformer balance, and reduce the damage. Generic detectors such as Isolation Forest
+\cite{liu2008isolation} flag that something unusual happened, but not which of two causes produced it; we include it
+as a baseline.
+
+\textbf{Deciding with a reject option.} Chow characterised the trade-off between error and reject
+\cite{chow1970reject}; selective classification trades coverage for accuracy
+\cite{elyaniv2010selective,geifman2017selective}, and reject strategies are compared in \cite{franc2023reject}.
+SHAHID's threshold rule is a constrained selection of this kind: it bounds missed and false outages, then maximises
+coverage.
+
+\textbf{Explainability, oversight and audit.} Explainable AI in power systems is reviewed in \cite{machlev2022xai};
+post-hoc explainers such as SHAP \cite{lundberg2017shap} explain trained models. Our decision is interpretable by
+construction instead. The escalation design follows the idea that the automation level should depend on the function
+and the cost of errors \cite{parasuraman2000model}, and the decision log uses hash chaining, a classic construction
+for tamper-evident logs \cite{schneier1999audit}. We make no novelty claim for these components; the contribution is
+their combination and measurement for this operational question.
+
+\section{Methodology}
+\subsection{Scope and problem formulation}
+One LV neighbourhood under one MV/LV transformer, about 100 customers. Inputs: 15-min energy per customer meter with its
+arrival time, 15-min energy from one meter on the transformer's LV side, and static context (which meters share a line
+section or a data concentrator, installed photovoltaic (PV) power per customer). Output per silent group: OUTAGE,
+COMMUNICATION FAILURE or UNCERTAIN, with a score, an explanation and a log entry. Out of scope: control actions and
+waveform quantities. Faults inside a single meter that keeps reporting are handled by a separate weekly monitor
+(Section~\ref{sec:meters}).
+
+\begin{table}[t]
+\caption{Anomaly Classes and How They Are Generated}\label{tab:classes}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{1.9cm} Y L{2.0cm}@{}}
+\toprule
+\textbf{Class} & \textbf{Generation rule} & \textbf{Default} \\
+\midrule
+Physical outage & a line is opened and the power flow re-solved; isolated customers and their PV drop to zero & event
+list \\
+Outage inside an interval & as above, starting some minutes into the first interval & off; tested \\
+Real load change & load of a customer set scaled, then re-solved & factor 0.3 to 2.5 \\
+Unmetered energy & added to the transformer series, constant or load-shaped (theft) & none \\
+Communication failure & readings of a concentrator, line section or random set stop; stored readings arrive after the
+link returns & late delivery on \\
+Random loss, delay & each reading lost, or late by some intervals & prob.\ 0.01, 0.03 \\
+Meter error & fixed gain, noise and quantisation per device & gain sd 0.005, transformer 0.002 \\
+Drift, bias & one meter's gain drifts, or gets a fixed gain or offset & off; tested \\
+Falsified readings & one meter under-reports, replays the previous day, or freezes & off; tested \\
+Wrong map & customers missing from, or foreign to, the transformer's list & off; tested \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dataset and anomaly-simulation process}
+No STEG data is available to us, and no public dataset that we know of combines customer readings, a transformer meter,
+a communication layer and labelled causes. We therefore simulate the network and its measurement chain and label every
+event where it is injected (Table~\ref{tab:classes}). Networks and 2016 load and PV profiles come from the SimBench
+benchmark \cite{meinecke2020simbench}; the electrical state is solved by an AC power flow at every 15-min step with
+pandapower \cite{thurner2018pandapower}. Customers are diversified around the benchmark shapes by a daily shift, a
+daily scale and correlated noise. The simulator writes four separate stores: hidden physical truth, the observed data a
+utility export could contain, static context, and labels. The detector reads only observed data and context; a test
+fails if it opens truth or labels. Outages and communication failures are drawn from the same sets of customers, so the
+pattern of silent meters carries no information about the cause.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,node distance=4mm and 4mm,
+  box/.style={draw,rounded corners=1.5pt,align=center,inner sep=3pt,minimum height=10mm,text width=#1},
+  box/.default=21mm,arr/.style={-{Stealth[length=2mm]},semithick}]
+\node[box=20mm] (meters) {Smart meters and the transformer meter};
+\node[box=22mm,right=of meters] (obs) {Observed data with arrival times (+ context)};
+\node[box=22mm,right=of obs,yshift=7mm,minimum height=9mm] (cons) {Learned consumption model};
+\node[box=22mm,right=of obs,yshift=-7mm,minimum height=9mm] (noise) {Learned noise model};
+\node[box=25mm,right=of obs,xshift=29mm] (reason) {Balance: outage vs communication failure};
+\node[box=32mm,right=of reason] (sel) {OUTAGE / COMMUNICATION FAILURE / UNCERTAIN};
+\node[box=20mm,below=9mm of sel] (esc) {Routing policy v1.2};
+\node[box=20mm,left=of esc] (op) {Operator console};
+\node[box=22mm,left=of op] (log) {Hash-chained decision log};
+\draw[arr] (meters) -- (obs);
+\draw[arr] (obs.east) -- ++(2mm,0) |- (cons.west);
+\draw[arr] (obs.east) -- ++(2mm,0) |- (noise.west);
+\draw[arr] (cons.east) -- ++(2mm,0) |- (reason.west);
+\draw[arr] (noise.east) -- ++(2mm,0) |- (reason.west);
+\draw[arr] (reason) -- (sel);
+\draw[arr] (sel) -- (esc);
+\draw[arr] (esc) -- (op);
+\draw[arr] (op) -- (log);
+\end{tikzpicture}
+\caption{SHAHID pipeline. All boxes are implemented and run on simulated data.}\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Detection model}\label{sec:model}
+Fig.~\ref{fig:pipeline} shows the pipeline. Meters whose readings for two consecutive intervals ($K=2$) have not arrived
+form a \emph{silent group} $G$ with a common onset $t_0$. At a decision time $\tau$, using only data that had arrived by
+$\tau$, the method computes over the window $w=[t_0,\tau)$
+\begin{align}
+R &= \textstyle\sum_{t\in w}\bigl(T_t-\sum_{m\in K_t}E_{m,t}-g_0-\hat O_t\bigr),\label{eq:R}\\
+M &= \textstyle\sum_{t\in w}\sum_{m\in G}\bigl(\bar E_{m,t}+\rho_\ell\,\delta_m\bigr),\label{eq:M}
+\end{align}
+where $T_t$ is the transformer's LV energy in interval $t$, $K_t$ the meters whose reading for $t$ has arrived, $E_{m,t}$
+their energy, $g_0$ the median transformer-to-meters gap over the last day, $\hat O_t$ the expected energy of other
+missing meters, $\bar E_{m,t}$ the mean of the same 15-min slot over the previous 14 days, $\delta_m$ the deviation of
+meter $m$ from that mean just before the onset, and $\rho_\ell$ a persistence factor fitted per lead $\ell$. If the
+customers still have power, $R\approx M$; if they lost it, $R\approx 0$.
+
+\textbf{Decision.} With Student-t likelihoods of $\nu=4$ degrees of freedom, scales $s_O$ (outage) and $s_C$
+(communication failure) built from the fitted gap noise and forecast spread, and a prior of one half for each cause, the
+posterior probability of a communication failure is
+\begin{equation}
+p=\sigma\!\left(\ln f_\nu\!\left(\tfrac{R-M}{s_C}\right)-\ln s_C-\ln f_\nu\!\left(\tfrac{R}{s_O}\right)+\ln s_O\right),
+\label{eq:p}
+\end{equation}
+where $f_\nu$ is the Student-t density and $\sigma$ the logistic function. The verdict is COMMUNICATION FAILURE if
+$p\ge 1-b$, OUTAGE if $p\le b$, and UNCERTAIN otherwise, with abstention band $b=0.03$. The decision is taken at the
+first of up to five decision times $\tau=t_0+K+\ell$, $\ell=0,\dots,4$, at which it is not UNCERTAIN, so the latency is
+two to six intervals.
+
+\textbf{Fitting and threshold selection.} Noise and persistence parameters are fitted on each network's own fault-free
+history; no labelled data is needed. Two choices were set by hand: $\nu=4$, a heavy tail that keeps single large
+deviations from dominating, and the equal prior. The equal prior is not a claim about real event rates; it means $p$
+measures the balance of evidence, not a frequency. The band $b$ was chosen once, on development validation weeks, as the
+setting that abstains least while keeping missed outages $\le 0.05$, false outages $\le 0.05$ and fault-free false
+outages $\le 0.001$ per meter-day. We call these the \emph{safety limits}. Two earlier selection rules failed: one called
+419 of 1051 fault-free silent groups outages, the other missed 0.366 of outages.
+
+\textbf{Why not a trained classifier.} Under the same safety limits, logistic regression, gradient boosting and a small
+neural network trained on simulated labels missed 0.089, 0.179--0.196 and 0.232--0.250 of validation outages, against
+0.036 for the fitted method; none had a feasible abstention band. The fitted probabilistic parameters are therefore the
+learned models of SHAHID, by a measured choice.
+
+\subsection{Robust balance}\label{sec:robustmethod}
+Equation~\eqref{eq:R} makes two assumptions that field data will break. First, it treats the onset interval like any
+other. A meter that loses power ten minutes into an interval never reports that interval, but the transformer counted
+the ten minutes, so part of $M$ stays in $R$ and the outage looks like a communication failure. Second, it treats the
+normal gap as a constant $g_0$. Energy that no meter explains is not constant when it comes from theft that follows the
+load, or from a customer who is fed by the transformer but missing from its list (or the reverse).
+
+The robust balance changes the evidence only:
+\begin{itemize}
+\item \emph{Onset interval left out.} The window of \eqref{eq:R} and \eqref{eq:M} starts at $t_0+1$.
+\item \emph{The gap as one more customer.} $g_0$ is replaced by
+\begin{equation}
+\hat g_t=\bar g_t+\rho^{(1)}_{\ell}\,\delta_g ,\label{eq:gap}
+\end{equation}
+where $\bar g_t$ is the mean gap in the same slot and its two neighbours over the previous 14 days, using only
+intervals in which every meter reported, and $\delta_g$ is the gap's last observed deviation from that mean before the
+onset. $\rho^{(1)}_\ell$ is the persistence already fitted for a \emph{single customer}, and the gap's historical spread,
+with the single-customer multiplier, is added to $s_O$ and $s_C$.
+\end{itemize}
+A thief, a missing customer and a foreign customer all behave like an unlisted customer with positive or negative
+consumption, so one model covers the three. Nothing new is fitted and no threshold is re-selected. Where the gap is
+unpredictable its spread grows, and the method abstains instead of guessing. A third change, limiting $R$ to the range
+between the two predictions, was tried on development data and dropped because it raised false outages under theft.
+
+\subsection{Explainability and audit}
+Every verdict carries the score $p$ of \eqref{eq:p}. A fixed template is filled from the verdict record: how many meters
+went silent and when, $M$, $R$ with the spread expected under each cause, the score, the alternative cause, what would
+change the call and, when abstaining, the reason. A test fails if an explanation contains a number that is not in the
+record. The decision rests on two physical quantities in kWh that an operator can check against the transformer reading.
+Each record is appended to a log in which every entry stores the SHA-256 hash of the previous one
+\cite{schneier1999audit}; a test checks that a single edit is detected. Because whoever controls a log can rebuild a
+whole chain, the head hash is also written to a separate anchor file; in production it must be signed or stored outside
+the system's control. Operator actions go into a second chain of the same kind.
+
+\begin{table}[t]
+\caption{Escalation Table (First Matching Rule Wins)}\label{tab:escalation}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}l Y L{1.5cm}@{}}
+\toprule
+\textbf{Rule} & \textbf{Condition and action} & \textbf{Handled by} \\
+\midrule
+R1 & Outage verdict on 20 meters or more: alert at once; operator decides on dispatch & human \\
+R2 & Outage verdict with score 0.95 or more: alert with the evidence; operator confirms & human \\
+R3 & Communication verdict, score 0.95 or more, at most 40 meters: provisional data-quality ticket; re-check the
+backlog & automatic, provisional \\
+R4 & Any other communication verdict: ticket reviewed within the shift & human \\
+R5 & Abstention: review with the evidence & human \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering\footnotesize
+\begin{tikzpicture}[node distance=2.6mm,
+  q/.style={draw,align=center,text width=37mm,inner sep=2.5pt},o/.style={align=left,text width=39mm,inner sep=1pt},
+  arr/.style={-{Stealth[length=1.6mm]}}]
+\node[q] (a) {Verdict record of the detector};
+\node[q,below=of a] (b) {Integrity flag, or transformer meter unusable?};
+\node[q,below=of b] (c) {Fewer than three silent meters?};
+\node[q,below=of c] (d) {Version 1 would close it, but evidence fits neither cause?};
+\node[q,below=of d] (e) {Confident communication verdict (R3)?};
+\node[q,below=of e] (f) {Outage, R4, R5, default};
+\node[o,right=3mm of b] (b1) {person (no verdict given)};
+\node[o,right=3mm of c] (c1) {watch 1 h; close only if readings arrive, else person};
+\node[o,right=3mm of d] (d1) {person at once};
+\node[o,right=3mm of e] (e1) {provisional; re-check 8~h after onset};
+\node[o,right=3mm of f] (f1) {person};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[arr] (\x) -- (\y);
+\foreach \x in {b,c,d,e,f} \draw[arr] (\x) -- (\x1);
+\end{tikzpicture}
+\caption{Routing of policy v1.2 (downward arrows: no). The verdict is never changed; no branch dispatches a crew.}
+\label{fig:routing}
+\end{figure}
+
+\subsection{Escalation logic}\label{sec:escalation}
+Table~\ref{tab:escalation} is the escalation table, a configuration file. The only action taken without a person
+annotates data and opens a ticket; dispatching a crew or contacting customers always needs a person
+\cite{parasuraman2000model}. As first written, rule R3 closed communication verdicts automatically. Measured on
+simulated events, it closed real outages without supervision in 0.9\% to 1.8\% of cases nominally and in 24.1\% under
+10~kW of load-shaped unmetered energy, so it was made provisional with a \emph{re-check}.
+
+\textbf{Policy v1.2} runs after the detector and never changes a verdict; it only decides who handles it and when
+(Fig.~\ref{fig:routing}). Its checks, in order:
+\begin{itemize}
+\item \emph{Integrity and witness check.} A record flagged for integrity goes to an investigator only. A missing, frozen
+or implausibly low transformer series gives ``unsupported'' and no verdict, and a transformer meter that stops together
+with its customers gives one upstream item; both go to a person.
+\item \emph{Small-group gate.} Most items reaching a person are one- or two-meter silences caused by random reading
+losses. Such a group is watched for one hour; it closes only if every silent meter's onset reading arrives (for an
+outage verdict, with energy clearly above zero), otherwise it goes to a person.
+\item \emph{Guard: the evidence fits neither cause.} With unequal spreads the likelihood ratio of \eqref{eq:p} tends to a
+constant in both tails, so a residual far beyond the outage side can yield a confident communication verdict. If $R$ lies
+more than $k=3$ spreads from what either cause predicts and version 1 would have closed the case, it goes to a person at
+once; $k$ was chosen on development data.
+\item \emph{Re-check.} A provisional communication verdict is re-checked 32 intervals (8~h) after the onset: it goes to a
+person if half or fewer of the silent meters have delivered their onset reading, or at once if delivered readings show
+no power (rule E2; in the revised profile v1.2m, at least half of the tested meters must show it).
+\item \emph{Everything else goes to a person.}
+\end{itemize}
+
+\subsection{Shared learning across nodes}
+Readings, identifiers and topology stay local. Substations exchange only a signed bulletin under a closed schema with
+dimensionless fitted noise-shape parameters and, optionally, anonymous signatures of events an operator confirmed
+(cause, size class, decision lead); a test shows that a meter identifier is rejected. A node combines its peers' values
+by the median and accepts only values that widen its own intervals. Peers' signatures are shown to the operator as
+context and never enter a verdict. Three simulated nodes exchange bulletins through files; there is no network transport.
+
+\section{Experimental Setup}
+\textbf{Networks and splits.} Thresholds were chosen on one semi-urban development network (104 customers). Each network
+is split by week into training, validation and test weeks. A held-out urban network (111 customers) was evaluated once
+after the method and thresholds were frozen; a second rural network (118 customers) once later; and two networks never
+used before (rural, 99 customers; semi-urban, 41 customers) once in a confirmatory batch. Events occur about once per
+day, an artificial rate chosen to obtain enough events.
+
+\textbf{Robust balance.} It was developed on the development network only. Its definition, the test families and a
+pass rule (missed and false outages at most 0.05 in every family, pooled over networks, and at most 0.001 fault-free
+false outages per meter-day) were then written down, and each of the other four networks was run once with new event
+seeds. These networks were not used to design the change, but they had been used in earlier evaluations of version 1, so
+this is a test on other networks, not on untouched data.
+
+\textbf{Matching and metrics.} A labelled event matches a silent group with the same onset and a meter-set overlap
+(Jaccard index) of at least 0.5; otherwise it counts as missed. With outage as the positive class we report
+\emph{coverage} (share of events that receive a verdict); \emph{precision} and \emph{recall} per cause (abstentions
+count as not recalled); the \emph{false-outage rate}, our false-positive rate (share of communication failures called
+outages), and false outage verdicts per meter-day on fault-free data; the \emph{missed-outage rate} (share of outages
+called communication failures or never detected); and \emph{latency} from onset to verdict. Accuracy is never reported
+without coverage. Baselines run on identical observed inputs.
+
+\section{Results and Evaluation}
+All results are simulated.
+
+\begin{table*}[t]
+\caption{Held-Out Urban Network, Test Weeks, Evaluated Once (109 Outages, 155 Communication Failures)}\label{tab:heldout}
+\centering\tabfont\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l C{1.2cm} C{1.2cm} C{1.2cm} C{1.1cm} C{1.1cm} C{1.45cm} C{1.1cm} C{1.35cm} C{1.55cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Coverage} & \textbf{Precision outage} & \textbf{Precision comms} & \textbf{Recall outage} &
+\textbf{Recall comms} & \textbf{False-outage rate} & \textbf{Missed outage} & \textbf{Latency (intervals)} &
+\textbf{Fault-free false outages$^{c}$} \\
+\midrule
+SHAHID (with abstention) & 0.723 & 1.000 & 0.992 & 0.670 & 0.755 & 0.000 & 0.009 & 2 & 0.0010 \\
+Two-sided z-test$^{a}$ & 0.636 & 1.000 & 0.990 & 0.615 & 0.645 & 0.000 & 0.009 & 3 & 0.0002 \\
+Likelihood ratio, no abstention$^{a}$ & 0.720 & 0.929 & 0.991 & 0.716 & 0.677 & 0.039 & 0.009 & 2 & 0.0038 \\
+Visible-share test$^{a}$ & 0.720 & 0.919 & 1.000 & 0.725 & 0.671 & 0.045 & 0.000 & 2 & 0.0045 \\
+Naive share baseline$^{b}$ & 0.871 & 0.907 & 0.976 & 0.890 & 0.774 & 0.065 & 0.028 & 4 & 0.0104 \\
+Step baseline (transformer drop) & 1.000 & 0.590 & 0.784 & 0.752 & 0.632 & 0.368 & 0.248 & 4 & 0.0629 \\
+Count baseline (share of section silent) & 1.000 & 0.471 & 0.740 & 0.826 & 0.348 & 0.652 & 0.174 & 4 & 0.0039 \\
+Structure baseline (silence pattern)$^{b}$ & 0.765 & 0.527 & 0.740 & 0.624 & 0.348 & 0.394 & 0.174 & 4 & 0.0031 \\
+Isolation Forest \cite{liu2008isolation} & 1.000 & 0.426 & 0.800 & 0.972 & 0.077 & 0.923 & 0.028 & 4 & 0.0057 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{0.97\textwidth}{\scriptsize $^{a}$Coverage below 1 without an abstention band: these methods answer UNCERTAIN
+when the expected energy of the silent group is below a minimum chosen on validation weeks; the z-test also when both or
+neither cause fits. $^{b}$The naive baseline has its own minimum-energy rule; the structure baseline abstains when the
+silent set is both a concentrator group and a line section. The Isolation Forest was added after the main comparison.
+$^{c}$Per meter-day.}
+\end{table*}
+
+\subsection{Held-out network}\label{sec:heldout}
+Table~\ref{tab:heldout} compares SHAHID with baselines on the held-out urban network. SHAHID made 191 decisions: 73 outage
+verdicts, all correct, and 118 communication verdicts, of which one was an outage. It made no false outage call on
+labelled events while still deciding most of them; simpler rules decide more often but call communication failures
+outages. The Isolation Forest detects that something happened but cannot attribute the cause (AUC 0.41, 95\% interval
+0.341--0.484). Of the methods inside the false-outage limit, SHAHID decides the most events (Fig.~\ref{fig:methods}). The
+z-test is the more cautious method on days without events; SHAHID's 0.0010 false outage verdicts per meter-day sits at
+our selection limit. \textbf{Leak check:} replacing the transformer series with a copy shifted by seven days drops
+outage recall from 0.641 to 0.103, so the decisions depend on the transformer signal.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{methods.pdf}
+\caption{Coverage against false-outage rate on the held-out network (values of Table~\ref{tab:heldout}). Shaded: the
+safety limit used to select thresholds.}\label{fig:methods}
+\end{figure}
+
+\begin{table}[t]
+\caption{Every Evaluation of the Frozen Method (95\% Wilson Intervals)}\label{tab:all}
+\centering\tabfont
+\begin{tabular}{@{}L{2.35cm} C{1.65cm} C{1.65cm} C{1.65cm}@{}}
+\toprule
+\textbf{Network (run)} & \textbf{Coverage} & \textbf{False-outage rate} & \textbf{Missed outage} \\
+\midrule
+Development, test weeks & 0.697 (0.639--0.749) & 0.000 (0.000--0.024) & 0.000 (0.000--0.035) \\
+Held-out urban (once) & 0.723 (0.667--0.774) & 0.000 (0.000--0.024) & 0.009 (0.002--0.050) \\
+Second rural (once) & 0.494 (0.421--0.568) & 0.000 (0.000--0.034) & 0.000 (0.000--0.055) \\
+Never used, rural (once) & 0.670 (0.612--0.724) & 0.000 (0.000--0.024) & 0.009 (0.002--0.051) \\
+Never used, semi-urban (once) & 0.527 (0.466--0.586) & 0.000 (0.000--0.024) & 0.000 (0.000--0.034) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Every frozen evaluation}\label{sec:all}
+Table~\ref{tab:all} lists every evaluation of the frozen method. The development row uses unseen weeks of the network on
+which thresholds were chosen, so it is not held-out data. Outage recall was 0.42--0.67 on the four networks not used for
+design. Pooled over them, the method missed 2 of 391 outages (exact 95\% interval 0.0006--0.0184) and called none of 577
+communication failures an outage (0--0.0064); this pooling is post hoc and describes a simulated event mix.
+
+On data with no events, random single-meter data losses still produced 9.3 to 33.3 false outage verdicts per
+transformer-year. Real outages are rare, so this matters: if a transformer had one real outage a year, only about 2\% of
+the held-out network's raw outage verdicts would be real, and about 17\% at ten a year. This is why a person approves
+every outage and why small groups are watched first (Section~\ref{sec:escalation}).
+
+\subsection{Latency, calibration and explanation quality}
+\textbf{Latency.} Of the 191 decided held-out events, 89.0\% were decided at the first possible moment, two intervals
+(30~min) after the onset; the 90th percentile was three intervals and the maximum six (90~min). Scoring one
+transformer-year takes 13.3~s on one laptop process.
+
+\textbf{Calibration.} On the held-out network, scores below 0.1 (80 events) and above 0.9 (124 events) match the observed
+shares of communication failures (0.013 and 0.992). Over all 6210 held-out silent groups, mid-range values are not
+calibrated frequencies (expected calibration error 0.494), because most small groups are data losses decided under an
+equal prior. The console therefore labels the score as evidence strength, not a probability.
+
+\textbf{Explanations.} In all 271 stored explanations every number traced to the record. Of 30 decided verdicts, 80\%
+state what would change the call; the other six are net-export cases, for which none is given by design. The median
+Flesch reading ease is 58.4 and the median length 155 words. These are properties of the text. Whether operators
+understand and act on it was not tested: the planned study with people was not run.
+
+\subsection{Operating envelope}\label{sec:envelope}
+The method is correct with probability 0.90 once the expected silent energy is about six times its predictive
+uncertainty: a signal-to-noise ratio of 6.1 (5.2--7.3) on the development network and 4.9 (4.2--5.6) on the held-out
+network (Fig.~\ref{fig:snr}). A single silent customer is usually below this limit and receives an abstention.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.94\columnwidth]{snr_detectability.pdf}
+\caption{Probability of a correct verdict against the ratio of expected silent energy to its uncertainty (dots: binned
+shares; lines: logistic fits; dotted line at 0.9).}\label{fig:snr}
+\end{figure}
+
+\begin{table}[t]
+\caption{Conditions Under Which Version 1 Weakens or Fails}\label{tab:envelope}
+\centering\tabfont\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l C{1.15cm} C{1.0cm} C{1.0cm}@{}}
+\toprule
+\textbf{Condition} & \textbf{Coverage} & \textbf{False outage} & \textbf{Missed outage} \\
+\midrule
+Nominal (development) & 0.599 & 0.000 & 0.013 \\
+Constant unmetered energy, 10 kW & 0.597 & 0.000 & 0.013 \\
+Midday with doubled PV & 0.528 & 0.000 & 0.013 \\
+Transformer-meter gain error, sd 2\% & 0.567 & 0.019 & 0.046 \\
+10\% of readings lost at random & 0.490 & 0.000 & \textbf{0.135} \\
+Load-shaped unmetered energy, 5 kW & 0.534 & 0.034 & \textbf{0.122} \\
+Load-shaped unmetered energy, 10 kW & 0.538 & 0.045 & \textbf{0.241} \\
+Outage and comms failure at once & 0.761 & 0.016 & \textbf{0.373} \\
+\midrule
+Readings every 15 min$^{a}$ & 0.605 & 0.000 & 0.016 \\
+\quad outage starts inside an interval$^{a}$ & 0.538 & 0.002 & 0.048 \\
+Readings every 30 min$^{a}$ & 0.574 & 0.010 & 0.020 \\
+Readings every 60 min$^{a}$ & 0.635 & 0.016 & \textbf{0.264} \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize Bold: above the 0.05 limit. $^{a}$Pooled over the two networks never used for design;
+549 outages and 811 communication failures (272 and 408 in the second row).}
+\end{table}
+
+Table~\ref{tab:envelope} lists the conditions that degrade the method, with frozen thresholds. Quarter-hour readings are
+safe and hourly readings are not. Half-hour readings stay inside the limits here, but a decision then takes a median of
+90~min on the rural network. Outages that start inside a quarter-hour interval, as real ones do, raise missed outages
+from 0.016 to 0.048, just under the limit, and above it on the development network (Section~\ref{sec:robust}).
+Simultaneous events merge into one silent group that looks like a communication failure. Splitting groups by feeder
+removed the confident wrong verdicts this causes (4 to 0) at the price of more abstention; a finer note that tells the
+operator which part of a mixed group lost power was also tested and never reached a confident answer, so it was dropped.
+
+\subsection{Wrong customer-to-transformer maps}\label{sec:maps}
+Utility records of which customer is fed by which transformer contain errors \cite{blakely2021pairing}. A customer
+\emph{missing} from the map still draws energy through the transformer but is not subtracted; a \emph{foreign} customer is
+subtracted without being in the transformer reading. For each of 1, 3, 5 and 10 wrong customers we drew 10 random sets on
+the development network, with the frozen detector and no refit (Table~\ref{tab:maps}). Even one wrong customer breaks a
+safety limit in 2 of 10 draws, and misses a quarter of outages in the worst. With 10, every draw breaks one. Rows do not
+fall monotonically, because the result depends on \emph{which} customer is wrong: a large or irregular consumer shifts
+the balance by more than the noise model allows.
+
+\begin{table}[t]
+\caption{Version 1 with a Wrong Customer Map (Development Network, 10 Draws per Row; Pooled Rate, Worst Draw in
+Brackets)}\label{tab:maps}
+\centering\tabfont
+\begin{tabular}{@{}l C{0.75cm} C{1.75cm} C{1.75cm} C{1.35cm}@{}}
+\toprule
+\textbf{Error} & \textbf{Cust.} & \textbf{False-outage rate} & \textbf{Missed outage} & \textbf{Draws over a limit} \\
+\midrule
+None & 0 & 0.000 & 0.008 & -- \\
+Missing & 1 & 0.011 (0.066) & 0.053 (0.256) & 2 of 10 \\
+Missing & 3 & 0.007 (0.024) & 0.036 (0.285) & 1 of 10 \\
+Missing & 5 & 0.022 (0.056) & 0.114 (0.336) & 6 of 10 \\
+Missing & 10 & 0.049 (0.064) & 0.174 (0.311) & 10 of 10 \\
+Foreign & 1 & 0.008 (0.048) & 0.046 (0.215) & 2 of 10 \\
+Foreign & 3 & 0.002 (0.019) & 0.038 (0.231) & 1 of 10 \\
+Foreign & 5 & 0.019 (0.062) & 0.114 (0.292) & 8 of 10 \\
+Foreign & 10 & 0.023 (0.057) & 0.189 (0.300) & 10 of 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robust balance}\label{sec:robust}
+The change was developed on one network and then run once on each of the other four, with a pass rule written down
+first. Table~\ref{tab:robust} and Fig.~\ref{fig:robust} pool these four runs. \textbf{The rule was met}: in every family
+missed and false outages stay below 0.05, and fault-free false outages are 0.0007 per meter-day (version 1: 0.0006).
+
+\begin{table}[t]
+\caption{Version 1 (v1) and the Robust Balance (RB) on Four Networks Not Used to Design It}\label{tab:robust}
+\centering\tabfont\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l cc c cc c cc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Missed outage}} && \multicolumn{2}{c}{\textbf{False outage}} && \multicolumn{2}{c}{\textbf{Coverage}} \\
+\cmidrule{2-3}\cmidrule{5-6}\cmidrule{8-9}
+\textbf{Condition} & v1 & RB && v1 & RB && v1 & RB \\
+\midrule
+Nominal & 0.013 & 0.011 && 0.000 & 0.001 && 0.62 & 0.60 \\
+Starts inside an interval & \textbf{0.054} & 0.011 && 0.000 & 0.001 && 0.57 & 0.60 \\
+Load-shaped theft, 5 kW & \textbf{0.134} & 0.007 && 0.048 & 0.001 && 0.51 & 0.38 \\
+Load-shaped theft, 10 kW & \textbf{0.248} & 0.011 && 0.047 & 0.000 && 0.50 & 0.26 \\
+3 customers missing$^{a}$ & \textbf{0.092} & 0.010 && 0.023 & 0.001 && 0.57 & 0.45 \\
+3 foreign customers$^{a}$ & \textbf{0.087} & 0.010 && 0.015 & 0.001 && 0.58 & 0.46 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize Bold: above the 0.05 limit. 560 outages and 848 communication failures, the same
+events in every row (a few drop out when a missing customer was the whole group). $^{a}$Five random maps for each network and event seed, rates pooled over maps.}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{robust.pdf}
+\caption{What the robust balance buys and what it costs (values of Table~\ref{tab:robust}).}\label{fig:robust}
+\end{figure}
+
+\textbf{What it buys.} Under 10~kW of theft, missed outages fall from 139 to 6 of 560 (paired difference $-$0.238, 95\%
+interval $-$0.275 to $-$0.202). With three customers missing from the map they fall from 0.092 to 0.010, and the number
+of maps that break a safety limit from 23 to 3 of 40 (foreign customers: 24 to 5). For outages that start inside an
+interval it costs no coverage: coverage rises from 0.57 to 0.60 and outage recall from 0.34 to 0.48. Verdicts under
+theft also become reliable: only 0.67 of version 1's outage verdicts were correct at 10~kW (0.75 at 5~kW), while the
+robust balance keeps outage precision at 0.993 or more in every condition (nominal: 0.996 against 1.000).
+
+\textbf{What it costs.} Safety is bought with abstention. Under 10~kW of theft only 0.26 of events still get a verdict,
+half of version 1's share, and the rest go to a person. With a wrong map the median time to an outcome doubles from three
+to six intervals, the maximum. At nominal conditions the cost is small (coverage 0.60 against 0.62). The fault-free limit holds for the pool
+but not for every network: on the smallest one (41 customers) the rate was 0.0012 per meter-day, against 0.0004 for
+version 1, from 9 verdicts.
+
+\textbf{Which change does what.} On the development network, leaving out the onset interval alone cut missed outages for
+mid-interval starts from 0.111 to 0.016 but did nothing for theft; the gap model alone cut them under 10~kW of theft from
+0.270 to 0.016 but did nothing for mid-interval starts. The dropped third change raised false outages under theft to
+0.131.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.86\textwidth]{console.jpg}
+\caption{Operator console on a constructed demonstration day (SIMULATED). A 37-meter feeder outage at 06:15 was
+decided as OUTAGE two intervals later and waits in the approval queue (rule R1). Centre: the transformer reading
+(grey) against what it would show if only data had been lost (dotted). Right: the evidence card with the expected and
+visible energy, the score, decisive because it lies outside the abstention band, the generated explanation and the alternative cause.}
+\label{fig:console}
+\end{figure*}
+
+\subsection{Drift, bias and falsified readings of one meter}\label{sec:meters}
+A meter that keeps reporting wrong values is a different problem: the balance shows that some meter is wrong, not which.
+A weekly monitor regresses the transformer gap on each meter and applies a level test, a cumulative-sum test and two
+exact-repetition rules for replayed and frozen readings. Its thresholds were set on fault-free development weeks only
+(false alarms on 0.96\% of meter-weeks) and kept for a variant of the urban network (1.48\%).
+Table~\ref{tab:meters} gives the result. Strong under-reporting is found; replayed and frozen readings are found in most
+cases, helped by the simulator's exact repetition; offsets are not found at all, and slow drift is barely above chance.
+Detection is also slow: under-reporting by half was caught by the level test within 14 days in 0.53 of development
+episodes and 0.34 on the variant. Every finding goes to a person, and no finding acts on a customer.
+
+\begin{table}[t]
+\caption{Weekly Monitor: Share of Injected Single-Meter Faults Detected (150 Episodes per Row; Chance Level Without
+Injection in Brackets)}\label{tab:meters}
+\centering\tabfont
+\begin{tabular}{@{}L{4.1cm} C{1.75cm} C{1.75cm}@{}}
+\toprule
+\textbf{Fault} & \textbf{Development} & \textbf{Variant network} \\
+\midrule
+Under-reporting by 50\% & 0.99 (0.07) & 0.97 (0.07) \\
+Under-reporting by 30\% & 0.84 (0.11) & 0.73 (0.10) \\
+Frozen reading, 7 days & 0.77 (0.02) & 0.81 (0.01) \\
+Replayed day, 7 days & 0.65 (0.01) & 0.60 (0.03) \\
+Gain $-$20\% & 0.44 (0.08) & 0.43 (0.09) \\
+Gain +20\% & 0.36 (0.09) & 0.25 (0.13) \\
+Drift $-$2\% per week, 8 weeks & 0.21 (0.07) & 0.22 (0.11) \\
+Drift +2\% per week, 8 weeks & 0.12 (0.05) & 0.23 (0.12) \\
+Offset +0.05 kWh per interval & 0.11 (0.10) & 0.10 (0.09) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Escalation policy: safety and operator load}\label{sec:policy}
+\textbf{Safety.} Under policy v1.2, no real outage was closed without a person on any of 12 stored record families, all 11
+evaluation tables and six variant families; version 1's table closes 2 to 75 per family. This holds by construction in
+our simulator, which emits no power-fail status. The guard fires on 0.0048 of silent groups on development data.
+
+\textbf{Cost.} Table~\ref{tab:policy} gives the review load on fault-free years with 1\% of readings lost. Policy v1.2
+roughly halves version 1's load. It does not meet the target of 1.93 that we set in our earlier proposal: most of the
+remaining load (4.30 of 4.55 on the rural network) is one- and two-meter silences still unresolved after the watch. The
+only policy below the target is a study variant that closes real outages, so we keep safety and report the shortfall.
+For a district of 149 substations, 4.55 items at five minutes each is about 57 operator-hours a day, or about 167,000
+dinars a year at a mid-range labour rate, against about 360,000 under version 1 (an estimate on simulated rates).
+
+\begin{table}[t]
+\caption{Routing Policy: Review Load and Alarms Raised on Genuine Communication Failures}\label{tab:policy}
+\centering\tabfont\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l ccc c ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Items per}} && \multicolumn{3}{c}{\textbf{False-outage rate,}} \\
+ & \multicolumn{3}{c}{\textbf{transformer-day}} && \multicolumn{3}{c}{\textbf{feeder events}} \\
+\cmidrule{2-4}\cmidrule{6-8}
+\textbf{Network} & v1 & v1.2 & v1.2m$^{a}$ && v1 & v1.2 & v1.2m$^{a}$ \\
+\midrule
+Development & 10.23 & 4.61 & 4.61 && 0.000 & 0.114 & 0.011 \\
+Held-out urban & 11.34 & 4.96 & 4.96 && 0.000 & 0.029 & 0.017 \\
+Rural (never used) & 9.80 & 4.55 & 4.55 && 0.003 & 0.234 & 0.011 \\
+Semi-urban (never used) & 4.03 & 1.80 & 1.80 && 0.000 & 0.006 & 0.006 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize $^{a}$Defined after the v1.2 tables were seen; not an independent confirmation.}
+\end{table}
+
+\textbf{A correction we report.} Rule E2 was meant to catch outages. It also fires on genuine communication failures when a
+low-consumption customer's backlog is near zero at night. As first built, the policy raised 0.234 of genuine
+communication failures as outage alarms on the never-used rural network. The profile v1.2m requires at least half of the
+tested meters to show no power and lowers this to 0.011. The detector's false-outage rate of 0.000 is therefore not the
+system's.
+
+\textbf{Console.} The console runs the detector and policy v1.2 on replayed simulated days and lets an operator
+approve, override or reject each item with a reason; every action enters the operator log. Fig.~\ref{fig:console}
+shows an outage waiting for approval with its evidence. A live mode injects a new fault into a replayed day and
+recomputes it.
+
+\textbf{Case study.} The console runs this policy on replayed simulated days. On one of them, a 37-meter feeder outage at
+10:00 merged with one delayed large consumer into a 38-meter group, and the detector returned a confident communication
+verdict ($p=0.999$), which version 1 closes automatically. The guard found that the residual fits neither cause and sent
+the case to a person at 10:30 as a possible outage. This is one illustrative day, not an evaluation.
+
+\subsection{Poisoned shared parameters}
+With six simulated nodes and $f$ of them poisoned, the registered hypothesis that the trimmed mean survives two attackers
+was not supported: a narrowing attack broke the mean and the trimmed mean at $f=2$, while the median held at $f\le 2$ and
+every rule broke at $f=3$. Accepting only values that widen a node's intervals, added after these results, broke no rule
+up to $f=3$ on development data. Sharing itself gave almost nothing that a new site could not fit in one day of its own
+data, so we do not count it among our contributions.
+
+\section{Discussion}
+\textbf{What the results mean.} A single physical witness, the transformer meter, turns an ambiguous silence into a
+measurable quantity. With abstention, the method trades coverage for safety: on the held-out network every outage verdict
+was correct, and the events it refused to decide went to a person with the evidence. The robust balance moves the same trade further. Version 1's errors under theft and map errors
+were confident and wrong, which is the worst case for an operator; the robust balance turns 72\% of these wrong outcomes
+into abstentions. Under 10~kW of theft it also gives up 51\% of version 1's correct verdicts. It does not make the evidence stronger, it stops the method from trusting a balance it cannot predict.
+Where theft is common the practical result is a larger queue for people, not a solved problem.
+
+\textbf{Deployment prerequisites.} The method needs an energy meter on the transformer's LV side, readings every 15~min,
+and stored readings that arrive after a link returns. Whether STEG substations have such a meter is not public; without
+it the policy gives no verdict and sends the case to a person. A customer-to-transformer map should still be checked
+before use, for example with the methods of \cite{blakely2021pairing}.
+
+\textbf{Threats to validity.} \emph{Construct:} the simulator and the detector were written by the same team, energy is
+conserved in the simulator by construction, and outages and communication failures hit the same customer sets; this
+favours the energy balance and handicaps the pattern-based baselines. Load-shaped theft follows the network's aggregate
+load exactly, which is the easiest case for \eqref{eq:gap}; real theft is less regular. \emph{Internal:} profile v1.2m,
+the guard's $k$, the feeder split and tighten-only acceptance were added after failures were seen. The robust balance was
+tested on networks that earlier evaluations had used, and is not yet in the console. The original version history of the
+first project phase was lost, so the order of protocols and runs from that phase cannot be proven. \emph{Statistical:}
+outage precision 1.000 rests on 73 verdicts, and precision depends on the artificial event rate. \emph{External:}
+networks and 2016 load profiles are German; Tunisian air-conditioning peaks, heatwaves, Ramadan and holidays would strain
+a 14-day same-slot forecast.
+
+\textbf{Open failure paths.} (i) The transformer meter may report through the same concentrator as its customers; the
+witness check is designed to send that case to a person, but has no measured detection rate. (ii) Simultaneous outages and
+communication failures, common in storms, are handled poorly (37.3\% of outages missed). (iii) Two windows get no verdict
+at all: the first 14 days of a transformer's history, and silences too recent to have collected evidence. (iv) No
+operator has used the console, and the method has not been compared with last-gasp messages, pinging or the
+flow-and-forecast method of \cite{sevlian2018outage} on the same data.
+
+\section{Conclusion}
+In simulation on five benchmark LV networks, a transformer-side energy balance with abstention separates power outages
+from communication failures for silent groups above a measured resolution limit, with no false outage from the detector
+on labelled events of the held-out network and a median latency of 30~minutes. Every verdict carries its evidence, a
+score, the alternative cause and a tamper-evident record, and a person stays in charge of every outage. Outages that start inside an interval, theft and wrong customer maps break the first version;
+treating the unexplained energy as one more customer brings missed outages back to about 1\% in all three, at the cost of
+deciding fewer cases.
+Next steps, in order: a retrospective test on one substation's historical data; moving the robust balance into the
+console and re-measuring the operator load; a test with a shared concentrator; realistic event rates with calibrated
+probabilities; a comparison with last-gasp messages and flow-and-forecast detection; and operator trials.
+
+\section*{Acknowledgment}
+This work was carried out for the IEEE TSYP14 EnergyMind Tunisia Technical Challenge, organised with the IEEE Power \&
+Energy Society and the IEEE Industrial Electronics Society. We thank the SimBench and pandapower developers for the open
+data and tools on which all simulations rest. An AI assistant (Claude, Anthropic) was used to write and run part of the
+code, including the robust-balance experiment, and to draft and edit text; the authors are responsible for the content.
+
+\section*{Data and Code Availability}
+The code (MIT licence), the simulated dataset, the protocols and a ledger that links reported numbers to their result
+files are in the project repository, \expandafter\url\expandafter{\repourl}. The dataset is derived from SimBench and released under the ODbL
+1.0; figures and tables contain information from the SimBench database, made available under the ODbL 1.0.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

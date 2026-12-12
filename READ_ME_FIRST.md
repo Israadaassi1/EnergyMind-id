@@ -35,12 +35,13 @@ In the console, open the scenario `feeder_outage_morning`.
 
 | Deliverable | Where |
 |---|---|
-| Report | source `report/main.tex` (build: `cd report && latexmk -pdf main.tex`); full engineering record [docs/EXTENDED_REPORT.md](docs/EXTENDED_REPORT.md) |
-| Repository | this one; map in [README.md](README.md); documents in [docs/README.md](docs/README.md); the judge export is a one-commit copy built by `scripts/export_submission.sh --build` |
+| Report | [submission/Project_Report.pdf](submission/Project_Report.pdf); source `report/main.tex` (build: `cd report && latexmk -pdf main.tex`); full engineering record [docs/EXTENDED_REPORT.md](docs/EXTENDED_REPORT.md) |
+| Repository | this one; map in [README.md](README.md); documents in [docs/README.md](docs/README.md) |
 | Models | [models/MANIFEST.yaml](models/MANIFEST.yaml) and `models/cards/`; the fitted parameters are `results/detector_params.json` |
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
-| Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
-| Pitch | [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
+| Video | `submission/Demo_Video.mp4`: the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
+| Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf); source `docs/paper/main.tex`; LaTeX package [submission/latex/Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
+| Pitch | [submission/Presentation.pdf](submission/Presentation.pdf); source [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (30 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
 ## Goal coverage
@@ -105,3 +106,7 @@ The original git history of Phase 1 is lost, so the order of the earlier runs ca
 ([docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md)); a fresh clone reproduced 177 of 178 result
 files identically on 10 Oct 2026 (CP11-REPRO2, a dated record of commit 5ecffc9); on 8 Dec 2026
 `scripts/check_quickstart.sh` passed in a fresh clone of the current code.
+
+> Cited commits (ledger rows, result stamps) resolve only in the development repository, which the team can show on request; here `check_numbers` LEVEL 4 uses `scripts/verify/level4_baseline.txt`.
+
+> Registered protocols and dated records keep their original text, so a few of them name internal planning files (under `docs/phase2/` or `docs/process/`) that this export leaves out; those stay in the development repository and can be shown on request.

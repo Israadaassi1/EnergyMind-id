@@ -32,10 +32,53 @@ are spent confirmatory grids.
 
 \subsection{Resolution Limit and Reporting Interval}
 The detector picks the right cause 0.90 of the time at a signal-to-noise ratio of 6.1 (CP10-T3). Below that
-it abstains. A post-hoc reporting-interval study found quarter-hour readings safe, half-hour readings
-inconclusive and hourly readings unsafe. Its code is lost, so its numbers cannot be reproduced and are not
-reported here; the finding is kept in words (Section~\ref{sec:limits}). Deployment therefore asks for
-quarter-hour data.
+it abstains. Pooling the reproducible version 1 runs of P2C-05 over rural2 and semiurb4 (549 outages, 811
+communication failures; post hoc) gives coverage / false-outage / missed-outage rates of 0.605 / 0.000 / 0.016 with
+quarter-hour readings, 0.574 / 0.010 / 0.020 with half-hour readings and 0.635 / 0.016 / 0.264 with hourly readings.
+When outages start inside a quarter-hour interval, missed outages rise to 0.048 (PAPER-08). The earlier
+reporting-interval study, whose code is lost, is no longer cited. Deployment therefore asks for quarter-hour data.
+
+\subsection{Wrong Maps and the Robust Balance (Research Paper)}
+These results were produced for the companion research paper (\texttt{submission/Research\_Paper.pdf}); they are
+post hoc and SIMULATED, and the robust balance is not wired into the console or policy v1.2.
+
+\textbf{Wrong customer-to-transformer maps.} On development data, with frozen version 1 and no refit, one customer
+missing from the transformer's list breaks a safety limit in 2 of 10 random draws and misses 0.256 of outages in the
+worst draw; with ten wrong customers every draw breaks a limit (PAPER-03, PAPER-04).
+
+\textbf{Robust balance.} Two changes to the evidence only: the onset interval is left out of the balance, and the
+energy that no meter explains is predicted like one more customer instead of a constant. Nothing new is fitted and no
+threshold changes. It was developed on semiurb5, then run once on each of urban6, rural3, rural2 and semiurb4 under a
+rule written first (protocol 17). The rule was met (Table~\ref{tab:robust}, PAPER-05).
+
+\begin{table}[t]
+\caption{Version 1 (v1) and the robust balance (RB), pooled over four grids, missed outage / false outage / coverage (SIMULATED; ledger PAPER-05).}\label{tab:robust}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}Y l l@{}}
+\toprule
+\textbf{Condition} & \textbf{v1} & \textbf{RB} \\
+\midrule
+Nominal & 0.013 / 0.000 / 0.62 & 0.011 / 0.001 / 0.60 \\
+Onset inside an interval & 0.054 / 0.000 / 0.57 & 0.011 / 0.001 / 0.60 \\
+Load-shaped theft 5 kW & 0.134 / 0.048 / 0.51 & 0.007 / 0.001 / 0.38 \\
+Load-shaped theft 10 kW & 0.248 / 0.047 / 0.50 & 0.011 / 0.000 / 0.26 \\
+3 customers missing & 0.092 / 0.023 / 0.57 & 0.010 / 0.001 / 0.45 \\
+3 foreign customers & 0.087 / 0.015 / 0.58 & 0.010 / 0.001 / 0.46 \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\scriptsize 560 outages and 848 communication failures, the same events in every condition (a few drop out when a missing customer was the whole group). Maps: five random draws per grid and event seed.
+\end{table}
+
+Under 10 kW of theft, missed outages fall from 139 to 6 of 560, and outage precision rises from 0.672 to 1.000
+(PAPER-06, PAPER-09). The price is abstention: under that theft only 0.26 of events still get a verdict, and on
+semiurb4 fault-free false outages rose to 0.0012 per meter-day, above the 0.001 limit for that grid alone, while the
+pool stays at 0.0007 (PAPER-05). Fig.~\ref{fig:robust} shows both sides.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{robust.pdf}
+\caption{Missed outages and coverage, version 1 and the robust balance (SIMULATED; ledger PAPER-05).}\label{fig:robust}
+\end{figure}
 
 \subsection{Negative Results Kept In}
 A size-dependent prior to cut false outages was not supported: missed outages were 0.1071 to 0.3214, above the
