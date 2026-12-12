@@ -757,3 +757,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Checks:** `scenarios.sh` on `fdf01ee` PASS (five replays value-identical); `check_quickstart.sh` on `ac49fd3` QUICKSTART PASS;
   V9 now also looks for image producers in `scripts/paper_*.py` (the SIMULATED label is still required), `selftest.sh` run after it; no product code, config or test changed
   against `d66e670`. Gate result: last lines of `docs/process/verification_log.jsonl`.
+
+## 12 Dec 2026, ROBUST merged into phase2
+
+- **Gate:** `VERIFY_FAST=1 run_all.sh ROBUST` on `a8a3ec7`: V1 to V10 exit 0. The full test suite ran in the fresh clone of
+  `ac49fd3` (781 passed, 9 skipped, 2 xfailed); after it only documents, results, records and the V9 check changed.
+- **Merge:** `git merge --no-ff p2/ROBUST` into the local `phase2` as `39c800d`. **Not pushed** (I8): a team member pushes.
