@@ -1283,3 +1283,6 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Change:** `p2/GUARDTAG` and `p2/STAGE3D` (`69f85d2`) merged; roadmap in `PLAN.md` section 9; decision W19 (proposed).
 - **Check:** `pytest video/test_beats.py` passed. The second gate run was stopped before it finished, because the tree
   changed; the gate runs on the final commit.
+- **Found and fixed:** `tests/test_stage_live.py::test_only_this_machines_own_page` failed at random (connection reset):
+  `stage/serve.py` refused a POST without reading its body, and Windows resets such a connection. It now reads the body
+  (within its size limit) before it answers. What is refused has not changed.
