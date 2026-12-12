@@ -9,7 +9,8 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import COLORS, FAINT, MUTED, SHORT, TEXT, VERDICTS, fmt_hm, fmt_int
+from theme import (AXIS, COLORS, FAINT, HALO, ROUND, SHORT, SMOOTH, TEXT, VERDICTS, chart_base, fade, fmt_hm, fmt_int,
+                   gradient, section)
 
 SERIES = {"transformer": "Transformer", "reporting": "Reporting meters", "hypothesis": "If only data were lost"}
 
@@ -49,10 +50,8 @@ def default_group(scn, c, g):
 def chart(scn, c, g, height=300):
     dom = [scn["day0"].isoformat(), state.time_of(scn, state.INTERVALS).isoformat()]
     x = alt.X("time:T", title=None, scale=alt.Scale(domain=dom),
-              axis=alt.Axis(format="%H:%M", tickCount=12, labelColor=MUTED,
-                            gridColor="#1a2438", domainColor="#1e293b", tickColor="#1e293b", labelFlush=True))
-    y_ax = alt.Axis(title="kWh per 15-min interval", titleColor=MUTED, titleFontWeight=400, labelColor=MUTED,
-                    gridColor="#1a2438", domainColor="#1e293b", tickColor="#1e293b")
+              axis=alt.Axis(**AXIS, format="%H:%M", tickCount=12, labelFlush=True))
+    y_ax = alt.Axis(**AXIS, title="kWh per 15-min interval")
     t = pd.DataFrame(scn["trace"][: max(c, 1)])
     t["time"] = pd.to_datetime(t.interval_start)
     layers = []
@@ -64,19 +63,23 @@ def chart(scn, c, g, height=300):
     if len(bands):
         layers.append(alt.Chart(bands).mark_rect(opacity=0.08).encode(
             x="a:T", x2="b:T", color=alt.Color("v:N", scale=cs, legend=None)))
-    layers.append(alt.Chart(t).mark_area(opacity=0.12, color=COLORS["UNCERTAIN"]).encode(
+    layers.append(alt.Chart(t).mark_area(color=gradient(COLORS["UNCERTAIN"], 0.20, 0.04), **SMOOTH).encode(
         x=x, y=alt.Y("reporting_meters_kwh:Q", axis=y_ax), y2="transformer_kwh:Q"))
-    layers.append(alt.Chart(t).mark_line(color=FAINT, strokeWidth=1.6).encode(
+    layers.append(alt.Chart(t).mark_line(color=FAINT, strokeWidth=1.6, **ROUND, **SMOOTH).encode(
         x="time:T", y="reporting_meters_kwh:Q", tooltip=[alt.Tooltip("time:T", format="%H:%M"),
                                                           alt.Tooltip("reporting_meters_kwh:Q", title="reporting kWh", format=".2f")]))
-    layers.append(alt.Chart(t).mark_line(color=TEXT, strokeWidth=1.8).encode(
+    layers.append(alt.Chart(t).mark_line(color=TEXT, strokeWidth=6, opacity=0.16, **ROUND, **SMOOTH).encode(
+        x="time:T", y="transformer_kwh:Q"))  # glow: a wide faint copy under the line
+    layers.append(alt.Chart(t).mark_line(color=TEXT, strokeWidth=2, **ROUND, **SMOOTH).encode(
         x="time:T", y="transformer_kwh:Q", tooltip=[alt.Tooltip("time:T", format="%H:%M"),
                                                      alt.Tooltip("transformer_kwh:Q", title="transformer kWh", format=".2f"),
                                                      alt.Tooltip("gap_kwh:Q", title="gap kWh", format=".2f")]))
     g = default_group(scn, c, g)
     h = hypothesis(scn, c, g)
     if len(h):
-        layers.append(alt.Chart(h).mark_line(color=COLORS["COMMS_FAILURE"], strokeDash=[4, 3], strokeWidth=2.2,
+        layers.append(alt.Chart(h).mark_line(color=COLORS["COMMS_FAILURE"], strokeWidth=6, opacity=0.14, **ROUND,
+                                             **SMOOTH).encode(x="time:T", y="kwh:Q"))  # glow under the dashed line
+        layers.append(alt.Chart(h).mark_line(color=COLORS["COMMS_FAILURE"], strokeDash=[4, 4], strokeWidth=2.2, **ROUND, **SMOOTH,
                                              point=alt.OverlayMarkDef(size=14, color=COLORS["COMMS_FAILURE"])).encode(
             x="time:T", y="kwh:Q", tooltip=[alt.Tooltip("time:T", format="%H:%M"),
                                            alt.Tooltip("kwh:Q", title="if only data lost, kWh", format=".2f")]))
@@ -84,11 +87,11 @@ def chart(scn, c, g, height=300):
                           for x in state.visible(scn, c) if state.status(x, c) == "decided" and x["n_meters"] > 1],
                          columns=["t", "v", "y"])
     if len(marks):
-        layers.append(alt.Chart(marks).mark_point(shape="triangle-up", size=70, filled=True, opacity=0.95).encode(
+        layers.append(alt.Chart(marks).mark_point(shape="triangle-up", size=70, filled=True, opacity=0.95, **HALO).encode(
             x="t:T", y=alt.Y("y:Q"), color=alt.Color("v:N", scale=cs, legend=None)))
     now = pd.DataFrame({"t": [state.time_of(scn, c)]})
-    layers.append(alt.Chart(now).mark_rule(color="#cbd5e1", strokeWidth=1, strokeDash=[2, 2]).encode(x="t:T"))
-    return alt.layer(*layers).properties(height=height).configure_view(stroke=None), g
+    layers.append(alt.Chart(now).mark_rule(color=fade(TEXT, 0.55), strokeWidth=1, strokeDash=[2, 2]).encode(x="t:T"))
+    return chart_base(alt.layer(*layers).properties(height=height)), g
 
 
 def legend(g):
@@ -99,7 +102,7 @@ def legend(g):
             + chip(f'<i style="width:14px;height:2px;background:{FAINT};display:inline-block"></i> Reporting meters')
             + ("" if g is not None and state.withheld(g) else
                chip(f'<i style="width:14px;border-top:2px dashed {COLORS["COMMS_FAILURE"]};display:inline-block"></i> If only data were lost{who}'))
-            + chip('<i style="width:12px;height:8px;background:rgba(245,158,11,.35);display:inline-block"></i> Gap')
+            + chip(f'<i style="width:12px;height:8px;background:{fade(COLORS["UNCERTAIN"], 0.35)};display:inline-block"></i> Gap')
             + "</div>")
 
 
@@ -109,19 +112,21 @@ CAPTION = ("If only data were lost, the transformer tracks the dotted line; if p
 def render(ctx, g):
     scn, c = ctx["scn"], ctx["c"]
     vis = [x for x in state.visible(scn, c) if x["n_meters"] > 1]
-    if vis:
-        opts = {x["index"]: f"{fmt_int(x['n_meters'])} m · {fmt_hm(x['onset'])}" for x in vis}
-        cur = g["index"] if g is not None and g["index"] in opts else None
-        pick = st.pills("Silent group", list(opts), format_func=opts.get, default=cur, key=f"tracepick_{ctx['name']}_{cur}",
-                        label_visibility="collapsed")
-        if pick is not None and pick != cur:
-            ctx["select"](next(x for x in vis if x["index"] == pick))
-            st.rerun()
-    ch, shown = chart(scn, c, g, height=420)
-    st.html(legend(shown))
-    st.altair_chart(ch, alt="Transformer energy, reporting meters and the communication-failure hypothesis over the day")
-    st.caption(CAPTION + " Triangles: verdicts of multi-meter groups; tinted bands: from onset to verdict.")
-    if shown is not None:
-        st.caption(f"Dotted line for: {SHORT[state.shown(shown)] if state.status(shown, c) == 'decided' else 'evidence accumulating'}, "
-                   f"{fmt_int(shown['n_meters'], 'meters')} silent from {fmt_hm(shown['onset'])}."
-                   + (" No expected-energy line is drawn: the transformer meter cannot serve as the witness." if state.withheld(shown) else ""))
+    with st.container(key="card_trace"):
+        st.html(section("Grid balance — replayed day", "show_chart"))
+        if vis:
+            opts = {x["index"]: f"{fmt_int(x['n_meters'])} m · {fmt_hm(x['onset'])}" for x in vis}
+            cur = g["index"] if g is not None and g["index"] in opts else None
+            pick = st.pills("Silent group", list(opts), format_func=opts.get, default=cur,
+                            key=f"tracepick_{ctx['name']}_{cur}", label_visibility="collapsed")
+            if pick is not None and pick != cur:
+                ctx["select"](next(x for x in vis if x["index"] == pick))
+                st.rerun()
+        ch, shown = chart(scn, c, g, height=420)
+        st.html(legend(shown))
+        st.altair_chart(ch, alt="Transformer energy, reporting meters and the communication-failure hypothesis over the day")
+        st.caption(CAPTION + " Triangles: verdicts of multi-meter groups; tinted bands: from onset to verdict.")
+        if shown is not None:
+            st.caption(f"Dotted line for: {SHORT[state.shown(shown)] if state.status(shown, c) == 'decided' else 'evidence accumulating'}, "
+                       f"{fmt_int(shown['n_meters'], 'meters')} silent from {fmt_hm(shown['onset'])}."
+                       + (" No expected-energy line is drawn: the transformer meter cannot serve as the witness." if state.withheld(shown) else ""))

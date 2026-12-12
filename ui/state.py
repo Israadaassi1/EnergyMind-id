@@ -285,6 +285,34 @@ def policy_notes(g, cs, c, with_route=True):
     return notes
 
 
+ACTION_HEAD = {"AUTOMATED": "Automatic, no person needed now", "WATCH": "Watch, no person needed yet",
+               "HUMAN": "A person decides"}
+TICKET_NAME = {"concentrator_ticket": "a communications ticket for the data team"}
+
+
+def action_line(g, cs):
+    """What the rule does with a decided item, for the item card: who acts, the route's own action text (verbatim
+    from the route, configs/escalation.yaml through policy v1.2; I6) and, for a route handled automatically, the
+    ticket kind shahid.outbox.kind_for gives it. The T42 hook writes that ticket only when a day is written with an
+    outbox folder; the committed replays write none, so the line says so. I5: an automatic line never names a crew
+    or a customer action. cs: state.case of the group (an escalated re-check hands the case to a person)."""
+    from shahid import outbox
+    r = g["route"]
+    code = r["rule"].split("-")[0]
+    if cs is not None and cs["state"] == "escalated":
+        return {"who": "HUMAN", "rule": code, "ticket": None,
+                "text": f"A person decides (rule {code}): the automatic re-check sent this case to a person."}
+    who = r["handled_by"]
+    ticket = outbox.kind_for(r) if who == "AUTOMATED" and not r.get("verdict_withheld") else None
+    head = "Closed automatically by the re-check" if cs is not None and cs["state"] == "closed" else ACTION_HEAD[who]
+    text = f"{head} (rule {code}): {r['action']}"
+    if ticket:
+        text += (f" Ticket kind `{ticket}` ({TICKET_NAME.get(ticket, ticket)}): this replay sends it nowhere; a day "
+                 "written with an outbox folder (`SHAHID_OUTBOX`) writes it there as a file. Nothing automatic sends "
+                 "a crew or acts on a customer.")
+    return {"who": who, "rule": code, "ticket": ticket, "text": text}
+
+
 HEALTH_STATUS = {"H5": "investigator only", "H4_OR_H5": "a person decides, nothing automatic",
                  "H4": "maintenance ticket proposed; a person decides any visit"}
 

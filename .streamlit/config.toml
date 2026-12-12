@@ -1,20 +1,35 @@
-# Theme of the operator UI preview (ui/app.py): dark control-room style; verdict accents live in ui/theme.py.
+# Theme of the operator UI preview (ui/app.py): neon-dark control-room style. The tokens live in ui/theme.py; these
+# keys repeat them for what CSS cannot reach (native widgets, metric sparklines and deltas, canvas-drawn tables).
+# Cyan is the one interaction colour (primary, links) and the communication-failure hue; red = outage rose,
+# orange/yellow = uncertain amber, green = verified chain.
 [theme]
 base = "dark"
-primaryColor = "#3b82f6"
+primaryColor = "#22d3ee"
 backgroundColor = "#0b1220"
 secondaryBackgroundColor = "#111a2e"
-textColor = "#e2e8f0"
+textColor = "#e8edf7"
 borderColor = "#1e293b"
-redColor = "#ef4444"
-orangeColor = "#f59e0b"
-blueColor = "#3b82f6"
-baseRadius = "small"
-font = "sans-serif"
+linkColor = "#22d3ee"
+redColor = "#fb7185"
+orangeColor = "#fbbf24"
+yellowColor = "#fbbf24"
+blueColor = "#22d3ee"
+greenColor = "#34d399"
+grayColor = "#8592a8"
+baseRadius = "medium"
+dataframeBorderColor = "#1e293b"
+dataframeHeaderBackgroundColor = "#16233a"
+dataframeHeaderTextColor = "#9aa7bf"
+# Inter (variable) for text, JetBrains Mono for code; loaded from Google Fonts when the browser is online. Offline the
+# names after the first fall back to system fonts (Segoe UI on Windows), never to a serif.
+font = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif:https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap"
+codeFont = "'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..600&display=swap"
 
 [server]
 # the console is a local demo: bind to this machine only
 address = "localhost"
+# serves ui/static/ at app/static/: the 3D stage page, when it has been built (stage/README.md)
+enableStaticServing = true
 
 [client]
 toolbarMode = "minimal"

@@ -21,9 +21,12 @@ for p in (ROOT, ROOT / "ui"):
 import oplog  # noqa: E402
 import state  # noqa: E402
 from panels import audit, collective, detail, network, queues, situation, trace, trust  # noqa: E402
-from theme import BANNER, CSS, VIEWS, chip, fmt_hm, fmt_int, fmt_num  # noqa: E402
+from theme import BANNER, CSS, TEXT, VIEWS, chip, fmt_hm, fmt_int, fmt_num, tile  # noqa: E402
 
 OPLOG = Path(os.environ.get("SHAHID_OPLOG") or ROOT / "ui" / "operator_log.jsonl")  # the variable is for tests
+# SHAHID Stage, the 3D view of the same replays (stage/README.md): `node stage/build.mjs` writes it here, untracked;
+# Streamlit serves ui/static/ at app/static/ (server.enableStaticServing). No file, no button.
+STAGE_PAGE = Path(os.environ.get("SHAHID_STAGE_PAGE") or ROOT / "ui" / "static" / "shahid-stage.html")  # variable: tests
 SPEEDS = [0.5, 1.0, 2.0, 4.0]  # seconds per interval (A-UI-SPEED)
 LIVE_FAILED = ("The live day could not be computed. The stored days are unchanged: pick another event, "
                "or open a stored day.")
@@ -193,6 +196,10 @@ with st.sidebar:
         st.button("Next event", icon=":material/fast_forward:", on_click=next_event, help="Jump to the next silent group")
     playing = st.toggle("Play", key="playing")
     speed = st.select_slider("Seconds per interval", SPEEDS, value=1.0, key="speed")
+    if name != state.LIVE_NAME and STAGE_PAGE.is_file():  # the built page holds the stored days only
+        st.link_button("Open in the 3D stage", f"app/static/shahid-stage.html?s={name}&t={ss.cursor}",
+                       icon=":material/view_in_ar:", width="stretch",
+                       help="SHAHID Stage: the same replay in 3D, paused at this day and replay time (a new tab)")
     st.html('<div class="micro">Session</div>')
     st.text_input("Operator", "operator", key="operator")
     if st.button("Reset session", icon=":material/restart_alt:"):
@@ -244,9 +251,7 @@ with st.sidebar:
     st.download_button("Export shift report", state.shift_report(name, scn, c, log), file_name=f"shift_report_{name}.md",
                        mime="text/markdown", icon=":material/download:", type="primary", width="stretch")
 
-presentation = ss.get("presentation", False)
-if presentation:
-    st.html("<style>.stMarkdown p,.railcard{font-size:1.1rem}[data-testid='stMetricValue']{font-size:34px!important}</style>")
+presentation = ss.get("presentation", False)  # its larger type is a rule of the one stylesheet (ui/theme.py)
 
 
 def selected():
@@ -257,10 +262,12 @@ def selected():
     return None if g is None or state.status(g, c) == "hidden" else g  # hidden: replay moved before detection
 
 
-# ---- top bar -------------------------------------------------------------------------------------------------
-tl, tj, tp = st.columns([7.0, 1.6, 1.4], vertical_alignment="center", gap="small")
+# ---- top bar (sticky, glass: the topbar key carries the style) ---------------------------------------------------
+with st.container(key="topbar"):
+    tl, tj, tp = st.columns([6.6, 1.8, 1.6], vertical_alignment="center", gap="small")
 tl.html('<div class="topbar" style="justify-content:space-between">'
-        '<div class="topbar"><span class="mark">⚡ SHAHID</span>' + chip(scn["grid"]) + chip("detector v1 (frozen)") + "</div>"
+        '<div class="topbar"><span class="brand">' + tile("bolt", TEXT) + '<span class="mark">SHAHID</span></span>'
+        + chip(scn["grid"]) + chip("detector v1 (frozen)") + "</div>"
         '<div class="topbar">' + chip(f"scenario · {name}", "chip-active") + chip(f"window 00:00–{fmt_hm(c)}")
         + chip(f"{fmt_num(speed, 1)} s / interval" + (" · playing" if playing else "")) + "</div>"
         f'<div class="topbar"><span class="clock">{scn["day0"]:%Y-%m-%d} {fmt_hm(c)}</span>'
@@ -276,7 +283,7 @@ with tj:
 with tp:
     initials = "".join(w[0] for w in ss.get("operator", "operator").split()[:2]).upper() or "OP"
     with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-        st.html(f'<span class="chip" style="border-radius:50%;width:30px;height:30px;justify-content:center;padding:0">{initials}</span>')
+        st.html(f'<span class="avatar">{initials}</span>')
         st.toggle("Present", key="presentation")  # recording aid: larger type; evaluation toggle disabled
 
 if not ok_chain:
@@ -302,8 +309,8 @@ with rail, st.container(key="rail", gap="small"):
               help="Simulation evaluation — enable the toggle under Evaluation in the sidebar (decision 0007)",
               type="primary" if evaluate and not presentation else "tertiary")
 
-with main:
-    view = ss.view if ss.view in VIEWS else "Situation"
+view = ss.view if ss.view in VIEWS else "Situation"
+with main, st.container(key="view_" + ("Evaluation" if evaluate and not presentation else view)):
     g = selected()
     ctx["selected"] = g
     if evaluate and not presentation:

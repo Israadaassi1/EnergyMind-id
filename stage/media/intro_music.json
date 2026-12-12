@@ -1,0 +1,12 @@
+{
+ "made_by": "stage/sound.py: synthesised, no recordings or samples",
+ "voice_sha256": "07cfd66618649a79e783e514adbe20710e6a9f15f24fac2856e3c476a9055c40",
+ "voice_gain": 1.35,
+ "cues_seconds": {
+  "street goes silent": 5.875,
+  "witness wakes": 12.788,
+  "title": 20.035,
+  "end of the film": 23.705
+ },
+ "sha256": "c29c2eb6b4d8de206cba2edf6796230bd31241d7d3734d41101d9ede0f03bc3f"
+}

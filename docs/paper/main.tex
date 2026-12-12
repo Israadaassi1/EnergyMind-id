@@ -33,7 +33,8 @@
 
 \author{\IEEEauthorblockN{Maether Guennichi, Israa Daassi, Zeineb Megaadi, Hiba Allah Msallem, Zeineb Almagbari}
 \IEEEauthorblockA{\textit{South Mediterranean University (SMU)}\\
-Tunis, Tunisia}}
+Tunis, Tunisia\\
+\{maether.guennichi, israa.daassi, zeineb.megaadi, hibaallah.msallem, zeineb.almagbari\}@medtech.tn}}
 
 \maketitle
 
@@ -576,8 +577,8 @@ events in every row (a few drop out when a missing customer was the whole group)
 interval $-$0.275 to $-$0.202). With three customers missing from the map they fall from 0.092 to 0.010, and the number
 of maps that break a safety limit from 23 to 3 of 40 (foreign customers: 24 to 5). For outages that start inside an
 interval it costs no coverage: coverage rises from 0.57 to 0.60 and outage recall from 0.34 to 0.48. Verdicts under
-theft also become reliable: only 0.67 of version 1's outage verdicts were correct at 10~kW (0.75 at 5~kW), while the
-robust balance keeps outage precision at 0.993 or more in every condition (nominal: 0.996 against 1.000).
+theft also become reliable: only 0.67 of version 1's outage verdicts were correct at 10~kW (0.75 at 5~kW), while the robust
+balance keeps outage precision at 0.993 or more in every condition (nominal: 0.996 against 1.000).
 
 \textbf{What it costs.} Safety is bought with abstention. Under 10~kW of theft only 0.26 of events still get a verdict,
 half of version 1's share, and the rest go to a person. With a wrong map the median time to an outcome doubles from three
@@ -589,15 +590,6 @@ version 1, from 9 verdicts.
 mid-interval starts from 0.111 to 0.016 but did nothing for theft; the gap model alone cut them under 10~kW of theft from
 0.270 to 0.016 but did nothing for mid-interval starts. The dropped third change raised false outages under theft to
 0.131.
-
-\begin{figure*}[t]
-\centering\includegraphics[width=0.86\textwidth]{console.jpg}
-\caption{Operator console on a constructed demonstration day (SIMULATED). A 37-meter feeder outage at 06:15 was
-decided as OUTAGE two intervals later and waits in the approval queue (rule R1). Centre: the transformer reading
-(grey) against what it would show if only data had been lost (dotted). Right: the evidence card with the expected and
-visible energy, the score, decisive because it lies outside the abstention band, the generated explanation and the alternative cause.}
-\label{fig:console}
-\end{figure*}
 
 \subsection{Drift, bias and falsified readings of one meter}\label{sec:meters}
 A meter that keeps reporting wrong values is a different problem: the balance shows that some meter is wrong, not which.
@@ -669,10 +661,21 @@ communication failures as outage alarms on the never-used rural network. The pro
 tested meters to show no power and lowers this to 0.011. The detector's false-outage rate of 0.000 is therefore not the
 system's.
 
-\textbf{Console.} The console runs the detector and policy v1.2 on replayed simulated days and lets an operator
-approve, override or reject each item with a reason; every action enters the operator log. Fig.~\ref{fig:console}
-shows an outage waiting for approval with its evidence. A live mode injects a new fault into a replayed day and
-recomputes it.
+\begin{figure*}[t]
+\centering\includegraphics[width=0.86\textwidth,trim=370 100 0 40,clip]{console_queues.png}
+\caption{Operator console on a constructed demonstration day (SIMULATED). A 37-meter feeder outage at 06:15 was decided as
+OUTAGE two intervals later and waits in the approval queue (rule R1). Centre: the transformer reading (grey) against what
+it would show if only data had been lost (dotted). Right: the evidence card with the expected and visible energy, the
+score, decisive because it lies outside the abstention band, the template explanation and the alternative cause.}
+\label{fig:console}
+\end{figure*}
+
+\textbf{Console.} The console runs the detector and policy v1.2 on replayed simulated days and lets an operator approve,
+override or reject each item with a reason; every action enters the operator log. Fig.~\ref{fig:console} shows an outage
+waiting for approval with its evidence. A live mode injects a new fault into a replayed day and recomputes it. The same
+stored days, and a library of faults injected this way, also open in an offline web page that needs no installation: a
+reader cuts the power or the data link of part of the network, compares SHAHID's verdict with what was done, and
+re-checks the log's hash chain in the browser. The page copies every verdict from the stored replays and decides nothing.
 
 \textbf{Case study.} The console runs this policy on replayed simulated days. On one of them, a 37-meter feeder outage at
 10:00 merged with one delayed large consumer into a 38-meter group, and the detector returned a confident communication
@@ -697,7 +700,10 @@ Where theft is common the practical result is a larger queue for people, not a s
 \textbf{Deployment prerequisites.} The method needs an energy meter on the transformer's LV side, readings every 15~min,
 and stored readings that arrive after a link returns. Whether STEG substations have such a meter is not public; without
 it the policy gives no verdict and sends the case to a person. A customer-to-transformer map should still be checked
-before use, for example with the methods of \cite{blakely2021pairing}.
+before use, for example with the methods of \cite{blakely2021pairing}. A runner applies the frozen detector and policy
+to a utility's own tables of readings, transformer series and meter list. An input guard before the detector counts and
+drops readings it cannot place, such as readings from meters missing from the list or for intervals absent from the
+transformer series, and stops the run instead of deciding when too many are dropped.
 
 \textbf{Threats to validity.} \emph{Construct:} the simulator and the detector were written by the same team, energy is
 conserved in the simulator by construction, and outages and communication failures hit the same customer sets; this
@@ -724,7 +730,7 @@ on labelled events of the held-out network and a median latency of 30~minutes. E
 score, the alternative cause and a tamper-evident record, and a person stays in charge of every outage. Outages that start inside an interval, theft and wrong customer maps break the first version;
 treating the unexplained energy as one more customer brings missed outages back to about 1\% in all three, at the cost of
 deciding fewer cases.
-Next steps, in order: a retrospective test on one substation's historical data; moving the robust balance into the
+Next steps, in order: a retrospective test on one substation's historical data, for which the runner is ready; moving the robust balance into the
 console and re-measuring the operator load; a test with a shared concentrator; realistic event rates with calibrated
 probabilities; a comparison with last-gasp messages and flow-and-forecast detection; and operator trials.
 

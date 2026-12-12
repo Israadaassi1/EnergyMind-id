@@ -32,7 +32,7 @@ Output folders: the summary cut works in `video/build/`, any other cut in `video
 | 1 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | every chunk finishes, every scene joins (`[join]` lines), no `JUMP` | the whole short cut's scenes at `240p`: a dress rehearsal of the chunking |
 | 2 | short cut, full HD: `$SHAHID_PY video/measure_beats.py --cut short`, then `$SHAHID_PY video/build.py --cut short seams`, then `$V video/build.py --cut short console assemble` | as step 1; `assemble` prints the length | `build/shahid_demo_short.mp4`, `_subtitled.mp4`, `.srt` |
 | 3 | summary cut: `$V video/build.py voice cards`, then `$SHAHID_PY video/measure_beats.py`, then `$SHAHID_PY video/build.py seams`, then `$V video/build.py console assemble` | as step 2 | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
-| 4 | silent console fallback: `$V video/build.py --cut short fallback` | it prints the file and its length | `build/shahid_console_fallback.mp4` (the file `pitch/demo_script.md` opens) |
+| 4 | silent console fallback: `$V video/build.py --cut short fallback` | it prints the file and its length | `build/shahid_console_fallback.mp4` (the recorded fallback for the live demo) |
 
 **Known risk for step 0 (probes of 2-3 Dec, records in `build/short/beat_memory.json` of the VIDEO worktree):**
 chunk 0 of `SIdeaShort` beat 1 finished at `240p` with a correct stop file, but chunk 1 was stopped at the
@@ -115,7 +115,8 @@ is clear of the picture. `docs/media/` holds the explainer of 5 Dec, and the dec
 (`pitch/slides/explainer_still.png`) was taken again with its command in `pitch/slides/README.md`. The silent
 loop and the poster now end at the verdict, before the guard beat (`preview_window()` in `build.py`): the
 scene draws the guard card on an empty screen, without the SIMULATED tag, and the first poster of 5 Dec was
-that card.
+that card. The guard card itself stood without the tag; `Timed.clear_keep_tag()` now clears a beat but
+keeps the tag (a test fails on any scene that fades out every mobject), so `S03Idea` beat 5 is rendered again.
 
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a

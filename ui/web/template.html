@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Offline by construction: this policy forbids every network request (no fonts, scripts, images or data from
+     anywhere). Everything the page shows is inside this one file. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>SHAHID: did they lose power, or only their data? (offline demo, SIMULATED)</title>
+<style>/*@STYLE@*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a77bff"/><stop offset=".55" stop-color="#6a7dff"/><stop offset="1" stop-color="#39c6ff"/></linearGradient></defs><path d="M20 1.5 L36 10.75 V29.25 L20 38.5 L4 29.25 V10.75 Z" fill="url(#lg)"/><path d="M20 4.5 L33.4 12.25 V27.75 L20 35.5 L6.6 27.75 V12.25 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M22.5 8 L12.5 22 H19 L17 32 L27.5 17.5 H21 Z" fill="#fff"/></svg></div>
+      <div>
+        <h1>SHAHID</h1>
+        <p>Did the customers lose power, or only their data? The transformer meter is the witness.</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill sim" title="Public German benchmark networks (SimBench) and an AC power flow; no utility data">SIMULATED</span>
+    <span class="pill" title="This file makes no network request">offline &middot; no install</span>
+    <span class="pill" title="Verdicts come from the stored replays of the frozen detector">frozen detector v1 &middot; policy v1.2</span>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="watch" aria-selected="true"><span class="n">1</span>Watch a day</button>
+      <button role="tab" data-view="attack" aria-selected="false"><span class="n">2</span>Break the grid yourself</button>
+      <button role="tab" data-view="audit" aria-selected="false"><span class="n">3</span>Try to cheat the log</button>
+      <button role="tab" data-view="how" aria-selected="false"><span class="n">4</span>How it works</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="hero" aria-label="Measured results"></section>
+  <section class="view on" id="view-watch" role="tabpanel">
+    <div class="howto"><span class="s"><i>1</i><b>Pick a simulated day</b></span><span class="s"><i>2</i><b>Press Play</b> (or drag the time bar)</span>
+      <span class="s"><i>3</i>The replay stops at each decision: <b>click a coloured home</b> or the banner to see why</span></div>
+    <div class="card stage">
+      <div class="dayhead">
+        <div>
+          <div class="row"><label for="day-pick"><b>Simulated day</b></label><select id="day-pick"></select></div>
+          <p class="daydesc" id="day-desc"></p>
+        </div>
+        <div class="clock" id="clock-watch">00:00<small>replay time</small></div>
+      </div>
+      <div id="net-watch"></div>
+      <div class="timeline">
+        <button class="btn primary" id="play-watch" aria-label="Play or pause">&#9654; Play</button>
+        <input type="range" id="slider-watch" min="0" max="95" value="0" aria-label="Replay time">
+        <label class="row note"><input type="checkbox" id="pause-watch" checked> stop at each decision</label>
+      </div>
+      <div class="legend" id="legend-watch"></div>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Silent groups</h2>
+          <p class="sub">Meters that stop reporting together. A card appears as soon as SHAHID sees the silence.
+            <label class="row note"><input type="checkbox" id="tiny-watch"> show one-meter silences too</label></p>
+          <div class="feed" id="feed-watch"></div>
+        </div>
+        <div class="card">
+          <div id="chart-watch"></div>
+          <div class="stat" id="stat-watch"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="detail-watch"><div class="empty">Play the day, then click a silent group to see the evidence.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-attack" role="tabpanel">
+    <div class="howto"><span class="s"><i>1</i><b>Choose what breaks</b>, where and when</span><span class="s"><i>2</i><b>Run it</b>: the map shows what really happened</span>
+      <span class="s"><i>3</i>SHAHID sees only the data: <b>compare its verdict</b> with what you did</span></div>
+    <div class="card atk-bar">
+      <h2>Break the grid</h2>
+      <p class="sub">Pick an event on an ordinary simulated day. SHAHID is never told what you picked: it sees only
+        the meters and the transformer meter, exactly as an operator would.</p>
+      <div class="atk-cols">
+        <div>
+          <h3>1 &middot; What happens</h3>
+          <div class="choice" id="atk-kind"></div>
+        </div>
+        <div>
+          <h3>2 &middot; Where</h3>
+          <select id="atk-where" style="width:100%"></select>
+          <h3>3 &middot; When (it lasts one hour)</h3>
+          <div class="choice hours" id="atk-when"></div>
+        </div>
+        <div>
+          <button class="btn primary" id="atk-go" style="width:100%;margin-top:30px">Run it &rarr;</button>
+          <p class="note" style="margin-top:10px" id="atk-note"></p>
+          <h3>Your attempts</h3>
+          <div class="score" id="atk-score"><span class="empty">No attempt yet.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card stage" id="atk-stage">
+      <div class="dayhead">
+        <div><b id="atk-title">Pick an event and run it.</b><p class="daydesc" id="atk-desc"></p></div>
+        <div class="clock" id="clock-attack">00:00<small>replay time</small></div>
+      </div>
+      <div id="net-attack"></div>
+      <div class="timeline">
+        <button class="btn primary" id="play-attack">&#9654; Play</button>
+        <input type="range" id="slider-attack" min="0" max="95" value="0" aria-label="Replay time">
+      </div>
+      <div class="legend" id="legend-attack"></div>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="card" id="reveal-attack" hidden></div>
+        <div class="card"><div id="chart-attack"></div></div>
+      </div>
+      <div>
+        <div class="card" id="detail-attack" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-audit" role="tabpanel">
+    <div class="howto"><span class="s"><i>1</i><b>Verify the chain</b>: it is intact</span><span class="s"><i>2</i><b>Edit, delete or cut</b> an entry</span>
+      <span class="s"><i>3</i>Verify again: <b>it fails at the exact entry</b></span></div>
+    <div class="card">
+      <h2>Every decision is sealed in a hash-chained log</h2>
+      <p class="sub">Each entry carries the SHA-256 hash of the entry before it, and a separate anchor records how many
+        entries there are and the last hash. Change one word of an old decision, delete one, or cut the tail, and the
+        check below fails at the exact entry. The check runs in your browser, the same rules as
+        <code>shahid.explain.verify_log</code>.</p>
+      <div class="row">
+        <label for="audit-day"><b>Log of the day</b></label><select id="audit-day"></select>
+        <button class="btn primary" id="audit-verify">Verify the chain</button>
+        <button class="btn danger" id="audit-edit">Edit an old decision</button>
+        <button class="btn danger" id="audit-delete">Delete an entry</button>
+        <button class="btn danger" id="audit-cut">Cut the last entry</button>
+        <button class="btn" id="audit-reset">Restore</button>
+      </div>
+      <div id="audit-result"></div>
+      <div class="logwrap"><table class="log" id="audit-table"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-how" role="tabpanel">
+    <div class="card">
+      <h2>The idea in three steps</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>A group goes silent</h3>
+          <p>Several smart meters under one transformer stop reporting at once. From their data alone, nobody can tell
+            whether the customers lost power (send a crew) or only their messages stopped (send a data technician).</p></div>
+        <div class="step"><div class="num">2</div><h3>The transformer meter is the witness</h3>
+          <p>A meter on the transformer's low-voltage side still counts energy. Customers without power add nothing to it.
+            Customers who only lost their link still draw their usual load, so the transformer reads more than the reporting
+            meters add up to.</p></div>
+        <div class="step"><div class="num">3</div><h3>Decide only when it is clear</h3>
+          <p>SHAHID compares the unexplained energy with what the silent customers usually use. Clear evidence gives a
+            verdict with an explanation; anything else goes to a person. No route dispatches a crew: a person always
+            decides that.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What was measured</h2>
+      <p class="sub">Frozen method, each evaluation run once, all SIMULATED. Copied from the repository README, where every
+        number is checked against the claims ledger by <code>python -m shahid.check_numbers</code>.</p>
+      <table class="res" id="results-table"></table>
+    </div>
+    <div class="card">
+      <h2>What this page is, and is not</h2>
+      <ul>
+        <li>The committed days are the replays in <code>results/demo/</code>, written by <code>python -m shahid.demo_day</code>.
+          The attack days were computed by <code>python -m shahid.live</code>, the console's live injection: the same
+          simulation, frozen detector, policy, explanation templates and log.</li>
+        <li>Every verdict, figure, explanation and route on this page is copied from those files. The page computes two
+          things itself, both tested against Python: the "what if" evidence strength (the frozen formula) and the log's
+          hash chain.</li>
+        <li>It is a demonstration, not a measurement: the attack days are one development network and one ordinary day,
+          so they show behaviour, never a rate. The rates are in the table above.</li>
+        <li>Requirements for a real deployment: a meter on the low-voltage side of each transformer, 15-minute readings,
+          and a link that eventually delivers the stored readings.</li>
+      </ul>
+      <p class="note" id="build-note"></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">SHAHID &middot; IEEE TSYP14 EnergyMind Tunisia &middot; everything on this page is SIMULATED (SimBench networks,
+  AC power flow); no utility data, no deployed system. The AI never dispatches a crew or contacts a customer.</div></footer>
+<div class="tip" id="tip"></div>
+<pre id="errors"></pre>
+<script id="shahid-data" type="application/json">@DATA@</script>
+<script>/*@CORE@*/</script>
+<script>/*@APP@*/</script>
+</body>
+</html>

@@ -7,9 +7,11 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import COLORS, FAINT, MUTED, SHORT, TEXT, chip, fmt_hm, fmt_int, fmt_kwh, fmt_num, fmt_p, icon, GLYPH
+from theme import (AXIS, COLORS, FAINT, GLYPH, ROUND, SHORT, TEXT, chart_base, chip, fmt_hm, fmt_int, fmt_kwh, fmt_num,
+                   fmt_p, mono, tile)
 
 HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic", "WATCH": "watch"}
+ACTION_ICON = {"HUMAN": ":material/person:", "AUTOMATED": ":material/bolt:", "WATCH": ":material/hourglass_top:"}
 ACTIONS = [("Approve", "APPROVED", ":material/check:"), ("Override", "OVERRIDDEN", ":material/swap_horiz:"),
            ("Defer", "DEFERRED", ":material/schedule:"), ("Escalate to supervisor", "ESCALATED", ":material/supervisor_account:")]
 
@@ -46,12 +48,11 @@ def whiskers(b):
     y = alt.Y("what:N", sort=None, axis=None)
     base = alt.Chart(b)
     ch = (alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=COLORS["OUTAGE"], strokeDash=[3, 3]).encode(x="x:Q")
-          + base.mark_rule(strokeWidth=6, opacity=0.45).encode(
-              y=y, x=alt.X("lo:Q", title=None, axis=alt.Axis(labelColor=MUTED, gridColor="#1a2438", tickCount=4,
-                                                             domainColor="#1e293b", format=".1f")),
+          + base.mark_rule(strokeWidth=6, opacity=0.45, **ROUND).encode(
+              y=y, x=alt.X("lo:Q", title=None, axis=alt.Axis(**AXIS, tickCount=4, format=".1f")),
               x2="hi:Q", color=alt.Color("colour:N", scale=None))
           + base.mark_tick(thickness=3, size=16).encode(y=y, x="kwh:Q", color=alt.value(TEXT)))
-    return ch.properties(height=64, padding={"left": 6, "right": 18, "top": 4, "bottom": 2}).configure_view(stroke=None)
+    return chart_base(ch.properties(height=64, padding={"left": 6, "right": 18, "top": 4, "bottom": 2}))
 
 
 def pscale(p, band):
@@ -73,8 +74,8 @@ def header(scn, g, c):
     if not final:
         title = "Evidence accumulating"
     st_chip = chip("decided", f"chip-{v}") if final else chip("forming", "chip-amber")
-    return v, (f'<div class="feed-row"><div class="feed-icon">{icon(GLYPH[v], COLORS[v], 20)}</div><div>'
-               f'<div style="font-size:16px;font-weight:650;color:{TEXT}">{title} {st_chip}</div>'
+    return v, (f'<div class="feed-row">{tile(GLYPH[v], COLORS[v], 20)}<div>'
+               f'<div class="card-title">{title} {st_chip}</div>'
                f'<div class="kpi-sub" style="margin-top:2px">{fmt_int(g["n_meters"])} m · {where} · {fmt_hm(g["onset"])}</div>'
                '</div></div>')
 
@@ -99,7 +100,7 @@ def render(ctx, g):
             st.altair_chart(whiskers(bars(g, L)), alt="Expected and visible energy with one spread each")
         w = waterfall(g, thr, L)
         if not held:  # addendum F: no score for a withheld verdict
-            st.html(f'<div class="micro">Evidence strength for a communication failure · {fmt_p(w["posterior"])}</div>'
+            st.html(f'<div class="micro">Evidence strength for a communication failure · {mono(fmt_p(w["posterior"]))}</div>'
                     + pscale(w["posterior"], thr["abstain_band"]))
             st.caption("a score from zero to one, not a frequency: likelihood ratio combined with the prior · "
                        f"prior {fmt_num(thr['prior_comms'])} · log-LR {fmt_num(w['llr'])} · "
@@ -118,11 +119,13 @@ def render(ctx, g):
         esc = g["escalation"]
         cs = state.case(scn, g, c) if final else None
         st.html('<div class="meta-strip">'
-                f'<div><span>Onset</span><b>{fmt_hm(g["onset"])}</b></div>'
-                f'<div><span>Decided</span><b>{fmt_hm(g["decided_i"]) if final else "pending"}</b></div>'
+                f'<div><span>Onset</span><b class="mono">{fmt_hm(g["onset"])}</b></div>'
+                f'<div><span>Decided</span><b class="{"mono" if final else ""}">{fmt_hm(g["decided_i"]) if final else "pending"}</b></div>'
                 f'<div><span>Handled</span><b>{HANDLED[esc["handled_by"]] if cs is None or cs["state"] != "escalated" else "human (re-check)"}</b></div>'
                 f'<div><span>Rule</span><b title="{esc["action"]}">{esc["rule"].split("-")[0]}</b></div></div>')
         if final:
+            al = state.action_line(g, cs)  # what the rule does, and who acts (route text verbatim, I6)
+            st.info(al["text"], icon=ACTION_ICON[al["who"]])
             for note in state.policy_notes(g, cs, c, with_route=False):  # templates only (I6)
                 st.info(note, icon=":material/schedule:" if cs["state"] == "pending" else ":material/rule:")
         r = state.resolution(g, ctx["snr_limit"])

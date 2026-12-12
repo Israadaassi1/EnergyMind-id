@@ -13,13 +13,38 @@ streamlit run ui/app.py                # from the repository root (ui/dashboard.
 
 ## Design
 
-Control-room style after ISA-101 high-performance HMI practice. Surfaces are grey; colour marks only the
-verdict classes (outage red, uncertain amber, communication failure blue) and a verified chain (green).
-Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and the
+A dark "neon" skin on the ISA-101 high-performance HMI principle, and where the two meet: surfaces still
+carry no hue (one blue-grey background with a slight gradient of its own shade, translucent cards over it),
+and saturation still marks state only: outage rose, uncertain amber, communication failure cyan, a verified
+chain green. The neon is that state colour given off as light: a glow on a decided verdict card (the
+strongest), along the verdict edge of a KPI tile (softer) and around a chip (the faintest), never on a surface
+that carries no state. One point bends the principle, and it is stated here rather than hidden: cyan is also
+the one interaction colour (selection, focus, primary buttons), so the selected item and the
+communication-failure class share a hue. That is why every verdict also keeps its glyph and its coloured left
+edge: no state is told by hue alone. Text colours meet WCAG AA contrast on every surface. The amber SIMULATED
+banner and the LINK chip are never toned down; the chip breathes slowly, and stops when the system asks for
+reduced motion. Every number on screen goes through the `fmt_*` formatters in `ui/theme.py` (checked by a test), and the
 evidence strength (the detector's posterior: a score from 0 to 1, not a frequency) reads ">0.999" or
 "<0.001" at the ends; the explanation text uses the same rule
 (`shahid.explain.shown_p`), so no rounded 1.0 reads as certain, and a missing or out-of-range value
 reads "—". Values come from `results/demo/*.json` and `ui/operator_log.jsonl` at render time.
+
+All styling sits in one stylesheet, `theme.CSS` in `ui/theme.py`, scoped to the keyed containers
+(`st-key-…` classes); the panels carry no style tags. It defines the palette, a type scale and three
+elevation levels as CSS variables. Every panel opens with the same section header (icon tile, title,
+optional count chip, hairline rule), and empty states share one card. Cards are translucent without blur;
+frosted glass (blur) is kept for where content moves beneath: the top bar, the sidebar, pop-overs and chart
+tooltips, with a solid fallback where the browser lacks `backdrop-filter`. The verdict glow marks only a
+decided verdict card, never a forming group. Charts share one frame (`theme.chart_base`: transparent, a
+quiet grid, no axis lines); lines run smoothly between the samples without overshooting one, the transformer
+line and the hypothesis carry a soft wider copy of themselves as glow, filled areas fade downward, and the
+abstention share is the one ring (`theme.ring`). Nothing scrolls sideways: the queue tabs wrap onto further
+rows, and in a narrow window the two-column views and the top bar stack and the KPI tiles go three to a row.
+A view fades in when it opens; with reduced motion it does not. The Present switch enlarges the type through
+the same stylesheet. Text is
+set in Inter, with JetBrains Mono for timestamps, hashes and probabilities: `.streamlit/config.toml`
+loads both from Google Fonts when the machine is online, which also reaches the tables and charts;
+offline the console falls back to the system font (Segoe UI on Windows) and the bundled icon font.
 
 ## Scenarios (`configs/demo_scenarios.yaml`)
 
@@ -37,6 +62,7 @@ scenario opens at its own replay time (`default_cursor`).
 | `midday_pv` | doubled PV; outage at 13:00, communication failure at 15:00 | both abstained; a one-meter data loss called an outage (base-rate effect) |
 | `small_group` | outage of a two-meter line at 09:00 | decided correctly here |
 | `all_paths` | **constructed day (T29, A-UI-ALLPATHS), not a typical day and not evidence**: a nine-meter data loss, a 33-meter feeder outage, the largest-feeder outage, a seven-meter feeder outage, a 35-meter zone silent with no energy in its stored readings, a concentrator failure, short and long one-meter silences, a replaying meter, a frozen transformer meter and a transformer meter that stops with its meters; weekly review with one replaying and one frozen meter | every route the simulator can produce on this day fires once on one day so that a juror can click through all of them: R1, R2, R3 then E-closed, R3 then E2, R5, G1, A1-integrity, W-watch then W-closed or W-escalated, U-witness-unsupported, U-upstream, and the Meter health lane (H5 and H4). Not produced: R4, E1, W-outage-watch and its outcomes (no event type of the simulator gives them on this day). It carries no outcomes file: the Evaluation toggle says so and the Trust panel never counts it |
+| `surge_or_bad_reading` | **constructed day (SURGEDAY, A-UI-SURGEDAY), not a typical day and not evidence**: one meter's readings ten times too high for an hour from 14:00 (a decimal-shift fault), and eight customers using three times their usual energy for an hour from 18:00 (a demand surge, not a voltage transient); runtime key `consistency` on | the bad reading breaks the balance (the meters report more energy than the transformer delivered) and consistency rule V2 flags it in the Runtime flags lane, a flag and never a verdict; the surge keeps the balance, because the transformer meter sees that energy too, so nothing is flagged; neither event silences a meter, so neither gets a verdict, and the day keeps the calm day's small silent groups; a negative result, kept: one of the calm day's small silent groups, a communication failure at 14:45, falls in the hour of the bad reading, and the inflated reading tips the detector to a confident wrong outage verdict (route W-outage-watch); the watch still hands it to a person at the same time as on the calm day, and nothing is dispatched; the V2 flag covers the same intervals, but the detector does not read it and the console does not link the two; no outcomes file, so the Trust panel never counts it; a path, never a rate |
 
 The console runs the policy as it was measured. The stored replay (`results/demo/<scenario>.json`) keeps, per
 interval and meter, when the reading arrived (`arrival`) and the energy it carried (`energy`, `null` if it never
@@ -51,7 +77,7 @@ demo logs carry that same route; a net-export group is described in words, never
 
 **Meter health lane (T28).** A fourth lane beside Provisional, Audit and Supervisor, never merged into the three queues. `shahid.demo_day` runs the weekly meter-health review of protocol 12 once per replay, as the review of the previous week available from 00:00 (A-MH-REVIEW), over the 7 full days before the replayed day, and stores the findings in the replay (`meter_health`) and as chained `kind: meter_health` entries of the decision log. Each lane item carries the template text of `configs/p12_monitor.yaml` (I6) and who decides: a replay finding (R1_REPLAY, class H5) says "investigator only" and marks every silent group that contains the meter, which then routes to A1-integrity; M_LOW (H4 or H5) goes to a person and sets no flag; M_HIGH and R2_FROZEN (H4) read "maintenance ticket proposed". The lane is read-only: nothing is written to the outbox, no route of any other group changes, and nothing dispatches a crew or acts on a customer (I5). **M1 and M2 are not run:** they standardise each meter on its own training weeks, which `results/p12/` does not store and the 15-day demo world cannot hold (and no threshold is re-selected, I3); only rules R1 and R2 run. The committed days have no finding (a result, not a defect: no fault is injected into them); the all-paths day injects one.
 
-**Runtime-hook lanes.** Two optional lanes, Planned work and Runtime flags, appear only when they hold an item, so the committed days show exactly the tabs above. They are filled through the runtime-hook seam (`shahid/runtime_hooks.py`; hook modules in `shahid/hooks/`: `t42_outbox` writes outbox tickets, `t43_consistency` fills Planned work (rule P-planned-work) and Runtime flags (kind `consistency`, rules V1 and V2), `t44_drift` fills Runtime flags (kind `drift_flag`) on a world with enough history, never on the committed 15-day days; no committed day carries a runtime config, so these lanes stay hidden on every committed day. The tests (`tests/test_t43_consistency.py`, `tests/test_t44_drift.py`) write a day with a `runtime` config into a temporary folder and load it in the console state; adding a `runtime` key to `configs/demo_scenarios.yaml` would change a stamped day under `results/demo/` (I7), and the drift flag needs a longer world than any committed day): a hook may send a group to a person under a rule of `configs/runtime_routes.yaml` (queue `planned`, inform only) and may chain flags of its own kinds in the decision log. The console applies the same hook route as the logged one (`state._routed`), and loads a hook flag into its lane, never as a verdict. A flag never changes a route; a hook route is always handled by a person, never replaces the integrity, fits-neither or no-verdict routes or any route of a communication verdict (a communication verdict keeps its route, its re-check and its escalation), never uses the provisional or comms lane, carries only the route keys and urgencies the seam lists, and names no dispatch, disconnection or automatic closure (a word list, so it catches those words only; I5); the drift flag reads only readings that had arrived by 00:00 of the replayed day; a hook gets copies of everything it is given (the verdict record, group, route, inputs and context, and read-only copies of the arrays), so an edit in place changes nothing. A hook route may replace the one-hour watch of a small group that is not a communication verdict; that group then goes to a person at once.
+**Runtime-hook lanes.** Two optional lanes, Planned work and Runtime flags, appear only when they hold an item, so the committed days show exactly the tabs above. They are filled through the runtime-hook seam (`shahid/runtime_hooks.py`; hook modules in `shahid/hooks/`: `t42_outbox` writes outbox tickets, `t43_consistency` fills Planned work (rule P-planned-work) and Runtime flags (kind `consistency`, rules V1 and V2), `t44_drift` fills Runtime flags (kind `drift_flag`) on a world with enough history, never on the committed 15-day days; only the constructed day `surge_or_bad_reading` (SURGEDAY) carries a runtime config (`consistency`), so these lanes stay hidden on every other committed day. The tests (`tests/test_t43_consistency.py`, `tests/test_t44_drift.py`) write a day with a `runtime` config into a temporary folder and load it in the console state; adding a `runtime` key to an existing scenario of `configs/demo_scenarios.yaml` would change its stamped day under `results/demo/` (I7), and the drift flag needs a longer world than any committed day): a hook may send a group to a person under a rule of `configs/runtime_routes.yaml` (queue `planned`, inform only) and may chain flags of its own kinds in the decision log. The console applies the same hook route as the logged one (`state._routed`), and loads a hook flag into its lane, never as a verdict. A flag never changes a route; a hook route is always handled by a person, never replaces the integrity, fits-neither or no-verdict routes or any route of a communication verdict (a communication verdict keeps its route, its re-check and its escalation), never uses the provisional or comms lane, carries only the route keys and urgencies the seam lists, and names no dispatch, disconnection or automatic closure (a word list, so it catches those words only; I5); the drift flag reads only readings that had arrived by 00:00 of the replayed day; a hook gets copies of everything it is given (the verdict record, group, route, inputs and context, and read-only copies of the arrays), so an edit in place changes nothing. A hook route may replace the one-hour watch of a small group that is not a communication verdict; that group then goes to a person at once.
 
 The showcase day and the all-paths day exercise every part of the screen. They are not typical days, and their verdicts are not
 results.
@@ -88,7 +114,10 @@ results.
   causes combined with the prior; hidden when the verdict is withheld), the explanation from
   `shahid.explain` (it gives the strength, the abstention band for an abstained group, and what would change
   the call: the unexplained energy at which detect.score crosses a band edge, searched only up to the
-  balance guard; T30), the rule, and the resolution-limit warning. The actions Approve,
+  balance guard; T30), the rule, the action line (who acts: automatic, watch or a person; the route's own
+  action text, verbatim; for a route handled automatically the ticket kind `shahid.outbox.kind_for` gives it,
+  with the note that the replay sends it nowhere; after the re-check, closed or handed to a person;
+  `tests/test_ui_action_line.py`), and the resolution-limit warning. The actions Approve,
   Override (with a reason), Defer and Escalate each enter the hash-chained operator log with the time
   taken. Override, Defer and Escalate need a reason, and Override also records the replacement cause.
   Escalate moves the item to a supervisor lane (a tab in Queues); the console never dispatches a crew or
@@ -161,3 +190,60 @@ event, under a LIVE INJECTION · SIMULATED banner.
   traceback is printed to the terminal that started the console (stderr), so a bug is not hidden (`tests/test_ui_live_guard.py`).
 - The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
   (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).
+
+## 3D stage for the pitch
+
+[stage/README.md](../stage/README.md) builds SHAHID Stage, a 3D, offline, one-file view of the same committed replays,
+exported through this console's display logic (`ui/state.py`), so it shows what the console shows and decides nothing.
+
+When the page has been built, the sidebar shows **Open in the 3D stage** under the replay controls. It opens the stage
+in a new tab, paused at the console's day and replay time, without the opening film. The build writes a copy to
+`ui/static/shahid-stage.html` (not tracked), and Streamlit serves that folder at `app/static/`
+(`enableStaticServing` in `.streamlit/config.toml`). Without the file there is no button; a live injection has none
+either, since the built page holds the stored days only. `tests/test_ui_stage_link.py` tests the button.
+
+The stage carries this console's views as pages behind the same icon rail (Situation, Queues, Network, Trace, Audit,
+Trust, Collective, Evaluation), filled by the panels' own code (`stage/pages_export.py`), plus two story pages (How it
+works, Results). What needs a person's action stays here: approve, override, defer, escalate, the operator log, the
+trust measures taken from it and the shift report. Live injection works in both: `python stage/serve.py` serves the
+stage with the same engine (`shahid.live`), and writes the day to the same `ui/live/`. The stage's pages link back to this console at the
+same day, replay time and view (`?scenario=&cursor=&view=`). `stage/COMPARISON.md` compares the two feature by feature.
+
+## Web demo (no install, offline)
+
+[`web/shahid_demo.html`](../web/shahid_demo.html) is one self-contained page: open it in any browser, with no Python,
+no server and no network (its Content-Security-Policy forbids every outside request). It shows the same stored
+SIMULATED days as this console, in four tabs:
+
+- **Watch a day** replays a stored day on an animated 3D city map, the full width of the page: one street per
+  feeder, a building per meter, the concentrator masts, the substation's transformer meter and the utility's data
+  center. From the stored files: whether each building's reading has arrived (its roof), the silent groups and
+  their verdicts (coloured roofs), and the transformer reading. Decoration only: the street layout, building
+  heights, parks, cars, lit windows, day and night, the moving lights of power and data, and the eased motion
+  between two 15-minute steps (fades and glows only; every state shown at a step is the stored one).
+  A line under the map says what is happening and opens the evidence. Below the map, a chart of the transformer meter against the sum of the reporting
+  meters, each silent group as it forms and is decided, its explanation, the energy balance behind it and its
+  decision-log entry. A what-if slider shows how the evidence strength would move if the transformer had seen
+  more or less energy (an illustration of the formula, not a stored verdict).
+- **Break the grid** lets the visitor pick a power cut on any feeder, a concentrator failure or a one-meter data
+  loss, at one of a fixed set of hours. Each choice is a day precomputed by `shahid.live.run` (the Live injection
+  pipeline above, frozen detector), stored in `ui/web/attacks.json` with its command and commit. On the map, the event itself is drawn (a cut street
+  goes dark, a failed concentrator gets a red cross); SHAHID never sees it. The page shows
+  whether the verdict matched the injected cause, abstained, was withheld, or was wrong; a wrong verdict that the
+  policy guard sent to a person says so.
+- **Try to cheat the log** recomputes the SHA-256 hash chain of a stored decision log in the browser; editing,
+  deleting or cutting an entry breaks the chain at that entry.
+- **How it works** repeats the README results table and how the page was built.
+
+The page decides nothing: every verdict, record and log line is copied from `results/demo/` and
+`ui/web/attacks.json`. The hash check and the evidence-strength formula run in JavaScript (`ui/web/core.js`);
+`tests/test_web_demo.py` checks them against `shahid.explain.verify_log_ex`, `ui.state.meter_view` and the stored
+posteriors with Node, when Node is installed. Rebuild after any change to `ui/web/` or the README results table:
+
+```bash
+python -m shahid.web_demo precompute   # the attack library (heavy: one simulated day per event, SHAHID_WORKERS)
+python -m shahid.web_demo build        # writes web/shahid_demo.html; deterministic, checked by a test
+python -m shahid.web_demo screenshot   # docs/figures/web_demo.png, the README figure (headless Chrome or Edge)
+```
+
+Deep links: `#view=attack&attack=cut-f3-10`, `#day=feeder_outage_morning&t=27&g=5`, `#view=audit&tamper=edit`.

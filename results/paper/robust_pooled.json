@@ -1,4 +1,20 @@
 {
+ "stamp": {
+  "commit": "56ec70b",
+  "config_hash": "e6b0a22eb5df",
+  "config": {
+   "inputs": [
+    "results/paper/robust_urban6.json",
+    "results/paper/robust_rural3.json",
+    "results/paper/robust_rural2.json",
+    "results/paper/robust_semiurb4.json"
+   ]
+  },
+  "command": "python -I scripts/paper_robust_pool.py",
+  "date": "2026-12-12T00:56:05",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "summary": {
   "foreign_3": {
    "robust": {

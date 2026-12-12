@@ -1,4 +1,19 @@
 {
+ "stamp": {
+  "commit": "56ec70b",
+  "config_hash": "e6c20a69de09",
+  "config": {
+   "grid": "1-LV-rural2--0-sw",
+   "seeds": [
+    951,
+    952
+   ]
+  },
+  "command": "python -I scripts/paper_robust_balance.py confirm rural2",
+  "date": "2026-12-12T00:55:58",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "summary": {
   "foreign_3": {
    "robust": {

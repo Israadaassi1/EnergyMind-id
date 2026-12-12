@@ -1,14 +1,13 @@
 """V1: situation (landing). KPI strip, grid-balance hero, analytics rail, event feed, selected item or grid health."""
-import altair as alt
 import pandas as pd
 import streamlit as st
 
 import state
 from panels import detail, trace
-from theme import (COLORS, DELTA, DELTA_BACK, GLYPH, SHORT, TEXT, VERDICTS, chip, fmt_hm, fmt_int,
-                   fmt_kwh, fmt_num, fmt_p, fmt_pct, fmt_signed)
+from theme import (COLORS, DELTA, DELTA_BACK, GLYPH, SHORT, VERDICTS, chip, empty_state, fmt_hm, fmt_int, fmt_kwh,
+                   fmt_num, fmt_p, fmt_pct, fmt_signed, ring, section)
 
-KPI_H = 178
+KPI_H = 236  # fits the tallest tile (value, delta, sparkline, three sub lines at 12 px) without a scrollbar
 
 
 def strip(scn, c):
@@ -55,14 +54,7 @@ def kpi_strip(ctx, k):
 
 
 def gauge(share, k, n):
-    v = 0 if share is None else share
-    bg = pd.DataFrame({"t": [1.0]})
-    fg = pd.DataFrame({"t": [v]})
-    th = alt.Theta("t:Q", scale=alt.Scale(domain=[0, 1]), stack=False)
-    ch = (alt.Chart(bg).mark_arc(innerRadius=46, outerRadius=58, color="#1e293b", theta=0, theta2=6.2832).encode()
-          + alt.Chart(fg).mark_arc(innerRadius=46, outerRadius=58, cornerRadius=4, color=COLORS["UNCERTAIN"]).encode(theta=th)
-          + alt.Chart(pd.DataFrame({"s": [fmt_pct(share)]})).mark_text(fontSize=22, fontWeight=600, color=TEXT).encode(text="s:N"))
-    return ch.properties(height=130, width=130).configure_view(stroke=None)
+    return ring(share, COLORS["UNCERTAIN"], fmt_pct(share))
 
 
 def matrix_html(m):
@@ -80,7 +72,7 @@ def confidence_html(q, c):
         name = {"OUTAGE": "Outage", "UNCERTAIN": "Uncertain", "COMMS_FAILURE": "Comms"}[k]
         w = 0 if m is None else 100 * m
         out.append(f'<div class="probrow"><span>{name} · {lab}</span><div class="bar"><i style="width:{w}%;'
-                   f'background:{COLORS[k]}"></i></div><b>{fmt_pct(m) if m is not None else "—"}</b></div>')
+                   f'--c:{COLORS[k]}"></i></div><b>{fmt_pct(m) if m is not None else "—"}</b></div>')
     return "".join(out)
 
 
@@ -95,23 +87,23 @@ def rail(ctx, k):
     scn, c = ctx["scn"], ctx["c"]
     q = state.queues(scn, c, ctx["log"])
     with st.container(key="card_rail_a"):
+        st.html(section("Abstention today", "donut_large"))
         a, b = st.columns([1, 1.15], vertical_alignment="center")
         with a:
             share = k["abstained"] / k["decided"] if k["decided"] else None
             st.altair_chart(gauge(share, k["abstained"], k["decided"]), alt="Abstention share today")
         with b:
-            st.html('<div class="micro">Abstention today</div>'
-                    f'<div class="railcard">{fmt_int(k["abstained"])} of {fmt_int(k["decided"])} decided groups</div>'
+            st.html(f'<div class="railcard">{fmt_int(k["abstained"])} of {fmt_int(k["decided"])} decided groups</div>'
                     f'<div class="kpi-sub" style="margin-top:4px">abstain when {fmt_num(ctx["thr"]["abstain_band"])} &lt; '
                     f'comms strength &lt; {fmt_num(1 - ctx["thr"]["abstain_band"])}</div>')
     with st.container(key="card_rail_b"):
-        st.html('<div class="micro">Verdict matrix</div>' + matrix_html(state.matrix(scn, c, ctx["log"])))
+        st.html(section("Verdict matrix", "grid_view") + matrix_html(state.matrix(scn, c, ctx["log"])))
     with st.container(key="card_rail_c"):
-        st.html('<div class="micro">Open-item evidence strength</div>' + confidence_html(q, c)
+        st.html(section("Open-item evidence strength", "equalizer") + confidence_html(q, c)
                 + '<div class="kpi-sub" style="margin-top:6px">current evidence strength (a score, not a frequency), '
                 'not validated accuracy</div>')
     with st.container(key="card_rail_d"):
-        st.html('<div class="micro">Decisions today</div>' + tickbar_html(scn, c)
+        st.html(section("Decisions today", "timeline") + tickbar_html(scn, c)
                 + '<div class="kpi-sub" style="margin-top:6px">one tick per decision in time order; grey = abstained, pale = no verdict given</div>')
 
 
@@ -136,10 +128,9 @@ def feed_items(scn, c, log):
 def feed(ctx, sel):
     items = feed_items(ctx["scn"], ctx["c"], ctx["log"])
     with st.container(key="card_feed"):
-        st.html(f'<div class="topbar"><span class="micro" style="margin:0">Event feed</span>'
-                f'{chip(fmt_int(sum(i["active"] for i in items)) + " active")}</div>')
+        st.html(section("Event feed", "dynamic_feed", fmt_int(sum(i["active"] for i in items)) + " active"))
         if not items:
-            st.caption("No silent group yet at this replay time.")
+            st.html(empty_state("notifications_none", "No silent group yet at this replay time."))
         for it in items[:12]:
             g = it["g"]
             on = sel is not None and sel["index"] == g["index"]
@@ -154,8 +145,8 @@ def health(ctx, k):
     base, sd = scn.get("gap_baseline_kwh"), scn.get("gap_sd_kwh")
     fast = sum(bool(e.get("fast")) for e in ctx["log"])
     with st.container(key="card_health"):
-        st.html('<div class="micro">Grid health · nothing selected</div>'
-                '<div class="meta-strip" style="grid-template-columns:repeat(2,1fr);border-top:none;margin-top:0">'
+        st.html(section("Grid health", "monitor_heart", note="nothing selected")
+                + '<div class="meta-strip" style="grid-template-columns:repeat(2,1fr);border-top:none;margin-top:0">'
                 f'<div><span>Gap now</span><b>{fmt_kwh(gap)} ± {fmt_num(sd, 3)}</b></div>'
                 f'<div><span>Gap baseline</span><b>{fmt_kwh(base)}</b></div></div>'
                 '<div class="meta-strip" style="grid-template-columns:repeat(3,1fr)">'
@@ -177,7 +168,7 @@ def render(ctx, sel):
     left, right = st.columns([2.3, 1], gap="small")  # one row: no void when the rail and the hero differ in height
     with left:
         with st.container(key="card_hero_chart"):
-            st.html('<div class="micro">Grid balance — replayed day</div>')
+            st.html(section("Grid balance — replayed day", "show_chart"))
             ch, shown = trace.chart(scn, c, sel, height=300)
             st.html(trace.legend(shown))
             st.altair_chart(ch, alt="Grid balance over the replayed day with the communication-failure hypothesis")

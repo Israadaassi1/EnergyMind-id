@@ -1,39 +1,99 @@
-# SHAHID: did the customers lose power, or only their data?
+<div align="center">
 
-SHAHID decides whether silent smart meters lost power or only stopped reporting, from the energy a meter
-at their transformer still sees. IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2 work on top of the frozen Phase 1 submission.
-Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Changes since Phase 1: [CHANGELOG.md](CHANGELOG.md). Documents: [docs/README.md](docs/README.md).
-**Judges: start with [READ_ME_FIRST.md](READ_ME_FIRST.md), a ten-minute path.**
+# SHAHID
 
-[![Explainer: the transformer meter as witness, the two hypotheses and the verdict](docs/media/shahid_explainer_preview.webp)](docs/media/shahid_explainer.mp4)
+### Did the customers lose power, or only their data?
 
-Explainer (simulated data). The demo video of the working console is the short cut (Full HD, subtitled,
-SIMULATED throughout), uploaded with the submission: it is built from source by `video/build.py --cut short`
-and not stored in the repository ([video/README.md](video/README.md) gives its sha256). To run the console
-yourself, follow the Quickstart below and the walkthrough in [ui/README.md](ui/README.md).
+**When a group of smart meters goes silent, SHAHID asks the one witness that is still talking: the meter at their
+transformer.**
+
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
+![Data: SIMULATED](https://img.shields.io/badge/data-SIMULATED%20(SimBench)-f59e0b)
+![Human in the loop](https://img.shields.io/badge/crew%20dispatch-always%20a%20person-ef4444)
+![No LLM](https://img.shields.io/badge/explanations-templates%2C%20no%20LLM-6366f1)
+![Offline demo](https://img.shields.io/badge/web%20demo-offline%2C%20no%20install-14b8a6)
+![License: MIT](https://img.shields.io/badge/license-MIT-64748b)
+
+IEEE TSYP14 EnergyMind Tunisia challenge &middot; Phase 2, on top of the frozen Phase 1 submission
+
+[**Try it now, no install**](#try-it-now-no-install) &middot; [**Ten-minute path for judges**](READ_ME_FIRST.md) &middot;
+[Results](#results) &middot; [How it works](#how-it-works) &middot; [Limits](docs/LIMITATIONS.md) &middot; [Changes since Phase 1](CHANGELOG.md)
+
+</div>
+
+> **Every result in this repository is SIMULATED** on public German benchmark networks (SimBench) with an AC power
+> flow. There is no utility data, no Tunisian data and no deployed system. Every number in the documents is checked
+> against a [claims ledger](docs/CLAIMS_LEDGER.md) by `python -m shahid.check_numbers`.
+
+[![SHAHID offline web demo: the street, the transformer witness, the energy balance and the verdict](docs/figures/web_demo.png)](#try-it-now-no-install)
 
 ## Deliverables
 
 | Deliverable | Finished file | Source |
 |---|---|---|
 | Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | [report/](report/main.tex), LaTeX package [Project_Report_LaTeX.zip](submission/latex/Project_Report_LaTeX.zip) |
-| Demo video | `submission/Demo_Video.mp4` | [video/](video/README.md) |
+| Demo video | uploaded with the submission, not stored in the repository | [video/](video/README.md) |
 | Research paper (IEEE format) | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex), LaTeX package [Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
-| Presentation | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | [pitch/](pitch/deck.md) |
+| Presentation | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | |
 | Solution code | [shahid/](shahid/) | |
 | Trained models | [models/](models/MANIFEST.yaml) | |
 | Application | [ui/](ui/README.md) | |
+| Web demo (offline, no install) | [web/shahid_demo.html](web/shahid_demo.html) | [ui/web/](ui/README.md) |
 
 Team: [TEAM.md](TEAM.md). Submission index: [submission/README.md](submission/README.md).
 
-## What it does
+## The problem
 
 When the meters under one MV/LV transformer go silent, their data cannot say why. An outage needs a crew;
 a communication failure does not. A meter on the transformer's low-voltage side still counts the energy
 of customers whose data stopped. SHAHID decides only when this evidence is clear, abstains otherwise, and
 leaves every crew dispatch to a person.
 
+<table>
+<tr>
+<td width="33%"><b>Power lost</b><br>The silent customers draw nothing, so the transformer reads about what the reporting meters add up to.</td>
+<td width="33%"><b>Only data lost</b><br>The silent customers still draw their usual load: the transformer reads more than the reports add up to.</td>
+<td width="33%"><b>Not clear</b><br>SHAHID does not guess. The case goes to a person with the evidence, an explanation and a sealed log entry.</td>
+</tr>
+</table>
+
+## Try it now, no install
+
+**[web/shahid_demo.html](web/shahid_demo.html)** is one self-contained file: download it and double-click it. It runs
+in any recent browser, offline (its security policy forbids every network request), with nothing to install.
+
+| Tab | What you do | What it proves |
+|---|---|---|
+| **Watch a day** | Play a simulated day; meters go quiet on the street map while the transformer keeps counting. Open a decision and drag its "what if" slider | the verdict, the evidence, the explanation and who acts, for every silent group; the slider recomputes the frozen detector's formula in your browser, tested against the Python code |
+| **Break the grid yourself** | Cut power to a feeder, take down a data concentrator or silence one meter, at one of a fixed set of times of day | SHAHID is never told what you did; the reveal compares your event with its answer, right, unsure or wrong |
+| **Try to cheat the log** | Change one word of an old decision, delete an entry or cut the tail | the hash chain fails at the exact entry, checked in your browser |
+| **How it works** | Read the idea in three steps and the measured results | the same results table as below, and the command and commit that built every day on the page |
+
+Every verdict, figure, explanation and route on the page is copied from the stored replays of the real pipeline
+(`results/demo/` for the committed days; the console's live injection, `shahid.live`, for every event of the
+attack library). It is a demonstration, never a rate. Rebuild it with `python -m shahid.web_demo build`; the tests
+in [tests/test_web_demo.py](tests/test_web_demo.py) check that the page is current and that its JavaScript equals
+the Python code. The full operator console runs with the [Quickstart](#quickstart).
+
+The demo video of the working console is the short cut (Full HD, subtitled, SIMULATED throughout), uploaded with
+the submission: it is built from source by `video/build.py --cut short` and not stored in the repository
+([video/README.md](video/README.md) gives its sha256). Explainer video: [docs/media/shahid_explainer.mp4](docs/media/shahid_explainer.mp4).
+
 ## How it works
+
+```mermaid
+flowchart LR
+    A[Smart meters go silent together] --> B[Silent group]
+    T[Transformer meter: the witness] --> C
+    B --> C{Energy balance:<br/>unexplained energy R<br/>against expected use M}
+    C -->|R near zero| D[Power lost]
+    C -->|R near M| E[Only data lost]
+    C -->|not clear| F[Not sure]
+    D --> H[A person decides on the crew]
+    E --> G[Held provisional, re-checked<br/>against the stored readings]
+    F --> H
+    G -->|readings do not arrive| H
+```
 
 1. Silent group: meters that stop reporting together.
 2. Expected energy M: the group's consumption predicted from each meter's history.
@@ -72,6 +132,45 @@ per transformer-year (P14-04), which is why a person approves every outage.
 Policy v1.2 closes no real outage automatically on any evaluated table (P11-12) and cuts the operator load
 on rural2 from 9.7992 to 4.5505 items per transformer-day (P11-09). It does not reach the Phase 1 target of
 1.93; the report says so and shows the trade-off with waiting time.
+
+## Built for ordinary smart-meter data
+
+| SHAHID needs | SHAHID does not need |
+|---|---|
+| an energy meter on the low-voltage side of each transformer | second-by-second waveform or frequency data from every home |
+| energy readings every 15 minutes, the interval SHAHID was evaluated at | new hardware in customers' homes |
+| a link that eventually delivers the meters' stored readings | labelled outages to train on: the spreads are fitted on fault-free days |
+| a person who approves every crew dispatch | a cloud service or a language model: explanations are templates |
+
+Why the evidence is physics, not pattern-matching: replacing the transformer series by a copy shifted by seven days
+drops outage recall to 0.103 and raises missed outages to 0.513 (C7-06). Trained classifiers missed more outages
+under the same safety limits: 0.089 (logistic regression), 0.179 to 0.196 (gradient boosting), 0.232 to 0.250
+(neural network), against 0.036 for SHAHID (CLF-02).
+
+## Safety and accountability by design
+
+| Guarantee | Where it is enforced |
+|---|---|
+| The AI never dispatches a crew or contacts a customer | [configs/escalation.yaml](configs/escalation.yaml), `shahid/policy.py`, tests (check V6) |
+| A confident "only data lost" verdict stays provisional and is re-checked against the stored readings | policy v1.2, [docs/policy_v1_2.md](docs/policy_v1_2.md) |
+| Every decision is sealed in a hash-chained log with a separate head anchor | `shahid/explain.py`; verified in the console and in the web demo |
+| Explanations are templates filled from the verdict record, never generated text | `shahid/explain.py` (check V8) |
+| Labels are read only on the evaluation side | `tests/test_no_leak.py` (check V3) |
+| Every number in a document traces to a result file, a command and a commit | [docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md), `shahid.check_numbers` |
+
+## Deliverables
+
+| Deliverable | Where |
+|---|---|
+| Project report | IEEE LaTeX source [report/main.tex](report/main.tex) (`cd report && latexmk -pdf main.tex`); PDF uploaded with the submission |
+| Demo video | the console short cut, uploaded with the submission ([video/README.md](video/README.md)); explainer in `docs/media/` |
+| Working application | operator console `ui/app.py` ([ui/README.md](ui/README.md)); offline web demo [web/shahid_demo.html](web/shahid_demo.html) |
+| Code and trained models | [shahid/](shahid/), [models/MANIFEST.yaml](models/MANIFEST.yaml) (`python -m shahid.models verify`) |
+| 5-minute pitch | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) |
+| Business case (bonus) | [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md) |
+| Integration contract | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
+| Shared learning across nodes | [docs/SHARING_PROTOCOL.md](docs/SHARING_PROTOCOL.md); three simulated nodes in the console's Collective view |
+| Goal-by-goal coverage of the brief | [docs/BRIEF_COVERAGE.md](docs/BRIEF_COVERAGE.md) |
 
 ## Real vs. simulated
 
@@ -118,8 +217,8 @@ python -m shahid.reproduce            # every stage in order, regenerates every 
 Expected runtime: **about two hours** on one 4-worker Windows laptop. This is an ESTIMATE. Its basis is
 the full `python -m shahid.verify_repro --all` run of ledger row CP11-REPRO (which runs `shahid.reproduce`),
 6 600 s in the main working copy; the long stages (`cp6_sweep`, `cp7_heldout`) dominate, and on a 32 GB
-machine `SHAHID_WORKERS` must stay at 4 or below (more ran out of memory). It has not been timed from a
-clean clone with this layout: task T04 will measure it and replace this estimate. Everything is SIMULATED.
+machine `SHAHID_WORKERS` must stay at 4 or below (more ran out of memory). It has not been timed from a clean clone
+with this layout. Everything is SIMULATED.
 
 Shorter checks, none of which rewrite a committed result file or the ledger-cited `repro_check*.json`
 (reports go to the untracked `results/local/`):
@@ -136,7 +235,7 @@ Details and per-stage times: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 Each result in the documents and the paper traces to a [claims ledger](docs/CLAIMS_LEDGER.md) row (result
 file, command, commit). Other numbers carry a reason in [docs/number_allowlist.yaml](docs/number_allowlist.yaml).
 [check_numbers](shahid/check_numbers.py) and [check_tables](shahid/check_tables.py) check every judge-facing
-document (this README, READ_ME_FIRST, the docs, the report sections, the pitch kit and the video storyboard)
+document (this README, READ_ME_FIRST, the docs, the report sections and the video storyboard)
 against the ledger, and each ledger row against the result files and decision logs it cites.
 Protocols written from now on are committed before their runs ([docs/process/protocols/](docs/process/protocols/),
 [docs/eval_protocol.md](docs/eval_protocol.md)). The original git history is lost, so the order of the earlier (Phase 1) runs
@@ -147,17 +246,20 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 | Path | Content |
 |---|---|
 | `submission/` | the finished report, research paper and presentation |
-| `shahid/` | simulator, detector, baselines, explanations, evaluation, studies, checks |
+| `shahid/` | simulator, detector, baselines, explanations, evaluation, studies, checks ([module map](shahid/README.md)) |
 | `configs/` | assumptions and parameters, including the escalation table and the business model |
 | `dataset/` | simulated dataset, ODbL 1.0 ([dataset/README.md](dataset/README.md)), 24.6 MB tracked |
 | `results/` | stamped result files ([results/README.md](results/README.md)) |
 | `models/` | every fitted artefact with its hash, loader and card ([models/MANIFEST.yaml](models/MANIFEST.yaml)) |
 | `report/` | the Phase 2 report, IEEE LaTeX (`cd report && latexmk -pdf main.tex`) |
-| `pitch/` | 5-minute deck, 3-minute demo script, speaker script, prepared answers, offline fallback kit |
 | `schemas/` | JSON Schemas of the integration contract ([docs/INTEGRATION.md](docs/INTEGRATION.md)) |
 | `docs/` | method, results, claims ledger, limitations, studies, process records ([index](docs/README.md)) |
-| `ui/`, `video/` | operator console ([ui/README.md](ui/README.md)); videos, rebuilt from source ([video/README.md](video/README.md)) |
+| `ui/`, `video/` | operator console ([ui/README.md](ui/README.md)), web demo source (`ui/web/`); videos, rebuilt from source ([video/README.md](video/README.md)) |
+| `web/` | the offline web demo, one HTML file built by `python -m shahid.web_demo build` |
+| `stage/` | source of the 3D presentation page, built from the same stored days ([stage/README.md](stage/README.md)) |
 | `tests/`, `notebooks/`, `proposal/` | tests, executed notebooks, paper source |
+
+Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documents index: [docs/README.md](docs/README.md).
 
 ## Licences
 

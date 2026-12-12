@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import fmt_num
+from theme import fmt_num, section
 
 
 def load_eval(name):
@@ -40,14 +40,16 @@ def render(ctx):
         return
     ev = load_eval(ctx["name"])
     s = episode_summary(ev)
-    with st.container(horizontal=True):
+    st.html(section("Labelled episodes", "fact_check"))
+    with st.container(horizontal=True, key="eval_kpis"):
         st.metric("Labelled episodes today", s["episodes"])
         st.metric("Decided", s["decided"])
         st.metric("Coverage", fmt_num(s["coverage"]))
         st.metric("False outages", s["false_outage"])
         st.metric("Missed outages", s["missed_outage"])
     st.dataframe(s["table"], hide_index=True, alt="Labelled episodes with the verdict each received")
-    st.markdown("**Every silent group of the day: simulated cause (rows) against verdict (columns)**")
+    st.html(section("Every silent group of the day", "grid_view",
+                    note="simulated cause (rows) against verdict (columns)"))
     st.dataframe(confusion(ev), alt="Confusion of the replayed day")
     st.caption("One day, one scenario: these counts illustrate behaviour and are not results. The measured rates "
                "are in the proposal (Section VI) and docs/RESULTS.md.")

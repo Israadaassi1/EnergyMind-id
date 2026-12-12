@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import ICONS, SHORT, TABS, fmt_int, fmt_p, fmt_pct
+from theme import ICONS, SHORT, TABS, empty_state, fmt_int, fmt_p, fmt_pct, section
 
 HANDLED = {"HUMAN": "human", "AUTOMATED": "automatic (provisional)", "WATCH": "watch (provisional)"}
 EMPTY = {"OUTAGE": "No outage verdict is waiting for approval.",
@@ -52,8 +52,9 @@ def render(ctx):
     decided = sum(state.status(g, c) == "decided" for g in scn["groups"])
     keys = (*state.QUEUE_ORDER, *state.LANES, *(k for k in state.OPTIONAL_LANES if q[k]))  # runtime-hook lanes
     picked = ctx.get("selected")
-    st.caption(state.POLICY_LABEL)
-    tabs = st.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
+    box = st.container(key="card_queues")  # the queue tabs sit in one card like every other block
+    box.html(section("Queues", "inbox", note=state.POLICY_LABEL))
+    tabs = box.tabs([f"{ICONS[k]} {TABS[k]} · {fmt_int(len(q[k]))}" for k in keys])
     for tab, key in zip(tabs, keys):
         with tab:
             if key == "AUDIT":
@@ -79,10 +80,9 @@ def render(ctx):
                            "was measured not detectable (P12-03, P12-05).")
             if not q[key]:
                 with st.container(key=f"card_empty_{key}"):
-                    st.markdown(f":material/inbox: **{EMPTY[key]}**")
-                    st.caption(f"{fmt_int(decided)} groups decided by this replay time; "
-                               f"{fmt_int(len(q[key]))} of them open here. Items leave a queue when approved, "
-                               "overridden or escalated.")
+                    st.html(empty_state("inbox", EMPTY[key], f"{fmt_int(decided)} groups decided by this replay time; "
+                                        f"{fmt_int(len(q[key]))} of them open here. Items leave a queue when approved, "
+                                        "overridden or escalated."))
                 continue
             if key == "METER_HEALTH":
                 st.dataframe(pd.DataFrame([{"meter": f["meter"], "week": f["week"], "rule": f["rule"], "class": f["class"],
@@ -102,7 +102,7 @@ def render(ctx):
                 ctx["select"](picked)
     from panels import trace  # the balance behind the selected item, below the queue
     with st.container(key="card_queue_trace"):
-        st.html('<div class="micro">Grid balance — selected item</div>')
+        st.html(section("Grid balance — selected item", "show_chart"))
         ch, shown = trace.chart(scn, c, picked, height=260)
         st.html(trace.legend(shown))
         st.altair_chart(ch, alt="Grid balance behind the selected queue item")

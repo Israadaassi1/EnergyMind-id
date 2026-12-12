@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import state
-from theme import chip, fmt_int, fmt_num
+from theme import chip, fmt_int, fmt_num, section
 
 RUN_LABELS = {
     "honest": "All three nodes honest",
@@ -40,7 +40,7 @@ def run_exchange(events):
 
 def render(ctx):
     ss = st.session_state
-    st.html('<div class="micro">Collective defence · three simulated nodes · SIMULATED</div>')
+    st.html(section("Collective defence", "share", note="three simulated nodes · SIMULATED"))
     st.caption("Each node signs a bulletin of its noise-shape parameters and writes it to a shared folder; nothing "
                "else leaves a node (no readings, no meter ids, no verdicts). A coordinator checks every bulletin "
                "against the closed schema and the sender's key, logs each exclusion with its reason, and publishes "
@@ -55,14 +55,14 @@ def render(ctx):
         st.info("Choose an exchange and press Run exchange.", icon=":material/info:")
         return
 
-    st.html('<div class="micro">1 · Bulletins received by the coordinator</div>')
+    st.html(section("1 · Bulletins received by the coordinator", "inbox"))
     cols = st.columns(len(s["received"]), gap="small")
     for col, r in zip(cols, s["received"]):
-        with col, st.container(border=True):
+        with col, st.container(border=True, key=f"card_node_{r['node']}"):
             st.html(f"<b>{r['node']}</b> " + (chip("accepted", "chip-ok") if r["accepted"] else chip("excluded", "chip-bad")))
             st.caption(r["reason"])
 
-    st.html('<div class="micro">2 · Aggregate</div>')
+    st.html(section("2 · Aggregate", "merge"))
     n_ok = sum(r["accepted"] for r in s["received"])
     if s["aggregate"] is not None:
         st.success(f"Median of {fmt_int(n_ok)} accepted bulletins published.", icon=":material/merge:")
@@ -71,7 +71,7 @@ def render(ctx):
                    "published and every node keeps its local fit (the exclusion is in the log).",
                    icon=":material/block:")
 
-    st.html('<div class="micro">3 · What each node takes (tighten-only)</div>')
+    st.html(section("3 · What each node takes (tighten-only)", "compress"))
     st.dataframe(pd.DataFrame([{"node": r["node"], "kept its local fit": "yes" if r["kept_local"] else "no",
                                 "coordinates widened": fmt_int(r["widened"]),
                                 "coordinates narrowed": fmt_int(r["narrowed"])} for r in s["receipts"]]),
@@ -87,7 +87,7 @@ def render(ctx):
                              "local": fmt_num(r["local"][LEADS + lead], 3), "adopted": fmt_num(r["adopted"][LEADS + lead], 3)})
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
 
-    st.html('<div class="micro">4 · Failure signatures from peers (context only)</div>')
+    st.html(section("4 · Failure signatures from peers (context only)", "group"))
     mine = s["shared_events"].get(s["console_node"], 0)
     st.caption(f"This console is node {s['console_node']}. It shared {fmt_int(mine)} confirmed events: its operator's "
                "approvals and overrides of outages and communication failures, as cause, decision lead and size class "
@@ -102,6 +102,6 @@ def render(ctx):
     else:
         st.info("No accepted peer bulletin carries a confirmed event.", icon=":material/info:")
 
-    st.html('<div class="micro">5 · Exchange log</div>')
+    st.html(section("5 · Exchange log", "link"))
     st.html(chip("exchange log verifies", "chip-ok") if s["log_ok"] else chip("exchange log broken", "chip-bad"))
     st.caption(f"Hash-chained, one entry per bulletin, the aggregate decision and each receipt: {s['log']}")

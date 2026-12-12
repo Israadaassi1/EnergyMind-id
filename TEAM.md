@@ -1,7 +1,7 @@
 # Team
 
 SHAHID is the entry of this team to the IEEE TSYP14 EnergyMind Tunisia Technical Challenge
-(IEEE PES and IES Tunisia).
+(IEEE PES and IES Tunisia). All its results are SIMULATED.
 
 | Member | University |
 |---|---|
