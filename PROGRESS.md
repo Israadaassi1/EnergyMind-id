@@ -1332,3 +1332,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Merge:** `p2/EXPORTPKG` (the tip of `p2/INTEGRATE` plus `535affb`) into `phase2` as `fbaeca3`.
 - **`final-submission` (local):** `8bece6f`, the judge export of `535affb` (`954` files) as one commit on `a33f132` (W19).
 - **Not pushed** (I8). Push `phase2` first, then `final-submission`: the CI comparison needs that order.
+
+## 12 Dec 2026 20:25, the stage's latest fix (branch `p2/EXPORTPKG`, at the user's request)
+
+- **Change:** the three edits not yet committed in the `p2/STAGE3D` worktree, copied as they were: the built page's script takes
+  itself out of the document as it starts, because a browser extension that rereads the page at every change froze the
+  replay; `stage/check_ui.py` checks it; `stage/README.md` explains it. `p2/STAGE3D` itself (`820111a`) was already merged.
+- **Scope:** only `stage/`; nothing in `shahid/`, `ui/`, `configs/` or `results/` changes.
+
+## 12 Dec 2026, STAGE3D: the replay froze for seconds in the user's browser (branch `p2/STAGE3D`, not merged)
+
+- **Seen (user's recording):** while a day played, the picture stopped for up to `3` s at each replay step; paused, it was smooth.
+- **Cause, measured in the user's own Chrome:** a browser extension rereads the document at every change, and the page carried its
+  script (`4.7` MB: code, replays, sound) in the document. In `25` s of play: freezes of `7.7`, `4.9` and `6.1` s, `9` steps played.
+  A browser without extensions never showed it, so the earlier "58 to 60 frames per second" did not see it.
+- **Fix:** the script takes itself out of the document as it starts (`stage/src/index.html`). Same browser, same extension, `25` s: no
+  freeze (longest frame `153` ms), `30` steps played. `stage/check_ui.py` fails if the document grows over half a million characters.
+- **Check:** `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `stage/check_live.py` PASS; `18` tests passed.
