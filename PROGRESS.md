@@ -654,3 +654,12 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Unchanged:** every result, config, threshold, line of code, ledger row, the Phase 1 paper and the research paper.
 - **Checks in the worktree:** LaTeX build exit 0, no undefined reference, no overfull line, every page read;
   `check_numbers` LEVELs 1-3 unmatched 0; `check_tables` unmatched 0; every ledger id cited in the report exists.
+
+## 12 Dec 2026, REPORTFINAL Verify gate (branch `p2/REPORTFINAL`)
+
+- **Round 1:** `bash scripts/verify/run_all.sh REPORTFINAL` on `519a079`: V1 to V8 and V10 exit 0 (V1 full pytest
+  `772 passed, 9 skipped, 2 xfailed`), V9 FAIL: the new deliverables table was in a section that never said SIMULATED.
+- **Fix round:** the caption says it, the PDF is rebuilt; V2, V3, V7, V9 and V10 run again on the fix commit (result in
+  `docs/process/verification_log.jsonl`). V1 is not repeated: the fix changes one caption and the PDF.
+- **Parts 2 and 3** (scenario suite, fresh clone) are skipped, as CLAUDE.md allows for a documents-only task; V10 runs
+  `tests/test_hygiene.py` and `tests/test_export.py`.
