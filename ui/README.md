@@ -190,3 +190,20 @@ event, under a LIVE INJECTION · SIMULATED banner.
   traceback is printed to the terminal that started the console (stderr), so a bug is not hidden (`tests/test_ui_live_guard.py`).
 - The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
   (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).
+
+## 3D stage for the pitch
+
+[stage/README.md](../stage/README.md) builds SHAHID Stage, a 3D, offline, one-file view of the same committed replays,
+exported through this console's display logic (`ui/state.py`), so it shows what the console shows and decides nothing.
+
+When the page has been built, the sidebar shows **Open in the 3D stage** under the replay controls. It opens the stage
+in a new tab, paused at the console's day and replay time, without the opening film. The build writes a copy to
+`ui/static/shahid-stage.html` (not tracked), and Streamlit serves that folder at `app/static/`
+(`enableStaticServing` in `.streamlit/config.toml`). Without the file there is no button; a live injection has none
+either, since it exists only in the console. `tests/test_ui_stage_link.py` tests the button.
+
+The stage carries this console's views as pages behind the same icon rail (Situation, Queues, Network, Trace, Audit,
+Trust, Collective, Evaluation), filled by the panels' own code (`stage/pages_export.py`), plus two story pages (How it
+works, Results). What needs a person's action stays here: approve, override, defer, escalate, the operator log, the
+trust measures taken from it, the shift report and live injection. The stage's pages link back to this console at the
+same day, replay time and view (`?scenario=&cursor=&view=`). `stage/COMPARISON.md` compares the two feature by feature.

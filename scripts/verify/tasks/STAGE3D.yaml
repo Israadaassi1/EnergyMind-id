@@ -1,0 +1,22 @@
+id: STAGE3D
+title: "STAGE3D (11-12 Dec, after the freeze): the 3D presentation site (stage/), one offline page built from the committed replays through the console's own code, with the console's views as pages behind its icon rail; one link button in the console; no method, config or result change"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_stage_export.py tests/test_stage_voice.py tests/test_ui_stage_link.py tests/test_ui_action_line.py tests/test_hygiene.py
+  - $PY -m shahid.check_numbers --doc stage/README.md
+  - $PY -m shahid.check_numbers --doc stage/COMPARISON.md
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - git diff --quiet "$BASE" HEAD -- shahid/ configs/ results/ schemas/ proposal/ report/ pitch/ models/ dataset/ video/ docs/
+allowed_paths:
+  - stage/*
+  - ui/app.py
+  - ui/README.md
+  - .streamlit/config.toml
+  - .gitignore
+  - tests/test_stage_export.py
+  - tests/test_stage_voice.py
+  - tests/test_ui_stage_link.py
+  - CLAUDE.md
+  - PROGRESS.md
+  - scripts/verify/tasks/STAGE3D.yaml
