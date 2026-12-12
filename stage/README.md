@@ -5,13 +5,41 @@ offline in any recent browser: the simulated low-voltage network in 3D, the tran
 flowing out of the transformer, a data ping for every reading that arrives, and a glowing column over every meter that
 has gone silent, in the colour of the class the console shows. Everything is SIMULATED.
 
-It computes nothing. `stage/export.py` reads each replay through the operator console's own logic (`ui/state.py`),
+Opened from disk or from the console it computes nothing. `stage/export.py` reads each replay through the operator console's own logic (`ui/state.py`),
 so at every replay time the stage shows the same class, evidence and route as the console, and a verdict, route or
 explanation appears only once the console would show it. Explanations are the console's template text, unchanged
 (I6). The event configuration (the replay's `stamp`) is not exported; the day's description and its `shows` list are, as in the console, and they name the planted events: present in Present mode (P), which hides that panel, so the audience does not read the answer before the witness decides. `tests/test_stage_export.py` and the browser check below test the rest. The operator console
 (`ui/app.py`) stays the working tool: operator actions (approve, override, defer, escalate), the operator log, the
-trust measures taken from it, the shift report and live injection are there; the stage's pages name them and link to
-the console. `COMPARISON.md` lists, feature by feature, what the console shows and what the stage shows.
+trust measures taken from it and the shift report are there; the stage's pages name them and link to
+the console. Live injection works in both: see the next section. `COMPARISON.md` lists, feature by feature, what the console shows and what the stage shows.
+
+## Live injection: let the jury choose what fails
+
+```bash
+python stage/serve.py           # project environment; it opens in the browser (Ctrl+C stops it)
+```
+
+Build the page first (below). Press **Inject** in the top bar, or the key I; `?inject` in the address opens the panel
+at once, without the film. Choose what fails (a feeder loses power, a data concentrator fails, or one meter stops sending
+data), where (a list, or a click on a house: white rings mark the houses that will be hit) and when; **Add another** puts
+up to four events on one day. Four examples fill the form in one click. After **Inject**, the day is simulated again with the events,
+the frozen detector decides, and the day plays from just before the first event. The panel sets what was injected
+beside what SHAHID says, right or wrong, and says nothing before the replay reaches the decision.
+
+- **Nothing is written twice.** `serve.py` calls `shahid.live`, the engine of the console's Live injection
+  (`ui/README.md`), and exports the day with the code of the stored days. The limits of the form come from the engine. The
+  detector reads the simulated readings only; it is never told what was injected.
+- **It is a demonstration, SIMULATED:** one computed day, not real-time data and not a measure of accuracy. Nothing is
+  written in `results/`; the day goes to `ui/live/` (git-ignored), so the console shows it too.
+- **Two of the four examples go wrong on purpose.** "Both at once" and "A hard case" are the documented failures of the
+  stored days `both_at_once` and `feeder_outage` made live: the power cut is called a loss of data, and the panel says so.
+  Tell the jury before you press them.
+- **Time.** At the start the server computes one day to load the simulator (about 20 seconds; the terminal then prints
+  "ready for live injection"). After that an injection takes about five seconds. Start it before the jury arrives.
+- **This computer only.** The server listens on `127.0.0.1` (port `8601`, or `--port`), answers only its own page, and runs one injection at a time.
+- **If it fails,** the panel says so in one sentence and the stored days stay usable; the error is in the terminal. The
+  console's own Live injection is the fallback. Opened from disk or from the console, the stage is the replay alone and
+  the panel gives the command above.
 
 ## Build
 
@@ -31,6 +59,7 @@ replays, so the console never links to a stale stage.
 ```bash
 python stage/expect.py          # stage/data/expected.json, from the console's code only (project venv)
 python stage/check_ui.py        # any Python with Playwright and Edge or Chromium; exit 0 = no difference
+python stage/check_live.py      # live injection; needs Playwright in the project environment
 ```
 
 `expect.py` computes what the console shows (`ui/state.py`, `ui/panels/*.py`, `ui/theme.py`), without the
@@ -54,6 +83,11 @@ queue, item tab, exchange and list page must not scroll, cut or push anything ou
 panel, and turning the pages of a list must show each of its rows exactly once; at a phone and a tablet size nothing may
 need sideways scrolling. Any page or console error fails it.
 
+`check_live.py` starts the server in its own process and uses the panel as a visitor does: an example, a click on a house,
+then four events on one day. The panel must fit at the eight window sizes and show no verdict before its time; then the injected day goes
+through the same comparison with the console as a stored day. `tests/test_stage_live.py` covers the server: refusals,
+the one-machine rule, and an injected day equal to the stored `feeder_outage_morning` day.
+
 Without network access, copy a `three` package into `stage/node_modules/` and point the `ESBUILD` environment
 variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are generated and not tracked.
 
@@ -61,7 +95,7 @@ variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are gene
 
 Open `stage/dist/shahid-stage.html` and press "Enter the replay": the ring that hangs over the network lays itself
 round it (the witness horizon), the camera comes down to the whole network and the day plays, the camera drifting
-slowly while it plays. Keys: Space play or pause, Right and Left one interval, N next event, F camera follows new
+slowly while it plays. Keys: Space play or pause, Right and Left one interval, N next event, I live injection, F camera follows new
 silent groups, P present mode, O overview. Click a house or a label for the case card: the witness gauge (unexplained
 energy against the two hypotheses), the evidence strength with the abstention band, who decides, and the explanation.
 A meter that falls silent, or whose group gets its verdict, sends out a shock wave in the colour of its class.

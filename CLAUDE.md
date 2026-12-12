@@ -165,7 +165,7 @@ audit drafts in `docs/phase2/`, reviews in `docs/process/reviews/`) · `report/`
 (the pitch kit `pitch/` and the gap audit `audit/` were removed on 12 Dec, `DECISIONS.md` W18; they stay in the git history)
 · `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
 `video/` video pipeline · `stage/` the 3D presentation site, one offline HTML page built from the committed
-replays through the console's own code (`stage/README.md`; the built page is not tracked) · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·
+replays through the console's own code (`stage/README.md`; the built page is not tracked; `stage/serve.py` serves it with live injection) · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·
 `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
 `reports/`, `research_notes/` (the last two excluded on purpose: never commit them).
 

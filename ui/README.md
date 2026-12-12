@@ -200,12 +200,13 @@ When the page has been built, the sidebar shows **Open in the 3D stage** under t
 in a new tab, paused at the console's day and replay time, without the opening film. The build writes a copy to
 `ui/static/shahid-stage.html` (not tracked), and Streamlit serves that folder at `app/static/`
 (`enableStaticServing` in `.streamlit/config.toml`). Without the file there is no button; a live injection has none
-either, since it exists only in the console. `tests/test_ui_stage_link.py` tests the button.
+either, since the built page holds the stored days only. `tests/test_ui_stage_link.py` tests the button.
 
 The stage carries this console's views as pages behind the same icon rail (Situation, Queues, Network, Trace, Audit,
 Trust, Collective, Evaluation), filled by the panels' own code (`stage/pages_export.py`), plus two story pages (How it
 works, Results). What needs a person's action stays here: approve, override, defer, escalate, the operator log, the
-trust measures taken from it, the shift report and live injection. The stage's pages link back to this console at the
+trust measures taken from it and the shift report. Live injection works in both: `python stage/serve.py` serves the
+stage with the same engine (`shahid.live`), and writes the day to the same `ui/live/`. The stage's pages link back to this console at the
 same day, replay time and view (`?scenario=&cursor=&view=`). `stage/COMPARISON.md` compares the two feature by feature.
 
 ## Web demo (no install, offline)

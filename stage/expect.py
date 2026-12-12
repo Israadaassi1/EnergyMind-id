@@ -177,7 +177,7 @@ def pages(name, scn):
             "hyp": None if dg is None else {"g": dg["index"], "points": [[r.time.strftime("%H:%M"), round(float(r.kwh), 3)] for r in hyp.itertuples()]},
             "details": {str(g["index"]): detail_of(scn, g, c, thr, lim) for g in state.visible(scn, c)},
         }
-    log = [x for x in (state.DEMO / f"{name}_log.jsonl").read_text(encoding="utf8").split(chr(10)) if x]
+    log = [x for x in (state.folder(name) / f"{name}_log.jsonl").read_text(encoding="utf8").split(chr(10)) if x]
     names = {None: "verdict", "recheck": "re-check", "meter_health": "meter health"}
     kinds = [names.get(k_, f"{k_} flag") for k_ in (json.loads(x).get("kind") for x in log)]
     ev = None
@@ -212,7 +212,7 @@ def project():
 
 
 def main(names=None):
-    names = names or list(state.scenarios())
+    names = names or [n for n in state.scenarios() if n != state.LIVE_NAME]
     days = {n: day(n) for n in names}
     for n in names:
         days[n]["pages"] = pages(n, state.load(n))

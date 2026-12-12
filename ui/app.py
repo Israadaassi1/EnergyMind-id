@@ -196,7 +196,7 @@ with st.sidebar:
         st.button("Next event", icon=":material/fast_forward:", on_click=next_event, help="Jump to the next silent group")
     playing = st.toggle("Play", key="playing")
     speed = st.select_slider("Seconds per interval", SPEEDS, value=1.0, key="speed")
-    if name != state.LIVE_NAME and STAGE_PAGE.is_file():  # a live injection is recomputed here only: not in the stage
+    if name != state.LIVE_NAME and STAGE_PAGE.is_file():  # the built page holds the stored days only
         st.link_button("Open in the 3D stage", f"app/static/shahid-stage.html?s={name}&t={ss.cursor}",
                        icon=":material/view_in_ar:", width="stretch",
                        help="SHAHID Stage: the same replay in 3D, paused at this day and replay time (a new tab)")

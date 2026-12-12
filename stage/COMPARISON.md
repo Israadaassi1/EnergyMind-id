@@ -16,7 +16,7 @@ Classes in the plan column:
 - **replay**: the same every time for a given day and replay time. Exported through the console's own functions
   (`ui/state.py`, `ui/panels/*`, `ui/theme.py` formats) by `stage/export.py`, and checked by `stage/check_ui.py`.
 - **results**: read from a stamped `results/` file by `stage/export.py`, with its ledger row named on the page.
-- **session**: depends on a person's actions in a running console: an operator log, a live injection.
+- **session**: depends on a person's actions in a running console: an operator log.
   A static page cannot do these honestly (it would need a second implementation of the log and the rules), so
   the stage names them and links to the console. The link works when the stage is opened from the console.
 
@@ -46,7 +46,8 @@ Classes in the plan column:
 | Top bar | Jump search (meter id, group number, hh:mm) | none | replay | jump box, the console's three forms |
 | Top bar | Present mode, chain chip | Present, decision-log chip | keep | kept |
 | Sidebar | Scenario, replay time, Step, Next event, Play, speed | all | keep | kept |
-| Sidebar | Operator name, Reset session, Live injection, Export shift report | none | session | named on the Audit page with the link |
+| Sidebar | Operator name, Reset session, Export shift report | none | session | named on the Audit page with the link |
+| Sidebar: Live injection | Base day, event, start, duration, up to four events | none | engine | the Inject panel, when the page is served by `stage/serve.py`: the same engine (`shahid.live`), base day `calm`; elsewhere the panel gives the command |
 | Video slides | "Same alarm, opposite answers" (outage? send a crew / data lost? send no crew) | the intro headline | story | "How it works" page opens with it |
 | Video slides | The trust layer: meters, concentrators, transformer meter, evidence, two causes, verdict, escalation table, log | the film (pictures, no diagram) | story | "How it works" diagram, each box links to its page |
 | Video slides | Honest failures: `feeder_outage` (confident wrong verdict), `both_at_once` (outage missed) | the days were there, unmarked | replay (the days' own `shows` text and records) | "Results" page: both failures with their records, a button opens each day |
@@ -54,6 +55,6 @@ Classes in the plan column:
 
 ## What stays only in the console, and why
 The console writes; the stage shows. Approve, Override, Defer and Escalate append to a hash-chained operator log.
-Trust measures that log (approval times, overrides, trust flags). A live injection runs the detector. Each needs
+Trust measures that log (approval times, overrides, trust flags). Each needs
 the running console: a copy in the browser would be a second implementation that no check covers. The stage
 names each one where the console shows it, with a link (`?scenario=...&cursor=...&view=...`).
