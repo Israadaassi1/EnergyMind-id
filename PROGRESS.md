@@ -635,9 +635,80 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `submission-2026-12-10b`; the uploaded report, deck and video.
 - **Not pushed** (I8): `phase2` is `20` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
 
+## 11 Dec 2026 20:00, SURGEDAY: the constructed day `surge_or_bad_reading` and V2 on intervals whose missing meters cannot export (branch `p2/SURGEDAY`, after the freeze)
+
+- **Why:** the team lead asked to check more boxes of the brief (11 Dec); the brief's example of a genuine event
+  against a data-quality problem had no day of its own (decision W13). Rollback tags `known-good-1796993435` on
+  `2c58a43` (start) and `known-good-1797018141` on `d54fbce` (before the merge of `phase2` with ACTIONLINE).
+- **Change:** `shahid/hooks/t43_consistency.py` rule V2 also checks an interval when the transformer reading exists
+  and every missing meter has `pv_kw` `0`; `shahid/p15_explain_quality.py` reads the registered population
+  (`POPULATION`) instead of every log under `results/demo/`; `tests/test_demo_route.py` skips the runtime entry kinds and reads a flag's `text` in the probability-of-one check;
+  `configs/demo_scenarios.yaml` adds `surge_or_bad_reading` (runtime key `consistency`); the replay
+  `results/demo/surge_or_bad_reading.json`, its log and anchor, written by `python -m shahid.demo_day
+  surge_or_bad_reading` (no evaluation file). Documents: `ui/README.md`, `docs/BRIEF_COVERAGE.md` (A1.9 and the Goal 1
+  rows), `docs/LIMITATIONS.md` item 34, `docs/anomaly_generation.md`, `docs/ASSUMPTIONS.md` (A-UI-SURGEDAY),
+  `pitch/qa.md` (Q32), `CLAUDE.md` (scenario count).
+- **What the day shows:** V2 flags the intervals `57` to `59` (14:15 to 14:45) and nothing in the surge hour; the
+  `14` silent groups equal the calm day's by onset and meters. A negative result, kept: the group at 14:45 (meter
+  `m006`, a communication failure, called so on the calm day) becomes a confident wrong outage verdict (route
+  W-outage-watch) because the bad reading falls in its hour; the watch hands it to a person at 16:15 on both days.
+  Three other groups change their score but not their cause, route or outcome. Seen after the day was first
+  written; the config was not changed to avoid it (W13); only its `shows` text now says so, and the day was
+  written again from it.
+- **Unchanged:** every other committed replay, log and evaluation; every number in the ledger;
+  `results/p15/explain_quality.json`; the detector, policy and routes; the speaker script, deck, report and video.
+
+## 11 Dec 2026 23:10, SURGEDAY Verify gate (branch `p2/SURGEDAY`)
+
+- **Reproduce check** (the protocol 15 producer changed): `python -m shahid.verify_repro` exit 0, all identical. It
+  left `results/decision_log_demo.jsonl.anchor` modified (a known defect of the check); the file was restored from git.
+- **Part 1:** `bash scripts/verify/run_all.sh SURGEDAY` on `a8d0b63`: FAIL on V3 only (V1 full pytest
+  `781 passed, 9 skipped, 2 xfailed`; every other check exit 0): the new replay was stamped `3e234b4-dirty`, written
+  before its config was committed. One fix round (`9da8f7d`): the day written again from the committed tree, equal by
+  value (`restamp.same`, `detector_version` stripped), stamp `a8d0b63`. V3 and V10 exit 0 on `9da8f7d`; the
+  full contract was not run a second time.
+- **Part 2:** `bash scripts/verify/scenarios.sh` on `9da8f7d`: PASS, exit 0; the five replays, logs and evaluations
+  equal the committed files by value, every log verifies.
+- **Part 3:** `QUICKSTART_PY=<project venv> bash scripts/check_quickstart.sh` on `9da8f7d`: QUICKSTART PASS, exit 0;
+  pytest `781 passed, 9 skipped, 2 xfailed` in the clone, check_numbers, demo, console HTTP 200.
+
+## 11 Dec 2026 23:15, SURGEDAY merged into phase2 (after the freeze, at the team lead's request)
+
+- **Merge:** `git merge --no-ff p2/SURGEDAY` into `phase2` as `a3d5fa3`, after the team lead asked to complete the
+  task (11 Dec). Rollback tag `known-good-1797027023` on `a27e804`. `phase2` had moved to `a27e804`, the team lead's
+  own commit, already on `origin` with CI green: browser screenshots and page snapshots under `.playwright-mcp/`
+  and two relative links to the Streamlit skill; no code, result or document. The merged tree is the branch tip
+  `c5f9d8c` (code `9da8f7d`, gate above) plus those files.
+- **Spot-check on phase2:** `check_numbers` LEVELs 1-3 unmatched 0; the V2, protocol 15, hygiene and console scenario
+  tests `132 passed`.
+- **Unchanged:** the five gate replays, the ledger's numbers, the submission tags and the uploaded report, deck and video.
+- **Not pushed** (I8): `phase2` is `9` commits ahead of `origin/phase2` (`a27e804`) with this records commit.
+
+## 12 Dec 2026, task QADRILL: a defence drill for the pitchers (branch `p2/QADRILL`, not merged)
+
+- **Asked:** a detailed Q&A on the whole project for the pitchers to practise questions that need a defence.
+- **Added:** `docs/process/onboarding/SHAHID_Defence_QA.md` and its PDF (internal, not in the judge export), a section
+  in `docs/process/onboarding/README.md`, the task contract. No code, config, result, report or pitch file changed.
+- **Written for both final packages**, which differ: `origin/final-submission` (`a33f132`: newer report, new demo
+  order) and the judge export from `origin/zeineb` (`ae3bfb9`: web demo, runner, report and demo order as of `b9ed50b`).
+  Both hold the research paper (robust balance, ledger PAPER rows). Which one the judges hold is the team lead's to confirm.
+- **For the team lead:** part 6 of the drill lists statements in that package that do not hold as written (calibrated
+  value in the console, one-command reproduction, protocol order for protocol 17, "no false outages" in the video,
+  "no earlier work had used"). Nothing was corrected there.
+- **Checks (documents-only gate, on `e777978`):** V2, V3, V7, V9, V10 exit 0; `pytest tests/test_hygiene.py
+  tests/test_export.py` `5 passed`; `check_numbers --doc` with the final package's ledger leaves four numbers, explained
+  in the onboarding README. The same five checks exit 0 again on `faa536b`, after the drill was changed to cover both packages. Not merged, not pushed.
+
+## 12 Dec 2026 11:39, QADRILL merged into phase2 (after the freeze, at the user's request)
+
+- **Merge:** `git merge --no-ff p2/QADRILL` into `phase2` as `ebd1b4f`; rollback tag `known-good-1797071903` on `e4c1209`. Documents only.
+- **Checks:** V2, V3, V7, V9, V10 exit 0 on `19d66db` (the merged tree equals it); after the merge `check_numbers` and
+  `pytest tests/test_hygiene.py tests/test_export.py` on `phase2`.
+- **Not pushed** (I8).
+
 ## 12 Dec 2026, REPORTFINAL: the Phase 2 report finalised (branch `p2/REPORTFINAL`, after the freeze)
 
-- **Why:** a team member asked to fix and finalise the report on `phase2` (decision W13). Base `a27e804`.
+- **Why:** a team member asked to fix and finalise the report on `phase2` (decision W14; W13 until the merge with SURGEDAY, which holds that number). Base `a27e804`.
 - **New in the report:** named authors and affiliation, index terms, introduction with related work and a table of
   terms, the brief's evaluation metrics in one table, definitions of missed and false outage, a table of the grids, node
   types (design only), a data-protection note with its source, a deliverables table, a conclusion with next steps.
@@ -669,3 +740,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Merge:** `git merge --no-ff p2/REPORTFINAL` into the local `phase2` as `62b54b6`; base `a27e804`, the head of `origin/phase2`.
 - **Unchanged:** every result, config, threshold and line of code; the submission tags; any report already uploaded.
 - **Not pushed** (I8): the push and the upload of `report/Project_Report.pdf` are the team's.
+
+## 12 Dec 2026, ROBUST: robust balance, cleanup, business section, memberships (branch `p2/ROBUST`, after the freeze)
+
+- **Why:** a team member asked to use the robustness work of the team on `phase2`, clean the branch, rewrite the README,
+  state the society memberships and strengthen the business section (decisions W15 to W17). Base `f43cc55`, with
+  `origin/phase2` `d66e670` merged in as `fdf01ee`.
+- **Robust balance (protocol 17):** scripts, results and ledger rows P17-01 to P17-08; frozen version 1, the policy and
+  the console are unchanged. Run again from the committed code (`2383354`): the `check` command gives 0.0 as the largest
+  difference to version 1; all four networks and the development grid give equal values and equal event tables; the
+  interval and extra numbers are equal; the pooled file, computed again, is equal. Wrong-map runs: 8 of the 80 were
+  repeated (the worst draw of each condition), none differed.
+- **Corrections** from part 6 of `docs/process/onboarding/SHAHID_Defence_QA.md`: calibrated map is a study result only;
+  what `shahid.reproduce` covers; which protocols git proves; hourly missed-outage rate 0.264 (P17-07).
+- **Cleanup:** tool dumps and broken links removed, loose PDFs filed under `docs/process/strategy/`, README rewritten.
+- **Checks:** `scenarios.sh` on `fdf01ee` PASS (five replays value-identical); `check_quickstart.sh` on `ac49fd3` QUICKSTART PASS;
+  V9 now also looks for image producers in `scripts/paper_*.py` (the SIMULATED label is still required), `selftest.sh` run after it; no product code, config or test changed
+  against `d66e670`. Gate result: last lines of `docs/process/verification_log.jsonl`.

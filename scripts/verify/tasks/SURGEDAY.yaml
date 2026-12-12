@@ -1,0 +1,48 @@
+id: SURGEDAY
+title: "SURGEDAY (11 Dec, after the freeze): rule V2 also checks an interval whose missing meters have no PV (they cannot export); the constructed day surge_or_bad_reading sets a demand surge beside a decimal-shift fault on one meter, and only the bad reading is flagged; protocol 15 keeps its registered population; a path, never a rate"
+kind: none
+results: []
+# As T29.yaml: demo_day writes bayes@<commit> into every record; the new day keeps no outcomes file (A-UI-SURGEDAY).
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_t43_consistency.py tests/test_p15.py tests/test_demo_route.py tests/test_runtime_hooks.py tests/test_ui_scenarios.py tests/test_ui_panels.py tests/test_ui_action_line.py tests/test_witness.py tests/test_explain.py tests/test_policy_props.py tests/test_no_leak.py
+  - test -s results/demo/surge_or_bad_reading.json
+  - "! test -e results/demo/surge_or_bad_reading_eval.json"
+  - >-
+    $PY -c "import json; d=json.load(open('results/demo/surge_or_bad_reading.json',encoding='utf8'));
+    f=[x for x in d['runtime_flags'] if x['text'].startswith('Consistency rule V2')];
+    i=[int(x['text'].split('(interval ')[1].split(')')[0]) for x in f];
+    assert i and all(56 <= k < 60 for k in i), i;
+    c=json.load(open('results/demo/calm.json',encoding='utf8'));
+    k=lambda g: (g['onset'], tuple(g['meters']));
+    assert [k(g) for g in d['groups']] == [k(g) for g in c['groups']];
+    w=[(a['onset'][11:16], a['record']['cause'], b['record']['cause']) for a, b in zip(d['groups'], c['groups']) if (a['record']['cause'], a['escalation']['rule']) != (b['record']['cause'], b['escalation']['rule'])];
+    assert w == [('14:45', 'OUTAGE', 'COMMS_FAILURE')], w"
+  - >-
+    $PY -c "import json, pathlib, tempfile; from shahid import p15_explain_quality as q; from shahid.verify_repro import strip;
+    t = pathlib.Path(tempfile.mkdtemp()) / 'p15.json'; q.main(out=t);
+    assert strip(json.load(open(t, encoding='utf8'))) == strip(json.load(open('results/p15/explain_quality.json', encoding='utf8')))"
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - $PY -m shahid.check_numbers --doc docs/BRIEF_COVERAGE.md
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py results/detector_params.json shahid/policy.py configs/policy_v1_2.yaml configs/escalation.yaml configs/defaults.yaml results/p11/ results/p12/ results/p15/ proposal/ report/ pitch/slides/ pitch/speaker_script.md
+  - git diff --quiet "$BASE" HEAD -- results/ ':!results/demo/surge_or_bad_reading.json' ':!results/demo/surge_or_bad_reading_log.jsonl' ':!results/demo/surge_or_bad_reading_log.jsonl.anchor'
+allowed_paths:
+  - shahid/hooks/t43_consistency.py
+  - shahid/p15_explain_quality.py
+  - tests/test_t43_consistency.py
+  - tests/test_p15.py
+  - tests/test_demo_route.py
+  - configs/demo_scenarios.yaml
+  - results/demo/surge_or_bad_reading.json
+  - results/demo/surge_or_bad_reading_log.jsonl
+  - results/demo/surge_or_bad_reading_log.jsonl.anchor
+  - ui/README.md
+  - docs/ASSUMPTIONS.md
+  - docs/BRIEF_COVERAGE.md
+  - docs/LIMITATIONS.md
+  - docs/anomaly_generation.md
+  - pitch/qa.md
+  - pitch/demo_script.md
+  - CLAUDE.md
+  - DECISIONS.md
+  - PROGRESS.md
+  - scripts/verify/tasks/SURGEDAY.yaml

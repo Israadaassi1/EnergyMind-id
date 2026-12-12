@@ -1,0 +1,408 @@
+{
+ "stamp": {
+  "commit": "2383354",
+  "config_hash": "adaed3664476",
+  "config": {
+   "grid": "1-LV-rural3--0-sw",
+   "seeds": [
+    951,
+    952
+   ],
+   "weeks": [
+    2,
+    3
+   ],
+   "variants": [
+    "v1",
+    "robust"
+   ],
+   "families": {
+    "nominal": {},
+    "mid_interval": {
+     "generator": {
+      "offset_min": [
+       3,
+       6,
+       9,
+       12
+      ]
+     }
+    },
+    "theft_5kW": {
+     "world": {
+      "unmetered": {
+       "kind": "profile",
+       "kw": 5.0
+      }
+     }
+    },
+    "theft_10kW": {
+     "world": {
+      "unmetered": {
+       "kind": "profile",
+       "kw": 10.0
+      }
+     }
+    }
+   }
+  },
+  "command": "python -I scripts/paper_robust_balance.py confirm rural3",
+  "date": "2026-12-12T20:36:39",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "summary": {
+  "foreign_3": {
+   "robust": {
+    "n_outage": 725,
+    "n_comms": 1035,
+    "outage_recall": 0.3793103448275862,
+    "comms_recall": 0.463768115942029,
+    "precision_outage": 0.985663082437276,
+    "precision_comms": 1.0,
+    "false_outage_rate": 0.003864734299516908,
+    "missed_outage_rate": 0.027586206896551724,
+    "abstention_rate": 0.5545454545454546,
+    "correct_cause_rate": 0.4289772727272727,
+    "balanced_correct": 0.42153923038480756,
+    "accuracy_when_decided": 0.994729907773386,
+    "latency_median": 6.0,
+    "coverage": 0.44545454545454544,
+    "missed_k": 20,
+    "false_k": 4,
+    "missed_wilson95": [
+     0.017927504897441313,
+     0.042224934260806514
+    ],
+    "false_wilson95": [
+     0.001503890685488114,
+     0.009894959726355231
+    ],
+    "draws": 10,
+    "draws_breaking_a_limit": 5,
+    "missed_worst_draw": 0.056338028169014086
+   },
+   "v1": {
+    "n_outage": 725,
+    "n_comms": 1035,
+    "outage_recall": 0.3682758620689655,
+    "comms_recall": 0.5603864734299517,
+    "precision_outage": 0.9368421052631579,
+    "precision_comms": 0.9076682316118936,
+    "false_outage_rate": 0.017391304347826087,
+    "missed_outage_rate": 0.10896551724137932,
+    "abstention_rate": 0.46079545454545456,
+    "correct_cause_rate": 0.48125,
+    "balanced_correct": 0.4643311677494586,
+    "accuracy_when_decided": 0.9166666666666666,
+    "latency_median": 4.0,
+    "coverage": 0.5392045454545454,
+    "missed_k": 79,
+    "false_k": 18,
+    "missed_wilson95": [
+     0.08831088049655623,
+     0.13374230636873796
+    ],
+    "false_wilson95": [
+     0.011028643181885131,
+     0.027323305758165023
+    ],
+    "draws": 10,
+    "draws_breaking_a_limit": 9,
+    "missed_worst_draw": 0.19718309859154928
+   }
+  },
+  "mid_interval": {
+   "robust": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.496551724137931,
+    "comms_recall": 0.5893719806763285,
+    "precision_outage": 0.9863013698630136,
+    "precision_comms": 1.0,
+    "false_outage_rate": 0.004830917874396135,
+    "missed_outage_rate": 0.027586206896551724,
+    "abstention_rate": 0.4318181818181818,
+    "correct_cause_rate": 0.5511363636363636,
+    "balanced_correct": 0.5429618524071298,
+    "accuracy_when_decided": 0.9948717948717949,
+    "latency_median": 4.0,
+    "coverage": 0.5681818181818181,
+    "missed_k": 4,
+    "false_k": 1,
+    "missed_wilson95": [
+     0.010778728538865683,
+     0.06877967448824501
+    ],
+    "false_wilson95": [
+     0.0008532632907628131,
+     0.026852844042894296
+    ]
+   },
+   "v1": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.3793103448275862,
+    "comms_recall": 0.5797101449275363,
+    "precision_outage": 1.0,
+    "precision_comms": 0.975609756097561,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.04827586206896552,
+    "abstention_rate": 0.48011363636363635,
+    "correct_cause_rate": 0.4971590909090909,
+    "balanced_correct": 0.4795102448775612,
+    "accuracy_when_decided": 0.9831460674157303,
+    "latency_median": 6.0,
+    "coverage": 0.5198863636363636,
+    "missed_k": 7,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.023578565673748914,
+     0.09629114816969268
+    ],
+    "false_wilson95": [
+     0.0,
+     0.018220313258863523
+    ]
+   }
+  },
+  "missing_3": {
+   "robust": {
+    "n_outage": 724,
+    "n_comms": 1034,
+    "outage_recall": 0.3632596685082873,
+    "comms_recall": 0.44390715667311414,
+    "precision_outage": 0.9887218045112782,
+    "precision_comms": 0.9956616052060737,
+    "false_outage_rate": 0.0029013539651837525,
+    "missed_outage_rate": 0.029005524861878452,
+    "abstention_rate": 0.5728100113765643,
+    "correct_cause_rate": 0.41069397042093286,
+    "balanced_correct": 0.40358341259070074,
+    "accuracy_when_decided": 0.9931224209078404,
+    "latency_median": 6.0,
+    "coverage": 0.4271899886234357,
+    "missed_k": 21,
+    "false_k": 3,
+    "missed_wilson95": [
+     0.019048292760379726,
+     0.04393464198806005
+    ],
+    "false_wilson95": [
+     0.0009871842503161735,
+     0.00849557304135531
+    ],
+    "draws": 10,
+    "draws_breaking_a_limit": 3,
+    "missed_worst_draw": 0.08450704225352113
+   },
+   "v1": {
+    "n_outage": 724,
+    "n_comms": 1034,
+    "outage_recall": 0.3370165745856354,
+    "comms_recall": 0.5493230174081238,
+    "precision_outage": 0.8776978417266187,
+    "precision_comms": 0.9030206677265501,
+    "false_outage_rate": 0.03288201160541586,
+    "missed_outage_rate": 0.11049723756906077,
+    "abstention_rate": 0.47042093287827075,
+    "correct_cause_rate": 0.46188850967007966,
+    "balanced_correct": 0.4431697959968796,
+    "accuracy_when_decided": 0.8952590959206174,
+    "latency_median": 5.0,
+    "coverage": 0.5295790671217293,
+    "missed_k": 80,
+    "false_k": 34,
+    "missed_wilson95": [
+     0.08968396876755036,
+     0.135422153223828
+    ],
+    "false_wilson95": [
+     0.023624655930494984,
+     0.045597468139305264
+    ],
+    "draws": 10,
+    "draws_breaking_a_limit": 9,
+    "missed_worst_draw": 0.17567567567567569
+   }
+  },
+  "nominal": {
+   "robust": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.496551724137931,
+    "comms_recall": 0.5893719806763285,
+    "precision_outage": 0.9863013698630136,
+    "precision_comms": 1.0,
+    "false_outage_rate": 0.004830917874396135,
+    "missed_outage_rate": 0.027586206896551724,
+    "abstention_rate": 0.4318181818181818,
+    "correct_cause_rate": 0.5511363636363636,
+    "balanced_correct": 0.5429618524071298,
+    "accuracy_when_decided": 0.9948717948717949,
+    "latency_median": 4.0,
+    "coverage": 0.5681818181818181,
+    "missed_k": 4,
+    "false_k": 1,
+    "missed_wilson95": [
+     0.010778728538865683,
+     0.06877967448824501
+    ],
+    "false_wilson95": [
+     0.0008532632907628131,
+     0.026852844042894296
+    ]
+   },
+   "v1": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.496551724137931,
+    "comms_recall": 0.5797101449275363,
+    "precision_outage": 1.0,
+    "precision_comms": 1.0,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.027586206896551724,
+    "abstention_rate": 0.4403409090909091,
+    "correct_cause_rate": 0.5454545454545454,
+    "balanced_correct": 0.5381309345327336,
+    "accuracy_when_decided": 1.0,
+    "latency_median": 3.0,
+    "coverage": 0.5596590909090908,
+    "missed_k": 4,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.010778728538865683,
+     0.06877967448824501
+    ],
+    "false_wilson95": [
+     0.0,
+     0.018220313258863523
+    ]
+   }
+  },
+  "theft_10kW": {
+   "robust": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.1103448275862069,
+    "comms_recall": 0.2028985507246377,
+    "precision_outage": 1.0,
+    "precision_comms": 0.9767441860465116,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.034482758620689655,
+    "abstention_rate": 0.8181818181818182,
+    "correct_cause_rate": 0.16477272727272727,
+    "balanced_correct": 0.1566216891554223,
+    "accuracy_when_decided": 0.9830508474576272,
+    "latency_median": 6.0,
+    "coverage": 0.18181818181818177,
+    "missed_k": 5,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.014817001068388777,
+     0.07817850556416554
+    ],
+    "false_wilson95": [
+     0.0,
+     0.018220313258863523
+    ]
+   },
+   "v1": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.10344827586206896,
+    "comms_recall": 0.45893719806763283,
+    "precision_outage": 0.6,
+    "precision_comms": 0.753968253968254,
+    "false_outage_rate": 0.04830917874396135,
+    "missed_outage_rate": 0.2413793103448276,
+    "abstention_rate": 0.5568181818181818,
+    "correct_cause_rate": 0.3125,
+    "balanced_correct": 0.2811927369648509,
+    "accuracy_when_decided": 0.7284768211920529,
+    "latency_median": 6.0,
+    "coverage": 0.44318181818181823,
+    "missed_k": 35,
+    "false_k": 10,
+    "missed_wilson95": [
+     0.17898361610507632,
+     0.31712499869078725
+    ],
+    "false_wilson95": [
+     0.02644895792995485,
+     0.08662929607684455
+    ]
+   }
+  },
+  "theft_5kW": {
+   "robust": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.20689655172413793,
+    "comms_recall": 0.3671497584541063,
+    "precision_outage": 1.0,
+    "precision_comms": 1.0,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.027586206896551724,
+    "abstention_rate": 0.6846590909090909,
+    "correct_cause_rate": 0.30113636363636365,
+    "balanced_correct": 0.28702315508912213,
+    "accuracy_when_decided": 1.0,
+    "latency_median": 6.0,
+    "coverage": 0.31534090909090906,
+    "missed_k": 4,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.010778728538865683,
+     0.06877967448824501
+    ],
+    "false_wilson95": [
+     0.0,
+     0.018220313258863523
+    ]
+   },
+   "v1": {
+    "n_outage": 145,
+    "n_comms": 207,
+    "outage_recall": 0.1793103448275862,
+    "comms_recall": 0.4927536231884058,
+    "precision_outage": 0.7647058823529411,
+    "precision_comms": 0.8571428571428571,
+    "false_outage_rate": 0.03864734299516908,
+    "missed_outage_rate": 0.14482758620689656,
+    "abstention_rate": 0.5511363636363636,
+    "correct_cause_rate": 0.36363636363636365,
+    "balanced_correct": 0.336031984007996,
+    "accuracy_when_decided": 0.8366013071895425,
+    "latency_median": 6.0,
+    "coverage": 0.44886363636363635,
+    "missed_k": 21,
+    "false_k": 8,
+    "missed_wilson95": [
+     0.09671747603267106,
+     0.2112716882869815
+    ],
+    "false_wilson95": [
+     0.019710816750867697,
+     0.07439584910634454
+    ]
+   }
+  }
+ },
+ "fault_free": {
+  "v1": {
+   "outage_verdicts": 11,
+   "groups": 2369,
+   "uncertain": 2245,
+   "meter_days": 21476.0,
+   "per_meter_day": 0.0005121996647420376
+  },
+  "robust": {
+   "outage_verdicts": 13,
+   "groups": 2369,
+   "uncertain": 2262,
+   "meter_days": 21476.0,
+   "per_meter_day": 0.0006053268765133172
+  }
+ }
+}

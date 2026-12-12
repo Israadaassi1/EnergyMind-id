@@ -1,6 +1,6 @@
 # Reproduce
 
-**One command:** `python -m shahid.reproduce` regenerates everything, in order. Expected runtime: about two hours on a 4-worker laptop (ESTIMATE; basis: ledger row CP11-REPRO, `--all` run of 6 600 s; task T04 will measure it from a clean clone). The quick check `python -m shahid.verify_repro` takes about 7 minutes (measured once on this machine) and `python -m shahid.verify_repro --compare-only` takes seconds.
+**One command:** `python -m shahid.reproduce` regenerates the core pipeline (`cp1` to `cp12`, the figures and the generated documents), in order. The Phase 2 studies (protocols 11 to 17) are not in it: each has its own command in its ledger row and in the stamp of its result files. Expected runtime: about two hours on a 4-worker laptop (ESTIMATE; basis: ledger row CP11-REPRO, `--all` run of 6 600 s; on two workers it takes much longer: `cp5_compare` and `cp6_sweep` took more than eight hours each in the restamp of 26 to 28 Nov). The quick check `python -m shahid.verify_repro` takes about 7 minutes (measured once on this machine) and `python -m shahid.verify_repro --compare-only` takes seconds.
 
 Each stage is a Python entry point that writes a stamped JSON (commit, config hash, date) under `results/`. Every result is SIMULATED (SimBench networks, no utility data).
 
@@ -15,8 +15,9 @@ Each stage is a Python entry point that writes a stamped JSON (commit, config ha
 | Held-out evaluation, leak audit | `python -m shahid.cp7_heldout`, `python -m shahid.leak_audit` | 17 min (measured 906 + 88 s, AU-08) |
 | Single-meter faults | `python -m shahid.cp8_single_meter` | 5 min |
 | Decision-log demo (G2/G3) | `python -m shahid.explain` | 1 min |
+| Robust balance (protocol 17) | `python -I scripts/paper_robust_balance.py confirm <network>` for urban6, rural3, rural2 and semiurb4, then `python -I scripts/paper_robust_pool.py`, then `python -I scripts/paper_robust_figure.py`; `check` proves that the code without its changes equals version 1 | about 25 to 40 min per network on two workers (12 December, other jobs running) |
 | Figures | `python -m shahid.figures` | 1 min |
-| Everything, in order | `python -m shahid.reproduce` | several hours |
+| The core pipeline, in order | `python -m shahid.reproduce` | several hours |
 | Quick reproducibility check (fresh clone) | `python -m shahid.verify_repro` | 10 min |
 | Headline reproducibility check (fresh clone) | `python -m shahid.verify_repro --long` | 30 min (measured, AU-08) |
 | Audit analysis | `python -m shahid.audit`, `python -m shahid.audit_faults` | 2 min |

@@ -2,7 +2,7 @@
 Every reported number has a row in the claims ledger that names the result file, the command and the commit.
 Seeds are fixed. A fresh-clone reproduction gave 177 of 178 result files identical; the one difference only added
 rows (CP11-REPRO2). That run is a dated record of 10 October 2026, at commit 5ecffc9. For the current code, the quickstart
-check passed in a fresh clone on 11 December 2026, at commit 349cc4a: the full test suite (772 passed, 9 skipped, 2 expected failures), the
+check passed in a fresh clone on 11 December 2026, at commit 9da8f7d: the full test suite (781 passed, 9 skipped, 2 expected failures), the
 number check, the demonstration and the console. Commands, run in the project folder:
 \begin{itemize}
 \item \texttt{python -m pytest -q} runs the test suite, including the leak test.
@@ -32,29 +32,29 @@ Start here & \texttt{READ\_ME\_FIRST.md}, \texttt{README.md} \\
 \end{tabularx}
 \end{table}
 
-\textbf{Protocols and licences.} Every Phase 2 protocol was committed before its run, checked from git; protocols 00--08 and 10 cannot be proven because the history was lost. Held-out and confirmatory grids are never used for selection. The
+\textbf{Protocols and licences.} Protocols 11 to 16 were committed before their runs, checked from git. Protocols 00--08 and 10
+cannot be checked, because the history was lost. Protocol 17 entered the repository together with its first results, so git
+does not prove that order either; its test was then repeated from the committed code on the development grid and on all four test grids, and
+every value was the same. Held-out and confirmatory grids are never used for selection. The
 code is MIT licensed. The simulated dataset is under ODbL 1.0, derived from SimBench, and figures and tables
 contain information from the SimBench database, made available under the ODbL 1.0.
 
 \textbf{Judge quickstart.} The root \texttt{README.md} gives the install line (Python 3.11, pinned lock files) and the
 test, number-check, demo and console commands. \texttt{scripts/check\_quickstart.sh} runs them in a fresh clone.
-\texttt{python -m shahid.reproduce} regenerates everything; the estimated time is about two hours on four workers
-(basis: CP11-REPRO).
+\texttt{python -m shahid.reproduce} regenerates the core pipeline (\texttt{cp1} to \texttt{cp12}); one full run took
+about two hours on four workers (CP11-REPRO), and later runs on two workers took much longer. Each Phase 2 study has its own command in the ledger.
 
 \textbf{Shorter checks.} A quick check reruns five stages and compares them (\texttt{python -m shahid.verify\_repro}); it
 took about 7 minutes once, on one machine. Its option \texttt{-{}-compare-only} compares the committed files with git HEAD without rerunning.
 Neither rewrites a committed result or a ledger-cited report.
 
 \textbf{Model artefacts.} The file \texttt{models/MANIFEST.yaml} lists every fitted artefact with its SHA-256, loader and
-model card. The command \texttt{python -m shahid.models verify} checks them. There is no trained classifier by design
-(Section~\ref{sec:method}).
+model card. The command \texttt{python -m shahid.models verify} checks them.
 
 \textbf{Continuous integration.} Every push runs the tests on two operating systems, Ubuntu and Windows
 (\texttt{.github/workflows/tests.yml}). The run of 10 December 2026 at commit 5057e41 passed on both: tests, number
-and table checks, demonstration and verification contract. Earlier runs failed for causes in the test set-up, not in the
-method (\texttt{docs/REPRODUCE.md}).
+and table checks, demonstration and verification contract. Earlier runs failed in the test set-up (\texttt{docs/REPRODUCE.md}).
 
-\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the
-result commands at a Phase 2 commit and compared every file it wrote with the stored one: all reproduced, apart from
-differences that \texttt{docs/REPRODUCE.md} lists and explains. The lost commits that some ledger rows and stamps
-still cite are frozen in a committed baseline, and the Phase 1 protocol order cannot be shown from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the result
+commands at a Phase 2 commit: every file reproduced, apart from differences that \texttt{docs/REPRODUCE.md} explains. The
+lost commits still cited are frozen in a committed baseline (\texttt{docs/process/LOST\_HISTORY.md}).

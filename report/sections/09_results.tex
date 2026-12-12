@@ -54,10 +54,66 @@ are spent confirmatory grids.
 \subsection{Resolution Limit and Reporting Interval}
 The signal-to-noise ratio is the expected energy of the silent group divided by the spread of its prediction. At a
 ratio of 6.1 (95\% interval 5.2--7.3) the detector decides correctly in 0.90 of the labelled development events; at lower
-ratios it abstains more and more often (CP10-T3). A post-hoc reporting-interval study found quarter-hour readings safe, half-hour readings
-inconclusive and hourly readings unsafe. Its code is lost, so its numbers cannot be reproduced and are not
-reported here; the finding is kept in words (Section~\ref{sec:limits}). Deployment therefore asks for
-quarter-hour data.
+ratios it abstains more and more often (CP10-T3).
+
+Slower readings cost outages. Pooling the version 1 runs of protocol 2 over rural2 and semiurb4 (549 outages, 811
+communication failures; post hoc) gives a missed-outage rate of 0.016 with quarter-hour readings, 0.020 with half-hour
+readings and 0.264 with hourly readings, at a coverage of 0.605, 0.574 and 0.635 (P17-07). With hourly readings the
+detector therefore fails its 0.05 limit, and deployment asks for quarter-hour data. When events start inside a
+quarter-hour interval, the missed-outage rate rises to 0.048.
+
+\subsection{Theft, Wrong Maps and the Robust Balance (Protocol 17)}\label{sec:robust}
+\textbf{The weakness.} Version 1 assumes that the gap is constant and that the map of customers to transformers is right.
+Two common field problems break this. Theft that follows the load makes outages look like communication failures
+(C6-05). A wrong map does the same: on development data, with frozen version 1, one customer missing from the
+transformer's list broke a safety limit in 2 of 10 random draws, and the worst draw missed 0.256 of the outages. With
+ten customers missing, every draw broke a limit (P17-05, P17-06).
+
+\textbf{The change.} The \emph{robust balance} changes the evidence in two places and nothing else. First, the interval in
+which the silence starts is left out, because the transformer still counts the part before the cut. Second, the energy
+that no meter explains is predicted like one more customer, from its own history at the same time of day, and not as a
+constant. No parameter is fitted for it and no threshold changes. Each change repairs its own weakness: on development,
+leaving out the onset interval cuts missed outages for onsets inside an interval from 0.111 to 0.016, and predicting
+the gap cuts them under 10~kW of theft from 0.270 to 0.016 (P17-04).
+
+\textbf{The test.} It was developed on semiurb5 and then run on urban6, rural3, rural2 and semiurb4 with new event seeds,
+under a rule fixed in protocol 17: pooled missed and false outages at most 0.05 in every condition, and fault-free false
+outages at most 0.001 per meter-day. The rule was met (Table~\ref{tab:robust}, Fig.~\ref{fig:robust}). Under 10~kW of
+theft, missed outages fall from 139 to 6 of 560, a paired difference of $-0.2375$ (95\% interval $-0.275$ to $-0.202$,
+P17-02), and the precision of an OUTAGE verdict rises from 0.672 to 1.000 (P17-03).
+
+\begin{table*}[t]
+\caption{Version 1 (v1) and the robust balance (RB), pooled over four grids (SIMULATED; ledger P17-01, P17-03).}\label{tab:robust}
+\tabfont
+\begin{tabularx}{\textwidth}{@{}Y l l l l l l l l l l@{}}
+\toprule
+& \multicolumn{2}{l}{\textbf{Missed-outage rate}} & \multicolumn{2}{l}{\textbf{False-outage rate}} & \multicolumn{2}{l}{\textbf{Outage recall}} & \multicolumn{2}{l}{\textbf{Outage precision}} & \multicolumn{2}{l}{\textbf{Coverage}} \\
+\textbf{Condition} & v1 & RB & v1 & RB & v1 & RB & v1 & RB & v1 & RB \\
+\midrule
+Nominal & 0.013 & 0.011 & 0.000 & 0.001 & 0.505 & 0.480 & 1.000 & 0.996 & 0.62 & 0.60 \\
+Onset inside an interval & 0.054 & 0.011 & 0.000 & 0.001 & 0.343 & 0.480 & 1.000 & 0.996 & 0.57 & 0.60 \\
+Load-shaped theft, 5 kW & 0.134 & 0.007 & 0.048 & 0.001 & 0.220 & 0.254 & 0.750 & 0.993 & 0.51 & 0.38 \\
+Load-shaped theft, 10 kW & 0.248 & 0.011 & 0.047 & 0.000 & 0.146 & 0.177 & 0.672 & 1.000 & 0.50 & 0.26 \\
+3 customers missing from the map & 0.092 & 0.010 & 0.023 & 0.001 & 0.346 & 0.339 & 0.907 & 0.996 & 0.57 & 0.45 \\
+3 foreign customers in the map & 0.087 & 0.010 & 0.015 & 0.001 & 0.362 & 0.353 & 0.940 & 0.995 & 0.58 & 0.46 \\
+\bottomrule
+\end{tabularx}
+\\[2pt]\scriptsize 560 outages and 848 communication failures, the same events in every condition. Map errors: five random draws per grid and event seed; an event is left out of a draw in which every one of its customers is missing from the map.
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{robust_balance.pdf}
+\caption{Missed outages and coverage of version 1 and of the robust balance under six conditions, pooled over four grids (SIMULATED; ledger P17-01).}\label{fig:robust}
+\end{figure}
+
+\textbf{The price and the limits.} The price is abstention. Under 10~kW of theft the robust balance decides only 0.26 of the
+events, and 0.51 of the verdicts that version 1 had right go to a person (P17-01, P17-02). Fault-free false outages are 0.0007 per
+meter-day against 0.0006 for version 1; on semiurb4 alone they rise to 0.0012, above the limit that the pooled value
+meets (P17-01). With three customers missing or foreign, 3 and 5 of 40 single map draws still break a limit, against 23 and 24
+for version 1 (P17-02). The four grids were not used to design the change, but version 1 had been evaluated on them before, so
+this is not a confirmation on untouched data. The console and policy v1.2 still run frozen
+version 1.
 
 \subsection{Negative Results Kept In}
 A size-dependent prior to cut false outages was not supported: missed outages were 0.1071 to 0.3214, above the
@@ -113,24 +169,24 @@ Calibration (Fig.~\ref{fig:reliability}) is good on decided labelled episodes (0
 Of the groups scored below 0.1 for communication failure, between 0.41 and 0.52 were in fact communication failures
 (customers had power); among groups of three or more meters the same cell holds 0 of 67, 3 of 81, 0 of 31, 3 of 72
 and 1 of 56 (P14-07). A display map fitted on semiurb5 only brings the group-level calibration error to 0.024 or less
-(P14-08). It is shown to operators as ``P(comms given simulated base rates)'' and never re-decides a case.
+(P14-08). It is a study result: the console shows the evidence strength only, and the map never re-decides a case.
 The 90th percentile of the detection latency is 6 intervals (90 minutes) on all five grids
 (Fig.~\ref{fig:latency}). It excludes human approval
 and the 8-hour re-check (P14-09).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p14_precision_curve.png}
+\includegraphics[width=0.9\columnwidth]{p14_precision_curve.png}
 \caption{Precision of an OUTAGE verdict against the real outage rate (SIMULATED).}\label{fig:precision}
 \end{figure}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p14_reliability.png}
+\includegraphics[width=0.8\columnwidth]{p14_reliability.png}
 \caption{Reliability of the communication-failure probability (SIMULATED).}\label{fig:reliability}
 \end{figure}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p14_latency.png}
+\includegraphics[width=0.8\columnwidth]{p14_latency.png}
 \caption{Detection latency on matched labelled episodes (SIMULATED).}\label{fig:latency}
 \end{figure}
 
@@ -160,3 +216,9 @@ Phase 1 target of 1.93 is met on semiurb4 only. semiurb4 is a spent grid and the
 \subsection{Drift, Falsified Readings and Red Team}
 Meter-health results are in Section~\ref{sec:data} (P12-01 to P12-06). The poisoning test of shared parameters is in
 Section~\ref{sec:collective} (P13-01 to P13-05; the post-hoc guard P13-06 to P13-09, development-only).
+
+\textbf{A real surge or a bad reading?} A constructed day, \texttt{surge\_or\_bad\_reading}, puts the two side by side. The
+transformer meter also sees a demand surge, so the balance holds and nothing is flagged. A reading ten times too high
+breaks it, and a consistency rule sends that meter group to a person. The day also shows a weakness: the bad reading tips one
+concurrent communication failure to a wrong OUTAGE verdict, which still goes to a person. It shows a path, not a
+rate (\texttt{docs/LIMITATIONS.md}, item 34).

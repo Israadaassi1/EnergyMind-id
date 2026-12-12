@@ -46,10 +46,11 @@ One line each; none is needed to follow the path above.
 | [PHASE2_PLAN.md](PHASE2_PLAN.md) | the Phase 2 plan: tasks, waves, cuts |
 | [PHASE2_STATUS.md](PHASE2_STATUS.md) | the current Phase 2 status (dated top section) and the Phase 0 report that opened Phase 2 |
 | [phase2/](phase2/00_EXECUTIVE_SUMMARY.md) | Phase 2 audit and strategy drafts, deck outline, price and protocol drafts |
-| [process/protocols/](process/protocols/) | study protocols; every Phase 2 protocol was committed before its run, checked from git (00-08 and 10 cannot be proven, see LOST_HISTORY.md) |
+| [process/protocols/](process/protocols/) | study protocols; protocols 11 to 16 were committed before their runs, checked from git (00-08 and 10 cannot be proven, see LOST_HISTORY.md; 17 entered git together with its first results) |
 | [process/findings/](process/findings/) | one finding per checkpoint or protocol |
 | [process/checkpoints/](process/checkpoints/) | checkpoint reports |
 | [process/decisions/](process/decisions/) | design decisions |
+| [process/strategy/](process/strategy/) | the early project audit, the Phase 2 roadmap and the gap audit of 2 Dec (PDF); internal |
 | [process/phase0/](process/phase0/) | Phase 0 evidence for the status report |
 | [process/briefs/](process/briefs/) | task briefs for the Phase 2 workers |
 | [process/guide/](process/guide/) | LaTeX source of the Phase 2 working guide |

@@ -14,8 +14,8 @@
 # sources, schemas, public docs, protocols.
 # Left out: docs/phase2/, docs/process/ (except the scientific records judge documents cite: protocols/,
 # LOST_HISTORY.md, findings/, decisions/, checkpoints/, people_study/, business_sources.md, the CP10 candidates list
-# phase2_candidates.md and the restamp record reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md, the
-# two strategy PDFs at the root. Dated records and protocols may still name a left-out planning file in plain text;
+# phase2_candidates.md and the restamp record reviews/T04_compare.md), docs/PHASE2_*.md, .claude/, CLAUDE.md and
+# the other governance files at the root. Dated records and protocols may still name a left-out planning file in plain text;
 # the export's READ_ME_FIRST says so (step 3).
 set -u
 usage() { echo "usage: $0 --dry-run [--excluded] | --build <dir>" >&2; exit 2; }

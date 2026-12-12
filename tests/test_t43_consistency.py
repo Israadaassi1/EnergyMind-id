@@ -216,13 +216,19 @@ def test_value_flags_flow_into_the_log_and_the_console(days, monkeypatch):
     for f in v1:  # inside the injected window, visible from the reading's arrival
         i = int(f["text"].split("(interval ")[1].split(")")[0])
         assert 8 <= i < 16 and f["at_interval"] == arr[i][NEG] and doc["energy"][i][NEG] < 0
-    for f in v2:  # every meter reported that interval (else it abstains); visible once the last reading arrived
+    def reported(i):
+        return [j for j, a in enumerate(arr[i]) if a is not None and 0 <= a <= state.INTERVALS - 1]
+
+    for f in v2:  # the meters that reported, every missing one without PV (SURGEDAY); visible once the last arrived
         i = int(f["text"].split("(interval ")[1].split(")")[0])
-        assert 56 <= i < 72 and f["meters"] == ids
-        assert all(0 <= a <= state.INTERVALS - 1 for a in arr[i]) and f["at_interval"] == max(arr[i])
-    incomplete = [i for i in range(56, 72) if not all(0 <= a <= state.INTERVALS - 1 for a in arr[i])]
+        rep = reported(i)
+        assert 56 <= i < 72 and f["meters"] == [ids[j] for j in rep]
+        assert all(doc["pv_kw"][j] == 0 for j in range(len(ids)) if j not in rep)
+        assert f["at_interval"] == max(arr[i][j] for j in rep)
+    exporting_missing = [i for i in range(56, 72) if any(doc["pv_kw"][j] != 0 for j in range(len(ids))
+                                                         if j not in reported(i))]
     flagged = {int(f["text"].split("(interval ")[1].split(")")[0]) for f in v2}
-    assert not flagged & set(incomplete)
+    assert not flagged & set(exporting_missing)  # a missing meter that could export makes the interval abstain
 
     lp = out["values"].with_name("t43_values_log.jsonl")
     entries = _entries(lp)
@@ -298,6 +304,24 @@ def test_balance_rule_abstains_unless_every_meter_reported():
     assert [x["at_interval"] for x in C.rule_balance(E, A, T, ["a", "b"], DAY0, M, TM)] == []
     T2 = np.full(6, 2.0 - 0.5 * C.tol_balance(E[0], 2.0, M, TM))  # inside the tolerance
     assert C.rule_balance(E, _arr(E)[1], T2, ["a", "b"], DAY0, M, TM) == []
+
+
+def test_balance_rule_checks_an_interval_whose_missing_meters_cannot_export():
+    """SURGEDAY: a meter without PV cannot export, so when only such meters are missing the reported readings alone
+    must still fit under the transformer reading; a missing meter with PV, or with no PV information, abstains."""
+    E, A = _arr([[1.0, 1.0, 0.3]] * 6)
+    A[:, 2] = np.inf  # meter c never reports
+    tol = C.tol_balance(E[0, :2], 1.0, M, TM)
+    T = np.array([2.5, 2.5, 2.0 - 2 * tol, 2.5, 2.0, 2.0])  # row 2 over-reports; row 5 arrives after the last cursor
+    meters = ["a", "b", "c"]
+    f = C.rule_balance(E, A, T, meters, DAY0, M, TM, {"a": 0.0, "b": 0.0, "c": 0.0})
+    assert [(x["meters"], x["at_interval"]) for x in f] == [(["a", "b"], 1)]
+    assert ("2 of the 3 meters under the transformer reported and the 1 that did not have no PV" in f[0]["text"]
+            and "add up to 2.000 kWh" in f[0]["text"])
+    for pv in ({"a": 0.0, "b": 0.0, "c": 5.0}, {"a": 0.0, "b": 0.0, "c": None}, None):  # c could be exporting
+        assert C.rule_balance(E, A, T, meters, DAY0, M, TM, pv) == []
+    full = C.rule_balance(E, _arr(E)[1], T + 0.3, meters, DAY0, M, TM, {"a": 0.0, "b": 0.0, "c": 0.0})
+    assert [x["meters"] for x in full] == [meters] and "every one of the 3 meters" in full[0]["text"]
 
 
 def test_rating_and_register_rules_are_not_checkable_on_this_data(days):

@@ -16,6 +16,19 @@ here. Searches are not sources. A page that returned an error is listed under "n
 | hosting_monthly high (80.5) | whtop.com listing of ATI, https://www.whtop.com/plans/ati.tn/157848 | "VPS OPTIMIZED", "TND 80.50/mo", excluding tax, one-year commitment, 4 vCores, 8 GB, 200 GB; page says the plan is discontinued | 2026-11-25 |
 | Earlier rows (SMIG, selling price, Douz, etc.) | unchanged, see the config | accessed 2026-10-14 | |
 
+## Tunisian cross-check of the meter reference (12 Dec 2026; not used by the model)
+
+Opened and quoted on 12 Dec 2026. Both are three-phase meters with an RS485 Modbus port, sold for direct connection; no
+current transformers are quoted, and neither is a STEG price. They fall on both sides of `meter_reference_low_tnd` (490.04 TND),
+which the model keeps.
+
+| Product | Page | Quoted |
+|---|---|---|
+| GQ12 | https://www.electroquip.tn/produit/compteur-triphase-gq12/ | "419,000 TTC" (dinars); "Port de communication RS485"; "Supporte un courant d'entrée direct pouvant atteindre 80 A" |
+| EM357 | https://www.electroquip.tn/produit/compteur-denergie-triphase-em357/ | "577,900 TTC" (dinars); "Avec une mesure directe jusqu'à 100 A AC"; "communication Modbus/RTU via RS-485" |
+
+Not usable: win.tn and dari-shop.tn listed other three-phase meters in search results, but their pages did not open.
+
 ## Derived values (arithmetic, no new source)
 
 - Hours per month 173.33 = 40 x 52 / 12 (DESIGN CHOICE: the 40-hour regime named in the SMIG row).

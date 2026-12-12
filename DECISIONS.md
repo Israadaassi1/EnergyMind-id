@@ -122,7 +122,30 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   speaker script (time).
 - **Tradeoff:** the card grows by one line; the submitted video, deck, report and figures do not show it.
 
-## W13 (12 Dec, after the freeze, branch `p2/REPORTFINAL`): the report gets named authors, an introduction, a conclusion and a committed PDF
+## W13 (11 Dec, after the freeze, branch `p2/SURGEDAY`): a constructed day for the brief's "real surge or bad reading", and V2 on intervals whose missing meters cannot export
+- **Choice:** at the team lead's request (11 Dec, after a check of the brief's boxes), the constructed day
+  `surge_or_bad_reading` puts the brief's example of a genuine event against a data-quality problem on one day: a
+  demand surge (one small zone at three times its load for an hour, a load change the transformer meter also sees)
+  and a decimal-shift fault (one meter ten times too high for an hour). Consistency rule V2 used to skip every
+  interval with a missing meter, which on these days is most of them; it now also checks an interval when every
+  missing meter has no PV, because such a meter can only add energy to the total, so the check stays one-sided
+  and safe. Only the bad reading is flagged. Protocol 15 keeps its registered population of logs
+  (`shahid/p15_explain_quality.py` `POPULATION`), so a new day does not change `results/p15/explain_quality.json`.
+- **Negative result, kept (I4):** the day's silent groups are the calm day's, and the one at 14:45, a
+  communication failure, falls in the hour of the bad reading: the inflated reading tips the detector to a
+  confident wrong outage verdict (the watch route still hands it to a person at the same time as on the calm day).
+  Seen after the day was written; the day stays as configured, because moving the fault to avoid it would be
+  choosing the day on its outcome. The detector does not read the V2 flag; feeding it in is method work after the
+  freeze and is not done.
+- **Rejected:** a voltage-transient surge (the simulator has no such event, and voltage is out of scope); a rate
+  for V2 on this day (one constructed day measures nothing); an outcomes file for the day (the Trust panel would
+  count a hand-placed day, as with `all_paths`); a new line in the timed demo (the day gets a prepared answer,
+  Q32).
+- **Tradeoff:** V2 now checks more intervals on every day with `consistency` on; its tolerance is the declared
+  one-sigma error, unchanged, and the clean stored test day stays without a flag. The submitted video, deck and
+  report do not show the day.
+
+## W14 (12 Dec, after the freeze, branch `p2/REPORTFINAL`): the report gets named authors, an introduction, a conclusion and a committed PDF
 - **Choice:** at a team member's request (12 Dec) the Phase 2 report is finalised on `phase2`. It names its five
   authors and SMU (the members and the affiliation confirmed by the same member), adds an introduction with related
   work and a table of terms, a table that answers the brief's evaluation metrics in one place, a table of the grids,
@@ -137,3 +160,36 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Tradeoff:** the committed PDF must be rebuilt and copied after every change to `report/` (the comment at the top of
   `report/main.tex` says so). The report of the submission tags and any copy already uploaded keep the older text. The
   report is longer than before; the brief states no page limit.
+
+## W15 (12 Dec, after the freeze, branch `p2/ROBUST`): the robust-balance study enters the report
+- **Choice:** at a team member's request the study of protocol 17 (theft, wrong customer maps and the robust balance)
+  is brought from the branch `final-submission`: its scripts, protocol and result files, the report subsection, table
+  and figure, and ledger rows P17-01 to P17-08. The scripts now write stamped files and the results are run again
+  from the committed code. This replaces the rejection in W14, whose reason was that the evidence was not on `phase2`.
+- **Rejected:** merging `final-submission` (it has its own history and lacks files that `phase2` keeps); putting the robust
+  balance in the console or the policy (no unused grid is left to confirm it, I3; the detector is frozen); reporting it
+  without its price.
+- **Tradeoff:** the report states the limits beside the result: more abstention, four grids on which version 1 had been
+  run before, one grid above the fault-free limit, and a protocol that entered git with its first results. One
+  of its two event seeds had been used once before, by protocol 06 on the development grid, and never on these four grids.
+
+## W16 (12 Dec, after the freeze, branch `p2/ROBUST`): the repository is cleaned and the README rewritten
+- **Choice:** at a team member's request, files that no reader needs leave the tree: `.playwright-mcp/` (85 browser-tool
+  dumps) and two links to a skill folder inside a local `.venv`, which are broken in every clone. `.gitignore` keeps them
+  out. The three loose strategy and audit PDFs move to `docs/process/strategy/` with plain names. The README is
+  rewritten for a first-time reader: what it is, how it works, results with what is not met, what is built, quickstart,
+  reproduction, map, limits, team.
+- **Rejected:** moving or deleting the root files GAPS, PLAN, PROGRESS, DECISIONS, AGENTS and SKILLS (CLAUDE.md fixes their
+  place; the README names them as internal, and the judge export leaves them out); deleting dated records or result
+  files (they are the evidence); rewriting history to shrink the repository (I8).
+- **Tradeoff:** the removed files stay in the git history. Dated records still name the old paths of the PDFs.
+
+## W17 (12 Dec, after the freeze, branch `p2/ROBUST`): the business section is extended and the society memberships are stated
+- **Choice:** at a team member's request the report's business section says who pays, what the alternatives are, the cost
+  per customer, the break-even in avoided crew visits, what is not counted, a pilot with a stop after each step, and what
+  could sink it. All prices are in dinars; the meter price (a European retail price, converted) is checked against two
+  meters sold in Tunisia (`docs/process/business_sources.md`). The membership section names one member (PES and IES).
+- **Rejected:** a positive return on investment (nobody knows how many needless visits STEG makes today); counting
+  recovered sales or theft recovery; replacing the stamped meter price by the Tunisian ones (it would change a frozen
+  result for a price that does not move the conclusion: operator time dominates the recurring cost).
+- **Tradeoff:** the pay model (open code, no licence fee) is a proposal that no utility has seen. The report is 19 pages.

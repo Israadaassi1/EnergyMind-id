@@ -44,7 +44,9 @@ Read these before any number in this repository.
     (DESIGN CHOICE, not applied to any reported result): require human confirmation for comms
     verdicts on groups of more than a few meters.
 13. **Unmetered energy that follows the load shape** (for example non-technical losses) makes
-    outages look like comms failures: 12% missed at 5 kW, 24% at 10 kW (sensitivity runs).
+    outages look like comms failures: 12% missed at 5 kW, 24% at 10 kW (sensitivity runs). The robust balance of
+    protocol 17 (a study, not in the console) keeps the missed-outage rate at 0.011 or less on four grids, but at
+    10 kW it decides only 0.26 of the events (P17-01).
 14. **Single-meter faults** (gain, bias, noise) are not detectable with the Phase 1 method. The
     stuck-meter rule's perfect score is a simulator artefact and is not reported.
 15. **Only one grid is truly held out.** The development grid's test-week result reuses the same
@@ -153,7 +155,8 @@ Read these before any number in this repository.
     this repository comes from the frozen value. None of the three is repaired: a change would be a new artefact
     with its own protocol (`models/cards/detector_v1.md`).
 34. **The value-consistency rules (T43) are built and tested, but no detection or false-flag rate is
-    measured.** Rule V2 assumes no unmetered generation and no storage discharging behind the transformer: the
+    measured.** Since SURGEDAY, V2 also checks an interval whose missing meters have no PV (they cannot export); one
+    constructed day (`surge_or_bad_reading`) shows it flag a reading ten times too high, a path and not a rate. On that day the same reading also tips a one-meter communication failure under the same transformer, in the same hour, to a confident wrong outage verdict: the detector does not read the V2 flag, so a wrong value on one meter can mislead the verdict on another (the watch route still hands it to a person, and nothing is dispatched). Rule V2 assumes no unmetered generation and no storage discharging behind the transformer: the
     data-contract balance has a storage term, the context files carry no storage information, and the demo grid
     has none, so on a grid with storage V2 could flag a correct day. A rule on energy above a connection rating is
     not checkable (the context files hold no rating) and a register-going-backwards rule is not checkable (the
@@ -184,3 +187,12 @@ Read these before any number in this repository.
     `16_split_note.md`). It never reached a confident split, not even where its best guess was the true one, so
     by its registered rule it was dropped (finding `17_split_note.md`). The operator sees the frozen verdict,
     its route and the evidence, and decides.
+39. **Wrong customer-to-transformer maps break version 1 (P17-05, P17-06; post-hoc, SIMULATED).** On development data, one
+    customer missing from the map broke a safety limit in 2 of 10 random draws and missed 0.256 of the outages in the
+    worst draw; with ten wrong customers every draw broke a limit. The map has to be checked before deployment. The
+    robust balance (protocol 17) lowers pooled missed outages with three wrong customers from about 0.09 to 0.010 and still breaks
+    a limit in 3 (missing) and 5 (foreign) of 40 draws (P17-01, P17-02).
+40. **The robust balance is a study, not the product.** It changes the evidence only and passed its own rule on four grids,
+    but version 1 had been run on those grids before, its protocol entered git together with its first results, and on
+    semiurb4 alone its fault-free false outages are 0.0012 per meter-day, above the 0.001 limit that the pooled value
+    meets (P17-01). The console and policy v1.2 run frozen version 1. It needs a confirmation on unused data.

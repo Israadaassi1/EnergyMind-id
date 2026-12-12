@@ -18,9 +18,10 @@ LABEL = re.compile(r"\bSIMULATED\b")
 
 def producers(name):
     """shahid/ scripts that name the image file (its file name, else its stem as a quoted string); only if none
-    does, video/ scripts (the console figure, 29 Nov), so a shahid/ producer can never borrow a video/ label."""
+    does, video/ scripts (the console figure, 29 Nov), then scripts/paper_*.py (robust_balance.pdf, 12 Dec), so a shahid/ producer can never borrow a video/ label."""
     stem = re.compile(r"[\"']" + re.escape(Path(name).stem) + r"[\"'.]")
-    for files in (sorted(Path("shahid").rglob("*.py")), sorted(Path("video").glob("*.py"))):
+    for files in (sorted(Path("shahid").rglob("*.py")), sorted(Path("video").glob("*.py")),
+                  sorted(Path("scripts").glob("paper_*.py"))):
         srcs = [(p, p.read_text(encoding="utf8", errors="ignore")) for p in files]
         hits = [(p, s) for p, s in srcs if name in s] or [(p, s) for p, s in srcs if stem.search(s)]
         if hits:
@@ -46,7 +47,7 @@ def main():
             n_img += 1
             prod = producers(Path(p).name)
             if not prod:
-                fails.append((p, "no script in shahid/ or video/ names this image"))
+                fails.append((p, "no script in shahid/, video/ or scripts/paper_*.py names this image"))
             elif not any(LABEL.search(s) for _, s in prod):
                 fails.append((p, f"producing script {prod[0][0].as_posix()} has no SIMULATED label"))
     finish(fails, ok=[f"ok {n_docs} changed docs with tables/figures say SIMULATED; {n_img} changed images labelled"])

@@ -76,8 +76,8 @@ Log each command and its exit code in PROGRESS.md (the JSON contract also goes t
 1. **V-checks:** `bash scripts/verify/run_all.sh <task-id>` (V1-V10, full suite). Documents-only tasks (no
    code, config or result changed: check the diff) run V2, V3, V7, V9, V10; ledger-only tasks V2 and V3.
 2. **Scenario suite:** calm, feeder_outage, feeder_outage_morning, concentrator_comms, both_at_once (the
-   five of the nine in `configs/demo_scenarios.yaml`; the others are showcase, midday_pv, small_group,
-   all_paths). In a scratch clone of the commit under test: `python -m shahid.demo_day <name>` then
+   five of the ten in `configs/demo_scenarios.yaml`; the others are showcase, midday_pv, small_group,
+   all_paths, surge_or_bad_reading). In a scratch clone of the commit under test: `python -m shahid.demo_day <name>` then
    `python -m shahid.demo_eval <name>` exit 0; each regenerated `results/demo/<name>.json`,
    `<name>_log.jsonl` and `<name>_eval.json` equals the committed file by value: `shahid.restamp.same`
    (stamps and hash chain ignored), with `groups[].record.detector_version` also stripped from the replay
@@ -159,7 +159,7 @@ cards · `docs/` (ledger, protocols in `docs/process/protocols/`, Phase 0 eviden
 audit drafts in `docs/phase2/`, reviews in `docs/process/reviews/`) · `report/` Phase 2 report (IEEE LaTeX)
 · `pitch/` deck and talk kit · `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
 `video/` video pipeline · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·
-`audit/` the 2 Dec gap audit PDF · `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
+strategy and audit PDFs in `docs/process/strategy/` · `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
 `reports/`, `research_notes/` (the last two excluded on purpose: never commit them).
 
 ## Orchestration

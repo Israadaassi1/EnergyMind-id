@@ -1,0 +1,724 @@
+{
+ "stamp": {
+  "commit": "2383354",
+  "config_hash": "feea4534a74d",
+  "config": {
+   "networks": {
+    "urban6": "1-LV-urban6--0-sw",
+    "rural3": "1-LV-rural3--0-sw",
+    "rural2": "1-LV-rural2--0-sw",
+    "semiurb4": "1-LV-semiurb4--0-sw"
+   },
+   "bootstrap": 2000,
+   "bootstrap_seed": 17
+  },
+  "command": "python -I scripts/paper_robust_pool.py",
+  "date": "2026-12-12T20:36:50",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "summary": {
+  "foreign_3": {
+   "robust": {
+    "n_outage": 2800,
+    "n_comms": 4240,
+    "outage_recall": 0.35285714285714287,
+    "comms_recall": 0.5257075471698113,
+    "precision_outage": 0.9949647532729103,
+    "precision_comms": 0.9968694096601073,
+    "false_outage_rate": 0.0011792452830188679,
+    "missed_outage_rate": 0.009642857142857142,
+    "abstention_rate": 0.5355113636363636,
+    "correct_cause_rate": 0.4569602272727273,
+    "balanced_correct": 0.43928234501347707,
+    "accuracy_when_decided": 0.9962836791576339,
+    "latency_median": 6.0,
+    "coverage": 0.46448863636363635,
+    "missed_k": 27,
+    "false_k": 5,
+    "missed_wilson95": [
+     0.006635594993740668,
+     0.013993815740446315
+    ],
+    "false_wilson95": [
+     0.0005037975552020422,
+     0.0027577756382932105
+    ],
+    "draws": 40,
+    "draws_breaking_a_limit": 5,
+    "missed_worst_draw": 0.056338028169014086
+   },
+   "v1": {
+    "n_outage": 2800,
+    "n_comms": 4240,
+    "outage_recall": 0.3625,
+    "comms_recall": 0.6405660377358491,
+    "precision_outage": 0.9398148148148148,
+    "precision_comms": 0.9238095238095239,
+    "false_outage_rate": 0.015330188679245283,
+    "missed_outage_rate": 0.08714285714285715,
+    "abstention_rate": 0.4231534090909091,
+    "correct_cause_rate": 0.529971590909091,
+    "balanced_correct": 0.5015330188679246,
+    "accuracy_when_decided": 0.9281094527363184,
+    "latency_median": 3.0,
+    "coverage": 0.576846590909091,
+    "missed_k": 244,
+    "false_k": 65,
+    "missed_wilson95": [
+     0.0772533003897477,
+     0.0981637417142
+    ],
+    "false_wilson95": [
+     0.012046434281476668,
+     0.019491406339153472
+    ],
+    "draws": 40,
+    "draws_breaking_a_limit": 24,
+    "missed_worst_draw": 0.26582278481012656
+   },
+   "missed_difference": {
+    "robust_minus_v1": -0.07750000000000001,
+    "ci95": [
+     -0.09000892857142859,
+     -0.06607142857142857
+    ]
+   }
+  },
+  "mid_interval": {
+   "robust": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.48035714285714287,
+    "comms_recall": 0.6674528301886793,
+    "precision_outage": 0.9962962962962963,
+    "precision_comms": 0.9964788732394366,
+    "false_outage_rate": 0.0011792452830188679,
+    "missed_outage_rate": 0.010714285714285714,
+    "abstention_rate": 0.3991477272727273,
+    "correct_cause_rate": 0.5930397727272727,
+    "balanced_correct": 0.5739049865229111,
+    "accuracy_when_decided": 0.9964200477326969,
+    "latency_median": 3.0,
+    "coverage": 0.6008522727272727,
+    "missed_k": 6,
+    "false_k": 1,
+    "missed_wilson95": [
+     0.0049193799723979414,
+     0.023176454034883533
+    ],
+    "false_wilson95": [
+     0.00020819073161636083,
+     0.006649422233047491
+    ]
+   },
+   "v1": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.34285714285714286,
+    "comms_recall": 0.6804245283018868,
+    "precision_outage": 1.0,
+    "precision_comms": 0.956882255389718,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.05357142857142857,
+    "abstention_rate": 0.4296875,
+    "correct_cause_rate": 0.5461647727272727,
+    "balanced_correct": 0.5116408355795148,
+    "accuracy_when_decided": 0.9672955974842767,
+    "latency_median": 4.0,
+    "coverage": 0.5703125,
+    "missed_k": 30,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.037779733397308835,
+     0.0754463925217436
+    ],
+    "false_wilson95": [
+     -4.336808689942018e-19,
+     0.004509758621790719
+    ]
+   },
+   "missed_difference": {
+    "robust_minus_v1": -0.04285714285714286,
+    "ci95": [
+     -0.060714285714285714,
+     -0.026785714285714284
+    ]
+   }
+  },
+  "missing_3": {
+   "robust": {
+    "n_outage": 2782,
+    "n_comms": 4220,
+    "outage_recall": 0.3386053199137311,
+    "comms_recall": 0.5049763033175355,
+    "precision_outage": 0.9957716701902748,
+    "precision_comms": 0.9957943925233644,
+    "false_outage_rate": 0.0009478672985781991,
+    "missed_outage_rate": 0.010064701653486701,
+    "abstention_rate": 0.5536989431590974,
+    "correct_cause_rate": 0.43887460725507,
+    "balanced_correct": 0.4217908116156333,
+    "accuracy_when_decided": 0.9957874270900843,
+    "latency_median": 6.0,
+    "coverage": 0.4463010568409026,
+    "missed_k": 28,
+    "false_k": 4,
+    "missed_wilson95": [
+     0.006972589862970498,
+     0.014508028417695568
+    ],
+    "false_wilson95": [
+     0.0003686609254153076,
+     0.002434853297277134
+    ],
+    "draws": 40,
+    "draws_breaking_a_limit": 3,
+    "missed_worst_draw": 0.08450704225352113
+   },
+   "v1": {
+    "n_outage": 2782,
+    "n_comms": 4220,
+    "outage_recall": 0.34615384615384615,
+    "comms_recall": 0.6315165876777251,
+    "precision_outage": 0.9067796610169492,
+    "precision_comms": 0.918015845676886,
+    "false_outage_rate": 0.023459715639810426,
+    "missed_outage_rate": 0.09237958303378864,
+    "abstention_rate": 0.4281633818908883,
+    "correct_cause_rate": 0.5181376749500143,
+    "balanced_correct": 0.48883521691578563,
+    "accuracy_when_decided": 0.9150063051702396,
+    "latency_median": 3.0,
+    "coverage": 0.5718366181091117,
+    "missed_k": 257,
+    "false_k": 99,
+    "missed_wilson95": [
+     0.0821742873607613,
+     0.10370907370327048
+    ],
+    "false_wilson95": [
+     0.01930793767070088,
+     0.028478324011081878
+    ],
+    "draws": 40,
+    "draws_breaking_a_limit": 23,
+    "missed_worst_draw": 0.359375
+   },
+   "missed_difference": {
+    "robust_minus_v1": -0.08205357142857143,
+    "ci95": [
+     -0.09384151785714286,
+     -0.07053571428571428
+    ]
+   }
+  },
+  "nominal": {
+   "robust": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.48035714285714287,
+    "comms_recall": 0.6674528301886793,
+    "precision_outage": 0.9962962962962963,
+    "precision_comms": 0.9964788732394366,
+    "false_outage_rate": 0.0011792452830188679,
+    "missed_outage_rate": 0.010714285714285714,
+    "abstention_rate": 0.3991477272727273,
+    "correct_cause_rate": 0.5930397727272727,
+    "balanced_correct": 0.5739049865229111,
+    "accuracy_when_decided": 0.9964200477326969,
+    "latency_median": 3.0,
+    "coverage": 0.6008522727272727,
+    "missed_k": 6,
+    "false_k": 1,
+    "missed_wilson95": [
+     0.0049193799723979414,
+     0.023176454034883533
+    ],
+    "false_wilson95": [
+     0.00020819073161636083,
+     0.006649422233047491
+    ]
+   },
+   "v1": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.5053571428571428,
+    "comms_recall": 0.6804245283018868,
+    "precision_outage": 1.0,
+    "precision_comms": 0.9948275862068966,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.0125,
+    "abstention_rate": 0.38139204545454547,
+    "correct_cause_rate": 0.6107954545454546,
+    "balanced_correct": 0.5928908355795148,
+    "accuracy_when_decided": 0.996523754345307,
+    "latency_median": 2.0,
+    "coverage": 0.6186079545454546,
+    "missed_k": 7,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.006067833688020932,
+     0.02557509581558433
+    ],
+    "false_wilson95": [
+     -4.336808689942018e-19,
+     0.004509758621790719
+    ]
+   },
+   "missed_difference": {
+    "robust_minus_v1": -0.0017857142857142857,
+    "ci95": [
+     -0.005357142857142857,
+     0.0
+    ]
+   }
+  },
+  "theft_10kW": {
+   "robust": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.1767857142857143,
+    "comms_recall": 0.29952830188679247,
+    "precision_outage": 1.0,
+    "precision_comms": 0.9921875,
+    "false_outage_rate": 0.0,
+    "missed_outage_rate": 0.010714285714285714,
+    "abstention_rate": 0.7421875,
+    "correct_cause_rate": 0.2507102272727273,
+    "balanced_correct": 0.2381570080862534,
+    "accuracy_when_decided": 0.9943661971830986,
+    "latency_median": 6.0,
+    "coverage": 0.2578125,
+    "missed_k": 6,
+    "false_k": 0,
+    "missed_wilson95": [
+     0.0049193799723979414,
+     0.023176454034883533
+    ],
+    "false_wilson95": [
+     -4.336808689942018e-19,
+     0.004509758621790719
+    ]
+   },
+   "v1": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.14642857142857144,
+    "comms_recall": 0.5212264150943396,
+    "precision_outage": 0.6721311475409836,
+    "precision_comms": 0.7660311958405546,
+    "false_outage_rate": 0.04716981132075472,
+    "missed_outage_rate": 0.24821428571428572,
+    "abstention_rate": 0.4978693181818182,
+    "correct_cause_rate": 0.3721590909090909,
+    "balanced_correct": 0.33382749326145555,
+    "accuracy_when_decided": 0.7496423462088698,
+    "latency_median": 6.0,
+    "coverage": 0.5021306818181819,
+    "missed_k": 139,
+    "false_k": 40,
+    "missed_wilson95": [
+     0.21423208794798151,
+     0.285627447070364
+    ],
+    "false_wilson95": [
+     0.03482931387760127,
+     0.06359461845911486
+    ]
+   },
+   "missed_difference": {
+    "robust_minus_v1": -0.2375,
+    "ci95": [
+     -0.275,
+     -0.2017857142857143
+    ]
+   }
+  },
+  "theft_5kW": {
+   "robust": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.25357142857142856,
+    "comms_recall": 0.4516509433962264,
+    "precision_outage": 0.993006993006993,
+    "precision_comms": 1.0,
+    "false_outage_rate": 0.0011792452830188679,
+    "missed_outage_rate": 0.007142857142857143,
+    "abstention_rate": 0.6207386363636364,
+    "correct_cause_rate": 0.3728693181818182,
+    "balanced_correct": 0.35261118598382746,
+    "accuracy_when_decided": 0.9980988593155894,
+    "latency_median": 6.0,
+    "coverage": 0.37926136363636365,
+    "missed_k": 4,
+    "false_k": 1,
+    "missed_wilson95": [
+     0.002781076723717907,
+     0.018220566290915986
+    ],
+    "false_wilson95": [
+     0.00020819073161636083,
+     0.006649422233047491
+    ]
+   },
+   "v1": {
+    "n_outage": 560,
+    "n_comms": 848,
+    "outage_recall": 0.21964285714285714,
+    "comms_recall": 0.5566037735849056,
+    "precision_outage": 0.75,
+    "precision_comms": 0.8692449355432781,
+    "false_outage_rate": 0.04834905660377359,
+    "missed_outage_rate": 0.13392857142857142,
+    "abstention_rate": 0.4921875,
+    "correct_cause_rate": 0.4225852272727273,
+    "balanced_correct": 0.3881233153638814,
+    "accuracy_when_decided": 0.8415841584158416,
+    "latency_median": 6.0,
+    "coverage": 0.5078125,
+    "missed_k": 75,
+    "false_k": 41,
+    "missed_wilson95": [
+     0.10820033526981432,
+     0.1646450879838086
+    ],
+    "false_wilson95": [
+     0.03583772761456008,
+     0.06493405906502919
+    ]
+   },
+   "missed_difference": {
+    "robust_minus_v1": -0.12678571428571428,
+    "ci95": [
+     -0.15357142857142858,
+     -0.09821428571428571
+    ]
+   }
+  }
+ },
+ "per_network": {
+  "urban6": {
+   "foreign_3": {
+    "robust": {
+     "coverage": 0.46931818181818186,
+     "missed_outage_rate": 0.002777777777777778,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5755681818181818,
+     "missed_outage_rate": 0.06944444444444445,
+     "false_outage_rate": 0.011538461538461539
+    }
+   },
+   "mid_interval": {
+    "robust": {
+     "coverage": 0.6136363636363636,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5852272727272727,
+     "missed_outage_rate": 0.0625,
+     "false_outage_rate": 0.0
+    }
+   },
+   "missing_3": {
+    "robust": {
+     "coverage": 0.4546491728465488,
+     "missed_outage_rate": 0.0013966480446927375,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5801483171705648,
+     "missed_outage_rate": 0.07402234636871509,
+     "false_outage_rate": 0.020250723240115717
+    }
+   },
+   "nominal": {
+    "robust": {
+     "coverage": 0.6136363636363636,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.6448863636363636,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    }
+   },
+   "theft_10kW": {
+    "robust": {
+     "coverage": 0.3267045454545454,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5539772727272727,
+     "missed_outage_rate": 0.2569444444444444,
+     "false_outage_rate": 0.057692307692307696
+    }
+   },
+   "theft_5kW": {
+    "robust": {
+     "coverage": 0.4147727272727273,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5681818181818181,
+     "missed_outage_rate": 0.1527777777777778,
+     "false_outage_rate": 0.04807692307692308
+    }
+   }
+  },
+  "rural3": {
+   "foreign_3": {
+    "robust": {
+     "coverage": 0.44545454545454544,
+     "missed_outage_rate": 0.027586206896551724,
+     "false_outage_rate": 0.003864734299516908
+    },
+    "v1": {
+     "coverage": 0.5392045454545454,
+     "missed_outage_rate": 0.10896551724137932,
+     "false_outage_rate": 0.017391304347826087
+    }
+   },
+   "mid_interval": {
+    "robust": {
+     "coverage": 0.5681818181818181,
+     "missed_outage_rate": 0.027586206896551724,
+     "false_outage_rate": 0.004830917874396135
+    },
+    "v1": {
+     "coverage": 0.5198863636363636,
+     "missed_outage_rate": 0.04827586206896552,
+     "false_outage_rate": 0.0
+    }
+   },
+   "missing_3": {
+    "robust": {
+     "coverage": 0.4271899886234357,
+     "missed_outage_rate": 0.029005524861878452,
+     "false_outage_rate": 0.0029013539651837525
+    },
+    "v1": {
+     "coverage": 0.5295790671217293,
+     "missed_outage_rate": 0.11049723756906077,
+     "false_outage_rate": 0.03288201160541586
+    }
+   },
+   "nominal": {
+    "robust": {
+     "coverage": 0.5681818181818181,
+     "missed_outage_rate": 0.027586206896551724,
+     "false_outage_rate": 0.004830917874396135
+    },
+    "v1": {
+     "coverage": 0.5596590909090908,
+     "missed_outage_rate": 0.027586206896551724,
+     "false_outage_rate": 0.0
+    }
+   },
+   "theft_10kW": {
+    "robust": {
+     "coverage": 0.18181818181818177,
+     "missed_outage_rate": 0.034482758620689655,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.44318181818181823,
+     "missed_outage_rate": 0.2413793103448276,
+     "false_outage_rate": 0.04830917874396135
+    }
+   },
+   "theft_5kW": {
+    "robust": {
+     "coverage": 0.31534090909090906,
+     "missed_outage_rate": 0.027586206896551724,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.44886363636363635,
+     "missed_outage_rate": 0.14482758620689656,
+     "false_outage_rate": 0.03864734299516908
+    }
+   }
+  },
+  "rural2": {
+   "foreign_3": {
+    "robust": {
+     "coverage": 0.4869318181818182,
+     "missed_outage_rate": 0.005594405594405594,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.6346590909090909,
+     "missed_outage_rate": 0.11048951048951049,
+     "false_outage_rate": 0.012440191387559809
+    }
+   },
+   "mid_interval": {
+    "robust": {
+     "coverage": 0.6392045454545454,
+     "missed_outage_rate": 0.006993006993006993,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.6278409090909092,
+     "missed_outage_rate": 0.07692307692307693,
+     "false_outage_rate": 0.0
+    }
+   },
+   "missing_3": {
+    "robust": {
+     "coverage": 0.46931818181818186,
+     "missed_outage_rate": 0.006993006993006993,
+     "false_outage_rate": 0.0009569377990430622
+    },
+    "v1": {
+     "coverage": 0.6227272727272728,
+     "missed_outage_rate": 0.11328671328671329,
+     "false_outage_rate": 0.023923444976076555
+    }
+   },
+   "nominal": {
+    "robust": {
+     "coverage": 0.6392045454545454,
+     "missed_outage_rate": 0.006993006993006993,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.6619318181818181,
+     "missed_outage_rate": 0.013986013986013986,
+     "false_outage_rate": 0.0
+    }
+   },
+   "theft_10kW": {
+    "robust": {
+     "coverage": 0.15056818181818177,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5085227272727273,
+     "missed_outage_rate": 0.32867132867132864,
+     "false_outage_rate": 0.04784688995215311
+    }
+   },
+   "theft_5kW": {
+    "robust": {
+     "coverage": 0.31534090909090906,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.004784688995215311
+    },
+    "v1": {
+     "coverage": 0.5142045454545454,
+     "missed_outage_rate": 0.18181818181818182,
+     "false_outage_rate": 0.06698564593301436
+    }
+   }
+  },
+  "semiurb4": {
+   "foreign_3": {
+    "robust": {
+     "coverage": 0.45625000000000004,
+     "missed_outage_rate": 0.0015625,
+     "false_outage_rate": 0.0008928571428571428
+    },
+    "v1": {
+     "coverage": 0.5579545454545455,
+     "missed_outage_rate": 0.05625,
+     "false_outage_rate": 0.019642857142857142
+    }
+   },
+   "mid_interval": {
+    "robust": {
+     "coverage": 0.5823863636363636,
+     "missed_outage_rate": 0.0078125,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5482954545454546,
+     "missed_outage_rate": 0.0234375,
+     "false_outage_rate": 0.0
+    }
+   },
+   "missing_3": {
+    "robust": {
+     "coverage": 0.4338532640092432,
+     "missed_outage_rate": 0.001594896331738437,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5545927209705372,
+     "missed_outage_rate": 0.0685805422647528,
+     "false_outage_rate": 0.017210144927536232
+    }
+   },
+   "nominal": {
+    "robust": {
+     "coverage": 0.5823863636363636,
+     "missed_outage_rate": 0.0078125,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.6079545454545454,
+     "missed_outage_rate": 0.0078125,
+     "false_outage_rate": 0.0
+    }
+   },
+   "theft_10kW": {
+    "robust": {
+     "coverage": 0.37215909090909094,
+     "missed_outage_rate": 0.0078125,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5028409090909092,
+     "missed_outage_rate": 0.15625,
+     "false_outage_rate": 0.03571428571428571
+    }
+   },
+   "theft_5kW": {
+    "robust": {
+     "coverage": 0.47159090909090906,
+     "missed_outage_rate": 0.0,
+     "false_outage_rate": 0.0
+    },
+    "v1": {
+     "coverage": 0.5,
+     "missed_outage_rate": 0.046875,
+     "false_outage_rate": 0.04017857142857143
+    }
+   }
+  }
+ },
+ "fault_free": {
+  "v1": {
+   "outage_verdicts": 41,
+   "meter_days": 67158.0,
+   "per_meter_day": 0.0006105006105006105
+  },
+  "robust": {
+   "outage_verdicts": 47,
+   "meter_days": 67158.0,
+   "per_meter_day": 0.0006998421632567974
+  }
+ },
+ "rule": {
+  "every_family_inside_both_limits": true,
+  "fault_free_at_most_0.001": true,
+  "supported": true
+ },
+ "wrong_outcomes_of_v1_that_become_abstentions": 0.7239583333333334,
+ "correct_verdicts_of_v1_given_up_by_family": {
+  "foreign_3": 0.19887429643527205,
+  "mid_interval": 0.04291287386215865,
+  "missing_3": 0.22877618522601983,
+  "nominal": 0.05930232558139535,
+  "theft_10kW": 0.5057251908396947,
+  "theft_5kW": 0.29411764705882354
+ }
+}
