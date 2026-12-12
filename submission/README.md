@@ -7,7 +7,7 @@ Everything a judge needs, in one folder. All results are SIMULATED on SimBench n
 | Full project report (complete workflow, escalation logic, collective-defense design) | [Project_Report.pdf](Project_Report.pdf) | [../report/](../report/main.tex), Overleaf package in [latex/](latex/) |
 | Research paper (IEEE conference format) | [Research_Paper.pdf](Research_Paper.pdf) | [../docs/paper/](../docs/paper/main.tex), Overleaf package in [latex/](latex/) |
 | Presentation (5 minutes) | [Presentation.pdf](Presentation.pdf), [Presentation.pptx](Presentation.pptx) | |
-| Demo video | `Demo_Video.mp4` (added with the submission) | [../video/](../video/README.md) |
+| Demo video (2:59, a tour of the 3D stage with live injection; synthetic voice by elevenlabs.io; SIMULATED) | [Demo_Video.mp4](Demo_Video.mp4) | [../stage/](../stage/README.md), [../video/](../video/README.md) |
 | IEEE society membership (bonus) | [IEEE_Membership_Proof.jpg](IEEE_Membership_Proof.jpg) | also the last figure of the report |
 | Solution code | [../shahid/](../shahid/) | |
 | Trained models | [../models/](../models/MANIFEST.yaml) | |
