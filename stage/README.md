@@ -167,8 +167,18 @@ tag, and must stay there. To make or change it:
 ```bash
 python stage/voice.py voices                       # needs ELEVENLABS_API_KEY, or the key in stage/.elevenlabs_key (untracked)
 python stage/voice.py take --voice <id> <id>       # takes to listen to, in stage/takes/ (untracked)
-python stage/voice.py use stage/takes/<take>.mp3   # then: node stage/build.mjs
+python stage/voice.py use stage/takes/<take>.mp3   # then: python stage/sound.py, and node stage/build.mjs
 ```
+
+**Music and sound effects** (the film only, a second track beside the voice). `stage/sound.py` composes them in code: no
+recordings, samples or service, so there is no licence to clear. Each sound belongs to something on screen: a deep note and
+a rising breath as the streets light up, a soft bell for each reporting meter, a short string pulse that stops when the
+street goes silent, a slow heart beat, two small motifs for the two causes (one falls, one rises), then the transformer's
+hum, the rings' soft pings and the pulse again as the witness wakes, a climbing line, and a deep soft hit on the title. All
+of it is tuned to a low G of 50 Hz, the hum of the electricity grid, and the harmony climbs from G minor to G major. The music
+steps back while the voice speaks. Its hits are placed by the voice's line times: after a new recording run
+`python stage/sound.py` again (the build stops if it is out of date); `--preview` writes the mix to `stage/takes/`. The
+**Sound** button and M switch both tracks; the last chord rings into the landing page unless the film is skipped.
 
 Colours: the class colours are the console's (`ui/theme.py`); a meter that reports is periwinkle, apart from the grey
 of a withheld verdict, and the energy flow is white-violet, apart from the amber of an uncertain group. The blue and

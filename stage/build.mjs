@@ -14,10 +14,14 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const at = (...p) => join(here, ...p);
 const bin = process.env.ESBUILD || at("node_modules", ".bin", process.platform === "win32" ? "esbuild.cmd" : "esbuild");
-// the opening film's voice-over (stage/voice.py), when it has been recorded
+// the opening film's voice-over (stage/voice.py), when it has been recorded, and the music made for it (stage/sound.py)
 const take = at("media", "intro_voice.mp3"), rec = existsSync(take) ? JSON.parse(readFileSync(at("media", "intro_voice.json"), "utf8")) : null;
+const music = at("media", "intro_music.mp3");
+if (rec && existsSync(music) && JSON.parse(readFileSync(at("media", "intro_music.json"), "utf8")).voice_sha256 !== rec.sha256)
+  throw new Error("the music was made for another recording of the voice: run python stage/sound.py, then build again");
 mkdirSync(at("data"), { recursive: true });
-writeFileSync(at("data", "voice.js"), `export const VOICE = ${rec ? JSON.stringify({ lines: rec.lines, mp3: readFileSync(take).toString("base64") }) : "null"};\n`);
+writeFileSync(at("data", "voice.js"), `export const VOICE = ${rec ? JSON.stringify({ lines: rec.lines, mp3: readFileSync(take).toString("base64"),
+  music: existsSync(music) ? readFileSync(music).toString("base64") : null }) : "null"};\n`);
 const js = execFileSync(bin, [at("src", "main.js"), "--bundle", "--minify", "--format=iife", "--target=es2020",
   "--legal-comments=none", "--log-level=warning"], { cwd: here, maxBuffer: 64 * 1024 * 1024, shell: bin.endsWith(".cmd") }).toString();
 const font = (pkg, file, name) => {

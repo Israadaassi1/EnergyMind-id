@@ -1,9 +1,11 @@
-// The opening film's voice-over (made once by stage/voice.py, embedded by build.mjs; nothing is fetched). The film
+// The opening film's sound: the voice-over (made once by stage/voice.py) and, as a second track, the music and effects
+// (stage/sound.py, timed to that recording), both embedded by build.mjs; nothing is fetched. The film
 // follows the voice: each caption starts with its line. Without the recording the film plays silent, at its own pace.
 import { VOICE } from "../data/voice.js";
 
 export const LEAD = 0.5;  // seconds of picture before the first word
 const TAIL = 1.6;         // the title stays this long after the last one
+export const VOICE_GAIN = 1.35;  // the voice a little forward of its recording; stage/sound.py mixes the music for this gain
 
 // Film time as a smooth increasing function of seconds since the start: through one anchor per line (a caption starts
 // just before its words), by monotone cubic pieces (Fritsch-Carlson), so the camera never jumps or runs backwards.
@@ -32,13 +34,22 @@ export class Voice {
   static get recorded() { return VOICE; }
   constructor() {
     this.on = true; this.ctx = new AudioContext(); this.gain = this.ctx.createGain(); this.gain.connect(this.ctx.destination);
-    this.ready = this.ctx.decodeAudioData(Uint8Array.from(atob(VOICE.mp3), (c) => c.charCodeAt(0)).buffer).then((b) => { this.buffer = b; });
+    this.front = this.ctx.createGain(); this.front.gain.value = VOICE_GAIN; this.front.connect(this.gain);
+    const decode = (s) => this.ctx.decodeAudioData(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+    const music = VOICE.music ? decode(VOICE.music).then((b) => { this.music = b; }, (e) => console.warn("the music cannot be decoded; the voice plays alone", e)) : null;
+    this.ready = Promise.all([decode(VOICE.mp3), music]).then(([b]) => { this.buffer = b; });
   }
   get allowed() { return this.ctx.state === "running"; }
   play() {  // call with the film's start: the two clocks run side by side
-    this.ctx.resume(); this.src = this.ctx.createBufferSource(); this.src.buffer = this.buffer; this.src.connect(this.gain);
-    this.src.start(this.ctx.currentTime + LEAD);
+    this.ctx.resume(); const now = this.ctx.currentTime;
+    const start = (buffer, out, at) => { const s = this.ctx.createBufferSource(); s.buffer = buffer; s.connect(out); s.start(at); };
+    start(this.buffer, this.front, now + LEAD);
+    if (this.music) start(this.music, this.gain, now);
+    this.ends = now + Math.max(this.buffer.duration + LEAD, this.music ? this.music.duration : 0);
   }
   toggle() { this.on = !this.on; this.gain.gain.setTargetAtTime(this.on ? 1 : 0, this.ctx.currentTime, 0.05); return this.on; }
-  stop() { this.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12); setTimeout(() => this.ctx.close(), 700); }  // a short fade, when skipped
+  stop(skipped) {  // skipped: a short fade; at the film's own end the last chord rings out over the landing page
+    if (skipped || !this.ends) this.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+    setTimeout(() => this.ctx.close(), skipped || !this.ends ? 700 : Math.max(0, this.ends - this.ctx.currentTime) * 1000 + 200);
+  }
 }

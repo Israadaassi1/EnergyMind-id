@@ -327,7 +327,7 @@ function filmFrame(now) {
 function endFilm(fast) {  // right after a film frame: keep it on a 2D canvas and dissolve it into the landing page
   const fade = $("#film-fade"), g = fade.getContext("2d");
   fade.width = innerWidth; fade.height = innerHeight; g.drawImage(stage.renderer.domElement, 0, 0, innerWidth, innerHeight); fade.hidden = false;
-  film.dispose(); film = null; if (voice) voice.stop();
+  film.dispose(); film = null; if (voice) voice.stop(fast);
   stage.renderer.setPixelRatio(stage.pixelRatio); stage.resize();
   document.body.classList.remove("film"); $("#film").classList.add("out");
   requestAnimationFrame(() => { fade.style.transition = `opacity ${fast ? 0.5 : 0.9}s ease`; fade.style.opacity = 0; });

@@ -940,3 +940,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Change:** `stage/media/intro_voice.mp3` and `.json` are now the take with seed `42`; same voice, direction and settings as `41`.
 - **Check:** `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay permission; `stage/check_ui.py`
   on the showcase day: PASS, 0 differences. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: music and sound effects for the opening film (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** sound effects and subtle music with the voice: motivational, professional, firm, "like an action movie intro
+  but softer".
+- **Change:** `stage/sound.py` composes both in code (no recordings, samples or service; no licence to clear), timed to the
+  film through the voice's line times. A second track in the page, not mixed into the voice. The voice file is unchanged;
+  the page plays it at gain `1.35`. The page grows from `3.8` to `4.5` MB.
+- **Measured:** clock equal to the page's `pacing()`; music about `5` to `10` dB under the voice while it speaks, and a little
+  above it at the end; peak of the mix `-1.8` dBFS; two runs give the same file. Whisper, on the mix: both names "witness", every
+  line as written.
+- **Check:** in the browser both tracks start together; mute silences both; skip fades; the end rings out. New test: the music
+  belongs to this recording. `tests/test_stage_voice.py` and hygiene passed. How it sounds is for the user's ear. Verify gate
+  not run on this commit.

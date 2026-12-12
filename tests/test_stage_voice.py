@@ -1,4 +1,4 @@
-"""The opening film's voice-over (stage/voice.py): its words are the film's captions, and the recording is the one described."""
+"""The opening film's sound: the voice says the captions, and the recording and the music (stage/sound.py) are the ones described."""
 import hashlib
 import importlib.util
 import json
@@ -47,3 +47,17 @@ def test_the_recording_is_the_one_described():
     assert m["text"] == voice.DELIVERY + "\n\n".join(voice.spoken())
     flat = [t for line in m["lines"] for t in line]
     assert len(m["lines"]) == len(voice.LINES) and flat == sorted(flat)
+
+
+def test_the_music_was_made_for_this_recording():
+    # its hits are placed by the voice's line times: a new voice needs a new run of stage/sound.py
+    mp3, voice_mp3 = STAGE / "media" / "intro_music.mp3", STAGE / "media" / "intro_voice.mp3"
+    if not mp3.exists():
+        pytest.skip("no music: the voice plays alone")
+    m = json.loads((STAGE / "media" / "intro_music.json").read_text(encoding="utf8"))
+    assert hashlib.sha256(mp3.read_bytes()).hexdigest() == m["sha256"]
+    assert hashlib.sha256(voice_mp3.read_bytes()).hexdigest() == m["voice_sha256"]
+    js = (STAGE / "src" / "voice.js").read_text(encoding="utf8")
+    assert float(re.search(r"VOICE_GAIN = ([\d.]+)", js)[1]) == m["voice_gain"]
+    cues = list(m["cues_seconds"].values())
+    assert cues == sorted(cues)
