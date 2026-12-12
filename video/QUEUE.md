@@ -115,7 +115,8 @@ is clear of the picture. `docs/media/` holds the explainer of 5 Dec, and the dec
 (`pitch/slides/explainer_still.png`) was taken again with its command in `pitch/slides/README.md`. The silent
 loop and the poster now end at the verdict, before the guard beat (`preview_window()` in `build.py`): the
 scene draws the guard card on an empty screen, without the SIMULATED tag, and the first poster of 5 Dec was
-that card.
+that card. The guard card itself stood without the tag; `Timed.clear_keep_tag()` now clears a beat but
+keeps the tag (a test fails on any scene that fades out every mobject), so `S03Idea` beat 5 is rendered again.
 
 **Cold text cache (VIDEOFIX probes, 4 Dec):** in a fresh checkout or worktree, `build/<cut>/media/<quality>/texts/`
 is empty and every Text is laid out by Pango again. A probe of `SIdeaShort` beats 1-2 at `240p` in such a

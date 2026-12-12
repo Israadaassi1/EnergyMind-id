@@ -409,3 +409,16 @@ def test_the_explainer_loop_ends_at_the_verdict_before_the_guard_beat(build):
     assert a1 == pytest.approx(idea + sum(durs["S03Idea"][:k]))  # ends where the guard beat starts
     assert a1 < idea + sum(durs["S03Idea"])
     assert build.preview_window(durs, ["no guard"] * len(beats))[1] == pytest.approx(idea + sum(durs["S03Idea"]))
+
+
+def test_no_scene_clears_the_simulated_tag():
+    """A beat that clears the screen keeps the SIMULATED tag (Timed.clear_keep_tag): the guard card of S03Idea
+    faded out every mobject, the tag included, and stood untagged in the explainer of 5 Dec."""
+    bad = []
+    for f in sorted((VIDEO / "scenes").glob("*.py")):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf8"))):
+            if (isinstance(node, ast.ListComp) and "FadeOut" in ast.unparse(node.elt)
+                    and "self.mobjects" in ast.unparse(node.generators[0].iter) and not node.generators[0].ifs):
+                bad.append(f"{f.name}:{node.lineno}")
+    assert not bad, f"FadeOut of every mobject, the tag included (use self.clear_keep_tag()): {bad}"
+    assert "self.clear_keep_tag(" in (VIDEO / "scenes" / "s03_idea.py").read_text(encoding="utf8")
