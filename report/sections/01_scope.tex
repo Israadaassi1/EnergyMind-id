@@ -1,15 +1,17 @@
 \section{The Four Challenge Goals: Scope and Coverage}\label{sec:scope}
-This section follows the four challenge goals in the brief's words. The three design items above
-(Sections~\ref{sec:workflow}, \ref{sec:escalation} and \ref{sec:collective}) are not repeated here. Each
-subsection points to them.
+This section follows the four challenge goals in the brief's words: anomaly and bias detection (G1), confidence scores
+and explainability (G2), human-AI escalation and governance (G3), and shared learning across the noosphere (G4).
+Table~\ref{tab:goals} gives their coverage. The three design items above (Sections~\ref{sec:workflow},
+\ref{sec:escalation} and~\ref{sec:collective}) are not repeated here; each subsection points to them.
 
 \textbf{What is in scope.} Silent groups of meters at quarter-hour readings, diagnosed as outage,
 communication failure, or abstention. Escalation of each verdict to a person or to a provisional automatic
 action. A tamper-evident record of every decision. A design for sharing what a site learned without sharing
 customer data.
 
-\textbf{What is out of scope.} Operation on real Tunisian networks. Real-time or deployed operation.
-Detection of faults inside a single meter, which was tested and not detected (Section~\ref{sec:limits}).
+\textbf{What is out of scope.} Operation on real Tunisian networks. Real-time or deployed operation. Voltage, current and
+power-quality events: the only grid event SHAHID detects is an outage. Small faults inside a single meter were tested and
+are not detected (Section~\ref{sec:limits}).
 Everything here is SIMULATED on German SimBench grids \cite{meinecke2020simbench}; there is no STEG data.
 
 \begin{table}[t]
@@ -24,12 +26,13 @@ G1 single-meter faults & Per-meter gap regression & Sec.~\ref{sec:limits} & Stud
 G1 drift, falsified readings, witness & Meter-health review, witness check & Sec.~\ref{sec:data} & Replay, frozen, witness built; drift not detected \\
 G2 explain, record & Templates, counterfactual, hash chain & Sec.~\ref{sec:explain} & Built; usefulness not measured \\
 G3 autonomy, oversight & Escalation table, console, trust devices & Sec.~\ref{sec:escalation} & Built; load promise not met \\
-G4 knowledge sharing & Bulletin schema, tighten-only guard & Sec.~\ref{sec:collective} & Study, schema and a three-node file exchange; no network transport \\
+G4 knowledge sharing & Bulletin schema, coordinator, tighten-only guard & Sec.~\ref{sec:collective} & Study, schema and a three-node file exchange; no network transport \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Status words.} \emph{Built}: merged, tested and reachable from the console or the demo. \emph{Study}: measured by study code, not on the runtime path.
-\emph{Measured}: a stamped result exists. \emph{Tested, not detected}: tested, and the method does not detect it.
-The constructed all-paths day shows that each path fires, never a rate. Item by item: \texttt{docs/BRIEF\_COVERAGE.md}.
+\textbf{Status words.} \emph{Built}: merged, tested and reachable from the console or the demo. \emph{Study}: measured by
+study code, not on the runtime path. \emph{Measured}: a stamped result exists. \emph{Tested, not detected}: tested, and the
+method does not detect it. A constructed ``all-paths'' day in the console shows that the routes fire; it never shows a
+rate. Item by item: \texttt{docs/BRIEF\_COVERAGE.md}.
 Every number in this report traces to a row of the claims ledger (\texttt{docs/CLAIMS\_LEDGER.md}), checked by code.

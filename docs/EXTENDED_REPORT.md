@@ -214,7 +214,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 **Operator console (preview).** A Streamlit console replays stored simulated days through the frozen pipeline: three queues never merged, an evidence card per item, the network map, a hash-chained operator log, and trust instrumentation. It is a preview on replayed simulation, not a deployed system, and no operator has used it.
 
-![Operator console, situation view (simulated replay; anonymous build)](figures/console_situation.png)
+![Operator console, situation view (simulated replay)](figures/console_situation.png)
 
 ![Operator console, queues with the evidence card (simulated replay)](figures/console_queues.png)
 

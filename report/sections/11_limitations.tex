@@ -19,22 +19,27 @@ family; its code is lost, so that finding is not reproducible.
 groups, not faulty meters.
 \item \textbf{Small groups are often undecidable}, and false outage verdicts on tiny groups are a base-rate effect
 (CP10-T2).
-\item \textbf{No operator has used the console}, and the escalation table is not validated with operators.
+\item \textbf{Simultaneous events are merged.} Two events in different zones that start in the same interval are judged as
+one silent group. SHAHID does not say which part lost power. On the committed day \texttt{both\_at\_once} the outage is
+missed for this reason.
 \item \textbf{The number checker is weak for two-decimal rates} (CHK-01). Generated documents are the real
 protection.
-\item \textbf{Lost history.} The original repository history is lost; the proof chain from Phase 1 cannot be
-checked from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\item \textbf{Lost history.} The original repository history is lost, so the Phase 1 order of protocol and run cannot be
+proven from git; it can for Phase 2 (\texttt{docs/process/LOST\_HISTORY.md}).
 \item \textbf{No untouched grid remains.} Later method changes are development-only or confirmed on labelled
 scenario-1 variants under a new protocol.
 \item \textbf{The Phase 1 load promise is not met.} No safe policy tested reaches 1.93 items per transformer-day on
-rural2: v1.2 gives 4.5505, and the longer watches and the variants do not reach it either (P11-09, P11-17, P11-21).
+rural2: v1.2 gives 4.5505, and neither longer watches nor the scenario-1 variants reach it (P11-09, P11-17, P11-21, P11-24).
 \item \textbf{Outages wait.} An outage that version 1 called a communication failure reaches a person after the
 re-check, 8.0 hours by default (curve in P11-07). A one- or two-meter outage waits for the watch (P11-08, P11-17).
+\item \textbf{Simulated communication failures last one to four hours.} What the re-check costs and catches is a property of
+that choice, not of field data.
 \item \textbf{Profile v1\_2m was defined after stage B.} It is development-only there. The scenario-1 variants (P11-20) were its first
 check, on 25 November. The values now shown come from the rerun after addendum E and are development-only, so they are not a confirmation.
-\item \textbf{The console is a replay of simulated days, not an operator trial.} The stored replays keep the energy of every
+\item \textbf{The console is a replay of simulated days, not an operator trial.} No operator has used it, and the
+escalation table is not validated with operators. The stored replays keep the energy of every
 delivered reading, so E2 can fire in the console as in the evaluation, where it fires on genuine communication failures as
-well (P11-13). No operator has used the console.
+well (P11-13).
 \item \textbf{Slow drift is not caught} within eight weeks (H12b, P12-03), and half under-reporting is caught in time less
 often on the variant than on development (P12-05).
 \item \textbf{No aggregation rule alone resists a coordinated half.} At $f=3$ of 6 every aggregation rule breaks (P13-04) without the
@@ -44,12 +49,15 @@ decisions to UNCERTAIN (P13-06, P13-09), and the guard was designed after that r
 result files can be read but not rerun (\texttt{docs/process/LOST\_HISTORY.md}). Their numbers are therefore
 not reported; only their findings are, in words: quarter-hour readings are safe and hourly ones are not, and
 frozen version 1 does not transfer to every simulated Tunisian condition.
-\item \textbf{The Phase 1 run order cannot be proven.} Protocol order before runs is checked from git for Phase 2 only.
-\item \textbf{Detector version 1 has three frozen quirks.} The minimum-energy gate is inactive for the shipped method
-(\texttt{min\_expected\_kwh} is 0.0 in \texttt{results/detector\_params.json}). A silent meter's own late readings
+\item \textbf{Detector version 1 has three frozen quirks.} The minimum-energy gate is inactive for the shipped method: its threshold is 0.0
+(\texttt{results/detector\_params.json}, key \texttt{min\_expected\_kwh}). A silent meter's own late readings
 are counted in the known energy while the expected energy still counts the whole group. A meter with no same-slot
 history adds zero to the expected energy. Version 1 stays frozen; policy v1.2 watches one- and two-meter silences
 instead (\texttt{docs/policy\_v1\_2.md}).
+\item \textbf{Not every parameter is fitted.} The degrees of freedom of the Student-$t$ and the 50/50 prior are set by hand, and
+the persistence of the gap was computed on the whole fault-free series, not on the training weeks alone.
+\item \textbf{Unknown identifiers are not caught by the detector.} A reading whose meter or interval is unknown would be filed
+under the wrong one. Simulated input always matches; a real feed needs the guard of \texttt{docs/INTEGRATION.md}.
 \item \textbf{Two windows get no verdict.} The detector skips a silent group whose onset falls in the first 14 days of
 a feeder's history or too late in the supplied series to collect its evidence: in a day-long window, any onset after
 22:30 (\texttt{shahid/detect.py}; \texttt{docs/METHOD.md}). Such a group is neither scored nor routed, so nobody is
@@ -65,7 +73,7 @@ backlog arrived, and the code also needs energy, so the code sends at least as m
 real outages closed automatically (P11-01) carries over. The stage A load figures (P11-05, P11-06) may understate the
 code's human load; P11-09 is stage B, which uses energy.
 \item \textbf{Explanation usefulness was not measured with people.} The registered people study (protocol 07b) was cut
-on 29 Nov 2026: no outside participants could be recruited before the numbers freeze. Only faithfulness to the verdict
-record is tested.
+on 29 Nov 2026: no outside participants could be recruited before the numbers freeze. Only properties of the texts are
+measured (P15-01 to P15-03).
 \end{itemize}
 Full list: \texttt{docs/LIMITATIONS.md}.

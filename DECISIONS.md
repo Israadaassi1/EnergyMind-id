@@ -121,3 +121,19 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   explainer on the detector (an estimate of a split that is already exact adds nothing); the SHAP sentence in the
   speaker script (time).
 - **Tradeoff:** the card grows by one line; the submitted video, deck, report and figures do not show it.
+
+## W13 (12 Dec, after the freeze, branch `p2/REPORTFINAL`): the report gets named authors, an introduction, a conclusion and a committed PDF
+- **Choice:** at a team member's request (12 Dec) the Phase 2 report is finalised on `phase2`. It names its five
+  authors and SMU (the members and the affiliation confirmed by the same member), adds an introduction with related
+  work and a table of terms, a table that answers the brief's evaluation metrics in one place, a table of the grids,
+  a deliverables table and a conclusion. Every section was read against the ledger, the result files and the code,
+  and corrected where it was wrong, vague or repeated. `docs/figures/console_situation.png` is regenerated with
+  `video/console_walk.py --figure`, so the report, the extended report and the deck source show the console as it is
+  now (W11). The built report is committed as `report/Project_Report.pdf`, which replaces D6 (W9) for the report only.
+- **Rejected:** keeping "anonymous" authors (a project report names its team; the brief does not ask for anonymity);
+  importing the extra robustness sections of the branch `final-submission` (their result files and ledger rows are
+  not on `phase2`, so invariant 6 and I2 would be broken); an uncommitted PDF (a reader of the repository would
+  need a TeX installation to read the report).
+- **Tradeoff:** the committed PDF must be rebuilt and copied after every change to `report/` (the comment at the top of
+  `report/main.tex` says so). The report of the submission tags and any copy already uploaded keep the older text. The
+  report is longer than before; the brief states no page limit.

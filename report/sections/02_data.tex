@@ -2,14 +2,14 @@
 \textbf{Simulator.} A pandapower power flow \cite{thurner2018pandapower} on SimBench low-voltage grids
 \cite{meinecke2020simbench} produces the hidden truth. Observation models add meter error, transformer-meter
 error, delay and concentrator failures. The simulator writes four separate stores: \texttt{truth/}
-(physical state), \texttt{observed/} (what a utility export could contain), \texttt{context/} (meters and
-network zones) and \texttt{labels/} (what really happened). The detector reads only \texttt{observed/} and
-\texttt{context/}; a test enforces this. The power flow conserves energy to a residual of 6e-8 MW (C1-05), so
+(physical state), \texttt{observed/} (what a utility export could contain), \texttt{context/} (meters,
+network zones and concentrators) and \texttt{labels/} (what really happened). The detector reads only \texttt{observed/} and
+\texttt{context/}; a test enforces this. The power flow conserves energy to a residual of at most 0.06~W (C1-05), so
 the energy balance holds by construction, which is a limit (Section~\ref{sec:limits}).
 
 \begin{table*}[t]
 \caption{Anomaly classes of the generator, class by class (all SIMULATED). Parameter values are
-assumptions, not Tunisian practice (\texttt{docs/anomaly\_generation.md}).}\label{tab:classes}
+assumptions, not Tunisian practice (\texttt{docs/anomaly\_generation.md}). The classes below the second rule belong to the meter-side study.}\label{tab:classes}
 \tabfont
 \begin{tabularx}{\textwidth}{@{}l l Y Y@{}}
 \toprule
@@ -42,24 +42,41 @@ subtraction by a median of 0.0015 kWh per interval and at most 0.047 kWh (C3-01)
 1.006\% of readings that never arrive (C3-03). Customer diversity is our own uncalibrated model, so results
 are reported over its range (Section~\ref{sec:limits}).
 
-\textbf{Meter-side faults (protocol 12).} The five classes above are injected in the observation layer only: truth, the
+\textbf{Meter-side faults (protocol 12).} The last five classes of Table~\ref{tab:classes} are injected in the observation layer only: truth, the
 transformer reading and delivery are unchanged, and the class rules draw no random numbers. The labels go to a separate
 file that only the evaluation side reads. A weekly meter-health monitor looks for them. Its thresholds were chosen on
 fault-free development weeks only (P12-01). On the test weeks it raised 7 false alarms in 1352 meter-weeks with its main
 rule (0.0052), and 13 (0.0096) with all rules together. Results:
 \begin{itemize}
-\item Under-reporting by half is found in 0.89 of episodes, against 0.047 with no injection (P12-02). H12a, that it is caught within
-14 days in at least the registered share, is supported on development (0.527 of episodes) and \emph{not supported} on the scenario-1
-variant of urban6 (0.34 within 14 days, 0.82 detected overall; P12-03, P12-05).
-\item Drift of 2\% per week, up or down, is not found: H12b is not supported on either set (P12-03, P12-05). A drift of $-2$\% per
+\item Under-reporting by half is found in 0.89 of episodes, against 0.047 with no injection (P12-02). Hypothesis H12a, that it is caught within 14 days in at least half of the
+episodes, is supported on development (0.527) and \emph{not supported} on the scenario-1 variant of urban6 (0.34 within
+14 days, 0.82 detected overall; P12-03, P12-05).
+\item Drift of 2\% per week, up or down, is not found: hypothesis H12b, that it is detected within a median of four weeks,
+is not supported on either set (P12-03, P12-05). A drift of $-2$\% per
 week is detected in 0.087 of episodes against 0.033 with no injection (P12-02).
 \item H12c, that the development thresholds hold on the variant, is supported: 21 false alarms in 2912 meter-weeks (P12-04).
 \item The replay and frozen rules look for exact repetition, which the simulator never produces by itself, so their rates (0.547 and
 0.72, P12-02) are properties of the simulator, not results.
-\item E6: with one meter under-reporting by half, frozen version 1 gives 29 to 47 false outage verdicts in the year, against 32 with no
+\item With one meter under-reporting by half, frozen version 1 gives 29 to 47 false outage verdicts in the year, against 32 with no
 tampering (P12-06). The detector neither notices tampering nor reliably worsens because of it.
 \end{itemize}
 Nothing here acts on a customer: a meter-health alert goes to a person.
 
-\textbf{Grids.} Development data choose settings. Held-out and confirmatory grids are evaluated once with
-frozen settings and never used to change the method.
+\textbf{Grids.} Table~\ref{tab:grids} lists the networks and their role. Development data choose settings. Held-out and
+confirmatory grids are evaluated once with frozen settings and never used to change the method.
+
+\begin{table}[t]
+\caption{Simulated SimBench networks and their role. Customers are the loads of the network (\texttt{results/cp1\_simbench\_facts.json}).}\label{tab:grids}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}l l Y@{}}
+\toprule
+\textbf{Grid} & \textbf{Customers} & \textbf{Role} \\
+\midrule
+semiurb5 & 104 & Development: every setting is chosen here \\
+urban6 & 111 & Held-out in Phase 1 \\
+rural3 & 118 & Untouched until its single run in Phase 1 \\
+rural2 & 99 & Confirmatory, never used before; now spent \\
+semiurb4 & 41 & Confirmatory, never used before; now spent \\
+\bottomrule
+\end{tabularx}
+\end{table}

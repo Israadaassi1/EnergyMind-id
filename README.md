@@ -137,7 +137,7 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 | `dataset/` | simulated dataset, ODbL 1.0 ([dataset/README.md](dataset/README.md)), 24.6 MB tracked |
 | `results/` | stamped result files ([results/README.md](results/README.md)) |
 | `models/` | every fitted artefact with its hash, loader and card ([models/MANIFEST.yaml](models/MANIFEST.yaml)) |
-| `report/` | the Phase 2 report, IEEE LaTeX (`cd report && latexmk -pdf main.tex`) |
+| `report/` | the Phase 2 report: the built [Project_Report.pdf](report/Project_Report.pdf) and its IEEE LaTeX source (`cd report && latexmk -pdf main.tex`) |
 | `pitch/` | 5-minute deck, 3-minute demo script, speaker script, prepared answers, offline fallback kit |
 | `schemas/` | JSON Schemas of the integration contract ([docs/INTEGRATION.md](docs/INTEGRATION.md)) |
 | `docs/` | method, results, claims ledger, limitations, studies, process records ([index](docs/README.md)) |
