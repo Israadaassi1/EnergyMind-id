@@ -1,9 +1,9 @@
 id: INTEGRATE
-title: "INTEGRATE (12 Dec, after the freeze, at the user's request): p2/STAGE3D, p2/DEMO3, origin/zeineb and origin/final-submission merged on one branch; no frozen method, policy, config or committed replay changes; the paper results equal the team's by value; pitch/ and audit/ removed"
+title: "INTEGRATE (12 Dec, after the freeze, at the user's request): p2/STAGE3D, p2/DEMO3, p2/GUARDTAG, origin/zeineb and origin/final-submission merged on one branch; no frozen method, policy, config or committed replay changes; the paper results equal the team's by value; pitch/ and audit/ removed"
 kind: none
 results: []
 dod:
-  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_run.py tests/test_paper_robust.py tests/test_stage_export.py tests/test_stage_voice.py tests/test_ui_stage_link.py tests/test_export.py tests/test_hygiene.py
+  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_run.py tests/test_paper_robust.py tests/test_stage_export.py tests/test_stage_voice.py tests/test_stage_live.py tests/test_ui_stage_link.py tests/test_export.py tests/test_hygiene.py
   - $PY -m shahid.check_numbers --doc README.md
   - $PY -m shahid.check_numbers --doc READ_ME_FIRST.md
   - $PY -m shahid.check_numbers --doc ui/README.md
@@ -19,6 +19,7 @@ allowed_paths:
   - CHANGELOG.md
   - CLAUDE.md
   - DECISIONS.md
+  - PLAN.md
   - PROGRESS.md
   - README.md
   - READ_ME_FIRST.md

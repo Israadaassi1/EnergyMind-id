@@ -195,8 +195,10 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   value); the report and its PDF are `final-submission`'s (newer); the demo order is `final-submission`'s three tabs,
   with the action line of W12; the paper source and PDF are `zeineb`'s; the README is `zeineb`'s with the deliverables
   table; Q31 and Q32 of `zeineb` are now Q33 and Q34.
-- **Rejected:** a plain `git merge` of `final-submission` (conflicts in nearly every file); `p2/GUARDTAG` (parked,
-  never tested or rendered).
+- **Also merged, later the same day (the user asked for every local branch):** `p2/GUARDTAG` (the guard card keeps the
+  SIMULATED tag; the committed explainer is not rendered again) and `p2/STAGE3D` up to `69f85d2` (live injection).
+- **Rejected:** a plain `git merge` of `final-submission` (conflicts in nearly every file); merging `submission/phase-1`
+  (the frozen Phase 1 snapshot, I1).
 - **Tradeoff:** `submission/Research_Paper.pdf` and the paper's LaTeX package are older than `docs/paper/main.tex`: they
   lack its sentences on the runner and the web page.
 
@@ -207,3 +209,10 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Rejected:** keeping them internal and only out of the judge export (the user asked for removal).
 - **Tradeoff:** the deck can no longer be rebuilt or number-checked from this tree, so the demo order and the Q&A
   numbering of W17 survive only in the git history (`git show de7fb42:pitch/qa.md`). Dated records still name the files.
+
+## W19 (12 Dec, at the user's request, proposed): `final-submission` receives the complete work as the judge export
+- **Choice:** the content that `scripts/export_submission.sh --build` writes from `phase2` becomes one new commit on top
+  of `final-submission` (`a33f132`). The branch moves forward, so no force-push is needed.
+- **Rejected:** fast-forwarding `final-submission` to `phase2`: git allows it, but it would put the internal files
+  (governance files, planning, strategy PDFs, browser captures) on the branch the judges read.
+- **Tradeoff:** `final-submission` holds the complete work as content, not the development history; `phase2` keeps that.

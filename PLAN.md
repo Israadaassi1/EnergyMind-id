@@ -220,3 +220,23 @@ stays); then the value check of the demo days that feed no report number; T2 fal
 | D12 | F1 as a note, not a route | a routing change | the operator still decides; no load number moves |
 
 claudex-loop: no (PROGRESS.md, 8 Dec).
+
+## 9. Roadmap of 12 Dec: the complete work into `final-submission` (user's request)
+
+Each step starts only when the one before it has passed. Pushes, branch deletion and the upload are the team's (I8).
+
+| Step | What | Owner | Done when |
+|---|---|---|---|
+| R1 | Local branches into `p2/INTEGRATE`: `p2/STAGE3D` (to `69f85d2`), `p2/DEMO3`, `p2/GUARDTAG`. Not `submission/phase-1` (frozen, I1) | orchestrator | merged |
+| R2 | `origin/zeineb` and `origin/final-submission` into `p2/INTEGRATE`; `pitch/` and `audit/` removed (W17, W18) | orchestrator | both are ancestors |
+| R3 | Full Verify gate on the final commit; no new work on any branch from here | orchestrator | three parts exit 0 |
+| R4 | `p2/INTEGRATE` into `phase2`; records | orchestrator | spot-check on `phase2` passes |
+| R5 | Judge export from `phase2`; its own quickstart check, without the reference-machine flag | orchestrator | exit 0 |
+| R6 | The export as one commit on a local `final-submission`, on top of `a33f132` (W19); compare with `a33f132` so nothing of the team's is lost | orchestrator | differences read and explained |
+| R7 | Push `phase2`, then `final-submission`; read the CI runs | team lead | CI green on both |
+| R8 | Open the branch as a judge would; upload the report, paper, deck and video | team lead | links open without a login |
+| R9 | Delete `israa/phase2-planning` (local and `origin`); tag the submitted commit | team lead | branch gone, tag set |
+
+If time runs short: submit `final-submission` as it stands (`a33f132`), which is complete on its own.
+Open choices for the team: which demo video is uploaded (the short cut of D5, or the voiced 3-minute cut of DEMO3), and
+whether `submission/Research_Paper.pdf` is built again from the newer source.

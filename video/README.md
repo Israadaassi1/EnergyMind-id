@@ -17,7 +17,7 @@ subtitles, `video/build/shahid_demo_short_subtitled.mp4`, assembled again on 5 D
 team lead's video backup has the same hash). It is uploaded with the submission and not committed, like the
 report and deck PDFs (D6). Checked on 8 Dec at one frame per second: every frame carries SIMULATED (the scene
 tag, the console's header chip, or the closing card's footer line). The guard card drawn without the tag
-(GUARDTAG, parked) is in the explainer and the summary, not in this cut. The summary cut also shows two numbers of the
+(GUARDTAG: fixed in the code on 12 Dec, not rendered again) is in the explainer and the summary, not in this cut. The summary cut also shows two numbers of the
 reporting-interval study (CAD-4), withdrawn under D2 because the code that produced them is lost: it is not shown as it
 stands. The short cut and the explainer show none of them.
 

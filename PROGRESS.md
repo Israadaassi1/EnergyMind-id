@@ -1250,7 +1250,7 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 
 - **Asked (user):** commit everything to `phase2`, then merge the `zeineb` and `final-submission` branches.
 - **Change:** merges of `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` and `origin/final-submission`; choices in `DECISIONS.md`
-  W17. Rollback tag `known-good-1797091590` on `d66e670`. `p2/GUARDTAG` stays out (parked).
+  W17. Rollback tag `known-good-1797091590` on `d66e670`. `p2/GUARDTAG` was left out at first and merged later the same day.
 - **References:** entries above written on branch `zeineb` cite decisions W10, W11 and W12 of that branch; they are now
   W14, W15 and W16, and its Q31 and Q32 are Q33 and Q34.
 - **Unchanged:** detector, policy, configs, hooks, models, dataset and every committed replay; the paper's result files
@@ -1276,3 +1276,10 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Check:** `stage/check_live.py` PASS (injected day against the console's code: `97` replay times, 0 differences);
   `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `55` tests passed, `1` skipped (stage, link, live, hygiene);
   `check_numbers` LEVELs 1 to 3: 0 unmatched. Verify gate not run on this commit.
+
+## 12 Dec 2026, INTEGRATE: last local branches merged; roadmap to `final-submission` (branch `p2/INTEGRATE`, not merged)
+
+- **Asked (user):** merge the complete work into `final-submission`, with a roadmap, and merge the local branches first.
+- **Change:** `p2/GUARDTAG` and `p2/STAGE3D` (`69f85d2`) merged; roadmap in `PLAN.md` section 9; decision W19 (proposed).
+- **Check:** `pytest video/test_beats.py` passed. The second gate run was stopped before it finished, because the tree
+  changed; the gate runs on the final commit.
