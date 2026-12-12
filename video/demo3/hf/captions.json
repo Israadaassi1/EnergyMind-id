@@ -1,0 +1,302 @@
+[
+ {
+  "start": 1.39,
+  "duration": 3.51,
+  "frames": [
+   42,
+   146
+  ],
+  "tag": "",
+  "text": "At 06:15, 37 meters go silent."
+ },
+ {
+  "start": 5.02,
+  "duration": 5.38,
+  "frames": [
+   151,
+   311
+  ],
+  "tag": "",
+  "text": "Did they lose power, or only their data? Same alarm, opposite answers."
+ },
+ {
+  "start": 10.52,
+  "duration": 4.236,
+  "frames": [
+   316,
+   442
+  ],
+  "tag": "",
+  "text": "SHAHID is the trust layer between meter data and action."
+ },
+ {
+  "start": 14.796,
+  "duration": 4.514,
+  "frames": [
+   444,
+   578
+  ],
+  "tag": "",
+  "text": "The transformer's own meter keeps counting: it is the witness."
+ },
+ {
+  "start": 19.35,
+  "duration": 6.85,
+  "frames": [
+   580,
+   785
+  ],
+  "tag": "",
+  "text": "SHAHID weighs two causes against it, a rule table says who may act, and every step is logged."
+ },
+ {
+  "start": 26.32,
+  "duration": 4.413,
+  "frames": [
+   790,
+   921
+  ],
+  "tag": "G1",
+  "text": "This is the operator console, replaying a simulated day."
+ },
+ {
+  "start": 30.773,
+  "duration": 4.806,
+  "frames": [
+   923,
+   1066
+  ],
+  "tag": "G1",
+  "text": "As the day steps on, the 37 silent meters turn red."
+ },
+ {
+  "start": 37.124,
+  "duration": 6.034,
+  "frames": [
+   1114,
+   1294
+  ],
+  "tag": "G1",
+  "text": "They become one item for a person, decided 30 min after the silence began."
+ },
+ {
+  "start": 43.76,
+  "duration": 6.832,
+  "frames": [
+   1313,
+   1517
+  ],
+  "tag": "G1",
+  "text": "At 09:45, a data concentrator fails: 20 meters, a communication failure."
+ },
+ {
+  "start": 50.961,
+  "duration": 4.411,
+  "frames": [
+   1529,
+   1660
+  ],
+  "tag": "G1",
+  "text": "A meter replaying old readings is flagged for an investigator."
+ },
+ {
+  "start": 56.12,
+  "duration": 4.337,
+  "frames": [
+   1684,
+   1813
+  ],
+  "tag": "G2",
+  "text": "Every verdict says why, in numbers an engineer can check."
+ },
+ {
+  "start": 60.497,
+  "duration": 6.723,
+  "frames": [
+   1815,
+   2016
+  ],
+  "tag": "G2",
+  "text": "If only data were lost, the transformer would see 4.42 kWh. It sees nothing."
+ },
+ {
+  "start": 67.34,
+  "duration": 5.752,
+  "frames": [
+   2020,
+   2192
+  ],
+  "tag": "G2",
+  "text": "Evidence strength for lost data: 0.003. An outage."
+ },
+ {
+  "start": 73.212,
+  "duration": 4.26,
+  "frames": [
+   2196,
+   2323
+  ],
+  "tag": "G2",
+  "text": "The alternative is named, and so is what would change the call."
+ },
+ {
+  "start": 78.572,
+  "duration": 4.908,
+  "frames": [
+   2357,
+   2503
+  ],
+  "tag": "G2",
+  "text": "The dotted line is what the transformer would track if only data were lost."
+ },
+ {
+  "start": 84.02,
+  "duration": 6.611,
+  "frames": [
+   2521,
+   2718
+  ],
+  "tag": "G3",
+  "text": "A person approves every outage: the AI never dispatches a crew or disconnects a customer."
+ },
+ {
+  "start": 90.956,
+  "duration": 6.855,
+  "frames": [
+   2729,
+   2933
+  ],
+  "tag": "G3",
+  "text": "This one is too close to call. The system abstains, and a person decides, with a reason."
+ },
+ {
+  "start": 102.34,
+  "duration": 5.604,
+  "frames": [
+   3070,
+   3237
+  ],
+  "tag": "G3",
+  "text": "A communication failure stays provisional: re-checked 8 h after the silence."
+ },
+ {
+  "start": 108.064,
+  "duration": 4.704,
+  "frames": [
+   3242,
+   3382
+  ],
+  "tag": "G3",
+  "text": "Approvals under 5 s are flagged, and every action is hash-chained."
+ },
+ {
+  "start": 112.888,
+  "duration": 4.749,
+  "frames": [
+   3387,
+   3528
+  ],
+  "tag": "G3",
+  "text": "Change one digit in a copy of the log, and verification fails."
+ },
+ {
+  "start": 118.22,
+  "duration": 4.715,
+  "frames": [
+   3547,
+   3687
+  ],
+  "tag": "G4",
+  "text": "Nodes share signed patterns, never readings or meter ids."
+ },
+ {
+  "start": 122.975,
+  "duration": 3.332,
+  "frames": [
+   3689,
+   3788
+  ],
+  "tag": "G4",
+  "text": "Here, one bulletin carries a meter id."
+ },
+ {
+  "start": 126.866,
+  "duration": 4.293,
+  "frames": [
+   3806,
+   3934
+  ],
+  "tag": "G4",
+  "text": "The coordinator checks each bulletin, and excludes this one."
+ },
+ {
+  "start": 131.77,
+  "duration": 4.33,
+  "frames": [
+   3953,
+   4082
+  ],
+  "tag": "G4",
+  "text": "Three simulated nodes: a demonstration, not a measurement."
+ },
+ {
+  "start": 136.22,
+  "duration": 6.231,
+  "frames": [
+   4087,
+   4273
+  ],
+  "tag": "",
+  "text": "Where it fails: a feeder outage, called a comms failure at 0.999."
+ },
+ {
+  "start": 142.571,
+  "duration": 3.297,
+  "frames": [
+   4277,
+   4375
+  ],
+  "tag": "",
+  "text": "The guard catches it. The detector does not."
+ },
+ {
+  "start": 145.988,
+  "duration": 6.312,
+  "frames": [
+   4380,
+   4568
+  ],
+  "tag": "",
+  "text": "Two events at once: the outage is missed. It reaches a person only as a comms item."
+ },
+ {
+  "start": 152.42,
+  "duration": 6.036,
+  "frames": [
+   4573,
+   4753
+  ],
+  "tag": "",
+  "text": "Same held-out episodes: a naive rule decides more, and errs more."
+ },
+ {
+  "start": 158.496,
+  "duration": 2.404,
+  "frames": [
+   4755,
+   4826
+  ],
+  "tag": "",
+  "text": "SHAHID hands the rest to a person."
+ },
+ {
+  "start": 161.02,
+  "duration": 3.88,
+  "frames": [
+   4831,
+   4946
+  ],
+  "tag": "",
+  "text": "72.3% decided without a person."
+ }
+]

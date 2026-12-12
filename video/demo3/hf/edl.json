@@ -1,0 +1,313 @@
+{
+ "s3-g1": [
+  {
+   "label": "Next event",
+   "seg": "g1",
+   "at": 0.0,
+   "len": 5.168,
+   "take_from": 13.266
+  },
+  {
+   "label": "Step",
+   "seg": "g1",
+   "at": 5.168,
+   "len": 2.068,
+   "take_from": 19.387
+  },
+  {
+   "label": "Step",
+   "seg": "g1",
+   "at": 7.236,
+   "len": 3.568,
+   "take_from": 23.137
+  },
+  {
+   "label": "Situation",
+   "seg": "g1",
+   "at": 10.804,
+   "len": 3.368,
+   "take_from": 27.716
+  },
+  {
+   "label": "Outages awaiting approval",
+   "seg": "g1",
+   "at": 14.172,
+   "len": 3.368,
+   "take_from": 35.809
+  },
+  {
+   "label": "jump 10:15",
+   "seg": "g1",
+   "at": 17.54,
+   "len": 3.568,
+   "take_from": 40.1
+  },
+  {
+   "label": "Provisional",
+   "seg": "g1",
+   "at": 21.108,
+   "len": 3.733,
+   "take_from": 43.934
+  },
+  {
+   "label": "Meter health",
+   "seg": "mh",
+   "at": 24.841,
+   "len": 1.668,
+   "take_from": 52.55
+  },
+  {
+   "label": "meter-health review",
+   "seg": "mh",
+   "at": 26.509,
+   "len": 3.492,
+   "take_from": 55.041
+  }
+ ],
+ "s4-g2": [
+  {
+   "label": "row 06:15",
+   "seg": "g2",
+   "at": 0.0,
+   "len": 6.774,
+   "take_from": 62.667
+  },
+  {
+   "label": "expected against visible",
+   "seg": "g2",
+   "at": 6.774,
+   "len": 3.546,
+   "take_from": 69.441
+  },
+  {
+   "label": "evidence strength",
+   "seg": "g2",
+   "at": 10.32,
+   "len": 4.172,
+   "take_from": 72.987
+  },
+  {
+   "label": "alternative",
+   "seg": "g2",
+   "at": 14.492,
+   "len": 4.032,
+   "take_from": 77.159
+  },
+  {
+   "label": "what would change the call",
+   "seg": "g2",
+   "at": 18.524,
+   "len": 3.728,
+   "take_from": 81.191
+  },
+  {
+   "label": "Trace",
+   "seg": "g2",
+   "at": 22.252,
+   "len": 5.748,
+   "take_from": 84.919
+  }
+ ],
+ "s5-g3": [
+  {
+   "label": "row 06:15",
+   "seg": "g3",
+   "at": 0.0,
+   "len": 1.112,
+   "take_from": 97.906
+  },
+  {
+   "label": "Approve",
+   "seg": "g3",
+   "at": 1.112,
+   "len": 2.612,
+   "take_from": 100.575
+  },
+  {
+   "label": "jump 14:15",
+   "seg": "g3",
+   "at": 3.724,
+   "len": 2.312,
+   "take_from": 105.253
+  },
+  {
+   "label": "row 12:30",
+   "seg": "g3",
+   "at": 6.036,
+   "len": 1.712,
+   "take_from": 111.372
+  },
+  {
+   "label": "Override",
+   "seg": "g3",
+   "at": 7.748,
+   "len": 1.712,
+   "take_from": 117.25
+  },
+  {
+   "label": "an override needs a reason",
+   "seg": "g3",
+   "at": 9.46,
+   "len": 1.912,
+   "take_from": 120.931
+  },
+  {
+   "label": "reason",
+   "seg": "g3",
+   "at": 11.372,
+   "len": 3.512,
+   "take_from": 124.469
+  },
+  {
+   "label": "replacement cause",
+   "seg": "g3",
+   "at": 14.884,
+   "len": 1.612,
+   "take_from": 129.981
+  },
+  {
+   "label": "Outage",
+   "seg": "g3",
+   "at": 16.496,
+   "len": 0.912,
+   "take_from": 133.478
+  },
+  {
+   "label": "Override",
+   "seg": "g3",
+   "at": 17.408,
+   "len": 1.812,
+   "take_from": 135.569
+  },
+  {
+   "label": "jump 10:15",
+   "seg": "g3",
+   "at": 19.22,
+   "len": 1.912,
+   "take_from": 139.816
+  },
+  {
+   "label": "re-check due",
+   "seg": "g3",
+   "at": 21.132,
+   "len": 2.712,
+   "take_from": 149.281
+  },
+  {
+   "label": "Audit",
+   "seg": "g3",
+   "at": 23.844,
+   "len": 1.812,
+   "take_from": 153.378
+  },
+  {
+   "label": "Verify chain",
+   "seg": "g3",
+   "at": 25.656,
+   "len": 2.512,
+   "take_from": 158.969
+  },
+  {
+   "label": "one digit changed",
+   "seg": "g3",
+   "at": 28.168,
+   "len": 1.912,
+   "take_from": 165.103
+  },
+  {
+   "label": "Verify edited copy",
+   "seg": "g3",
+   "at": 30.08,
+   "len": 1.412,
+   "take_from": 168.45
+  },
+  {
+   "label": "verification fails",
+   "seg": "g3",
+   "at": 31.492,
+   "len": 2.512,
+   "take_from": 171.806
+  }
+ ],
+ "s6-g4": [
+  {
+   "label": "Collective",
+   "seg": "g4",
+   "at": 0.0,
+   "len": 3.504,
+   "take_from": 179.472
+  },
+  {
+   "label": "Exchange",
+   "seg": "g4",
+   "at": 3.504,
+   "len": 3.004,
+   "take_from": 183.584
+  },
+  {
+   "label": "One bulletin carries a meter id",
+   "seg": "g4",
+   "at": 6.508,
+   "len": 2.138,
+   "take_from": 187.087
+  },
+  {
+   "label": "Run exchange",
+   "seg": "g4",
+   "at": 8.646,
+   "len": 4.504,
+   "take_from": 189.225
+  },
+  {
+   "label": "excluded: meter id",
+   "seg": "g4",
+   "at": 13.15,
+   "len": 4.849,
+   "take_from": 193.784
+  }
+ ],
+ "s7a-fail": [
+  {
+   "label": "Outages awaiting approval",
+   "seg": "live",
+   "at": 0.0,
+   "len": 2.417,
+   "take_from": 203.025
+  },
+  {
+   "label": "row 10:00",
+   "seg": "live",
+   "at": 2.417,
+   "len": 1.717,
+   "take_from": 206.472
+  },
+  {
+   "label": "evidence strength",
+   "seg": "live",
+   "at": 4.134,
+   "len": 2.417,
+   "take_from": 209.494
+  },
+  {
+   "label": "fits neither cause",
+   "seg": "live",
+   "at": 6.551,
+   "len": 3.217,
+   "take_from": 213.572
+  },
+  {
+   "label": "row 11:00",
+   "seg": "both",
+   "at": 9.768,
+   "len": 2.017,
+   "take_from": 224.641
+  },
+  {
+   "label": "evidence strength",
+   "seg": "both",
+   "at": 11.785,
+   "len": 4.217,
+   "take_from": 227.931
+  }
+ ]
+}

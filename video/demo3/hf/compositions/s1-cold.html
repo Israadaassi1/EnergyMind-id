@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; font-family: Inter, sans-serif; color: #e2e8f0; overflow: hidden; }
+    #s1-cam { position: absolute; inset: 0; transform-origin: 30% 50%; }
+    #s1-panel { position: absolute; left: 120px; top: 110px; width: 1120px; height: 720px; }
+    #s1-head { font: 600 34px Inter, sans-serif; color: #94a3b8; letter-spacing: 0.02em; }
+    #s1-grid { position: absolute; top: 76px; left: 0; display: grid; grid-template-columns: repeat(8, 128px); gap: 12px; }
+    .s1-m { height: 80px; border: 2px solid #1e293b; border-radius: 8px; background: #111a2e; display: flex;
+            align-items: center; justify-content: center; font: 500 32px "JetBrains Mono", monospace; color: #e2e8f0; position: relative; }
+    .s1-off { position: absolute; inset: -2px; border: 2px dashed #64748b; border-radius: 8px; background: #0b1220;
+              display: flex; align-items: center; justify-content: center; font: 500 32px "JetBrains Mono", monospace; color: #94a3b8; opacity: 0; }
+    #s1-count { position: absolute; left: 0; top: 560px; font: 700 96px "JetBrains Mono", monospace; color: #e2e8f0; }
+    #s1-count small { font: 600 40px Inter, sans-serif; color: #94a3b8; margin-left: 18px; }
+    #s1-time { position: absolute; left: 4px; top: 684px; font: 500 32px "JetBrains Mono", monospace; color: #94a3b8; }
+    #s1-cards { position: absolute; left: 1320px; top: 186px; width: 480px; }
+    .s1-card { height: 236px; border-radius: 12px; background: #111a2e; padding: 34px 40px; margin-bottom: 0; }
+    .s1-card h2 { font: 700 54px Inter, sans-serif; letter-spacing: -0.01em; }
+    .s1-card p { font: 500 34px Inter, sans-serif; color: #e2e8f0; margin-top: 18px; }
+    #s1-out { border: 3px solid #ef4444; } #s1-out h2 { color: #ef4444; }
+    #s1-com { border: 3px solid #3b82f6; } #s1-com h2 { color: #3b82f6; }
+    #s1-or { font: 600 36px Inter, sans-serif; color: #94a3b8; text-align: center; height: 90px; line-height: 90px; }
+  </style>
+  <div id="root" data-composition-id="s1-cold" data-width="1920" data-height="1080">
+    <div id="s1-cam">
+      <div id="s1-panel">
+        <div id="s1-head">Smart meters, one transformer · 15-minute readings</div>
+        <div id="s1-grid">
+          <div class="s1-m">m000<div class="s1-off">m000</div></div><div class="s1-m">m002<div class="s1-off">m002</div></div><div class="s1-m">m005<div class="s1-off">m005</div></div><div class="s1-m">m006<div class="s1-off">m006</div></div><div class="s1-m">m009<div class="s1-off">m009</div></div><div class="s1-m">m012<div class="s1-off">m012</div></div><div class="s1-m">m014<div class="s1-off">m014</div></div><div class="s1-m">m015<div class="s1-off">m015</div></div>
+          <div class="s1-m">m016<div class="s1-off">m016</div></div><div class="s1-m">m027<div class="s1-off">m027</div></div><div class="s1-m">m029<div class="s1-off">m029</div></div><div class="s1-m">m034<div class="s1-off">m034</div></div><div class="s1-m">m035<div class="s1-off">m035</div></div><div class="s1-m">m037<div class="s1-off">m037</div></div><div class="s1-m">m038<div class="s1-off">m038</div></div><div class="s1-m">m039<div class="s1-off">m039</div></div>
+          <div class="s1-m">m042<div class="s1-off">m042</div></div><div class="s1-m">m045<div class="s1-off">m045</div></div><div class="s1-m">m046<div class="s1-off">m046</div></div><div class="s1-m">m047<div class="s1-off">m047</div></div><div class="s1-m">m049<div class="s1-off">m049</div></div><div class="s1-m">m050<div class="s1-off">m050</div></div><div class="s1-m">m056<div class="s1-off">m056</div></div><div class="s1-m">m057<div class="s1-off">m057</div></div>
+          <div class="s1-m">m059<div class="s1-off">m059</div></div><div class="s1-m">m066<div class="s1-off">m066</div></div><div class="s1-m">m068<div class="s1-off">m068</div></div><div class="s1-m">m071<div class="s1-off">m071</div></div><div class="s1-m">m073<div class="s1-off">m073</div></div><div class="s1-m">m074<div class="s1-off">m074</div></div><div class="s1-m">m075<div class="s1-off">m075</div></div><div class="s1-m">m078<div class="s1-off">m078</div></div>
+          <div class="s1-m">m079<div class="s1-off">m079</div></div><div class="s1-m">m081<div class="s1-off">m081</div></div><div class="s1-m">m082<div class="s1-off">m082</div></div><div class="s1-m">m085<div class="s1-off">m085</div></div><div class="s1-m">m087<div class="s1-off">m087</div></div>
+        </div>
+        <div id="s1-count"><span id="s1-n">0</span><small>meters silent</small></div>
+        <div id="s1-time">at 06:15 · same day, same transformer</div>
+      </div>
+      <div id="s1-cards">
+        <div class="s1-card" id="s1-out"><h2>Outage?</h2><p>Send a crew.</p></div>
+        <div id="s1-or">or</div>
+        <div class="s1-card" id="s1-com"><h2>Data lost?</h2><p>Send no crew.</p></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s1-cam", { scale: 1.06 }, { scale: 1, duration: 10, ease: "power1.out" }, 0);
+            tl.fromTo(".s1-off", { opacity: 0 }, { opacity: 1, duration: 0.12, stagger: 0.075, ease: "none" }, 1.3);
+    const n = { v: 0 };
+    tl.fromTo(n, { v: 0 }, { v: 37, duration: 37 * 0.075, ease: "none",
+      onUpdate: () => { document.getElementById("s1-n").textContent = Math.round(n.v); } }, 1.3);
+    tl.fromTo("#s1-count", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.3);
+    tl.fromTo("#s1-time", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 4.1);
+    tl.fromTo("#s1-out", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, 5.0);
+    tl.fromTo("#s1-or", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 5.45);
+    tl.fromTo("#s1-com", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, 5.6);
+    window.__timelines["s1-cold"] = tl;
+  </script>
+</template>

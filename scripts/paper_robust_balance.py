@@ -27,8 +27,8 @@ import pandas as pd
 from scipy import stats
 
 from shahid import detect, evaluate, scenario
+from shahid.stamp import stamp
 from shahid.cp5_compare import inputs_of, split_of
-from shahid.stamp import stamp, write_json
 
 OUT = Path("results/paper")
 THR = json.load(open("results/detector_params.json"))["thresholds"]["bayes"]
@@ -266,16 +266,12 @@ if __name__ == "__main__":
         tab, ff = run(DEV, [201], list(VARIANTS), [0, 1, 2, 3],
                       [("missing", 1, range(5)), ("missing", 5, range(5)), ("foreign", 1, range(5)), ("foreign", 5, range(5))])
         tab.to_parquet(OUT / "robust_dev_events.parquet")
-        cfg_used = {"grid": DEV, "seeds": [201], "weeks": [0, 1, 2, 3], "variants": VARIANTS, "families": FAMILIES}
-        write_json(OUT / "robust_dev.json", {"stamp": stamp(cfg_used, "python -I scripts/paper_robust_balance.py dev"),
-                                             "summary": summary(tab), "fault_free": ff})
+        json.dump({"stamp": stamp({"grid": DEV, "seeds": [201]}, "python -I scripts/paper_robust_balance.py dev"),
+                   "summary": summary(tab), "fault_free": ff}, open(OUT / "robust_dev.json", "w"), indent=1)
     elif what == "confirm":  # one network per call; run once per network
         short = sys.argv[2]
         tab, ff = run(CONFIRM[short], [951, 952], ["v1", "robust"], [2, 3],
                       [("missing", 3, range(5)), ("foreign", 3, range(5))])
         tab.to_parquet(OUT / f"robust_{short}_events.parquet")
-        cfg_used = {"grid": CONFIRM[short], "seeds": [951, 952], "weeks": [2, 3], "variants": ["v1", "robust"],
-                    "families": FAMILIES}
-        write_json(OUT / f"robust_{short}.json",
-                   {"stamp": stamp(cfg_used, f"python -I scripts/paper_robust_balance.py confirm {short}"),
-                    "summary": summary(tab), "fault_free": ff})
+        json.dump({"stamp": stamp({"grid": CONFIRM[short], "seeds": [951, 952]}, f"python -I scripts/paper_robust_balance.py confirm {short}"),
+                   "summary": summary(tab), "fault_free": ff}, open(OUT / f"robust_{short}.json", "w"), indent=1)

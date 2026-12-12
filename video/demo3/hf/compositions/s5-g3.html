@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; overflow: hidden; }
+    #s5-g3-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  </style>
+  <div id="root" data-composition-id="s5-g3" data-width="1920" data-height="1080">
+    <div id="s5-g3-cam">
+      <video id="s5-g3-v0" class="clip" src="assets/console.mp4" muted playsinline data-start="0.0" data-duration="1.112" data-media-start="97.906" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v1" class="clip" src="assets/console.mp4" muted playsinline data-start="1.112" data-duration="2.612" data-media-start="100.575" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v2" class="clip" src="assets/console.mp4" muted playsinline data-start="3.724" data-duration="2.312" data-media-start="105.253" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v3" class="clip" src="assets/console.mp4" muted playsinline data-start="6.036" data-duration="1.712" data-media-start="111.372" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v4" class="clip" src="assets/console.mp4" muted playsinline data-start="7.748" data-duration="1.712" data-media-start="117.25" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v5" class="clip" src="assets/console.mp4" muted playsinline data-start="9.46" data-duration="1.912" data-media-start="120.931" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v6" class="clip" src="assets/console.mp4" muted playsinline data-start="11.372" data-duration="3.512" data-media-start="124.469" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v7" class="clip" src="assets/console.mp4" muted playsinline data-start="14.884" data-duration="1.612" data-media-start="129.981" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v8" class="clip" src="assets/console.mp4" muted playsinline data-start="16.496" data-duration="0.912" data-media-start="133.478" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v9" class="clip" src="assets/console.mp4" muted playsinline data-start="17.408" data-duration="1.812" data-media-start="135.569" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v10" class="clip" src="assets/console.mp4" muted playsinline data-start="19.22" data-duration="1.912" data-media-start="139.816" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v11" class="clip" src="assets/console.mp4" muted playsinline data-start="21.132" data-duration="2.712" data-media-start="149.281" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v12" class="clip" src="assets/console.mp4" muted playsinline data-start="23.844" data-duration="1.812" data-media-start="153.378" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v13" class="clip" src="assets/console.mp4" muted playsinline data-start="25.656" data-duration="2.512" data-media-start="158.969" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v14" class="clip" src="assets/console.mp4" muted playsinline data-start="28.168" data-duration="1.912" data-media-start="165.103" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v15" class="clip" src="assets/console.mp4" muted playsinline data-start="30.08" data-duration="1.412" data-media-start="168.45" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s5-g3-v16" class="clip" src="assets/console.mp4" muted playsinline data-start="31.492" data-duration="2.512" data-media-start="171.806" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#s5-g3-cam", { x: 0, y: 0, scale: 1 }, 0);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 0.0);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -915.7, y: -256.9, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 1.112);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -256.9, scale: 1.477 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 3.724);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 6.036);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -915.7, y: -257.7, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 7.748);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -257.7, scale: 1.477 }, { x: -915.7, y: -430.5, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 9.46);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -430.5, scale: 1.477 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 11.372);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -915.7, y: -175.0, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 14.884);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -175.0, scale: 1.477 }, { x: -915.7, y: -241.3, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 16.496);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -241.3, scale: 1.477 }, { x: -915.7, y: -257.7, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 17.408);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -257.7, scale: 1.477 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 19.22);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -915.7, y: -256.9, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 21.132);
+    tl.fromTo("#s5-g3-cam", { x: -915.7, y: -256.9, scale: 1.477 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 23.844);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: -152.4, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 25.656);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: -152.4, scale: 1.477 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 28.168);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: -257.2, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 30.08);
+    tl.fromTo("#s5-g3-cam", { x: 0.0, y: -257.2, scale: 1.477 }, { x: -731.7, y: -254.3, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 31.492);
+    tl.to({}, { duration: 0.01 }, 33.98);
+    window.__timelines["s5-g3"] = tl;
+  </script>
+</template>

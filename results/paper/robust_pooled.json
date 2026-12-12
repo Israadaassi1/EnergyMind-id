@@ -1,19 +1,17 @@
 {
  "stamp": {
-  "commit": "2383354",
-  "config_hash": "feea4534a74d",
+  "commit": "56ec70b",
+  "config_hash": "e6b0a22eb5df",
   "config": {
-   "networks": {
-    "urban6": "1-LV-urban6--0-sw",
-    "rural3": "1-LV-rural3--0-sw",
-    "rural2": "1-LV-rural2--0-sw",
-    "semiurb4": "1-LV-semiurb4--0-sw"
-   },
-   "bootstrap": 2000,
-   "bootstrap_seed": 17
+   "inputs": [
+    "results/paper/robust_urban6.json",
+    "results/paper/robust_rural3.json",
+    "results/paper/robust_rural2.json",
+    "results/paper/robust_semiurb4.json"
+   ]
   },
   "command": "python -I scripts/paper_robust_pool.py",
-  "date": "2026-12-12T20:36:50",
+  "date": "2026-12-12T00:56:05",
   "python": "3.11.9",
   "platform": "Windows-10-10.0.26300-SP0"
  },

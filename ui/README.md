@@ -190,3 +190,60 @@ event, under a LIVE INJECTION · SIMULATED banner.
   traceback is printed to the terminal that started the console (stderr), so a bug is not hidden (`tests/test_ui_live_guard.py`).
 - The same injection from the command line: `python -m shahid.live calm outage:feeder=3@10:00+8`
   (`comms:concentrator=C@HH:MM+N`, `comms:meter=M@HH:MM+N`; N in 15-minute intervals).
+
+## 3D stage for the pitch
+
+[stage/README.md](../stage/README.md) builds SHAHID Stage, a 3D, offline, one-file view of the same committed replays,
+exported through this console's display logic (`ui/state.py`), so it shows what the console shows and decides nothing.
+
+When the page has been built, the sidebar shows **Open in the 3D stage** under the replay controls. It opens the stage
+in a new tab, paused at the console's day and replay time, without the opening film. The build writes a copy to
+`ui/static/shahid-stage.html` (not tracked), and Streamlit serves that folder at `app/static/`
+(`enableStaticServing` in `.streamlit/config.toml`). Without the file there is no button; a live injection has none
+either, since the built page holds the stored days only. `tests/test_ui_stage_link.py` tests the button.
+
+The stage carries this console's views as pages behind the same icon rail (Situation, Queues, Network, Trace, Audit,
+Trust, Collective, Evaluation), filled by the panels' own code (`stage/pages_export.py`), plus two story pages (How it
+works, Results). What needs a person's action stays here: approve, override, defer, escalate, the operator log, the
+trust measures taken from it and the shift report. Live injection works in both: `python stage/serve.py` serves the
+stage with the same engine (`shahid.live`), and writes the day to the same `ui/live/`. The stage's pages link back to this console at the
+same day, replay time and view (`?scenario=&cursor=&view=`). `stage/COMPARISON.md` compares the two feature by feature.
+
+## Web demo (no install, offline)
+
+[`web/shahid_demo.html`](../web/shahid_demo.html) is one self-contained page: open it in any browser, with no Python,
+no server and no network (its Content-Security-Policy forbids every outside request). It shows the same stored
+SIMULATED days as this console, in four tabs:
+
+- **Watch a day** replays a stored day on an animated 3D city map, the full width of the page: one street per
+  feeder, a building per meter, the concentrator masts, the substation's transformer meter and the utility's data
+  center. From the stored files: whether each building's reading has arrived (its roof), the silent groups and
+  their verdicts (coloured roofs), and the transformer reading. Decoration only: the street layout, building
+  heights, parks, cars, lit windows, day and night, the moving lights of power and data, and the eased motion
+  between two 15-minute steps (fades and glows only; every state shown at a step is the stored one).
+  A line under the map says what is happening and opens the evidence. Below the map, a chart of the transformer meter against the sum of the reporting
+  meters, each silent group as it forms and is decided, its explanation, the energy balance behind it and its
+  decision-log entry. A what-if slider shows how the evidence strength would move if the transformer had seen
+  more or less energy (an illustration of the formula, not a stored verdict).
+- **Break the grid** lets the visitor pick a power cut on any feeder, a concentrator failure or a one-meter data
+  loss, at one of a fixed set of hours. Each choice is a day precomputed by `shahid.live.run` (the Live injection
+  pipeline above, frozen detector), stored in `ui/web/attacks.json` with its command and commit. On the map, the event itself is drawn (a cut street
+  goes dark, a failed concentrator gets a red cross); SHAHID never sees it. The page shows
+  whether the verdict matched the injected cause, abstained, was withheld, or was wrong; a wrong verdict that the
+  policy guard sent to a person says so.
+- **Try to cheat the log** recomputes the SHA-256 hash chain of a stored decision log in the browser; editing,
+  deleting or cutting an entry breaks the chain at that entry.
+- **How it works** repeats the README results table and how the page was built.
+
+The page decides nothing: every verdict, record and log line is copied from `results/demo/` and
+`ui/web/attacks.json`. The hash check and the evidence-strength formula run in JavaScript (`ui/web/core.js`);
+`tests/test_web_demo.py` checks them against `shahid.explain.verify_log_ex`, `ui.state.meter_view` and the stored
+posteriors with Node, when Node is installed. Rebuild after any change to `ui/web/` or the README results table:
+
+```bash
+python -m shahid.web_demo precompute   # the attack library (heavy: one simulated day per event, SHAHID_WORKERS)
+python -m shahid.web_demo build        # writes web/shahid_demo.html; deterministic, checked by a test
+python -m shahid.web_demo screenshot   # docs/figures/web_demo.png, the README figure (headless Chrome or Edge)
+```
+
+Deep links: `#view=attack&attack=cut-f3-10`, `#day=feeder_outage_morning&t=27&g=5`, `#view=audit&tamper=edit`.

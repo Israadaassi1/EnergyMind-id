@@ -1,0 +1,17 @@
+{
+  "name": "shahid-stage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SHAHID Stage: 3D replay of the committed SIMULATED demo days (offline, one HTML file)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource-variable/jetbrains-mono": "^5.1.0",
+    "esbuild": "0.21.5",
+    "three": "0.186.1"
+  }
+}

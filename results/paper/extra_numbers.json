@@ -1,15 +1,15 @@
 {
  "stamp": {
-  "commit": "2383354",
-  "config_hash": "f2567c85b32e",
+  "commit": "ac8d971",
+  "config_hash": "4f5c90290f6c",
   "config": {
-   "sources": [
+   "inputs": [
     "results/cp7/heldout_urban6_episodes.parquet",
     "results/paper/map_error_runs.jsonl"
    ]
   },
   "command": "python -I scripts/paper_extra_numbers.py",
-  "date": "2026-12-12T19:37:28",
+  "date": "2026-12-11T18:17:46",
   "python": "3.11.9",
   "platform": "Windows-10-10.0.26300-SP0"
  },
