@@ -81,6 +81,8 @@ FINITE = """() => {  // every house's shock wave and ping at its last frame, the
         if (!Number.isFinite(m.opacity) || m.opacity < 0) bad.push(`${o.type} opacity ${m.opacity} (dt ${dt})`);
         for (const [k, u] of Object.entries(m.uniforms || {})) if (typeof u.value === "number" && !Number.isFinite(u.value)) bad.push(`${o.type} ${k} ${u.value}`);
       }
+      if (o.isInstancedMesh) { if (!o.instanceMatrix.array.every(Number.isFinite)) bad.push(`a glow's transform (dt ${dt})`);
+        if (!o.col.array.every((v) => Number.isFinite(v) && v >= 0)) bad.push(`a glow's colour or opacity (dt ${dt})`); }
       for (const v of [o.scale.x, o.scale.y, o.scale.z, o.position.x, o.position.y, o.position.z]) if (!Number.isFinite(v)) { bad.push(`${o.type} transform ${v}`); break; }
     });
   }
@@ -185,7 +187,7 @@ PAGES = """([name, times]) => {  // the console's pages at the given replay time
 PROJECT = """() => {
   const P = window.__probe, G = P.pages, out = { rail: [], collective: {}, jump: {} };
   P.load("showcase"); P.seek(40);
-  for (const b of document.querySelectorAll("#rail button")) {
+  for (const b of document.querySelectorAll("#rail button[data-tab]")) {
     b.click(); const r = G.read();
     out.rail.push([b.dataset.tab, location.hash, r.hidden, r.title, document.body.classList.contains("paged")]);
   }
@@ -354,7 +356,7 @@ def main(names, exp=None, url=None, prepare=None):  # exp, url, prepare(page): s
                     bad("fit", x[0], x[1:], "inside its panel")
         for w, h in ((390, 780), (820, 1100)):  # phone, tablet: one column, scrolls down only
             page.set_viewport_size({"width": w, "height": h})
-            for tab in page.evaluate("() => [...document.querySelectorAll('#rail button')].map((b) => b.dataset.tab)"):
+            for tab in page.evaluate("() => [...document.querySelectorAll('#rail button[data-tab]')].map((b) => b.dataset.tab)"):
                 wide = page.evaluate("""(t) => { const P = window.__probe; P.pages.show(t); const r = [];
                   for (const e of document.querySelectorAll("#top,#rail,#page,#bottom,#top > *,#rail > *,#page .pcard")) { const b = e.getBoundingClientRect();
                     if (e.getClientRects().length && (b.right > innerWidth + 1 || b.left < -1)) r.push(e.id || e.className); }

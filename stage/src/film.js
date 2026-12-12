@@ -53,6 +53,7 @@ const TILT = {
 
 export class Film {
   constructor(renderer, freezeAt = null, hudRoot = null, pace = null) {  // pace: seconds -> film time (src/voice.js)
+    renderer.shadowMap.autoUpdate = true;  // the film's camera and sun need it; endFilm turns it off again
     this.r = renderer; this.freeze = freezeAt; this.pace = pace || ((s) => s); this.start = null; this.done = false;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0x040a18); s.fog = new THREE.FogExp2(0x081228, 0.00032);

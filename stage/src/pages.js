@@ -33,7 +33,7 @@ export function initPages(ctx) {
 
   // ------------------------------------------------------------ the rail
   const rail = $("#rail");
-  rail.innerHTML = TABS.map((t) => t ? `<button data-tab="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${icon(t[2])}<span>${t[1]}</span></button>`
+  rail.innerHTML = `<button id="inject-rail" title="Live injection: choose what fails (I)" aria-label="Live injection">${icon("bolt")}<span>Inject</span></button><i class="sep"></i>` + TABS.map((t) => t ? `<button data-tab="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${icon(t[2])}<span>${t[1]}</span></button>`
     : `<i class="sep"></i>`).join("");
   rail.onclick = (e) => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
 

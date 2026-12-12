@@ -968,3 +968,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Check:** `stage/check_live.py` PASS (injected day against the console's code: `97` replay times, 0 differences);
   `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `55` tests passed, `1` skipped (stage, link, live, hygiene);
   `check_numbers` LEVELs 1 to 3: 0 unmatched. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: Inject icon, first screen, and speed (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** an icon for live injection in the icon bar; no ElevenLabs credit in the page, and a line asking for speakers;
+  "the ui lags", then "still shows some latency".
+- **Icon:** Inject stands first in the rail; from any page it opens the panel beside the scene, pressed again it closes it.
+- **First screen:** "Please turn on your speakers". The credit is gone from the page; it stands in `stage/README.md` (the
+  free plan's terms ask for it: the user was told).
+- **Lag, cause:** `1346` draw calls per frame, drawn house by house, and shadows redrawn every frame. Now about `45` calls
+  (merged meshes, one mesh per kind of glow, shadows once). Processor time per frame `20` ms before, about `3` ms now; `43` to `49`
+  frames per second before, `58` to `60` now (Chrome and Edge, Intel graphics). Old and new pictures compared at the same instants: at most
+  `0.14` % of pixels visibly different.
+- **Latency, cause:** entry animations of up to `0.7` s with a blur and a changing letter spacing; now about `0.2` s, opacity and position
+  only; camera moves shorter. A machine that keeps dropping frames draws the 3D picture with fewer pixels.
+- **Check:** `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `stage/check_live.py` PASS; `18` tests passed.
+  One earlier test run, beside another session's full test run, had one failure whose name was not kept; the two runs since
+  passed. Verify gate not run on this commit.

@@ -11,7 +11,7 @@ const TRY = [  // on the calm day these four are the stored days feeder_outage_m
   ["Both at once", [["outage", 0, 44, 8], ["concentrator", 2, 44, 8]]], ["A hard case", [["outage", 3, 40, 8]]]];
 const SAID = { OUTAGE: "power lost", COMMS_FAILURE: "only data lost" };
 
-export function initInject({ ui, SCENARIOS, esc, hhmm, stage, load, start, pause, clear }) {
+export function initInject({ ui, SCENARIOS, esc, hhmm, stage, load, start, pause, clear, network }) {
   const box = document.querySelector("#inject"), $ = (s) => box.querySelector(s), open = document.querySelector("#inject-open");
   const S = { on: false, view: "form", base: "calm", kind: "outage", target: 3, at: 24, dur: 8, list: [], error: "", t0: 0, said: "" };
   const meters = () => SCENARIOS[S.base].topo.meters;
@@ -120,7 +120,9 @@ export function initInject({ ui, SCENARIOS, esc, hhmm, stage, load, start, pause
     else if (e.target.id === "inj-dur") { S.dur = v; e.target.nextElementSibling.textContent = span(v); }
     mark();
   });
-  open.onclick = () => show(!S.on);
+  // the rail icon, the top button and the key I: to the panel from any page; pressed again there, they close it. Network is the scene without it
+  open.onclick = document.querySelector("#inject-rail").onclick = () => { const on = !S.on || document.body.classList.contains("paged"); if (on) network(); show(on); };
+  document.querySelector("#rail [data-tab=network]").addEventListener("click", () => show(false));
   return {
     refresh, show, state: S,
     house(i) {  // a click on a house while the form is open chooses where; true when used
