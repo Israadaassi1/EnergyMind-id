@@ -19,7 +19,7 @@ the console. Live injection works in both: see the next section. `COMPARISON.md`
 python stage/serve.py           # project environment; it opens in the browser (Ctrl+C stops it)
 ```
 
-Build the page first (below). Press **Inject** in the top bar, or the key I; `?inject` in the address opens the panel
+Build the page first (below). Press **Inject** at the top of the icon rail or in the top bar, or the key I; `?inject` in the address opens the panel
 at once, without the film. Choose what fails (a feeder loses power, a data concentrator fails, or one meter stops sending
 data), where (a list, or a click on a house: white rings mark the houses that will be hit) and when; **Add another** puts
 up to four events on one day. Four examples fill the form in one click. After **Inject**, the day is simulated again with the events,
@@ -113,11 +113,20 @@ ignored, since it would crop the picture; the browser's own zoom still works and
 (phones, strong browser zoom) the page is one column that scrolls down only. The page carries a title, a description,
 a language, one `h1` and a theme colour for browsers and search engines.
 
+## Speed
+
+The network is drawn in about `45` draw calls: what never moves is merged into one mesh per material, what changes per house
+(colour, opacity, size) is one attribute of one mesh per kind (`Layer` in `src/scene.js`), and the shadows are drawn once
+per network. Drawn house by house it took over `1300`, and frames were dropped. If a machine still drops frames, the page lowers the
+sharpness of the 3D picture step by step, after two slow stretches in a row (`keepPace` in `src/main.js`); text and panels stay sharp. On a chip that shares
+the processor's memory it starts at one pixel per pixel. Panels arrive in under a quarter of a second and animate opacity and position only:
+a blur or a changing letter spacing cost whole frames. `?lite` is the last resort.
+
 ## Pages: the console's views
 
 The icon rail on the left is the console's (same icons, drawn from its font by `stage/icons.py`, same order):
 Situation, Queues, Network, Trace, Audit, Trust, Collective and Evaluation, then two story pages, How it works and
-Results. Network is the 3D scene; every other button opens a page over the dimmed scene, at the same replay time:
+Results. Above them, the stage's own **Inject** icon opens the live injection panel beside the scene, from any page. Network is the 3D scene; every other button opens a page over the dimmed scene, at the same replay time:
 play, step or scrub the timeline and the page follows. The address keeps the page (`#queues`, `#trace`, ...), and the
 jump box in the top bar takes the console's three forms (a meter id `m042`, a group number `7`, a time `10:15`).
 
@@ -193,10 +202,10 @@ captions and the title, word for word, so the captions are its subtitles. `stage
 embedded in the page, which calls no service. The name is sent in Arabic script,
 شَاهِد ("witness"), because phonemes came out, take by take, as that word or as شهيد ("martyr"): listen to every new take. The film follows the voice (`src/voice.js`): each caption starts with its line
 and stays until it has been said. Browsers allow sound only after a click, so the page then opens on a **Play the
-introduction** button. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording;
+introduction** button, which asks the visitor to turn on the speakers. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording;
 without a recording the film plays silent, in fourteen seconds. The recording was made on ElevenLabs' free plan, whose terms
-allow non-commercial use only and ask for the credit "elevenlabs.io": it stands on the start screen and in the film's
-tag, and must stay there. To make or change it:
+allow non-commercial use only and ask for the credit "elevenlabs.io": the page
+no longer shows it (team's choice, 12 Dec), so the credit stands here: voice by elevenlabs.io. To make or change it:
 
 ```bash
 python stage/voice.py voices                       # needs ELEVENLABS_API_KEY, or the key in stage/.elevenlabs_key (untracked)

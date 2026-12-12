@@ -9,6 +9,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // class colours (ui/theme.py COLORS); REPORTING is the stage's own, kept apart from the grey of a withheld verdict
 export const HUE = { REPORTING: 0x8b9cff, UNCERTAIN: 0xfbbf24, OUTAGE: 0xfb7185, COMMS_FAILURE: 0x22d3ee,
@@ -56,14 +57,49 @@ export function eclipseRing(radius, core = 0.006) {
   return new THREE.Mesh(new THREE.PlaneGeometry(s, s), m);
 }
 
+// ---- few draw calls. A house is a dozen parts; drawn one by one they cost the processor more than a frame allows. What
+// never moves is merged per material; what changes per house (colour, opacity, size) is one attribute of one mesh per kind.
+function tinted(m, chunk, line) {  // iCol: a colour and a strength per house, in place of one material per house
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = "attribute vec4 iCol; varying vec4 vCol;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCol = iCol;");
+    s.fragmentShader = "varying vec4 vCol;\n" + s.fragmentShader.replace(`#include <${chunk}>`, `#include <${chunk}>\n${line}`);
+  };
+  m.customProgramCacheKey = () => line; return m;
+}
+class Layer extends THREE.InstancedMesh {  // one glow of every house: set(house, size, opacity) and paint(house, colour)
+  constructor(geo, opts, at) {
+    super(geo, tinted(new THREE.MeshBasicMaterial(opts), "color_fragment", "diffuseColor = vCol;"), at.length);
+    this.at = at.map((m) => m.elements); this.frustumCulled = false;
+    this.col = new THREE.InstancedBufferAttribute(new Float32Array(at.length * 4), 4); geo.setAttribute("iCol", this.col);
+    at.forEach((m, i) => this.setMatrixAt(i, m));
+  }
+  paint(i, c) { c.toArray(this.col.array, 4 * i); this.col.needsUpdate = true; }
+  set(i, size, opacity) {  // size 0 when it cannot be seen: nothing is drawn for it
+    const e = this.at[i], a = this.instanceMatrix.array, s = opacity > 0 ? size : 0;
+    for (let k = 0; k < 12; k++) a[16 * i + k] = e[k] * s;
+    this.col.array[4 * i + 3] = opacity; this.instanceMatrix.needsUpdate = this.col.needsUpdate = true;
+  }
+}
+function merged(parts) {  // one mesh per material from meshes that never move
+  const by = new Map();
+  for (const o of parts) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); }
+  return [...by].map(([m, list]) => {
+    const o = new list[0].constructor(mergeGeometries(list.map((p) => { p.updateWorldMatrix(true, false); return p.geometry.clone().applyMatrix4(p.matrixWorld); })), m);
+    o.castShadow = list[0].castShadow; o.receiveShadow = list[0].receiveShadow; return o;
+  });
+}
+
 export class Stage {
   constructor(canvas, labelHost, opts = {}) {
     this.lite = !!opts.lite; this.calm = !!opts.reduced;
     this.canvas = canvas;
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.pixelRatio = Math.min(window.devicePixelRatio, this.lite ? 1 : 1.5); r.setPixelRatio(this.pixelRatio);
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+    const gl = r.getContext(), gpu = gl.getExtension("WEBGL_debug_renderer_info");  // a chip that shares the processor's memory: start where it can keep pace
+    const small = this.lite || (gpu && /Intel|Microsoft Basic|SwiftShader/.test(gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL)));
+    this.pixelRatio = Math.min(window.devicePixelRatio, small ? 1 : 1.5); r.setPixelRatio(this.pixelRatio);
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = !this.lite; r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.autoUpdate = false;  // neither the sun nor anything that casts a shadow moves: drawn once, in build()
     this.labels = new CSS2DRenderer({ element: labelHost });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(ZENITH);
@@ -101,6 +137,7 @@ export class Stage {
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(9000, 48, 24), m); this.scene.add(this.dome);
   }
 
+  setRatio(r) { this.pixelRatio = r; this.renderer.setPixelRatio(r); this.composer.setPixelRatio(r); this.resize(); }
   resize() {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h, false); this.composer.setSize(w, h); this.labels.setSize(w, h);
@@ -142,14 +179,15 @@ export class Stage {
 
     // streets under the cables, then the cables themselves, glowing electric blue
     const road = new THREE.MeshStandardMaterial({ color: 0x0b1428, roughness: 0.9 });
+    const fixed = [];  // merged at the end of build()
     const cable = new THREE.MeshStandardMaterial({ color: 0x3f68c8, emissive: 0x2f58c0, emissiveIntensity: 0.95, roughness: 0.4 });
     for (const [a, b] of edges) {
       const len = a.distanceTo(b); if (len < 0.5) continue;
       const mid = a.clone().add(b).multiplyScalar(0.5), ang = Math.atan2(b.x - a.x, b.z - a.z);
       const st = new THREE.Mesh(new THREE.BoxGeometry(14, 0.3, len + 14), road);
-      st.position.copy(mid).setY(0.05); st.rotation.y = ang; st.receiveShadow = true; W.add(st);
+      st.position.copy(mid).setY(0.05); st.rotation.y = ang; st.receiveShadow = true; fixed.push(st);
       const cb = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, len), cable);
-      cb.position.copy(mid).setY(0.6); cb.rotation.y = ang; W.add(cb);
+      cb.position.copy(mid).setY(0.6); cb.rotation.y = ang; fixed.push(cb);
     }
 
     // transformer kiosk: the witness, with its own small ring and a beam of light
@@ -188,36 +226,48 @@ export class Stage {
     const roofM = new THREE.MeshStandardMaterial({ color: 0x293d6c, roughness: 0.6 });
     const pvM = new THREE.MeshStandardMaterial({ color: 0x0f1a3a, emissive: 0xa3e635, emissiveIntensity: 0.25, roughness: 0.3, metalness: 0.6 });
     const winM = new THREE.MeshStandardMaterial({ color: 0x08101f, emissive: 0xc4d2f2, emissiveIntensity: 0.45 });
-    const add = { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending };
+    const mastM = new THREE.MeshStandardMaterial({ color: 0x2a3a62 });
+    const at = { beacon: [], col: [], disc: [], wave: [], ping: [], mark: [] }, v = new THREE.Vector3(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+    const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+    const bodies = [];
     this.houses = []; this.pickables = [];
     topo.meters.forEach((m, i) => {
       const R = rng(1000 + i), bus = P(m.xy), dir = nearestDir(bus), side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(i % 2 ? 1 : -1);
       const w = 16 + 7 * R(), d = 13 + 6 * R(), h = 8 + 6 * R(), roofH = 4 + 3 * R();
       const g = new THREE.Group(); g.position.copy(bus).add(side.clone().multiplyScalar(16 + d / 2)); g.rotation.y = Math.atan2(dir.x, dir.z);
-      const tint = wall.clone(); tint.emissive = new THREE.Color(0x000000);
-      const bg = new THREE.BoxGeometry(w, h, d), b = new THREE.Mesh(bg, tint); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
+      const bg = new THREE.BoxGeometry(w, h, d), b = new THREE.Mesh(bg, wall); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
       const ed = new THREE.LineSegments(new THREE.EdgesGeometry(bg), edgeM); ed.position.y = h / 2; g.add(ed);
       const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 * 1.02, roofH, 4, 1), roofM);
       roof.rotation.y = Math.PI / 4; roof.scale.set(w / Math.hypot(w, d) * Math.SQRT2, 1, d / Math.hypot(w, d) * Math.SQRT2);
       roof.position.y = h + roofH / 2; roof.castShadow = true; g.add(roof);
       const win = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, h * 0.22, 0.3), winM); win.position.set(0, h * 0.55, d / 2 + 0.1); g.add(win);
       if (m.pv > 0) { const pv = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, 0.3, d * 0.4), pvM); pv.position.set(0, h + roofH * 0.42, d * 0.16); pv.rotation.x = -0.45; g.add(pv); }
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 12, 6), new THREE.MeshStandardMaterial({ color: 0x2a3a62 }));
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 12, 6), mastM);
       mast.position.y = h + roofH + 6; g.add(mast);
-      const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.9, 16, 12), new THREE.MeshBasicMaterial({ color: HUE.REPORTING }));
-      beacon.position.y = h + roofH + 12.5; g.add(beacon);
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(3, 9, 55, 24, 1, true), new THREE.MeshBasicMaterial({ color: HUE.UNCERTAIN, side: THREE.DoubleSide, ...add }));
-      col.position.y = h + roofH + 27; g.add(col);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(22, 40), new THREE.MeshBasicMaterial({ color: HUE.UNCERTAIN, ...add }));
-      disc.rotation.x = -Math.PI / 2; disc.position.y = 0.4; g.add(disc);
-      const wave = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64), new THREE.MeshBasicMaterial({ color: HUE.UNCERTAIN, side: THREE.DoubleSide, ...add }));
-      wave.rotation.x = -Math.PI / 2; wave.position.y = 0.6; g.add(wave);
-      const ping = new THREE.Mesh(new THREE.RingGeometry(2.4, 3.0, 32), new THREE.MeshBasicMaterial({ color: 0xc9c3ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-      ping.position.y = h + roofH + 12.5; ping.rotation.x = -Math.PI / 2; g.add(ping);
-      W.add(g);
+      g.updateMatrixWorld(true);  // g is not in the scene: its parts are merged below, and body and roof stay for pick()
+      const top = h + roofH + 12.5;
+      for (const [k, y, lay] of [["beacon", top], ["col", h + roofH + 27], ["disc", 0.4, 1], ["wave", 0.6, 1], ["ping", top, 1], ["mark", 0.9, 1]]) {
+        at[k].push(g.matrixWorld.clone().multiply(new THREE.Matrix4().compose(v.set(0, y, 0), lay ? flat : q, one)));
+      }
+      fixed.push(...g.children.filter((o) => o !== b)); bodies.push(b);
       b.userData.meter = i; roof.userData.meter = i; this.pickables.push(b, roof);
-      this.houses.push({ g, body: b, tint, beacon, col, disc, wave, waveT: 9, ping, pingT: 9, code: 0, top: h + roofH + 12.5, meta: m });
+      this.houses.push({ g, glow: 0, glowTarget: 0, waveT: 9, pingT: 9, code: 0, top, meta: m });
     });
+    const [walls] = merged(bodies), nv = walls.geometry.attributes.position.count;  // 24 corners per house, so the tint of house i is at 24 i
+    tinted(wall, "emissivemap_fragment", "totalEmissiveRadiance += vCol.rgb * vCol.a;");
+    this.tint = new THREE.BufferAttribute(new Float32Array(nv * 4), 4); walls.geometry.setAttribute("iCol", this.tint); W.add(walls, ...merged(fixed));
+    const light = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, both = { side: THREE.DoubleSide };
+    const L = this.layers = {
+      beacon: new Layer(new THREE.SphereGeometry(1.9, 16, 12), {}, at.beacon),
+      col: new Layer(new THREE.CylinderGeometry(3, 9, 55, 24, 1, true), { ...light, ...both }, at.col),
+      disc: new Layer(new THREE.CircleGeometry(22, 40), light, at.disc),
+      wave: new Layer(new THREE.RingGeometry(0.86, 1, 64), { ...light, ...both }, at.wave),
+      ping: new Layer(new THREE.RingGeometry(2.4, 3.0, 32), { transparent: true, depthWrite: false, ...both }, at.ping),
+      mark: new Layer(new THREE.RingGeometry(17, 20.5, 48), { transparent: true, depthWrite: false, ...both }, at.mark),
+    };
+    const reporting = new THREE.Color(HUE.REPORTING), ping = new THREE.Color(0xc9c3ff), white = new THREE.Color(0xffffff);
+    this.houses.forEach((_, i) => { L.beacon.paint(i, reporting); L.ping.paint(i, ping); L.mark.paint(i, white); for (const k in L) L[k].set(i, 1, k === "beacon" ? 1 : 0); });
+    W.add(...Object.values(L)); this.renderer.shadowMap.needsUpdate = true;
 
     // energy particles: out of the transformer along every cable (direction from a walk of the tree)
     const key = v => `${Math.round(v.x)}:${Math.round(v.z)}`, adj = new Map();
@@ -261,24 +311,19 @@ export class Stage {
     this.houses.forEach((h, i) => {
       const name = codeNames[codes[i]], c = new THREE.Color(HUE[name]);
       if (codes[i] && codes[i] !== h.code && arrivedNow) h.waveT = 0;  // a meter falls silent or its class changes: a shock wave
-      h.code = codes[i]; h.beacon.material.color.copy(c);
-      h.beacon.scale.setScalar(codes[i] ? 1.8 : 1);
-      h.col.material.color.copy(c); h.disc.material.color.copy(c); h.wave.material.color.copy(c); h.colTarget = codes[i] ? 0.16 : 0;
-      h.tint.emissive.copy(codes[i] ? c : new THREE.Color(0)); h.tint.emissiveIntensity = codes[i] ? 0.55 : 0;
+      h.code = codes[i]; for (const k of ["beacon", "col", "disc", "wave"]) this.layers[k].paint(i, c);
+      this.layers.beacon.set(i, codes[i] ? 1.8 : 1, 1); h.glowTarget = codes[i] ? 0.16 : 0;
+      for (let k = 24 * i; k < 24 * i + 24; k++) this.tint.setXYZW(k, c.r, c.g, c.b, codes[i] ? 0.55 : 0);
       if (!codes[i] && arrivedNow && arrivedNow[i]) h.pingT = 0;
     });
+    this.tint.needsUpdate = true;
   }
 
   mark(list) {  // a white ring on the ground round each house a visitor has chosen (src/inject.js); no class colour: nothing is decided
-    const on = new Set(list);
-    this.houses.forEach((h, i) => {
-      if (on.has(i) && !h.mark) {
-        h.mark = new THREE.Mesh(new THREE.RingGeometry(17, 20.5, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
-        h.mark.rotation.x = -Math.PI / 2; h.mark.position.y = 0.9; h.g.add(h.mark);
-      }
-      if (h.mark) h.mark.visible = on.has(i);
-    });
+    const on = new Set(list); this.houses.forEach((_, i) => this.layers.mark.set(i, 1, on.has(i) ? 0.8 : 0));
   }
+
+  drawnColor(i) { return new THREE.Color().fromArray(this.layers.beacon.col.array, 4 * i).getHexString(); }  // for stage/check_ui.py
 
   setFlow(rate) { this.flowRate = rate; }
 
@@ -308,7 +353,7 @@ export class Stage {
     const c = this.center, R = this.ringR;
     return { pos: c.clone().add(new THREE.Vector3(0, R * 0.62, R * 3.35)), target: c.clone().add(new THREE.Vector3(0, R * 0.78, -R * 0.15)) };
   }
-  flyTo(target, dist = 320, dur = 1.8, dir = new THREE.Vector3(0.75, 0.85, 0.9)) {
+  flyTo(target, dist = 320, dur = 1.1, dir = new THREE.Vector3(0.75, 0.85, 0.9)) {
     const pos = target.clone().add(dir.clone().normalize().multiplyScalar(dist));
     this.tween = { t: 0, dur, p0: this.camera.position.clone(), p1: pos, q0: this.controls.target.clone(), q1: target.clone() };
   }
@@ -340,17 +385,16 @@ export class Stage {
     this.controls.autoRotate = drift && !this.tween && !this.calm;
     this.controls.update();
     if (this.houses) {
-      for (const h of this.houses) {
-        h.col.material.opacity += ((h.colTarget || 0) * (0.85 + 0.15 * Math.sin(this.time * 3)) - h.col.material.opacity) * Math.min(1, dt * 4);
-        h.disc.material.opacity = h.col.material.opacity * 3.2;
+      const L = this.layers, pulse = 0.85 + 0.15 * Math.sin(this.time * 3), near = Math.min(1, dt * 4), beat = 1.8 + 0.3 * Math.sin(this.time * 5);
+      this.houses.forEach((h, i) => {
+        h.glow += (h.glowTarget * pulse - h.glow) * near;
+        L.col.set(i, 1, h.glow); L.disc.set(i, 1, h.glow * 3.2);
         // k is clamped to [0, 1]: past the end, (1 - k) ** 1.5 is NaN, and one NaN pixel through the bloom blanks the
         // whole picture for a frame (the flash at the end of every shock wave); a negative opacity darkens instead
-        if (h.pingT < 1.2) { h.pingT += dt; const k = Math.min(1, h.pingT / 1.2); h.ping.scale.setScalar(1 + 2.2 * k); h.ping.material.opacity = 0.65 * (1 - k); }
-        else h.ping.material.opacity = 0;
-        if (h.waveT < 1.6) { h.waveT += dt; const k = Math.min(1, h.waveT / 1.6); h.wave.scale.setScalar(6 + 70 * ease(k)); h.wave.material.opacity = 0.9 * (1 - k) ** 1.5; }
-        else h.wave.material.opacity = 0;
-        if (h.code) h.beacon.scale.setScalar(1.8 + 0.3 * Math.sin(this.time * 5));
-      }
+        if (h.pingT < 1.2) { h.pingT += dt; const k = Math.min(1, h.pingT / 1.2); L.ping.set(i, 1 + 2.2 * k, 0.65 * (1 - k)); }
+        if (h.waveT < 1.6) { h.waveT += dt; const k = Math.min(1, h.waveT / 1.6); L.wave.set(i, 6 + 70 * ease(k), 0.9 * (1 - k) ** 1.5); }
+        if (h.code) L.beacon.set(i, beat, 1);
+      });
       for (const r of [this.ring, this.halo]) r.material.uniforms.uTime.value = this.time;
       this.beam.material.uniforms.uTime.value = this.time;
       this.halo.scale.setScalar(1 + 0.04 * Math.sin(this.time * 2.2));

@@ -54,8 +54,16 @@ def fits(page, what):
 
 def inject(page):
     """Through the panel, as a visitor: an example, a house clicked in the picture, then four events on one day."""
-    page.evaluate("() => { const b = document.querySelector('#go'); if (b) b.click(); window.__probe.inject.show(true); }")
+    page.evaluate("() => { const b = document.querySelector('#go'); if (b) b.click(); }")
     page.wait_for_timeout(1800)
+    lit = "() => [...document.querySelectorAll('#rail button')].filter((b) => getComputedStyle(b).color === 'rgb(4, 18, 26)').map((b) => b.innerText).join()"
+    for press, shown, want in (("#inject-rail", True, "Inject"), ("#inject-rail", False, "Network"), ("#inject-rail", True, "Inject"), ("[data-tab=queues]", False, "Queues"),
+                               ("#inject-rail", True, "Inject"), ("[data-tab=network]", False, "Network"), ("#inject-rail", True, "Inject")):
+        page.click(f"#rail {press}" if press[0] == "[" else press)
+        page.mouse.move(800, 5)
+        page.wait_for_timeout(300)
+        if page.is_visible("#inject") != shown or page.evaluate(lit) != want:
+            bad("the icon bar after", press, page.is_visible("#inject"), page.evaluate(lit), "instead of", shown, want)
     fits(page, "the form")
     page.click("#inject .try button:has-text('Power cut')")
     page.click("#inject [data-do=run]")

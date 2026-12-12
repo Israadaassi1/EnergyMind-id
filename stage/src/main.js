@@ -43,7 +43,7 @@ function load(name, fly) {
   ui.maxTx = Math.max(...sc.trace.map((t) => Math.max(t.tx ?? 0, t.rep ?? 0)), 1e-6);
   fitAll($("#left"));
   ui.sel = null; ui.seenVisible = new Set(); ui.ci = -1; setCursor(0);
-  if (fly) stage.overview(1.6);
+  if (fly) stage.overview(1);
 }
 
 // ---------------------------------------------------------------- replay time
@@ -103,7 +103,7 @@ function apply(forward) {
   }
   // once the followed group's meters all report again, the camera returns to the whole network (once per group)
   const selSilent = ui.sel != null && sc.groups[ui.sel].meters.some((i) => f.m[i] !== 0);
-  if (forward && ui.follow && ui.sel != null && !selSilent && ui.cleared !== ui.sel) { ui.cleared = ui.sel; if (onScene()) stage.overview(2.2); }
+  if (forward && ui.follow && ui.sel != null && !selSilent && ui.cleared !== ui.sel) { ui.cleared = ui.sel; if (onScene()) stage.overview(1.4); }
   renderCase();
   if (pages) pages.refresh();
   if (inject) inject.refresh();
@@ -260,7 +260,7 @@ $("#next").onclick = () => { ui.playing = false; syncPlay(); const n = ui.events
 $("#speed").onchange = (e) => (ui.speed = +e.target.value);
 const tog = (id, key, cls) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle("on", ui[key]); if (cls) document.body.classList.toggle(cls, ui[key]); renderCase(); }; };
 tog("#follow", "follow"); tog("#present", "present", "present");
-$("#overview").onclick = () => stage.overview(1.6);
+$("#overview").onclick = () => stage.overview(1);
 addEventListener("keydown", (e) => {
   if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
@@ -308,7 +308,7 @@ if (FILM_ON) {
   const release = () => { if (held) { held = false; begin.hidden = true; voice.ctx.resume(); } };
   const toggle = () => { if (!voice) return; const on = voice.toggle(); sound.textContent = on ? "Sound on" : "Sound off"; sound.setAttribute("aria-pressed", on); };
   if (voice) {  // wait for the first click when the browser asks for one; the film and its sound then start together
-    held = true; sound.hidden = $("#film-credit").hidden = false; sound.onclick = toggle; $("#film-play").onclick = release;
+    held = true; sound.hidden = false; sound.onclick = toggle; $("#film-play").onclick = release;
     voice.ready.catch((e) => { console.warn("the voice-over cannot be decoded; the film plays silent", e); held = false; voice = null; begin.hidden = sound.hidden = true; });
     setTimeout(() => { if (held && voice.allowed) release(); else if (held) { begin.hidden = false; $("#film-play").focus(); } }, 250);
   }
@@ -339,7 +339,7 @@ function endFilm(fast) {  // right after a film frame: keep it on a 2D canvas an
   const fade = $("#film-fade"), g = fade.getContext("2d");
   fade.width = innerWidth; fade.height = innerHeight; g.drawImage(stage.renderer.domElement, 0, 0, innerWidth, innerHeight); fade.hidden = false;
   film.dispose(); film = null; if (voice) voice.stop(fast);
-  stage.renderer.setPixelRatio(stage.pixelRatio); stage.resize();
+  stage.setRatio(stage.pixelRatio); stage.renderer.shadowMap.autoUpdate = false; stage.renderer.shadowMap.needsUpdate = true;
   document.body.classList.remove("film"); $("#film").classList.add("out");
   requestAnimationFrame(() => { fade.style.transition = `opacity ${fast ? 0.5 : 0.9}s ease`; fade.style.opacity = 0; });
   setTimeout(() => { fade.remove(); $("#film").remove(); }, 1300);
@@ -347,7 +347,16 @@ function endFilm(fast) {  // right after a film frame: keep it on a 2D canvas an
 
 // ---------------------------------------------------------------- loop
 let last = performance.now();
+let slow = 0; const pace = [];  // the last frame times: a machine that keeps dropping frames draws the 3D picture with fewer pixels; text stays sharp
+function keepPace(ms) {
+  if (ms > 250 || stage.pixelRatio <= 0.75) return void (pace.length = 0);  // a hidden tab, or nothing left to give
+  if (pace.push(ms) < 120) return;
+  const s = pace.splice(0).sort((a, b) => a - b), late = s.filter((x) => x > 1.5 * s[12]).length;  // against this screen's own rate
+  slow = late > 10 || s[60] > 25 ? slow + 1 : 0;
+  if (slow === 2) slow = 0, stage.setRatio(Math.max(0.75, stage.pixelRatio * 0.85));
+}
 function loop(now) {
+  if (!film) keepPace(now - last);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (film) { filmFrame(now); requestAnimationFrame(loop); return; }
   if (ui.playing) {
@@ -378,7 +387,7 @@ const probe = window.__probe = {
       explanation: txt("#case .ex-text"), R: txt("#case .g-R"), M: txt("#case .g-M"), p: txt("#case .g-p"),
     };
     return { ci: ui.ci, time: txt("#time"), k: ["#k-rep", "#k-out", "#k-unc", "#k-com"].map(txt), labels, card,
-      meters: stage.houses.map((h) => h.beacon.material.color.getHexString()), sel: ui.sel };
+      meters: stage.houses.map((_, i) => stage.drawnColor(i)), sel: ui.sel };
   },
 };
 
@@ -387,6 +396,7 @@ const seek = (c) => { ui.playing = false; syncPlay(); ui.sel = null; ui.ci = -1;
 pages = initPages({ ui, PROJECT, SCENARIOS, esc, hhmm, SHORT, load: (n) => load(n, false), seek, select: (gi, fly) => select(gi, fly) });
 ui.pick = (gi) => { if (ui.sc.frames[ui.ci].g.some((x) => x.g === gi)) { pages.show("network"); select(gi, true); } };
 inject = initInject({ ui, SCENARIOS, esc, hhmm, stage, load: (n) => load(n, false), pause: () => { ui.playing = false; syncPlay(); pages.show("network"); },
+  network: () => pages.show("network"),
   clear: () => { ui.playing = false; syncPlay(); ui.sel = null; renderCase(); if (!view.flow) stage.overview(1.2); },
   start: (c) => { pages.show("network"); ui.sel = null; ui.ci = -1; setCursor(c); if (!view.flow) stage.overview(1.2); ui.playing = true; syncPlay(); } });
 probe.inject = inject; probe.SCENARIOS = SCENARIOS;
