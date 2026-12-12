@@ -84,9 +84,9 @@ Frozen method, each evaluation run once (SIMULATED). *Coverage* is the share of 
 | Network | Coverage | Accuracy when deciding | False-outage rate | Missed-outage rate | Ledger |
 |---|---|---|---|---|---|
 | held-out urban (111 meters) | 0.723 | 0.995 | 0.000 | 0.009 | C7-01 |
-| unused until this run, rural (118 meters) | 0.494 | 1.000 | 0.000 | 0.000 | CP11-T2f |
-| unused until this run, rural (99 meters) | 0.6705 | 1.0 | 0.0 | 0.0093 | P2C-01, RPT-01 |
-| unused until this run, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
+| untouched rural (118 meters) | 0.494 | 1.000 | 0.000 | 0.000 | CP11-T2f |
+| never used, rural (99 meters) | 0.6705 | 1.0 | 0.0 | 0.0093 | P2C-01, RPT-01 |
+| never used, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
 
 - **Safety, pooled over these four networks:** 2 of 391 outages missed (exact 95% interval 0.0006 to 0.0184) and none
   of 577 communication failures called an outage (0 to 0.0064). Descriptive, post hoc, on a simulated event mix
