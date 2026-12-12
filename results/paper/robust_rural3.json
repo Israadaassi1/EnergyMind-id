@@ -1,4 +1,56 @@
 {
+ "stamp": {
+  "commit": "2383354",
+  "config_hash": "adaed3664476",
+  "config": {
+   "grid": "1-LV-rural3--0-sw",
+   "seeds": [
+    951,
+    952
+   ],
+   "weeks": [
+    2,
+    3
+   ],
+   "variants": [
+    "v1",
+    "robust"
+   ],
+   "families": {
+    "nominal": {},
+    "mid_interval": {
+     "generator": {
+      "offset_min": [
+       3,
+       6,
+       9,
+       12
+      ]
+     }
+    },
+    "theft_5kW": {
+     "world": {
+      "unmetered": {
+       "kind": "profile",
+       "kw": 5.0
+      }
+     }
+    },
+    "theft_10kW": {
+     "world": {
+      "unmetered": {
+       "kind": "profile",
+       "kw": 10.0
+      }
+     }
+    }
+   }
+  },
+  "command": "python -I scripts/paper_robust_balance.py confirm rural3",
+  "date": "2026-12-12T20:36:39",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
  "summary": {
   "foreign_3": {
    "robust": {
