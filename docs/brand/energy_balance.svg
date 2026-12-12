@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 500" width="1280" height="500" role="img" aria-labelledby="t d">
+  <title id="t">The energy balance behind every SHAHID verdict</title>
+  <desc id="d">Three illustrative cases. The unexplained energy R is the transformer reading minus the reporting meters. If R is near zero the silent homes lost power; if R is near their expected use M only their data was lost; in between SHAHID abstains and a person decides. Illustration only, not measured values. SIMULATED.</desc>
+  <defs>
+    <linearGradient id="txbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#c9932a"/></linearGradient>
+    <linearGradient id="repbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38f5a8"/><stop offset="1" stop-color="#1c9c6a"/></linearGradient>
+    <radialGradient id="bg" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#22175c"/><stop offset="1" stop-color="#07061a"/></radialGradient>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V7" stroke="#c39bff" stroke-opacity=".35" stroke-width="3"/></pattern>
+    <clipPath id="card"><rect width="1280" height="500" rx="20"/></clipPath>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    .lbl { font-size: 11.5px; letter-spacing: 1.2px; fill: #a9a3d6; font-weight: 600; }
+    .r { animation: pulse 2.6s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="500" fill="url(#bg)"/>
+    <text x="48" y="54" font-size="12.5" font-weight="700" letter-spacing="3" fill="#a78bfa">THE ENERGY BALANCE · ONE EQUATION, THREE ANSWERS</text>
+    <text x="48" y="96" class="mono" font-size="26" fill="#eeeaff">R = E<tspan font-size="15" dy="7" fill="#ffd166">transformer</tspan><tspan dy="-7"> − Σ E</tspan><tspan font-size="15" dy="7" fill="#38f5a8">reporting meters</tspan><tspan dy="-7" font-size="26">   compared with   </tspan><tspan fill="#c39bff">M</tspan><tspan font-size="15" fill="#a9a3d6" dy="0"> = expected use of the silent homes</tspan></text>
+
+    <!-- card frames -->
+    <g fill="#100d2e" fill-opacity=".85" stroke-width="1.4">
+      <rect x="40" y="128" width="384" height="342" rx="16" stroke="#ff4d6d" stroke-opacity=".55"/>
+      <rect x="448" y="128" width="384" height="342" rx="16" stroke="#3bc9ff" stroke-opacity=".55"/>
+      <rect x="856" y="128" width="384" height="342" rx="16" stroke="#c39bff" stroke-opacity=".55"/>
+    </g>
+
+    <!-- titles -->
+    <g font-size="19" font-weight="700">
+      <circle cx="68" cy="160" r="6" fill="#ff4d6d"/><text x="84" y="167" fill="#ffd0d8">Power lost</text>
+      <circle cx="476" cy="160" r="6" fill="#3bc9ff"/><text x="492" y="167" fill="#cdf1ff">Only data lost</text>
+      <circle cx="884" cy="160" r="6" fill="#c39bff"/><text x="900" y="167" fill="#eadcff">Not clear: SHAHID abstains</text>
+    </g>
+
+    <!-- baselines -->
+    <g stroke="#a9a3d6" stroke-opacity=".35" stroke-width="1">
+      <path d="M66 392 H398"/><path d="M474 392 H806"/><path d="M882 392 H1214"/>
+    </g>
+
+    <!-- case 1: R near zero -->
+    <g transform="translate(40 0)">
+      <rect x="52" y="234" width="62" height="158" rx="4" fill="url(#txbar)"/>
+      <rect x="152" y="242" width="62" height="150" rx="4" fill="url(#repbar)"/>
+      <rect x="262" y="292" width="62" height="100" rx="4" fill="none" stroke="#c39bff" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <rect class="r" x="262" y="386" width="62" height="6" rx="2" fill="#ff4d6d"/>
+      <text x="293" y="284" text-anchor="middle" class="mono" font-size="13" fill="#c39bff">M</text>
+      <text x="293" y="378" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#ff4d6d">R ≈ 0</text>
+    </g>
+    <!-- case 2: R near M -->
+    <g transform="translate(448 0)">
+      <rect x="52" y="192" width="62" height="200" rx="4" fill="url(#txbar)"/>
+      <rect x="152" y="242" width="62" height="150" rx="4" fill="url(#repbar)"/>
+      <rect class="r" x="262" y="296" width="62" height="96" rx="4" fill="#3bc9ff" fill-opacity=".85"/>
+      <rect x="262" y="292" width="62" height="100" rx="4" fill="none" stroke="#c39bff" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="293" y="284" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#3bc9ff">R ≈ M</text>
+    </g>
+    <!-- case 3: in between -->
+    <g transform="translate(856 0)">
+      <rect x="52" y="212" width="62" height="180" rx="4" fill="url(#txbar)"/>
+      <rect x="152" y="242" width="62" height="150" rx="4" fill="url(#repbar)"/>
+      <rect x="262" y="292" width="62" height="100" rx="4" fill="url(#hatch)"/>
+      <rect class="r" x="262" y="346" width="62" height="46" rx="4" fill="#c39bff" fill-opacity=".8"/>
+      <rect x="262" y="292" width="62" height="100" rx="4" fill="none" stroke="#c39bff" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="293" y="284" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#c39bff">R in between</text>
+    </g>
+
+    <!-- column labels -->
+    <g class="lbl" text-anchor="middle">
+      <text x="123" y="412">TRANSFORMER</text><text x="223" y="412">REPORTING</text><text x="333" y="412">R vs M</text>
+      <text x="531" y="412">TRANSFORMER</text><text x="631" y="412">REPORTING</text><text x="741" y="412">R vs M</text>
+      <text x="939" y="412">TRANSFORMER</text><text x="1039" y="412">REPORTING</text><text x="1149" y="412">R vs M</text>
+    </g>
+
+    <!-- consequences -->
+    <g font-size="14">
+      <text x="66" y="444" fill="#eeeaff">The silent homes draw nothing.</text>
+      <text x="474" y="444" fill="#eeeaff">They still draw their usual load.</text>
+      <text x="882" y="444" fill="#eeeaff">The evidence is not decisive: no guess.</text>
+    </g>
+    <g font-size="13" font-weight="700">
+      <text x="66" y="463" fill="#ff8fa3">→ a person approves any crew</text>
+      <text x="474" y="463" fill="#7fdcff">→ provisional, re-checked on stored readings</text>
+      <text x="882" y="463" fill="#d9c2ff">→ a person, with evidence and a sealed log</text>
+    </g>
+  </g>
+  <text x="1232" y="54" text-anchor="end" font-size="11" font-weight="700" letter-spacing="1.5" fill="#ffd166">ILLUSTRATION · SIMULATED</text>
+  <rect x=".5" y=".5" width="1279" height="499" rx="20" fill="none" stroke="#a78bfa" stroke-opacity=".28"/>
+</svg>

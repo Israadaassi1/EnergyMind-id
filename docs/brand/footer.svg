@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 150" width="1280" height="150" role="img" aria-labelledby="t">
+  <title id="t">SHAHID: the transformer meter is the witness. SIMULATED on SimBench. IEEE TSYP14 EnergyMind Tunisia.</title>
+  <defs>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a77bff"/><stop offset=".55" stop-color="#6a7dff"/><stop offset="1" stop-color="#39c6ff"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a77bff" stop-opacity="0"/><stop offset=".5" stop-color="#6a7dff"/><stop offset="1" stop-color="#39c6ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bg" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#1d1650"/><stop offset="1" stop-color="#07061a"/></radialGradient>
+    <clipPath id="card"><rect width="1280" height="150" rx="20"/></clipPath>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif; }
+    .flow { stroke-dasharray: 4 16; animation: flow 1.8s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -40; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="150" fill="url(#bg)"/>
+    <path d="M0 2 H1280" stroke="url(#line)" stroke-width="2"/>
+    <path class="flow" d="M40 120 H1240" stroke="#ffd166" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(48 34) scale(1.3)">
+      <path d="M20 1.5 L36 10.75 V29.25 L20 38.5 L4 29.25 V10.75 Z" fill="url(#logo)"/>
+      <path d="M22.5 8 L12.5 22 H19 L17 32 L27.5 17.5 H21 Z" fill="#fff"/>
+    </g>
+    <text x="114" y="68" font-size="30" font-weight="800" letter-spacing="7" fill="#eeeaff">SHAHID</text>
+    <text x="114" y="92" font-size="14" fill="#a9a3d6">Did the customers lose power, or only their data? The transformer meter is the witness.</text>
+    <text x="1232" y="62" text-anchor="end" font-size="12.5" font-weight="700" letter-spacing="1.5" fill="#ffd166">SIMULATED · SimBench · AC power flow · no utility data</text>
+    <text x="1232" y="86" text-anchor="end" font-size="12.5" letter-spacing="1" fill="#c9b8ff">IEEE TSYP14 · EnergyMind Tunisia · Phase 2</text>
+  </g>
+  <rect x=".5" y=".5" width="1279" height="149" rx="20" fill="none" stroke="#a78bfa" stroke-opacity=".28"/>
+</svg>

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-labelledby="t d">
+  <title id="t">The SHAHID pipeline, module by module</title>
+  <desc id="d">Eight stages: truth, events and observation simulate the world; detection, the witness check and routing decide; the record and the hand-off make every decision accountable. Labels reach only the evaluation side. Every crew dispatch goes to a person.</desc>
+  <defs>
+    <radialGradient id="bg" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#1b1452"/><stop offset="1" stop-color="#07061a"/></radialGradient>
+    <linearGradient id="sim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2170"/><stop offset="1" stop-color="#17123e"/></linearGradient>
+    <linearGradient id="dec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10395c"/><stop offset="1" stop-color="#0c1d38"/></linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4a3c"/><stop offset="1" stop-color="#0b2422"/></linearGradient>
+    <clipPath id="card"><rect width="1280" height="380" rx="20"/></clipPath>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#a78bfa"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    .n { font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; }
+    .h { font-size: 15px; font-weight: 700; fill: #eeeaff; }
+    .m { font-size: 11.5px; fill: #a9a3d6; }
+    .grp { font-size: 11.5px; font-weight: 700; letter-spacing: 2.4px; }
+    @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
+  </style>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="380" fill="url(#bg)"/>
+    <text x="40" y="44" font-size="12.5" font-weight="700" letter-spacing="3" fill="#a78bfa">PIPELINE · FROZEN DETECTOR v1 · ESCALATION POLICY v1.2</text>
+    <text x="1240" y="44" text-anchor="end" font-size="11" font-weight="700" letter-spacing="1.5" fill="#ffd166">SIMULATED ON SIMBENCH</text>
+
+    <!-- group brackets -->
+    <g fill="none" stroke-width="1.5">
+      <path d="M40 92 V82 H498 V92" stroke="#a78bfa" stroke-opacity=".7"/>
+      <path d="M512 92 V82 H818 V92" stroke="#3bc9ff" stroke-opacity=".7"/>
+      <path d="M832 92 V82 H1240 V92" stroke="#38f5a8" stroke-opacity=".7"/>
+    </g>
+    <g class="grp" text-anchor="middle">
+      <text x="269" y="72" fill="#c9b8ff">SIMULATED WORLD</text>
+      <text x="665" y="72" fill="#7fdcff">DECISION</text>
+      <text x="1036" y="72" fill="#9ff8d2">ACCOUNTABILITY</text>
+    </g>
+
+    <!-- track -->
+    <path d="M40 256 H1240" stroke="#a78bfa" stroke-opacity=".18" stroke-width="2"/>
+
+    <!-- nodes: x = 40 + i*152, width 140 -->
+    <g stroke-width="1.3">
+      <rect x="40"  y="104" width="140" height="136" rx="12" fill="url(#sim)" stroke="#a78bfa" stroke-opacity=".6"/>
+      <rect x="199" y="104" width="140" height="136" rx="12" fill="url(#sim)" stroke="#a78bfa" stroke-opacity=".6"/>
+      <rect x="358" y="104" width="140" height="136" rx="12" fill="url(#sim)" stroke="#a78bfa" stroke-opacity=".6"/>
+      <rect x="512" y="104" width="140" height="136" rx="12" fill="url(#dec)" stroke="#3bc9ff" stroke-opacity=".7"/>
+      <rect x="678" y="104" width="140" height="136" rx="12" fill="url(#dec)" stroke="#3bc9ff" stroke-opacity=".7"/>
+      <rect x="832" y="104" width="128" height="136" rx="12" fill="url(#acc)" stroke="#38f5a8" stroke-opacity=".6"/>
+      <rect x="972" y="104" width="128" height="136" rx="12" fill="url(#acc)" stroke="#38f5a8" stroke-opacity=".6"/>
+      <rect x="1112" y="104" width="128" height="136" rx="12" fill="url(#acc)" stroke="#38f5a8" stroke-opacity=".6"/>
+    </g>
+    <!-- arrows between nodes -->
+    <g stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arr)">
+      <path d="M181 172 H197"/><path d="M340 172 H356"/><path d="M499 172 H510"/>
+      <path d="M653 172 H676"/><path d="M819 172 H830"/><path d="M961 172 H970"/><path d="M1101 172 H1110"/>
+    </g>
+
+    <g>
+      <text x="56" y="128" class="n" fill="#c9b8ff">01 TRUTH</text>
+      <text x="56" y="154" class="h">AC power flow</text>
+      <text x="56" y="176" class="m">per-customer load,</text><text x="56" y="192" class="m">SimBench topology</text>
+      <text x="56" y="224" class="mono m" fill="#d9ccff">world · grid</text>
+
+      <text x="215" y="128" class="n" fill="#c9b8ff">02 EVENTS</text>
+      <text x="215" y="154" class="h">Faults placed</text>
+      <text x="215" y="176" class="m">outages, comms loss,</text><text x="215" y="192" class="m">meter-side faults</text>
+      <text x="215" y="224" class="mono m" fill="#d9ccff">scenario · inject</text>
+
+      <text x="374" y="128" class="n" fill="#c9b8ff">03 OBSERVATION</text>
+      <text x="374" y="154" class="h">Head-end view</text>
+      <text x="374" y="176" class="m">meter error, loss,</text><text x="374" y="192" class="m">delays, late arrivals</text>
+      <text x="374" y="224" class="mono m" fill="#d9ccff">observe</text>
+
+      <text x="528" y="128" class="n" fill="#7fdcff">04 DETECTION</text>
+      <text x="528" y="154" class="h">Two hypotheses</text>
+      <text x="528" y="176" class="m">Student-t likelihoods,</text><text x="528" y="192" class="m">abstention band</text>
+      <text x="528" y="224" class="mono m" fill="#cdf1ff">detect</text>
+
+      <text x="694" y="128" class="n" fill="#7fdcff">05 WITNESS</text>
+      <text x="694" y="154" class="h">Fit to testify?</text>
+      <text x="694" y="176" class="m">is the transformer</text><text x="694" y="192" class="m">meter trustworthy</text>
+      <text x="694" y="224" class="mono m" fill="#cdf1ff">witness</text>
+
+      <text x="846" y="128" class="n" fill="#9ff8d2">06 ROUTING</text>
+      <text x="846" y="154" class="h">Who acts</text>
+      <text x="846" y="176" class="m">verdict routed,</text><text x="846" y="192" class="m">never changed</text>
+      <text x="846" y="224" class="mono m" fill="#c8fbe5">policy</text>
+
+      <text x="986" y="128" class="n" fill="#9ff8d2">07 RECORD</text>
+      <text x="986" y="154" class="h">Sealed log</text>
+      <text x="986" y="176" class="m">template text,</text><text x="986" y="192" class="m">hash chain</text>
+      <text x="986" y="224" class="mono m" fill="#c8fbe5">explain</text>
+
+      <text x="1126" y="128" class="n" fill="#9ff8d2">08 HAND-OFF</text>
+      <text x="1126" y="154" class="h">JSON ticket</text>
+      <text x="1126" y="176" class="m">one per routed</text><text x="1126" y="192" class="m">item, schema'd</text>
+      <text x="1126" y="224" class="mono m" fill="#c8fbe5">outbox · hooks</text>
+    </g>
+
+    <!-- moving pulse -->
+    <circle class="pulse" r="4.5" fill="#ffd166"><animateMotion dur="6s" repeatCount="indefinite" path="M40 256 H1240"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.92;1" dur="6s" repeatCount="indefinite"/></circle>
+
+    <!-- labels lane -->
+    <rect x="40" y="270" width="760" height="40" rx="10" fill="#ff4d6d" fill-opacity=".06" stroke="#ff4d6d" stroke-opacity=".45" stroke-dasharray="5 4"/>
+    <text x="58" y="295" font-size="13" fill="#ffd0d8"><tspan class="mono" fill="#ff8fa3">labels/</tspan>  reach only <tspan class="mono" fill="#ff8fa3">evaluate</tspan>, on the evaluation side. The detector never imports them <tspan class="mono" fill="#a9a3d6">(tests/test_no_leak.py)</tspan></text>
+
+    <!-- human lane -->
+    <rect x="832" y="270" width="408" height="40" rx="10" fill="#ffd166" fill-opacity=".07" stroke="#ffd166" stroke-opacity=".55"/>
+    <g transform="translate(852 280)" fill="#ffd166"><circle cx="7" cy="5" r="5"/><path d="M-1 21 Q7 9 15 21 Z"/></g>
+    <text x="878" y="295" font-size="13" fill="#ffe7a8">Every crew dispatch is a <tspan font-weight="700">person's</tspan> decision</text>
+    <path d="M906 241 V268" stroke="#ffd166" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+    <text x="40" y="346" font-size="12.5" fill="#7a74a8">Modules in <tspan class="mono" fill="#a9a3d6">shahid/</tspan> · labels read only on the evaluation side · explanations are templates, no language model · every number traces to a claims-ledger row</text>
+  </g>
+  <rect x=".5" y=".5" width="1279" height="379" rx="20" fill="none" stroke="#a78bfa" stroke-opacity=".28"/>
+</svg>
