@@ -1324,3 +1324,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **CI:** `final-submission` is red on GitHub at `a33f132`: its last step compares the branch with `phase2`, whose only
   common commit was the Phase 1 one, so every Phase 1 file counted as changed. With `phase2` pushed first, the common commit
   is `a33f132` itself.
+
+## 12 Dec 2026 20:20, INTEGRATE merged into phase2; `final-submission` prepared locally (at the user's request)
+
+- **Gate, round 2, on `93db94c`:** `run_all.sh INTEGRATE` PASS (V1 to V10 exit 0; pytest `815 passed, 3 skipped, 2 xfailed`).
+  After it, only packaging changed (`535affb`): export and hygiene tests, V2, V3, V7 and V9 pass on it.
+- **Merge:** `p2/EXPORTPKG` (the tip of `p2/INTEGRATE` plus `535affb`) into `phase2` as `fbaeca3`.
+- **`final-submission` (local):** `8bece6f`, the judge export of `535affb` (`954` files) as one commit on `a33f132` (W19).
+- **Not pushed** (I8). Push `phase2` first, then `final-submission`: the CI comparison needs that order.
