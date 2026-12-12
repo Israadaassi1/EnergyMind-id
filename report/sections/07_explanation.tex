@@ -1,9 +1,10 @@
 \subsection{Confidence Scores \& Explainability}\label{sec:explain}
 \textbf{Confidence score.} Every verdict carries an evidence strength for a communication failure: the likelihood ratio of the two causes
-combined with the prior, a score from zero to one, not a frequency. On the held-out
-network, probabilities below 0.1 (80 events) and above 0.9 (124 events) match the observed shares of
-communication failures, 0.013 and 0.992 (C7-05). Over all 6210 held-out silent groups, mid-range values are not
-calibrated frequencies: the expected calibration error is 0.494 (P2D-09). Most small groups are data losses
+combined with the prior, a score from zero to one, not a frequency. On the held-out grid urban6 its extremes are
+reliable for labelled events: of 80 events scored below 0.1, a share of 0.013 were communication failures, and of 124
+scored above 0.9, a share of 0.992 (C7-05). Over all 6210 held-out silent groups, mid-range values are not
+calibrated frequencies: the expected calibration error is 0.494 in the registered reliability study
+(P2D-09) and 0.492 in the pooled rerun of Table~\ref{tab:consolidated}. Most small groups are data losses
 decided under an equal prior. The console and the explanation therefore call it evidence strength, never a probability, and
 read ``>0.999'' rather than a rounded 1.0.
 
@@ -12,13 +13,14 @@ meters went silent and when, the expected energy, the unexplained energy with th
 cause, the evidence strength, the alternative cause and, when abstaining, the strength against the abstention band.
 It also states what would change the call: the unexplained energy at which the frozen detector's score crosses
 each band edge, with the expected energy and spreads held fixed, solved on the detector function itself. Far from
-both expected values the Student-t score turns back towards the cause with the wider spread, so the search stops
+both expected values the Student-$t$ score turns back towards the cause with the wider spread, so the search stops
 at the balance guard, and a balance beyond it gets no counterfactual. A test fails if an explanation contains a
 number that is not in the record or computed from it by the frozen detector, and if a stated threshold, moved by
 a millionth of a kWh, does not flip the verdict as the text says. No generated text is used, so no explanation can state a number
 the system did not compute. The decision is interpretable by construction: it rests on two physical quantities
-in kWh that an operator can check against the transformer reading. Post-hoc explainers such as SHAP
-\cite{lundberg2017shap} were used only to inspect the comparison classifiers.
+in kWh that an operator can check against the transformer reading. It needs no post-hoc explainer: the log-odds of
+the score is exactly the prior's log-odds plus the log-likelihood ratio. SHAP \cite{lundberg2017shap} was used only to
+inspect the comparison classifiers.
 
 \textbf{Auditable log.} Each record (evidence, verdict, explanation, escalation rule) is appended to a log. Each
 entry stores the SHA-256 hash of the previous one, so an edit breaks the chain, and a test checks that a single

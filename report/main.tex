@@ -1,5 +1,6 @@
 % SHAHID Phase 2 full project report (IEEE conference format, A4). Everything in it is SIMULATED.
 % Build: latexmk -cd -pdf -interaction=nonstopmode -halt-on-error -outdir=build report/main.tex
+% The built PDF is committed as submission/Project_Report.pdf (and packed in submission/latex/); rebuild and copy it after any change here.
 \documentclass[conference,a4paper]{IEEEtran}
 
 \usepackage[T1]{fontenc}
@@ -15,41 +16,39 @@
 \setlist{leftmargin=1.1em, itemsep=0pt, topsep=1pt, parsep=0pt}
 \usepackage{url}
 \def\UrlBreaks{\do\/\do-\do.\do_\do=\do?\do\&}
-% hyperref is not used: its dependency gettitlestring.sty is not installed on this build machine.
+\def\UrlBigBreaks{}
+\mathchardef\UrlBigBreakPenalty=10000 % no break after https:
+% hyperref is not used: some TeX installations of the team lack its dependency gettitlestring.sty.
 \usepackage{cite}
 
-\graphicspath{{../results/figs/}{../docs/figures/}{../docs/paper/figures/}}
+\graphicspath{{../results/figs/}{../docs/figures/}{../submission/}}
 
 \setlength{\extrarowheight}{1pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\tabfont}{\footnotesize}
-
-% ---- visible placeholders: each names the task that fills it; the list is printed at the end ----
-\makeatletter
-\newcount\reporttodocount
-\gdef\reporttodolist{}
-\newcommand{\todo}[1]{%
-  \ifcsname rt@\detokenize{#1}\endcsname\else
-    \expandafter\gdef\csname rt@\detokenize{#1}\endcsname{}%
-    \global\advance\reporttodocount by 1
-    \xdef\reporttodolist{\reporttodolist^^J  [\the\reporttodocount] \detokenize{#1}}%
-  \fi
-  \textcolor{red}{\textbf{[TODO: #1]}}}
-\AtEndDocument{\typeout{^^JOPEN TODO ITEMS (\the\reporttodocount):\reporttodolist^^J}}
-\makeatother
+% File names: upright in small-caps captions, and breakable after an underscore.
+\DeclareRobustCommand{\texttt}[1]{{\ttfamily\upshape\def\_{\textunderscore\allowbreak}#1}}
 
 \newcommand{\authorline}{Maether Guennichi, Israa Daassi, Zeineb Megaadi, Hiba Allah Msallem, Zeineb Almagbari}
+\newcommand{\affiliationline}{South Mediterranean University (SMU), Tunis, Tunisia}
+
+\ifdefined\pdfinfo
+\pdfinfo{/Title (SHAHID: Telling Power Outages from Lost Meter Data at the Distribution Transformer)
+         /Subject (IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2 full project report, SIMULATED)
+         /Author (\authorline)}
+\fi
 
 \begin{document}
 
-\title{SHAHID: Telling Power Outages from\\Lost Meter Data at the Distribution Transformer\\
+\title{SHAHID: Telling Power Outages from\\Lost Meter Data at the Distribution Transformer\\[4pt]
 \large Phase 2 full project report (all results SIMULATED)}
 \author{\IEEEauthorblockN{\authorline}
-\IEEEauthorblockA{\textit{South Mediterranean University (SMU)}, Tunis, Tunisia\\IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2}}
+\IEEEauthorblockA{\textit{\affiliationline}\\IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2}}
 \maketitle
 
 \input{sections/00_abstract}
+\input{sections/00b_introduction}
 \input{sections/04_workflow}
 \input{sections/05_escalation}
 \input{sections/06_collective}
@@ -64,6 +63,7 @@
 \input{sections/11_limitations}
 \input{sections/12_business}
 \input{sections/13_reproducibility}
+\input{sections/14_conclusion}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

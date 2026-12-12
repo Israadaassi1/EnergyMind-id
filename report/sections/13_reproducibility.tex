@@ -1,42 +1,65 @@
 \section{Reproducibility}\label{sec:repro}
 Every reported number has a row in the claims ledger that names the result file, the command and the commit.
 Seeds are fixed. A fresh-clone reproduction gave 177 of 178 result files identical; the one difference only added
-rows (CP11-REPRO2). That run was made on 10 October 2026, at commit 5ecffc9: a dated record of that run. For the current code, the quickstart
-check passed in a fresh clone on 8 December 2026 (full test suite, number check, demonstration, console). Commands, run in the project folder:
+rows (CP11-REPRO2). That run is a dated record of 10 October 2026, at commit 5ecffc9. For the current code, the quickstart
+check passed in a fresh clone on 11 December 2026, at commit 9da8f7d: the full test suite (781 passed, 9 skipped, 2 expected failures), the
+number check, the demonstration and the console. Commands, run in the project folder:
 \begin{itemize}
 \item \texttt{python -m pytest -q} runs the test suite, including the leak test.
 \item \texttt{python -m shahid.demo} runs the deterministic demonstration on the committed dataset.
 \item \texttt{python -m shahid.check\_numbers} checks documents against the ledger.
-\item \texttt{python -m shahid.check\_tables} checks the paper tables.
+\item \texttt{python -m shahid.check\_tables} checks every table number of the Phase 1 paper and of this report against the ledger and the generated results.
 \item \texttt{streamlit run ui/app.py} starts the console preview.
 \end{itemize}
-Every Phase 2 protocol was committed before its run, checked from git; protocols 00--08 and 10 cannot be proven because the history was lost. Held-out and confirmatory grids are never used for selection. The
+\textbf{Deliverables.} Table~\ref{tab:deliverables} says where each item of the submission is.
+
+\begin{table}[t]
+\caption{Deliverables and where they are in the repository (all data and results SIMULATED).}\label{tab:deliverables}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{1.75cm} Y@{}}
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+Report & \texttt{submission/Project\_Report.pdf}, this document; source in \texttt{report/} \\
+Code & \texttt{shahid/}, tests in \texttt{tests/}, settings in \texttt{configs/} \\
+Models & \texttt{models/MANIFEST.yaml} and model cards \\
+Application & \texttt{ui/app.py}, the operator console; \texttt{web/shahid\_demo.html}, an offline page \\
+Data & \texttt{dataset/} (simulated), results in \texttt{results/} \\
+Slides & \texttt{submission/Presentation.pdf} and \texttt{.pptx} \\
+Paper & \texttt{submission/Research\_Paper.pdf}, the companion research paper \\
+Video & Uploaded with the submission; built by \texttt{video/build.py} \\
+Start here & \texttt{READ\_ME\_FIRST.md}, \texttt{README.md} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Protocols and licences.} Protocols 11 to 16 were committed before their runs, checked from git. Protocols 00--08 and 10
+cannot be checked, because the history was lost. Protocol 17 entered the repository together with its first results, so git
+does not prove that order either; its test was then repeated from the committed code on the development grid and on all four test grids, and
+every value was the same. Held-out and confirmatory grids are never used for selection. The
 code is MIT licensed. The simulated dataset is under ODbL 1.0, derived from SimBench, and figures and tables
 contain information from the SimBench database, made available under the ODbL 1.0.
 
+\textbf{Without installing.} The page \texttt{web/shahid\_demo.html} opens in a browser, offline. It shows stored simulated days,
+lets the reader cut a feeder, a concentrator or a meter from a fixed list, and test the log against tampering. Its verdicts are
+copied from stored runs of the pipeline; it is a demonstration and gives no rate.
+
 \textbf{Judge quickstart.} The root \texttt{README.md} gives the install line (Python 3.11, pinned lock files) and the
 test, number-check, demo and console commands. \texttt{scripts/check\_quickstart.sh} runs them in a fresh clone.
-\texttt{python -m shahid.reproduce} regenerates everything; the estimated time is about two hours on four workers
-(basis: CP11-REPRO).
+\texttt{python -m shahid.reproduce} regenerates the core pipeline (\texttt{cp1} to \texttt{cp12}); one full run took
+about two hours on four workers (CP11-REPRO), and later runs on two workers took much longer. Each Phase 2 study has its own command in the ledger.
 
-\textbf{Shorter checks.} \texttt{python -m shahid.verify\_repro} reruns five stages and compares them; it took about
-7 minutes once, on one machine. \texttt{--compare-only} compares the committed files with git HEAD without rerunning.
+\textbf{Shorter checks.} A quick check reruns five stages and compares them (\texttt{python -m shahid.verify\_repro}); it
+took about 7 minutes once, on one machine. Its option \texttt{-{}-compare-only} compares the committed files with git HEAD without rerunning.
 Neither rewrites a committed result or a ledger-cited report.
 
-\textbf{Research paper.} The companion paper (\texttt{submission/Research\_Paper.pdf}) is built from
-\texttt{docs/paper/main.tex}. Its new results are regenerated by \texttt{scripts/paper\_*.py} under protocol 17 (in
-\texttt{docs/process/protocols/}), with ledger rows PAPER-01 to PAPER-09.
+\textbf{Model artefacts.} The file \texttt{models/MANIFEST.yaml} lists every fitted artefact with its SHA-256, loader and
+model card. The command \texttt{python -m shahid.models verify} checks them.
 
-\textbf{Model artefacts.} \texttt{models/MANIFEST.yaml} lists every fitted artefact with its SHA-256, loader and model
-card, and \texttt{python -m shahid.models verify} checks them. There is no trained classifier by design
-(Section~\ref{sec:method}).
+\textbf{Continuous integration.} Every push runs the tests on two operating systems, Ubuntu and Windows
+(\texttt{.github/workflows/tests.yml}). The run of 10 December 2026 at commit 5057e41 passed on both: tests, number
+and table checks, demonstration and verification contract. Earlier runs failed in the test set-up (\texttt{docs/REPRODUCE.md}).
 
-\textbf{Continuous integration.} The workflow \texttt{.github/workflows/tests.yml} runs the tests on two operating
-systems at every push. No run before the submission was green: on some runs every test passed and the last step
-stopped on a result file that an earlier step had restamped; on the latest, two video-build tests failed because
-the runners have no ffmpeg. Both causes are in the test set-up, not in the method (\texttt{docs/REPRODUCE.md}).
-
-\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the
-result commands at a Phase 2 commit and compared every file it wrote with the stored one: all reproduced, apart from
-differences that \texttt{docs/REPRODUCE.md} lists and explains. The lost commits that some ledger rows and stamps
-still cite are frozen in a committed baseline, and the Phase 1 protocol order cannot be shown from git (\texttt{docs/process/LOST\_HISTORY.md}).
+\textbf{Restamp and lost history.} Phase 1 result files cited commits that no longer exist. A restamp reran the result
+commands at a Phase 2 commit: every file reproduced, apart from differences that \texttt{docs/REPRODUCE.md} explains. The
+lost commits still cited are frozen in a committed baseline (\texttt{docs/process/LOST\_HISTORY.md}).

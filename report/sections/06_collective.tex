@@ -10,23 +10,25 @@ consumption is personal data, so it stays inside the utility.
 \textbf{Item} & \textbf{Where} & \textbf{Why} \\
 \midrule
 Fitted shape parameters of the noise model & Shared & Dimensionless; carry no readings \\
-Gap scale and baseline & Local & Site-specific \\
+Anonymous failure signatures (operator-confirmed outcomes, no identifiers) & Shared & Let peers learn failure patterns; no measured benefit \\
+Detector thresholds & Frozen release & One reviewed source; never refitted on a peer's data \\
+Gap scale and baseline & Local & Site-specific, in kWh \\
 Meter readings, customer and meter identifiers & Local & Personal data \\
+Time and exact size of a silence & Local & Together they can locate customers \\
 Network topology & Local & Utility asset data \\
-Anonymous failure signatures (operator-confirmed outcomes, no identifiers) & Shared & Built on files; no measured benefit \\
-Upstream coordinator for rotating cuts & Coordinator & Proposed, not built \\
+Verdicts and crew decisions & Local & Authority stays with the local operator \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \textbf{What the proof of concept measured.} A new site that receives another site's shape parameters gains
-almost nothing. With one day of its own data, coverage of the nominal central interval was 0.978 when fitted
+almost nothing. On urban6, with one day of its own data, coverage of the nominal central interval was 0.978 when fitted
 locally and 0.96 with shared parameters, against 0.964 for a full-year local fit (P2D-10). Shared parameters
 gave more fault-free outage verdicts (9 against 4). Local calibration is fast. Collective defense should
 therefore not rest on sharing noise parameters. It rests on what did transfer: the frozen thresholds kept the
 false-outage rate at 0.0 on two unseen grids (P2C-01).
 
-\textbf{Data minimisation.} A field leaves a node only if the receiving node cannot use it to recover any reading or
+\textbf{Data minimisation.} Table~\ref{tab:sharing} lists what leaves a node and what stays. A field leaves a node only if the receiving node cannot use it to recover any reading or
 identity, and only if a measured or argued benefit exists. Verdicts and crew decisions stay local: authority stays
 with the local human operator.
 
@@ -45,12 +47,21 @@ simulated nodes, not a measurement; per-node Ed25519 keys and a network transpor
 (\texttt{docs/SHARING\_PROTOCOL.md}). The optional events are the anonymous failure signatures: the console's node
 shares its operator's approvals and overrides of outages and communication failures (cause, decision lead, size
 class; \texttt{shahid/signatures.py}), the two other nodes send fixed placeholders, and a person sees the peers'
-counts for the same size class and lead as context that never changes a verdict, a route or a re-check.
+counts for the same size class and lead as context that never changes a verdict, a route or a re-check. An upstream
+coordinator that would recognise rotating cuts across sites is proposed, not built.
 
-\textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes, with $f$
+\textbf{Node types (design only).} The brief names neighbourhoods, factories and microgrids as nodes. Only the neighbourhood
+substation is built and evaluated. A factory node would use its own medium-voltage meter as witness and share only failure
+signatures, through the coordinator, because its load shape is business data. A microgrid node would need the meter at its
+connection point together with its inverter and storage meters: when it runs islanded its customers keep power while the
+transformer sees no flow, so the transformer alone would read an outage that is not there. Neither type was simulated
+(\texttt{docs/SHARING\_PROTOCOL.md}).
+
+\textbf{Poisoning test (protocol 13).} A corrupted node can send bad shape parameters. We simulated six nodes on one development grid, with $f$
 of them poisoned, and tested three aggregation rules: the mean, a trimmed mean that drops one value per side, and the
-median. The registered hypothesis H13 was that the median and the trimmed mean hold where the mean breaks. It is \emph{not supported} by its
-criterion (P13-01), for a reason that is worth stating: the narrowing attack (NARROW) breaks the mean at $f=2$ as expected,
+median. Five attacks were registered: NARROW and WIDEN halve and double the spread multipliers, RHO\_UP and RHO\_DOWN
+shift the persistence values, and NOISE perturbs every value at random. The registered hypothesis H13 was that the median and the trimmed mean hold where the mean breaks. It is \emph{not supported} by its
+criterion (P13-01, Table~\ref{tab:poison}), for a reason that is worth stating: the narrowing attack (NARROW) breaks the mean at $f=2$ as expected,
 but the trimmed mean breaks too, because two coordinated attackers on the same side survive a one-per-side trim.
 The median held at $f=1$ and $f=2$. At $f=3$ of 6, half the nodes, every rule breaks and no robustness is claimed
 (P13-04). The other four attacks (WIDEN, RHO\_UP, RHO\_DOWN, NOISE) never broke any rule at $f \le 3$ (P13-02).
@@ -67,7 +78,7 @@ Trimmed mean (1+1) & 2 & 0.0010 & 0.0043 \\
 Median & 3 & 0.0006 & 0.0006 \\
 \bottomrule
 \end{tabularx}
-\\[2pt]\scriptsize Ledger: P13-02 and P13-03. The trimmed mean at 0.0010 is just above the 0.001 limit. All rules break only through the fault-free outage limit at $f=2$, never through the flip limit.
+\\[2pt]\scriptsize Ledger: P13-02 and P13-03. The trimmed mean at 0.0010 is just above the 0.001 limit. At $f=2$ the mean and the trimmed mean break through the fault-free outage limit only, not through the flip limit; the median does not break.
 \end{table}
 
 \textbf{Reading the result.} With no attack, local-only fitting gives 0.00042 fault-free outage verdicts per meter-day

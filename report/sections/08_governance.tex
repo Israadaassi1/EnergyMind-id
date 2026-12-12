@@ -6,41 +6,46 @@ action catalogue, trust and the console.
 never disconnects a customer. Whoever maintains thresholds is not the person approving verdicts.
 
 \textbf{Action catalogue.} Table~\ref{tab:catalogue} lists each verdict class, what the system may do alone, who
-decides, and whether the behaviour is implemented in the prototype or only designed. The draft catalogue is
+decides, and whether the behaviour is implemented in the prototype or only designed. The full catalogue is
 \texttt{docs/ACTION\_CATALOGUE.md}.
 
 \begin{table*}[t]
-\caption{Action catalogue for the SIMULATED prototype. ``Design only'' means no detector or code path exists.}\label{tab:catalogue}
+\caption{Action catalogue for the SIMULATED prototype. ``Design only'' means that no detector exists for the class.}\label{tab:catalogue}
 \tabfont
-\begin{tabularx}{\textwidth}{@{}l l Y Y l@{}}
+\begin{tabularx}{\textwidth}{@{}l l Y Y Y@{}}
 \toprule
 \textbf{Class} & \textbf{Meaning} & \textbf{System may do alone} & \textbf{Needs a human} & \textbf{Status} \\
 \midrule
 H0 & Normal & Nothing & Nothing & Design only \\
-H1 & Physical event (outage) & Alert with evidence, localise the zone & Approve any crew dispatch & Partly implemented \\
+H1 & Physical event (outage) & Alert with evidence, localise the zone & Approve any crew dispatch & Partly: outages only \\
 H2 & Planned load shedding & Inform only & Nothing & Partly: a transformer silent with its meters is one upstream item \\
-H3 & Communication failure & Provisional data-quality flag and ticket, no crew & Review, and every case the re-check hands back & Partly implemented \\
+H3 & Communication failure & Provisional data-quality flag and ticket, no crew & Review, and every case the re-check hands back & Partly: flag and re-check run in the replay; no ticket is sent \\
 H4 & Meter fault & Reduce trust, open a maintenance ticket & Replace or reconfigure the meter & Partly: the weekly review in the replay (frozen register) \\
 H5 & Integrity violation & Nothing except placing the case in a human queue & The whole investigation and any action & Partly: the weekly review in the replay (replayed days) \\
 H6 & Compound event & Treat as H1 and H4 & As H1 and H4 & Partly: the guard sends a case that fits neither cause to a person \\
-HU & Uncertain & Abstain, state the reason & Review with the evidence & Partly implemented \\
+HU & Uncertain & Abstain, state the reason & Review with the evidence & Partly: no extra data is requested from the field \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \textbf{Over-trust and under-trust.} Against over-trust, the console shows the alternative cause with every
-verdict, a random audit sample of automatic closures, and flags approvals given within seconds, and approvals of an item that fits neither cause. Against
+verdict, draws a random audit sample of automatic closures, and flags approvals given within seconds and approvals of an
+item that fits neither cause. Against
 under-trust, it keeps a track record per verdict class, records overrides with their outcome, and flags and counts
 overrides of strong evidence. Every operator action, opening an item included, is a chained entry of the operator log.
 
-\textbf{Data protection.} Interval consumption is personal data. Readings stay inside the utility. Only fitted,
-dimensionless parameters may leave a site.
+\textbf{Data protection.} Interval consumption is treated as personal data, which Tunisia's Organic Law no.\ 2004-63
+protects \cite{tunisia2004data}. Readings and meter identifiers stay inside the utility. Only fitted, dimensionless
+parameters and anonymous failure signatures may leave a site. We have not assessed the legal duties of a deployment and
+claim no compliance.
 
-\textbf{The console as built (Phase 2).} The operator console replays SIMULATED days through the frozen pipeline. It is a
-preview, not a deployed system.
+\textbf{The console as built.} The operator console replays SIMULATED days through the frozen pipeline. It can also inject
+a simulated outage or communication failure into a day and recompute it. It is a preview, not a deployed system.
 \begin{itemize}
-\item \emph{Hash chain, format 2, with an anchor.} The Audit view shows the chain state and the head anchor, and runs a tamper test on a copy.
-\item \emph{Reset archives, it does not delete.} Reset session moves the operator log to a dated archive, so the chip cannot show an intact chain over a log that was thrown away.
+\item \emph{Action line.} The card of every decided item says who acts, under which rule, and what the rule does, in the rule's own words.
+\item \emph{Operator actions.} Approve, override, defer and escalate each enter the hash-chained operator log. Override, defer and escalate need a reason.
+\item \emph{Hash chain with an anchor.} The Audit view shows the chain state and the head anchor, and runs a tamper test on a copy.
+\item \emph{Reset archives, it does not delete.} Reset session moves the operator log to a dated archive, so the console cannot show an intact chain over a log that was thrown away.
 \item \emph{Supervisor lane.} Escalate moves an item to a supervisor tab in the queues. The console never dispatches a crew.
 \item \emph{Trust panel.} It shows approval times with fast approvals flagged, the audit sample, the override count and the two trust flags (fits-neither approvals, overrides of strong evidence). Its track record derives from simulated labels standing in for field confirmations, so it appears only with the evaluation toggle.
 \item \emph{Label-free operator path.} A test checks that no operator view opens the outcomes, labels or truth files (\texttt{tests/test\_ui\_panels.py}).

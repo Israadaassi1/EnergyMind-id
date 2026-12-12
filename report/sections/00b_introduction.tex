@@ -1,0 +1,71 @@
+\section{Introduction}\label{sec:intro}
+\textbf{The problem.} The Tunisian utility STEG is deploying smart meters. Press reports put the count at about
+80,000 low-voltage (LV) meters in pilot zones by the end of March 2026
+\cite{africanmanager2026compteurs,webdo2026compteurs}, and in July 2026 the network went through rolling power
+cuts during a heatwave \cite{newarab2026heatwave}. These facts come from the press; they motivate the problem and
+enter no result. As meters multiply, operators will see groups of them go silent, and the meter data alone cannot
+say why. An outage needs a crew. A communication failure does not. A wrong call either wastes a crew visit or
+leaves customers without power and unattended.
+
+\textbf{What SHAHID is.} SHAHID is a trust layer between smart-meter data and dispatch decisions, for one LV
+neighbourhood under one medium-voltage to low-voltage transformer, with readings every 15 minutes. It answers one
+question: did these silent customers lose power, or only their data? It answers only when the evidence at the
+transformer is clear. Otherwise it abstains and hands the case, with its evidence, to a person.
+
+\textbf{What Phase 2 adds to the frozen Phase 1 detector.}
+\begin{itemize}
+\item An escalation policy that runs in code: a guard for evidence that fits neither cause, a watch for one- and
+two-meter silences, and a re-check of every communication verdict that is handled automatically. No real outage was closed without a person in any
+evaluated table (P11-01, P11-12, P11-19). The operator load promised in Phase 1 is not met (P11-09).
+\item A robust balance that keeps missed outages near 0.01 under simulated theft and wrong customer maps, where version 1
+misses up to 0.248. It abstains more, and it is a study result, not yet in the console (P17-01).
+\item A weekly meter-health monitor. On development data it finds a meter that under-reports by half in 0.89 of
+episodes, and it does not find slow drift (P12-02, P12-03).
+\item A sharing protocol with a closed and signed message, an exchange between three simulated nodes, and a
+poisoning test that shows how many bad nodes it withstands (P13-01, P13-04).
+\item An operator console with explanations, hash-chained logs and devices against over-trust and under-trust.
+No operator has used it.
+\item Pooled safety figures with exact intervals, calibration, latency and ablations on five simulated grids, and
+a business case for one district.
+\end{itemize}
+
+\textbf{Related work.} Some meters send a ``last gasp'' message when power is lost, and utilities can ``ping''
+meters to bound an outage \cite{doe2016ami,huang2021pinging}; pings can enter a joint estimate of topology and outages
+\cite{gandluru2019joint}. SHAHID uses neither: it needs only interval energy, for the case where such messages are
+absent or unreliable. Sevlian et al.\ detect outages from line-flow measurements and load forecasts on a
+distribution tree \cite{sevlian2015outage}, and Wang et al.\ learn the normal distribution of smart-meter data
+per region \cite{wang2024outage}; smart-meter analytics are reviewed in \cite{wang2018review}. SHAHID shares the
+principle of comparing an upstream measurement with a forecast of the demand below it, and applies it to a narrower
+question: why did this group of meters stop reporting? Its rule to abstain is a constrained form of selective
+prediction \cite{chow1970reject,elyaniv2010selective,geifman2017selective,franc2023reject}. We claim no new
+theory.
+
+\textbf{How to read this report.} The three design items the brief asks for come first: the complete workflow
+(Section~\ref{sec:workflow}), the escalation logic (Section~\ref{sec:escalation}) and the collective-defense
+design (Section~\ref{sec:collective}). Section~\ref{sec:scope} then follows the four challenge goals.
+Sections~\ref{sec:data} to~\ref{sec:limits} give the data, the results, the changes since Phase 1 and the limits.
+Sections~\ref{sec:business} and~\ref{sec:repro} cover cost and reproducibility, and Section~\ref{sec:conclusion}
+concludes. Codes such as P11-09 are rows of the claims ledger (\texttt{docs/CLAIMS\_LEDGER.md}), which names the result
+file, the command and the commit behind each number. Table~\ref{tab:terms} lists the terms.
+
+\begin{table}[t]
+\caption{Terms used in this report (all data SIMULATED).}\label{tab:terms}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{2.15cm} Y@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning} \\
+\midrule
+Interval & One 15-minute reading period \\
+Silent group & Meters that stop reporting in the same interval \\
+Version 1 (v1) & The Phase 1 detector, with its code and parameters frozen; in tables on policy, also its original escalation table \\
+Policy v1.2 & The Phase 2 escalation policy around version 1; it routes verdicts and never changes one \\
+Profile v1\_2m & The variant of policy v1.2 that the console runs and that we propose \\
+CP11 v1.1 & An earlier study-code policy that closes real outages; shown for comparison only \\
+Coverage & Share of events that get a decided verdict; the rest go to a person \\
+cp5 events & The standard mix of simulated events on the development grid \\
+Feeder events & Simulated outages and communication failures of whole feeders \\
+Spent grid & A grid already used for a confirmatory run; it can confirm nothing new \\
+Scenario-1 variant & The SimBench scenario 1 version of a grid examined before; only partly new \\
+\bottomrule
+\end{tabularx}
+\end{table}

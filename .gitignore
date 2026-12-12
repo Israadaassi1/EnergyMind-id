@@ -51,6 +51,10 @@ video/build/
 
 ui/outbox/
 
+# Browser-automation dumps and tool skill links (never commit)
+.playwright-mcp/
+.agents/
+.claude/skills/
 # 3D stage: generated files (stage/README.md says how to rebuild them)
 stage/node_modules/
 stage/dist/

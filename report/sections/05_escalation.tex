@@ -4,7 +4,14 @@ dispatch. An integrity violation goes to a human investigator only, with no auto
 communication-failure verdict that closes a case on its own stays provisional. It is re-checked, and escalated
 to a human if the backlog of readings does not arrive within 8 hours.
 
-\textbf{Phase 1 table} (\texttt{configs/escalation.yaml}, first match wins).
+\textbf{What happens without a person.} Two things only: the provisional ticket of rule R3
+(Table~\ref{tab:rules}), and the closing of a watched or re-checked case whose stored readings arrived with no sign
+of lost power.
+Everything else goes to a person.
+
+\textbf{Phase 1 table} (\texttt{configs/escalation.yaml}, first match wins). A decided verdict always has a probability of
+at least 0.97 (Section~\ref{sec:method}), so the 0.95 conditions of R2 and R3 never bind; R4 receives the communication
+verdicts on more than 40 meters.
 \begin{table}[t]
 \caption{Escalation rules of the Phase 1 table (rules of a SIMULATED system, not measurements). Only R3 is handled without a person.}\label{tab:rules}
 \tabfont
@@ -21,13 +28,13 @@ R5 & Abstention & Human \\
 \end{tabularx}
 \end{table}
 
-\textbf{Measured harm of automatic closure.} As first written, R3 closed real outages without a person in 0.9\%
-(held-out), 1.3\% and 1.8\% of cases, rising to 24.1\% under load-shaped unmetered energy of 10 kW (CP10-T0).
-R3 was made provisional for that reason.
+\textbf{Measured harm of automatic closure.} As first written, R3 closed real outages without a person: 0.9\% of them on
+the held-out grid, 1.3\% and 1.8\% on two development sets, and 24.1\% under load-shaped unmetered energy of 10 kW
+(CP10-T0). R3 was made provisional for that reason.
 
-\textbf{Re-check trade-off.} A communication verdict is confirmed only if the stored readings arrive. The
-share of genuine communication failures sent to a person is 0.729, 0.523, 0.074 and 0.000 at timeouts of 1, 2, 4
-and 8 hours (CP12-T2b). Simulated failures last 1 to 4 hours, so the right timeout depends on real durations
+\textbf{Re-check trade-off.} A communication verdict is confirmed only if the stored readings arrive. On whole-feeder
+events of the held-out grid, the share of genuine communication failures sent to a person is 0.729, 0.523, 0.074 and
+0.000 at timeouts of 1, 2, 4 and 8 hours (CP12-T2b, Fig.~\ref{fig:recheck}). Simulated failures last 1 to 4 hours, so the right timeout depends on real durations
 that only a utility can supply.
 
 \textbf{Gate that escalates (study code).} Groups of one or two meters wait one hour. If the onset reading
@@ -36,8 +43,8 @@ arrives, the case closes as data loss. Otherwise it goes to a person. On rural2 
 no outage closed without a verdict (P2C-04). A gate that closes instead of escalating lost 16 of 350
 whole-feeder outages on development (P2D-02).
 
-\subsection{Policy v1.2, as built}
-Policy v1.2 only routes the verdicts of the frozen detector. It never changes a verdict (\texttt{docs/policy\_v1\_2.md}). The console runs the profile v1\_2m, and v1\_2m is the policy we propose. It carries the same review load as v1.2 on the fault-free years (P11-16, Table~\ref{tab:policy}) and lowers the false outage rate on feeder events (P11-18, Table~\ref{tab:falseoutage}). Both results are development-only. Fig.~\ref{fig:flow} shows the order of the checks.
+\subsection{Policy v1.2, as Built}
+Policy v1.2 only routes the verdicts of the frozen detector. It never changes a verdict (\texttt{docs/policy\_v1\_2.md}). The console runs the profile v1\_2m, and v1\_2m is the policy we propose. The policy was evaluated in three stages (protocol 11): stage A routes the stored records of earlier runs, stage B uses tables regenerated with the delivered energy, and stage C uses the scenario-1 variants of two grids. Profile v1\_2m carries the same review load as v1.2 on the fault-free years (P11-16, Table~\ref{tab:policy}) and lowers the false outage rate on feeder events (P11-18, Table~\ref{tab:falseoutage}). Both results are development-only. Fig.~\ref{fig:flow} shows the order of the checks.
 
 \begin{figure}[t]
 \centering
@@ -67,19 +74,19 @@ $\downarrow$ no & \\
 \begin{itemize}
 \item \textbf{Guard: the evidence fits neither cause.} If the unexplained energy lies more than $k$ spreads beyond what
 either cause predicts, and version 1 would have handled the case automatically, the case goes to a person. This is the
-answer to finding F30. Rule S1 chose $k=3$ on development data; the guard fires on 0.0048 of silent groups there
-(P11-15). With $k=3$ the largest posterior at the guard boundary is 0.784 (P11-03), and no confident communication verdict
+answer to finding F30 (Section~\ref{sec:method}). Selection rule S1 chose $k=3$ on development data; the guard fires on
+0.0048 of the silent groups there (P11-15). With $k=3$ the largest posterior at the guard boundary is 0.784 (P11-03), and no confident communication verdict
 with the residual beyond the outage mean is left unflagged on 9040 stored evidence rows.
 \item \textbf{Escalating small-group gate.} A one- or two-meter group is watched for an hour, whatever its verdict.
 It closes only if every silent meter's onset reading arrives; for an OUTAGE verdict that reading must also show
 energy clearly above zero. Otherwise it goes to a person at once.
 \item \textbf{Executable re-check.} A provisional communication verdict is re-checked from the silence onset, not from the
-decision. If half or fewer of the silent meters have delivered their onset reading after 8 hours, or a tie, it goes to a person.
+decision. If half or fewer of the silent meters have delivered their onset reading after 8 hours, it goes to a person.
 A communication case may not close while a meter whose late readings so far are all near zero has fewer than two of them (addendum E of the
 protocol). If that is still so at the re-check horizon, the case goes to a person.
 Table~\ref{tab:tradeoff} shows the price of the default: a longer re-check means fewer human items but a later person for a misrouted outage.
 \begin{table}[!htb]
-\caption{Re-check horizon against operator load and time to a person for outages version 1 called communication failure (SIMULATED; development-only re-tabulation of stored curves, ledger TRD-01 to TRD-06, from P11-07; rural2 is a spent grid). Med.: median time to a person in hours; share: share reaching a person within 1~h; items: human items per transformer-day on the events. The default is 8~h; none of the horizons was selected on these data. Curves are stored for profile v1\_2 only; the product profile v1\_2m differs only in rule E2 and was not re-tabulated.}\label{tab:tradeoff}
+\caption{Re-check horizon against operator load and time to a person for outages version 1 called communication failure (SIMULATED; development-only, rural2 is a spent grid; ledger TRD-01 to TRD-06).}\label{tab:tradeoff}
 \tabfont
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\columnwidth}{@{}l Y Y Y Y Y Y@{}}
@@ -94,16 +101,17 @@ Table~\ref{tab:tradeoff} shows the price of the default: a longer re-check means
 8 h (default) & 8.0 & 0.0 & 5.3525 & 8.0 & 0.25 & 5.4385 \\
 \bottomrule
 \end{tabularx}
+\\[2pt]\scriptsize med.: median time to a person in hours; share: share reaching a person within 1~h; items: human items per transformer-day on the events; n: misrouted outages. No horizon was selected on these data. The curves are re-tabulated from P11-07 for profile v1\_2; v1\_2m differs only in rule E2 and was not re-tabulated.
 \end{table}
 \item \textbf{E2: delivered readings show no power.} A silent meter whose delivered backlog shows no power sends the case to a
 person at once. It was meant to catch outages. It also fires on genuine communication failures when a low-consumption
 customer's backlog is near zero at night: 80 of 350 on rural2 feeder events (P11-13). That is a correction we report.
-\item \textbf{Profile v1\_2m.} After stage B showed this cost, the profile v1\_2m was defined, requiring at least half of the tested
-meters to show no power. It was defined after stage B showed E2 escalating genuine communication failures on feeder events (P11-13), and the stage B tables
-include the held-out urban6 and the spent rural2 and semiurb4. It is therefore development-only on those tables. The stage C scenario-1
-variants (partly new) were its first check, in the stage C run of 25 November. The values now shown come from the rerun after addendum E and are
-development-only, the variants included. Safety is unaffected: addendum E only moves cases towards a person, 0 real outages are closed
-automatically (P11-19), and synthetic property tests, not grid data, triggered the fix, so nothing leaked from a grid.
+\item \textbf{Profile v1\_2m.} This profile changes rule E2 only: at least half of the tested meters must show no power. It
+was defined after stage B had shown the cost above, and the stage B tables include the held-out urban6 and the spent
+rural2 and semiurb4, so it is development-only there. Its first check was the stage C run of 25 November on the scenario-1
+variants. That run was repeated after addendum E, so the values shown for the variants are development-only too. Addendum E
+was triggered by synthetic property tests, not by grid data, and only moves cases towards a person; 0 real outages are
+closed automatically after it (P11-19).
 \item \textbf{Witness check.} The transformer meter is checked before its evidence is used (protocol 11, addendum F). A
 missing, frozen or implausibly low transformer meter gives ``unsupported'' and no verdict; one that stops together with its
 meters gives one upstream item. Both go to a person; the console shows them as Unsupported or as an Upstream item, with no
@@ -113,18 +121,24 @@ transformer meter that reads too high passes it.
 Nothing dispatches a crew or contacts a customer.
 \end{itemize}
 
-\textbf{Safety.} Under every v1.2 profile, 0 real outages were closed automatically on 12 stored families
-(P11-01), on all 11 tables of stage B (P11-12) and on the six variant families (P11-19). Version 1 closes 2 to 75
-per family. This holds by construction in the simulator, which emits no power-fail status. \textbf{Equivalence.} Where neither guard nor gate fires,
-v1.2 equals version 1's escalation on every compared decision, with 0 mismatches on 9040 matched episodes (P11-02). The
-regenerated tables reproduce the stored version 1 verdicts and the rows of P2C-04 exactly (P11-11). \textbf{Disclosure.} The first attempt
-at the stage C run failed with a corrupt-cache error (BadZipFile) because two families wrote and read the same new simulated world at
-once. Nothing was committed from it. The run was repeated and read the completed cache; the code carries a comment on the race (session log, 25 Nov; \texttt{shahid/p11\_policy.py:475}).
+\textbf{Safety.} Policy v1.2 closed 0 real outages automatically on the 12 stored families of stage A (P11-01), on the 11
+tables of stage B (P11-12) and on the six variant families of stage C (P11-19). Version 1 closes 2 to 75 per family in
+stage A and 0 to 4 in stage C. The zero holds by construction in this simulator, where unpowered meters deliver nothing; it is
+not a field guarantee.
 
-\textbf{Price.} Outages that version 1 called communication failure reach a person after a median of 8.0 hours, the
-re-check horizon (P11-04). The guard sends 2 to 11 real communication failures per family to a person that version 1 closed
-automatically (P11-06). The shorter the re-check, the earlier outages reach a person: 1.0, 2.0, 4.0 and 8.0 hours at
-horizons of 1, 2, 4 and 8 hours (P11-07). One- and two-meter outages wait for the watch: 0 to 0.027 reach a person within an
+\textbf{Equivalence.} Where neither guard nor gate fires, v1.2 equals version 1's escalation on every compared decision of
+every stored family. Separately, the code's version 1 and CP11 v1.1 profiles reproduce the earlier study code with 0
+mismatches on 9040 matched episodes (P11-02). The regenerated tables reproduce the stored version 1 verdicts and the rows of
+P2C-04 exactly (P11-11).
+
+\textbf{Disclosure.} The first attempt at the stage C run failed with a corrupt-cache error, because two families wrote and
+read the same new simulated world at once. Nothing was committed from it. The run was repeated on the completed cache
+(\texttt{docs/LIMITATIONS.md}).
+
+\textbf{Price.} On 7 of 8 development families, outages that version 1 called communication failure reach a person after a
+median of 8.0 hours, the re-check horizon (P11-04). A shorter re-check brings them to a person earlier: 1.0, 2.0 and 4.0 hours
+at horizons of 1, 2 and 4 hours (P11-07). The guard sends to a person 2 to 11 real communication failures per family that
+version 1 closed automatically, and 45 under load-shaped unmetered energy of 10 kW (P11-06). One- and two-meter outages wait for the watch: 0 to 0.027 reach a person within an
 hour under v1.2 (P11-05).
 
 \begin{table}[t]
@@ -145,7 +159,7 @@ rural2 variant & 10.5943 & 0.0219 & 5.0806 & 5.0806 \\
 \end{table}
 
 \begin{table}[t]
-\caption{Policy-level false outage rate on feeder events: labelled communication failures raised as an immediate alarm (SIMULATED; ledger P11-14, P11-18, P11-20). Values are from the rerun after addendum E and are development-only; the variant rows were v1\_2m's first check on 25 November, not an independent confirmation.}\label{tab:falseoutage}
+\caption{Policy-level false outage rate on feeder events: labelled communication failures raised as an immediate alarm (SIMULATED, development-only; ledger P11-14, P11-18, P11-20).}\label{tab:falseoutage}
 \tabfont
 \begin{tabularx}{\columnwidth}{@{}Y l l l@{}}
 \toprule
@@ -154,25 +168,26 @@ rural2 variant & 10.5943 & 0.0219 & 5.0806 & 5.0806 \\
 semiurb5 & 0.0 & 0.1143 & 0.0114 \\
 rural2 & 0.0029 & 0.2343 & 0.0114 \\
 urban6 & 0.0 & 0.0286 & 0.0171 \\
+semiurb4 & 0.0 & 0.0057 & 0.0057 \\
 urban6 variant & 0.0 & 0.0886 & 0.0057 \\
 rural2 variant & 0.0029 & 0.44 & 0.0143 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Profile v1\_2m holds on the variants.} On the scenario-1 variants of urban6 and rural2 it lowers the false outage rate
-well below v1.2, for example 0.44 to 0.0143 on rural2 variant feeder events (P11-20), and closes 0 real outages (P11-19). The
-re-check horizon barely changes the load (P11-24).
+\textbf{Profile v1\_2m on the variants.} On the scenario-1 variants of urban6 and rural2, v1\_2m keeps the false outage rate
+well below that of v1.2, for example 0.0143 against 0.44 on rural2 variant feeder events (P11-20), and closes 0 real outages
+(P11-19). The re-check horizon barely changes the load there (P11-24).
 
-\textbf{Promise 1 is not met.} Phase 1 promised to bring the review load to 1.93 items per transformer-day or fewer. Policy v1.2 does
-not: it gives 4.5505 on rural2, (95\% 4.397-4.708, P11-09). Lengthening the small-group watch to 4 hours gives 3.7131
-on rural2 and still does not reach it (P11-17), and the variants fare no better (P11-24). Only the CP11 v1.1 policy is below 1.93, and it closes
-real outages (P11-21). Most of the remaining load is 1- and 2-meter silences still unresolved after the watch: 4.2978 per
+\textbf{Promise 1 is not met.} Phase 1 promised to bring the review load to 1.93 items per transformer-day or fewer. Policy v1.2 gives 4.5505 on rural2 (95\% interval 4.397--4.708, P11-09). It meets the
+target on the small grid semiurb4 only, with 1.8005. Lengthening the small-group watch to 4 hours gives 3.7131
+on rural2 and still does not reach it (P11-17), and the variants fare no better (P11-24). The only policy below 1.93 on
+every grid is CP11 v1.1, and it closes real outages (P11-01, P11-21). Most of the remaining load is 1- and 2-meter silences still unresolved after the watch: 4.2978 per
 transformer-day on rural2 (P11-10). We keep safety and report the shortfall. The review cost in Section~\ref{sec:business} is computed from these
 rates.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{cp12_recheck_tradeoff.png}
-\caption{Re-check timeout against the share of genuine communication failures sent to a person (SIMULATED).}\label{fig:recheck}
+\includegraphics[width=0.92\columnwidth]{cp12_recheck_tradeoff.png}
+\caption{Re-check timeout on held-out whole-feeder events (SIMULATED; study code, CP12-T2b). Blue, left axis: genuine communication failures sent to a person, with the re-check alone and with the small-group gate. Red, right axis: outages that get no attention in real time.}\label{fig:recheck}
 \end{figure}

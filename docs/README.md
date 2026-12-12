@@ -47,7 +47,7 @@ One line each; none is needed to follow the path above.
 | [studies/reporting_interval/](studies/reporting_interval/README.md) | the effect of 15, 30 and 60 min readings, post-hoc |
 | [paper/](paper/main.tex) | the research paper (IEEE format; built PDF `submission/Research_Paper.pdf`); the robust-balance study behind it is protocol 17, `scripts/paper_*.py`, `results/paper/` |
 | [tunisia/TUNISIA_EVIDENCE_REVIEW.md](tunisia/TUNISIA_EVIDENCE_REVIEW.md) | sources behind the Tunisia facts |
-| [process/protocols/](process/protocols/) | study protocols; every Phase 2 protocol was committed before its run, checked from git (00-08 and 10 cannot be proven, see LOST_HISTORY.md) |
+| [process/protocols/](process/protocols/) | study protocols; protocols 11 to 16 were committed before their runs, checked from git (00-08 and 10 cannot be proven, see LOST_HISTORY.md; 17 entered git together with its first results) |
 | [process/findings/](process/findings/) | one finding per checkpoint or protocol |
 | [process/checkpoints/](process/checkpoints/) | checkpoint reports |
 | [process/decisions/](process/decisions/) | design decisions |

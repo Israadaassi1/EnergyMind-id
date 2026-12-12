@@ -1,15 +1,66 @@
 \section{Business Case}\label{sec:business}
 This section sizes the cost of deploying SHAHID in one pilot district. Every figure is an estimate on
-SIMULATED rates, or a formula where no public unit cost exists. No price is invented.
+SIMULATED rates, or a formula where no public unit cost exists. Cost prices have a public source; our selling price is a
+proposal, computed below.
+
+\textbf{Who pays, and for what.} The first customer is the utility STEG. The users are the operator of a district and the
+field crew. They buy one decision, whether a silence needs a crew or a data fix. Households pay nothing. Table~\ref{tab:alternatives}
+compares the alternatives.
+
+\textbf{Business model: a subscription.} SHAHID is sold as a managed service, with a setup fee per district and a subscription per
+substation (Table~\ref{tab:price}). The code stays open (MIT), so a public utility is never locked in. What it pays
+for is the work that keeps the verdicts trustworthy: connection to its systems, hosting, a new calibration every 90 days, tested
+updates, the decision log and support. The price never depends on the number of alerts or verdicts, so we earn nothing from a
+false alarm. The setup fee covers the first two steps of the pilot, and the subscription starts only when operators use the verdicts.
+The prices are our proposal; STEG has not seen them.
+
+\begin{table}[t]
+\caption{Proposed price list for one district of 149 substations (TND, before tax; a PROPOSAL on SIMULATED evidence).}\label{tab:price}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{0.2\columnwidth} L{0.3\columnwidth} Y@{}}
+\toprule
+\textbf{Item} & \textbf{Price} & \textbf{What it covers} \\
+\midrule
+Setup, once & 10000 per district & Adapters, check of the meter register, replay of 90 past days. Our cost: 1862.0 to 9502.5 (BIZ-08) \\
+Subscription & 10 per substation and month, 17880 per district and year & Hosting, recalibration, updates, support. Our direct cost: at most 966.0 for hosting and 2203.5 for recalibration a year (BIZ-04, BIZ-09) \\
+Paid by STEG itself & Table~\ref{tab:cost} & Substation meters, if missing, and the time of its operators \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Does it pay for us?} At our highest costs a district leaves 14710.5 TND a year. A team of two engineers costs 39820 TND a
+year (220 days each at 90.5 TND), so the service covers its team from the third district. All of STEG, about 190
+districts of this size, would be worth about 3.4 million TND a year. That is the size of the market and not a forecast.
+
+\begin{table}[t]
+\caption{What a utility can do about a silent group today, and what SHAHID adds (costs: ESTIMATE; SHAHID: SIMULATED).}\label{tab:alternatives}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{0.24\columnwidth} Y Y@{}}
+\toprule
+\textbf{Option} & \textbf{Needs} & \textbf{Limit} \\
+\midrule
+Send a crew each time & Two technicians and a vehicle & 34.96 to 105.1 TND per visit (BIZ-03), also when only data was lost \\
+Last-gasp message or ping \cite{doe2016ami,huang2021pinging} & Meters and a link that support it & More direct when it works; silent when the link itself has failed \\
+Trained classifier & Labelled outages & Missed more outages under the same limits (CLF-02) \\
+\textbf{SHAHID} & Transformer meter, quarter-hour readings & Decides about half to three quarters of the events; a person gets the rest (P14-01) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \textbf{Prerequisites.} An LV energy meter at each transformer, read every quarter hour. A head-end export of
-customer readings with arrival times. A zone and topology register. A concentrator mapping. With hourly readings
-version 1 missed 0.264 of outages (PAPER-08).
+customer readings with arrival times. A zone and topology register. A map of meters to concentrators. With
+hourly readings version 1 misses 0.264 of the outages (P17-07), and one wrong customer in the register can break its safety
+limits (P17-05), so quarter-hour readings and a checked register are firm conditions.
 
-\textbf{Main finding so far.} In simulation, compute and storage cost very little. The cost is operator time:
-one transformer-year is scored in 13.32 seconds on one laptop process (BUS-04).
+\textbf{Main finding.} In simulation, compute and storage cost very little: one transformer-year is scored in 13.32
+seconds on one laptop process (BUS-04). The recurring cost is operator time. On rural2 rates, policy v1.2 lowers the review cost of
+the district from 120486.23 to 55951.44 TND per year at the legal minimum wage (Table~\ref{tab:review}, BIZ-01, BIZ-07), and it also closes no
+real outage without a person. That is 64534.79 TND a year less than version 1 would cost, and 273077.59 TND less at the high labour rate.
 
-\textbf{The six cost labels.} Table~\ref{tab:cost} follows the brief. A range is a low and a high case. The meter price and the course fees have no public source: the meter is priced at its hardware floor and training at operator time, so the deployment line is a lower bound (\texttt{docs/BUSINESS\_CASE.md}). The district is the size
+\textbf{The six cost labels.} Table~\ref{tab:cost} follows the brief and is at cost, before our margin. A range is a low and a high case. Prices are Tunisian and in dinars: the legal minimum wage~\cite{managers2026smig}, salary expectations from a Tunisian
+job board plus employer charges, the local diesel price and hosting plans (sources: \texttt{docs/process/business\_sources.md}). The meter is the exception: its 490.04 TND is a European retail
+price converted to dinars. Two three-phase meters with a data port sold in Tunisia, at 419 and 577.9 TND, fall on both sides of it~\cite{electroquip2026gq12,electroquip2026em357}. No price includes
+current transformers, and STEG's own price and the course fees are unknown, so the deployment line is a lower bound. The district is the size
 of the STEG agency of Douz, 149 substations~\cite{managers2026douz}.
 
 \begin{table*}[t]
@@ -48,6 +99,43 @@ Version 1, semiurb4 rates & 49518.11 & 147842.5 & 209534.81 \\
 \\[2pt]\scriptsize Ledger: BIZ-01, BIZ-02, BIZ-07. The lowest rate is the legal minimum wage~\cite{managers2026smig}, so it is a floor. Policy v1.2 and profile v1\_2m give the same cost. The study-code gates close or escalate small groups without the guard and re-check of v1.2.
 \end{table}
 
-\textbf{Context.} One crew visit costs 34.96, 78.06 or 105.1 at the three rates, for two technicians for four hours plus fuel
-(BIZ-03). A decision-log entry is 2688 bytes (BUS-05). The conclusion stands: the cost is operator time, and it depends on
-the escalation policy and on STEG's real data-loss level, both to be settled with STEG.
+\textbf{Cost per customer.} The district has 24400 customers~\cite{managers2026douz}. At the proposed price, with every
+meter missing and all review time counted, the first year costs STEG 5.69 to 15.12 TND per customer and each later year 1.64 to 10.44 TND
+(from BIZ-07 and BIZ-10). The subscription is 0.73 TND of it.
+
+\textbf{Does it pay for STEG?} We charge SHAHID with the subscription and all of its review time, and credit it only with crew visits avoided. One visit costs
+34.96, 78.06 or 105.1 TND at the three labour rates, for two technicians for four hours plus fuel (BIZ-03). The subscription alone is worth
+1.14 to 3.43 visits per substation and year. With the review time, STEG breaks even at 7.12 to 7.68 avoided visits on semiurb4 rates and
+at 14.17 to 16.26 on rural2 rates (BIZ-07). Setup and meters come on top. The review time weighs more than the price, so a lighter queue is
+our first product goal. How many needless visits STEG makes today is
+unknown, so we claim no positive return; the pilot measures it.
+
+\textbf{What we do not count.} Recovered sales: STEG sold electricity at 290.7 millimes per kWh in 2025, below its average
+production cost of 456.3 millimes~\cite{managers2026prix}. Nor do we count theft recovery, which SHAHID does not do, or the value of a
+faster repair, which we did not measure.
+
+\textbf{Pilot with exits.} Table~\ref{tab:pilot} spends little before the evidence exists. The limits are those frozen in Phase~1.
+
+\begin{table}[t]
+\caption{Proposed pilot in one district, with a gate after each step (the limits come from the SIMULATED evaluation).}\label{tab:pilot}
+\tabfont
+\begin{tabularx}{\columnwidth}{@{}L{0.17\columnwidth} Y Y@{}}
+\toprule
+\textbf{Step} & \textbf{What happens} & \textbf{Go on only if} \\
+\midrule
+1. Replay & 90 days of past data from substations that have a meter; 5 to 15 person-days; nobody acts on it & Missed and false outages at most 0.05 each; fault-free false outages at most 0.001 per meter-day \\
+2. Shadow & Live verdicts in a review queue; no action depends on them & Same limits, and a review load that STEG accepts \\
+3. Assisted & Operators use the verdicts and the subscription starts; a person approves every dispatch & Avoided visits reach the break-even \\
+4. Extend & Meters and fits for the next district & The same gates hold there \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What could sink it.} \emph{One buyer:} the plan depends on STEG first; other utilities with transformer meters come after a
+successful pilot. \emph{Review load:} on rural2 rates it takes 56.5 hours a day, about seven eight-hour shifts every day in a
+district with 17 staff~\cite{managers2026douz}. That is too much, and cutting the one- and two-meter silences comes first. \emph{Meters:} they are most of
+the one-off cost if every substation lacks one, and none of it if all have one. \emph{Data loss:} at 10\% random loss
+instead of 1\%, the load of version 1 rises from 11.34 to 67.83 items per transformer-day on urban6 (CP10-T1). STEG can answer the last three questions before any hardware is bought.
+
+\textbf{Scale.} Calibration needs no labelled outage, only each transformer's own fault-free readings, and the adapters are built
+once per utility. With about 4.7 million subscribers~\cite{lapresse2025steg}, STEG serves the equivalent of about 190 such districts.

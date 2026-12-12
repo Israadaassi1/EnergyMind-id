@@ -10,21 +10,21 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` �
 
 1. **A safe diagnosis with honest coverage.** A transformer-side energy balance with abstention called no
    labelled communication failure an outage on any evaluated grid (false-outage rate 0.00): coverage
-   0.49–0.72 over three evaluations (CP12-T5), and 0.6705 and 0.5265 on two grids no earlier work had used
+   0.49–0.72 over three evaluations (CP12-T5), and 0.6705 and 0.5265 on two grids kept unused until that single run
    (P2C-01, RPT-01). Pooled over the four grids not used for design it missed 2 of 391 outages and called
    none of 577 communication failures an outage (P14-15, P14-16; descriptive, simulated event mix). On
    fault-free days it still gives 9.3 to 33.3 false outage verdicts per transformer-year (P14-04), which is
    one reason a person approves every dispatch.
 2. **A declared operating envelope.** The resolution limit is measured (correct cause 0.90 of the time at
    an SNR of 6.1, CP10-T3), and so is the reporting interval: quarter-hour readings safe, hourly readings
-   outside the envelope (missed 0.245, CAD-4).
+   outside the envelope (missed 0.264, P17-07).
 3. **Governance by design.** An escalation table whose automatic action was measured, then made
    provisional (CP10-T0); a gate that escalates instead of closing (P2C-04), now executed by policy v1.2 together with the 8-hour re-check (P11-01);
    hash-chained decision and operator logs (C9-01); an operator console preview with trust devices.
 4. **A failure mechanism measured and removed.** A powered meter merged into an outage group can supply
    the whole residual (EXP-01); it occurs 15.0 and 6.0 times per transformer-year on the unseen grids,
    and splitting silent groups by feeder removed every confident wrong verdict it caused, 4 to 0 (P2C-02).
-5. **A verifiable evidence chain.** Every Phase 2 protocol was committed before its run (checked from git; protocols 00-08 and 10 cannot be proven, see `docs/process/LOST_HISTORY.md`), negative results
+5. **A verifiable evidence chain.** Protocols 11 to 16 were committed before their runs (checked from git; protocols 00-08, 10 and 17 cannot be proven, see `docs/process/LOST_HISTORY.md`), negative results
    reported, every number in a ledger checked by code, and a fresh-clone reproduction in which 177 of 178
    result files were identical (CP11-REPRO2).
 
@@ -38,7 +38,7 @@ Extended report accompanying the submission paper `SHAHID_Phase1_Proposal.pdf` �
 4. A Student-t likelihood ratio compares the two explanations — power still flows, or power is lost — and turns them into a probability.
 5. The system decides only when that probability is decisive; otherwise it abstains and hands the case to a person, with the evidence and a hash-chained record.
 
-**Headline verified results.** The frozen version 1 detector was run once on two SimBench grids that no earlier work had touched (simulated test weeks):
+**Headline verified results.** The frozen version 1 detector was run once on two SimBench grids kept unused until that run (simulated test weeks):
 
 | | rural2 (99 meters) | semiurb4 (41 meters) |
 |---|---|---|
@@ -214,7 +214,7 @@ On development, the closing gate lost 16 of 350 whole-feeder outages with no ver
 
 **Operator console (preview).** A Streamlit console replays stored simulated days through the frozen pipeline: three queues never merged, an evidence card per item, the network map, a hash-chained operator log, and trust instrumentation. It is a preview on replayed simulation, not a deployed system, and no operator has used it.
 
-![Operator console, situation view (simulated replay; anonymous build)](figures/console_situation.png)
+![Operator console, situation view (simulated replay)](figures/console_situation.png)
 
 ![Operator console, queues with the evidence card (simulated replay)](figures/console_queues.png)
 
@@ -285,7 +285,7 @@ transformer meter alone would read an outage where customers still have power.
 - Untouched grid rural3, run once: coverage 0.494, missed 0.000, false 0.000 (CP11-T2f).
 - Resolution limit: correct cause 0.90 of the time at an SNR of 6.1 (CP10-T3).
 - Operator load: 10.23 human items per transformer-day on development, almost all from 1–2-meter silences (CP10-T1); 32.1–40.1 fault-free false outage verdicts per transformer-year, a base-rate effect of tiny groups (CP10-T2).
-- Reporting interval (post-hoc study): quarter-hour readings safe; half-hour inconclusive, missed outages 0.036 with an upper bound of 0.0518 (RPT-02); hourly readings outside the envelope, missed 0.245 (CAD-4).
+- Reporting interval (post hoc, pooled over rural2 and semiurb4): missed outages 0.016 with quarter-hour, 0.020 with half-hour and 0.264 with hourly readings, which are outside the envelope (P17-07). An earlier study with lost code found half-hour readings inconclusive.
 
 ### Phase 2, protocols registered before their runs (checked from git)
 
@@ -300,6 +300,7 @@ transformer meter alone would read an outage where customers still have power.
 | 07a reliability | mid-range calibration (H7) | not supported over all groups (calibration error 0.494) | P2D-09 |
 | 07b people study | explanations understood alone | REGISTERED, NOT RUN (cut 29 Nov 2026) | `docs/process/people_study/` |
 | 08 shared learning | sharing speeds up calibration (H8) | supported by its criterion, negligible in practice | P2D-10 |
+| 17 robust balance | missed and false outages at most 0.05 in six conditions, fault-free at most 0.001 per meter-day, pooled over four grids | supported: missed 0.248 to 0.011 under 10 kW of load-shaped theft; coverage falls from 0.50 to 0.26; not in the console (the protocol entered git with its first results) | P17-01 to P17-04 |
 | 10 literature | verified references only | ten references fetched and quoted | `docs/literature/` |
 
 [NEWPAGE]
@@ -322,7 +323,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B10 | Groups formed by common onset | silence is the only shared signal | simultaneous outage and comms: missed 0.373 (C6-06) | merged events are a known blind spot | split by feeder (protocol 03) — DONE as an option |
 | B11 | Small groups often undecidable | energy below the noise | resolution limit SNR 6.1 (CP10-T3); fault-free false outage verdicts 9.3 to 33.3 per transformer-year (P14-04); 1-2-meter outages reach a person within 1 h in 0 to 0.027 of cases under v1.2 (P11-05) | abstention is the aim, but small groups also give wrong or late verdicts: false outages on fault-free data, and a confident communication call can hide a small outage (F30 guard, P11-03; 1-2-meter outages reach a person after a median of 1.5 h or 2.5 h on the feeder and cp5 families, P11-08) | abstention DONE by design; the wrong and late verdicts are only reduced, by the gate and guard (executed by policy v1.2, P11-03, P11-08) |
 | B12 | Confident wrong comms verdicts possible | merged or delayed powered meter | smoke demo 0.996 (C9-01); held-out missed 0.009 (C7-01) | R3 made provisional | DONE (provisional R3; split option) |
-| B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DEFERRED (Phase 2 plan priority 4) |
+| B13 | Load-shaped unmetered energy | breaks the balance assumption | missed 0.122 at 5 kW, 0.241 at 10 kW (C6-05) | needs a load-dependent gap model | DONE as a study: the robust balance (protocol 17) misses 0.011 at 10 kW and abstains more (P17-01); not in the console |
 | B14 | Single-meter faults | the balance localises to a group, not a meter | at most 20% detected (C8-01) | goal G1 partly covered | dedicated test, see B33 |
 | B15 | One held-out grid in Phase 1 | grid supply | — | — | DONE: two further unseen grids (P2C-01) |
 | B16 | Rule R3 unsafe as first written | automatic closure of outages | 24.1% under 10 kW load-shaped energy (CP10-T0) | — | DONE: provisional R3; the re-check is executed by policy v1.2 (replay clock, from the silence onset) |
@@ -341,7 +342,7 @@ Every boundary of the verified scope, numbered; former LIMITATIONS items keep th
 | B29 | Size-dependent prior rejected | safety first | missed 0.1071–0.3214 (P2D-01) | version 1's 50/50 prior stays | DONE (registered negative) |
 | B30 | Split by feeder has a price | scattered comms failures split | abstention 0.4054 to 0.973 (P2C-03) | only for feeder-aligned concentrators | DONE (configurable) |
 | B31 | Evidence version 2 not adopted | silence of one reading at coarse intervals | missed 0.2568 against 0.1174 (P2C-05) | quarter-hour readings are a deployment prerequisite | variant with two-reading silence — DEFERRED |
-| B32 | Hourly readings outside the envelope | short events unobservable | missed 0.245 (CAD-4) | deployment needs quarter-hour data | DONE (envelope declared) |
+| B32 | Hourly readings outside the envelope | short events unobservable | missed 0.264 (P17-07, pooled from runs that can be reproduced) | deployment needs quarter-hour data | DONE (envelope declared) |
 | B33 | Single-meter faults under the stiff benchmark upstream | own-load voltage signal far below noise | gain × 0.5 detected 0.3467 (P2C-06) | not detected below large errors | DEFERRED (field voltage data) |
 | B34 | Mid-range probabilities | 50/50 prior against a high base rate of data loss | calibration error 0.494 (P2D-09) | labelled as evidence strength in the console | DONE (labelling) |
 | B35 | Shared learning negligible | local calibration is fast | P2D-10 | design rests on transferred thresholds | DONE (design changed) |
@@ -425,7 +426,7 @@ streamlit run ui/app.py                   # console preview (pip install streaml
 ```
 
 - **Claims ledger.** `docs/CLAIMS_LEDGER.md`: every reported number with its result file, command, commit and configuration hash. Retracted claims are listed at its end.
-- **Protocols and findings.** `docs/process/protocols/` (every Phase 2 protocol was committed before its run, checked from git; protocols 00-08 and 10 cannot be proven because the history was lost, `docs/process/LOST_HISTORY.md`; dated addenda follow) and `docs/process/findings/`.
+- **Protocols and findings.** `docs/process/protocols/` (protocols 11 to 16 were committed before their runs, checked from git; 17 entered git with its first results; 00-08 and 10 cannot be proven because the history was lost, `docs/process/LOST_HISTORY.md`; dated addenda follow) and `docs/process/findings/`.
 - **Licences.** Code MIT (`LICENSE`); the simulated dataset ODbL 1.0, derived from SimBench, which is ODbL 1.0; figures and tables contain information from the SimBench database, made available under the ODbL 1.0; reused packages in `docs/REUSE.md`.
 
 [NEWPAGE]
