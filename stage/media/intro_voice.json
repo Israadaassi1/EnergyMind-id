@@ -1,0 +1,39 @@
+{
+ "service": "ElevenLabs text to speech (synthetic voice)",
+ "model": "eleven_v4",
+ "voice_id": "cgSgspJ2msm6clMCkdW9",
+ "seed": 42,
+ "stability": 0.5,
+ "text": "[confident, professional, clear, assured] A smart city listens to its meters.\n\nEvery home reports every fifteen minutes.\n\nA street goes silent. Power lost, or only data?\n\nEach cause leaves its own trace at the transformer.\n\nIts transformer meter still counts the energy.\n\nشَاهِدْ… weighs the evidence. It never sends a crew.\n\nشَاهِدْ. The witness.",
+ "lines": [
+  [
+   0.085,
+   2.565
+  ],
+  [
+   2.805,
+   5.325
+  ],
+  [
+   5.525,
+   9.525
+  ],
+  [
+   9.765,
+   12.605
+  ],
+  [
+   12.645,
+   15.525
+  ],
+  [
+   15.605,
+   19.605
+  ],
+  [
+   19.685,
+   21.605
+  ]
+ ],
+ "sha256": "07cfd66618649a79e783e514adbe20710e6a9f15f24fac2856e3c476a9055c40"
+}

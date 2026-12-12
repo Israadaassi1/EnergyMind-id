@@ -132,16 +132,6 @@ files:
   video/README.md:
     947: "[count] words of the summary narration (video/narration.py), counted by T38; timing is an estimate"
     217: "[count] words of the explainer narration (video/cuts.py EXPLAINER), counted by T38"
-  pitch/deck.md:
-    624: "[count] words of pitch/speaker_script.md slide blocks; 4:49 is 624 words at 130 words a minute, estimate"
-  pitch/speaker_script.md:
-    620: "[count] 624 words of the slide blocks, rounded to tens; 4:49 at 130 words a minute, estimate"
-  pitch/slides/deck.tex:
-    169: "[parameter] Beamer aspectratio=169 option (16:9 slides), layout, not a result"
-  pitch/qa.md:
-    60: "[derived] rule of three: 3 / 0.05 = 60 decided outages for a 5 % miss bound (R5)"
-    0.05: "[parameter] chosen miss-rate bound of 5 % in the pilot-length arithmetic (R5)"
-    3: "[derived] numerator of the rule of three, 95 % upper bound about 3/n (R5)"
   docs/EXTENDED_REPORT.md:
     1503.08244: "[identifier] arXiv identifier of report reference 1 (docs/literature/REFERENCES.md L1)"
     1912.04543: "[identifier] arXiv identifier of report reference 2 (L2)"
@@ -166,6 +156,11 @@ files:
     132: "[count] articles of the personal-data bill the proposal cites as reference [22] (press report businessnews.com.tn, 18 Feb 2026; proposal/sections/11_business.tex:21)"
   docs/BRIEF_COVERAGE.md:
     2004: "[identifier] number and year of Tunisia's Organic Law no. 2004-63 of 27 July 2004 on personal data (docs/SHARING_PROTOCOL.md section 5)"
+  docs/paper/main.tex:
+    80000: "[parameter] about 80,000 LV meters in STEG pilot zones by end of March 2026, press report cited in the paper as references [1] and [2] (docs/paper/references.bib)"
+    450000: "[parameter] STEG first phase of 450,000 meters, press report cited in the paper as references [1] and [2] (docs/paper/references.bib)"
+    167000: "[derived] BIZ-07 operator review cost of policy v1.2, rural2 at the middle labour rate, 167049.99 TND rounded to the thousand (the phrase about 167,000 dinars)"
+    360000: "[derived] BIZ-01 operator review cost of version 1, rural2 at the middle labour rate, 359726.68 TND rounded to the thousand (the phrase about 360,000)"
 ledger:
   P13-09:
     48: "[count] rows of tighten.json cost_guarded_minus_unguarded: 45 attack cells (5 attacks x f 1-3 x 3 rules) plus the 3 no-attack rows at f 0"

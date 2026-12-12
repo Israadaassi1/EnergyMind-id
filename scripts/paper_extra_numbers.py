@@ -4,9 +4,9 @@ import json, sys
 sys.path.insert(0, ".")
 import pandas as pd
 from shahid.evaluate import wilson
-from shahid.stamp import stamp, write_json
-out = {"stamp": stamp({"sources": ["results/cp7/heldout_urban6_episodes.parquet", "results/paper/map_error_runs.jsonl"]},
-                      "python -I scripts/paper_extra_numbers.py")}
+from shahid.stamp import stamp
+out = {"stamp": stamp({"inputs": ["results/cp7/heldout_urban6_episodes.parquet", "results/paper/map_error_runs.jsonl"]},
+                     "python -I scripts/paper_extra_numbers.py")}
 d = pd.read_parquet("results/cp7/heldout_urban6_episodes.parquet")
 dec = d[(d.method == "bayes") & d.verdict.isin(["OUTAGE", "COMMS_FAILURE"])]
 out["heldout_latency"] = {"decided": int(len(dec)), "share_at_2": round(float((dec.latency_intervals == 2).mean()), 3),
@@ -33,5 +33,5 @@ for mode in ("omitted", "foreign"):
             "accuracy_worst": round(min(x["accuracy_when_decided"] for x in r), 3),
             "draws_breaking_a_limit": sum(x["missed_outage_rate"] > 0.05 or x["false_outage_rate"] > 0.05 for x in r)}
 out["map_error"] = summ
-write_json("results/paper/extra_numbers.json", out)
+json.dump(out, open("results/paper/extra_numbers.json", "w"), indent=1)
 print(json.dumps(out, indent=1))

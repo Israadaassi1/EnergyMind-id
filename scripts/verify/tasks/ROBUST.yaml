@@ -18,7 +18,7 @@ dod:
   - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py tests/test_numbers.py
   - $PY -m shahid.check_numbers
   - $PY -m shahid.check_tables
-  - test -s report/Project_Report.pdf
+  - test -s submission/Project_Report.pdf
   - grep -q 'sec:robust' report/sections/09_results.tex
   - test -z "$(git ls-files .playwright-mcp .agents .claude/skills audit)"
   - git diff --quiet "$BASE" HEAD -- shahid/ ui/ configs/ schemas/ proposal/ models/ dataset/ video/ tests/ SHAHID_Phase1_Proposal.pdf
@@ -32,7 +32,9 @@ allowed_paths:
   - scripts/verify/v9_simulated_labels.py
   - scripts/verify/tasks/REPORTFINAL.yaml
   - docs/*
-  - pitch/qa.md
+  - submission/Project_Report.pdf
+  - submission/latex/Project_Report_LaTeX.zip
+  - pitch/*
   - .playwright-mcp/*
   - .agents/*
   - .claude/skills/*

@@ -60,7 +60,8 @@ instead (\texttt{docs/policy\_v1\_2.md}).
 \item \textbf{Not every parameter is fitted.} The degrees of freedom of the Student-$t$ and the 50/50 prior are set by hand, and
 the persistence of the gap was computed on the whole fault-free series, not on the training weeks alone.
 \item \textbf{Unknown identifiers are not caught by the detector.} A reading whose meter or interval is unknown would be filed
-under the wrong one. Simulated input always matches; a real feed needs the guard of \texttt{docs/INTEGRATION.md}.
+under the wrong one. Simulated input always matches. For files from a utility, the runner \texttt{python -m shahid.run} checks them
+first (\texttt{docs/INTEGRATION.md}); it has been tested on simulated files only.
 \item \textbf{Two windows get no verdict.} The detector skips a silent group whose onset falls in the first 14 days of
 a feeder's history or too late in the supplied series to collect its evidence: in a day-long window, any onset after
 22:30 (\texttt{shahid/detect.py}; \texttt{docs/METHOD.md}). Such a group is neither scored nor routed, so nobody is

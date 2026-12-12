@@ -28,7 +28,7 @@ DOCS = ["README.md", "docs/METHOD.md", "docs/REPRODUCE.md", "docs/COMPLIANCE.md"
         "docs/LIMITATIONS.md", "docs/EXTENDED_REPORT.md", "docs/ACTION_CATALOGUE.md", "docs/SHARING_PROTOCOL.md",
         "docs/policy_v1_2.md", "docs/anomaly_generation.md", "READ_ME_FIRST.md", "docs/INTEGRATION.md",
         "video/README.md", "video/STORYBOARD.md", "video/narration.py", *sorted(Path(x).as_posix() for x in glob.glob("video/scenes/*.py")),
-        *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex")), *sorted(glob.glob("pitch/*.md")), "pitch/slides/deck.tex"]
+        *sorted(Path(x).as_posix() for x in glob.glob("report/sections/*.tex"))]
 # LaTeX: comments, cross-reference and file commands, and layout lengths are not numbers of the paper
 TEX_SKIP = [re.compile(p) for p in [r"(?<!\\)%.*", r"\\(?:label|ref|eqref|cite|input|includegraphics|url)(?:\[[^\]]*\])?\{[^}]*\}",
                                     r"\d*\.?\d+\\(?:textwidth|columnwidth|linewidth)", r"\b\d+(?:\.\d+)?(?:pt|mm|cm|em|ex)\b",

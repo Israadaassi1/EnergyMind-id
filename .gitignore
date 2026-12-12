@@ -49,12 +49,16 @@ report/main.pdf
 report/*.fdb_latexmk
 video/build/
 
-# PowerPoint and PDF built from pitch/deck.md (never commit)
-pitch/slides/deck.pptx
-pitch/slides/deck.pdf
 ui/outbox/
 
 # Browser-automation dumps and tool skill links (never commit)
 .playwright-mcp/
 .agents/
 .claude/skills/
+# 3D stage: generated files (stage/README.md says how to rebuild them)
+stage/node_modules/
+stage/dist/
+stage/data/
+ui/static/shahid-stage.html
+stage/.elevenlabs_key
+stage/takes/

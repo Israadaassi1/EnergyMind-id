@@ -1,0 +1,5 @@
+.hyperframes/
+assets/console.mp4
+renders/
+node_modules/
+*.mp4

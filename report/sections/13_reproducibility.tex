@@ -8,7 +8,7 @@ number check, the demonstration and the console. Commands, run in the project fo
 \item \texttt{python -m pytest -q} runs the test suite, including the leak test.
 \item \texttt{python -m shahid.demo} runs the deterministic demonstration on the committed dataset.
 \item \texttt{python -m shahid.check\_numbers} checks documents against the ledger.
-\item \texttt{python -m shahid.check\_tables} checks every table number of the Phase 1 paper, this report and the deck against the ledger and the generated results.
+\item \texttt{python -m shahid.check\_tables} checks every table number of the Phase 1 paper and of this report against the ledger and the generated results.
 \item \texttt{streamlit run ui/app.py} starts the console preview.
 \end{itemize}
 \textbf{Deliverables.} Table~\ref{tab:deliverables} says where each item of the submission is.
@@ -20,12 +20,13 @@ number check, the demonstration and the console. Commands, run in the project fo
 \toprule
 \textbf{Item} & \textbf{Where} \\
 \midrule
-Report & \texttt{report/}, this document and its source \\
+Report & \texttt{submission/Project\_Report.pdf}, this document; source in \texttt{report/} \\
 Code & \texttt{shahid/}, tests in \texttt{tests/}, settings in \texttt{configs/} \\
 Models & \texttt{models/MANIFEST.yaml} and model cards \\
-Application & \texttt{ui/app.py}, the operator console \\
+Application & \texttt{ui/app.py}, the operator console; \texttt{web/shahid\_demo.html}, an offline page \\
 Data & \texttt{dataset/} (simulated), results in \texttt{results/} \\
-Pitch & \texttt{pitch/}: deck, script and prepared answers \\
+Slides & \texttt{submission/Presentation.pdf} and \texttt{.pptx} \\
+Paper & \texttt{submission/Research\_Paper.pdf}, the companion research paper \\
 Video & Uploaded with the submission; built by \texttt{video/build.py} \\
 Start here & \texttt{READ\_ME\_FIRST.md}, \texttt{README.md} \\
 \bottomrule
@@ -38,6 +39,10 @@ does not prove that order either; its test was then repeated from the committed 
 every value was the same. Held-out and confirmatory grids are never used for selection. The
 code is MIT licensed. The simulated dataset is under ODbL 1.0, derived from SimBench, and figures and tables
 contain information from the SimBench database, made available under the ODbL 1.0.
+
+\textbf{Without installing.} The page \texttt{web/shahid\_demo.html} opens in a browser, offline. It shows stored simulated days,
+lets the reader cut a feeder, a concentrator or a meter from a fixed list, and test the log against tampering. Its verdicts are
+copied from stored runs of the pipeline; it is a demonstration and gives no rate.
 
 \textbf{Judge quickstart.} The root \texttt{README.md} gives the install line (Python 3.11, pinned lock files) and the
 test, number-check, demo and console commands. \texttt{scripts/check\_quickstart.sh} runs them in a fresh clone.

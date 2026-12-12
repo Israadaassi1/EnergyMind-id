@@ -24,6 +24,9 @@ from panels import audit, collective, detail, network, queues, situation, trace,
 from theme import BANNER, CSS, TEXT, VIEWS, chip, fmt_hm, fmt_int, fmt_num, tile  # noqa: E402
 
 OPLOG = Path(os.environ.get("SHAHID_OPLOG") or ROOT / "ui" / "operator_log.jsonl")  # the variable is for tests
+# SHAHID Stage, the 3D view of the same replays (stage/README.md): `node stage/build.mjs` writes it here, untracked;
+# Streamlit serves ui/static/ at app/static/ (server.enableStaticServing). No file, no button.
+STAGE_PAGE = Path(os.environ.get("SHAHID_STAGE_PAGE") or ROOT / "ui" / "static" / "shahid-stage.html")  # variable: tests
 SPEEDS = [0.5, 1.0, 2.0, 4.0]  # seconds per interval (A-UI-SPEED)
 LIVE_FAILED = ("The live day could not be computed. The stored days are unchanged: pick another event, "
                "or open a stored day.")
@@ -193,6 +196,10 @@ with st.sidebar:
         st.button("Next event", icon=":material/fast_forward:", on_click=next_event, help="Jump to the next silent group")
     playing = st.toggle("Play", key="playing")
     speed = st.select_slider("Seconds per interval", SPEEDS, value=1.0, key="speed")
+    if name != state.LIVE_NAME and STAGE_PAGE.is_file():  # the built page holds the stored days only
+        st.link_button("Open in the 3D stage", f"app/static/shahid-stage.html?s={name}&t={ss.cursor}",
+                       icon=":material/view_in_ar:", width="stretch",
+                       help="SHAHID Stage: the same replay in 3D, paused at this day and replay time (a new tab)")
     st.html('<div class="micro">Session</div>')
     st.text_input("Operator", "operator", key="operator")
     if st.button("Reset session", icon=":material/restart_alt:"):

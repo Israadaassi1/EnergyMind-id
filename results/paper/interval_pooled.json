@@ -1,16 +1,14 @@
 {
  "stamp": {
-  "commit": "2383354",
-  "config_hash": "31405d718894",
+  "commit": "ac8d971",
+  "config_hash": "fb469271bbbf",
   "config": {
-   "source": "results/p2/confirm.json",
-   "grids": [
-    "rural2",
-    "semiurb4"
+   "inputs": [
+    "results/p2/confirm.json"
    ]
   },
   "command": "python -I scripts/paper_interval_pool.py",
-  "date": "2026-12-12T19:37:27",
+  "date": "2026-12-11T18:17:45",
   "python": "3.11.9",
   "platform": "Windows-10-10.0.26300-SP0"
  },

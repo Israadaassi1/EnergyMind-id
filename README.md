@@ -15,13 +15,42 @@ IEEE TSYP14 EnergyMind Tunisia challenge, Phase 2. Every result is **SIMULATED**
 no utility data.
 
 > **Judges:** start with **[READ_ME_FIRST.md](READ_ME_FIRST.md)** (ten minutes), then read the
-> **[project report (PDF)](report/Project_Report.pdf)**.
+> **[project report (PDF)](submission/Project_Report.pdf)**. Nothing to install: open
+> **[web/shahid_demo.html](web/shahid_demo.html)** in a browser.
 
-[![Explainer: the transformer meter as witness, the two hypotheses and the verdict](docs/media/shahid_explainer_preview.webp)](docs/media/shahid_explainer.mp4)
+[![SHAHID offline web demo: the street, the transformer witness, the energy balance and the verdict](docs/figures/web_demo.png)](#try-it-without-installing)
 
-**Contents:** [How it works](#how-it-works) · [Results](#results) · [What is built](#what-is-built) ·
+**Contents:** [Deliverables](#deliverables) · [Try it](#try-it-without-installing) · [How it works](#how-it-works) · [Results](#results) · [What is built](#what-is-built) ·
 [Quickstart](#quickstart) · [Reproduce](#reproduce) · [Repository map](#repository-map) ·
 [Limitations](#limitations) · [Team](#team) · [Licences](#licences)
+
+## Deliverables
+
+| Deliverable | Finished file | Source |
+|---|---|---|
+| Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | [report/](report/main.tex), [LaTeX package](submission/latex/Project_Report_LaTeX.zip) |
+| Research paper (IEEE format) | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex), [LaTeX package](submission/latex/Research_Paper_LaTeX.zip) |
+| Presentation | [PDF](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | |
+| Demo video | uploaded with the submission, not stored here | [video/](video/README.md) (with its sha256) |
+| Application | operator console, started by the [quickstart](#quickstart) | [ui/](ui/README.md) |
+| Web demo, offline | [web/shahid_demo.html](web/shahid_demo.html) | `ui/web/`, built by `python -m shahid.web_demo build` |
+| Code and trained models | [shahid/](shahid/README.md), [models/](models/MANIFEST.yaml) | `python -m shahid.models verify` checks the models |
+| Business case | Section X of the report | [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md) |
+
+## Try it without installing
+
+Download **[web/shahid_demo.html](web/shahid_demo.html)** and open it in any recent browser. It is one file and works
+offline.
+
+| Tab | What you can do |
+|---|---|
+| **Watch a day** | play a simulated day, open any decision, read its evidence and who acts |
+| **Break the grid yourself** | cut a feeder, a data concentrator or one meter at set times, then compare your event with the answer: right, unsure or wrong |
+| **Try to cheat the log** | change or delete an old entry; the hash chain fails at that entry |
+| **How it works** | the idea in three steps and the measured results |
+
+Every verdict on the page is copied from stored runs of the real pipeline. It is a demonstration and gives no rate.
+In two minutes, the [explainer video](docs/media/shahid_explainer.mp4) shows the same idea.
 
 ## How it works
 
@@ -62,6 +91,9 @@ Frozen method, each evaluation run once (SIMULATED). *Coverage* is the share of 
 - **Safety, pooled over these four networks:** 2 of 391 outages missed (exact 95% interval 0.0006 to 0.0184) and none
   of 577 communication failures called an outage (0 to 0.0064). Descriptive, post hoc, on a simulated event mix
   (P14-15, P14-16).
+- **The evidence is physical:** when the transformer readings are replaced by a copy shifted by seven days, outage
+  recall falls to 0.103 (C7-06). Under the same safety limits trained classifiers missed at least 0.089 of the outages,
+  SHAHID 0.036 (CLF-02).
 - **Robustness:** theft and wrong customer maps break the frozen method. A tested change, the *robust balance*, cuts
   missed outages under 10 kW of simulated theft from 0.248 to 0.011 and abstains more. It is a study and not in the
   console (P17-01).
@@ -79,6 +111,8 @@ All tables, including the negative results: [docs/RESULTS.md](docs/RESULTS.md).
 | Simulator, detector with abstention, baselines, explanations, hash-chained logs | built and tested |
 | Escalation policy v1.2 with its re-check and small-group watch | built, runs in the console |
 | Operator console: replayed days, queues, trust view, live injection of a simulated event | built; no operator has used it |
+| Offline web demo, and a 3D presentation page of the same stored days | built |
+| `python -m shahid.run`: the frozen pipeline on a utility's own files, behind an input guard | built; tested on simulated files only |
 | Collective defence: signed bulletins between three simulated nodes | demonstration through a shared folder |
 | Robust balance, meter-health and poisoning studies | measured as studies |
 | Real-time operation, utility data, network transport between sites | not built |
@@ -123,16 +157,18 @@ order of those runs cannot be proven from git ([docs/process/LOST_HISTORY.md](do
 
 | Path | Content |
 |---|---|
-| [`report/`](report/Project_Report.pdf) | the Phase 2 report: built PDF and IEEE LaTeX source (`cd report && latexmk -pdf main.tex`) |
+| [`submission/`](submission/README.md) | the finished report, research paper and slides, with their LaTeX packages |
+| [`report/`](report/main.tex) | IEEE LaTeX source of the report (`cd report && latexmk -pdf main.tex`) |
 | [`docs/`](docs/README.md) | method, results, claims ledger, limitations, studies, process records |
 | `shahid/` | simulator, detector, baselines, explanations, policy, evaluation, studies, checks |
-| [`ui/`](ui/README.md) | operator console (Streamlit) |
+| [`ui/`](ui/README.md), `web/` | operator console (Streamlit); the built offline web demo |
+| [`stage/`](stage/README.md) | source of the 3D presentation page |
 | `configs/` | parameters, escalation table, demo days, business model |
 | [`dataset/`](dataset/README.md) | simulated dataset, 24.6 MB tracked |
 | [`results/`](results/README.md) | stamped result files |
 | [`models/`](models/MANIFEST.yaml) | fitted artefacts with hashes, loaders and model cards |
 | [`schemas/`](docs/INTEGRATION.md) | JSON Schemas of the integration contract |
-| [`pitch/`](pitch/deck.md), [`video/`](video/README.md) | deck, scripts and prepared answers; the videos, built from source |
+| [`video/`](video/README.md) | the videos, built from source |
 | `tests/`, `notebooks/`, `scripts/` | tests, executed notebooks, verification and study scripts |
 | `proposal/`, [Phase 1 paper](SHAHID_Phase1_Proposal.pdf) | the frozen Phase 1 submission ([what changed since](CHANGELOG.md)) |
 
@@ -149,7 +185,7 @@ detect faults inside one meter. Nothing has been tested on a real network or wit
 ## Team
 
 Maether Guennichi, Israa Daassi, Zeineb Megaadi, Hiba Allah Msallem and Zeineb Almagbari, South Mediterranean University
-(SMU), Tunis.
+(SMU), Tunis ([TEAM.md](TEAM.md)).
 
 ## Licences
 

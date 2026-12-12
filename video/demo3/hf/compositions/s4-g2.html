@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; overflow: hidden; }
+    #s4-g2-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  </style>
+  <div id="root" data-composition-id="s4-g2" data-width="1920" data-height="1080">
+    <div id="s4-g2-cam">
+      <video id="s4-g2-v0" class="clip" src="assets/console.mp4" muted playsinline data-start="0.0" data-duration="6.774" data-media-start="62.667" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s4-g2-v1" class="clip" src="assets/console.mp4" muted playsinline data-start="6.774" data-duration="3.546" data-media-start="69.441" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s4-g2-v2" class="clip" src="assets/console.mp4" muted playsinline data-start="10.32" data-duration="4.172" data-media-start="72.987" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s4-g2-v3" class="clip" src="assets/console.mp4" muted playsinline data-start="14.492" data-duration="4.032" data-media-start="77.159" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s4-g2-v4" class="clip" src="assets/console.mp4" muted playsinline data-start="18.524" data-duration="3.728" data-media-start="81.191" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s4-g2-v5" class="clip" src="assets/console.mp4" muted playsinline data-start="22.252" data-duration="5.748" data-media-start="84.919" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#s4-g2-cam", { x: 0, y: 0, scale: 1 }, 0);
+    tl.fromTo("#s4-g2-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 0.0);
+    tl.fromTo("#s4-g2-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -713.1, y: 0.0, scale: 1.371, duration: 0.55, ease: "power3.inOut" }, 6.774);
+    tl.fromTo("#s4-g2-cam", { x: -713.1, y: 0.0, scale: 1.371 }, { x: -713.1, y: -154.2, scale: 1.371, duration: 0.55, ease: "power3.inOut" }, 10.32);
+    tl.fromTo("#s4-g2-cam", { x: -713.1, y: -154.2, scale: 1.371 }, { x: -713.1, y: -150.9, scale: 1.371, duration: 0.55, ease: "power3.inOut" }, 14.492);
+    tl.fromTo("#s4-g2-cam", { x: -713.1, y: -150.9, scale: 1.371 }, { x: -713.1, y: -150.9, scale: 1.371, duration: 0.01, ease: "power3.inOut" }, 18.524);
+    tl.fromTo("#s4-g2-cam", { x: -713.1, y: -150.9, scale: 1.371 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 22.252);
+    tl.to({}, { duration: 0.01 }, 27.98);
+    window.__timelines["s4-g2"] = tl;
+  </script>
+</template>

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.paper_robust_balance import CONFIRM, OUT, summary
-from shahid.stamp import stamp, write_json
+from shahid.stamp import stamp
 
 tabs, ff = [], {"v1": [0, 0.0], "robust": [0, 0.0]}
 per_net = {}
@@ -35,10 +35,11 @@ for fam in s:
     s[fam]["missed_difference"] = {"robust_minus_v1": float(d.mean()), "ci95": [float(np.quantile(b, q)) for q in (0.025, 0.975)]}
 rate = {v: {"outage_verdicts": k, "meter_days": m, "per_meter_day": k / m} for v, (k, m) in ff.items()}
 ok = all(s[f]["robust"]["missed_outage_rate"] <= 0.05 and s[f]["robust"]["false_outage_rate"] <= 0.05 for f in s)
-out = {"stamp": stamp({"networks": CONFIRM, "bootstrap": 2000, "bootstrap_seed": 17}, "python -I scripts/paper_robust_pool.py"),
+out = {"stamp": stamp({"inputs": [f"results/paper/robust_{n}.json" for n in CONFIRM]}, "python -I scripts/paper_robust_pool.py"),
        "summary": s, "per_network": per_net, "fault_free": rate,
        "rule": {"every_family_inside_both_limits": ok, "fault_free_at_most_0.001": rate["robust"]["per_meter_day"] <= 0.001,
                 "supported": bool(ok and rate["robust"]["per_meter_day"] <= 0.001)}}
+json.dump(out, open(OUT / "robust_pooled.json", "w"), indent=1)
 for f in s:
     for v in ("v1", "robust"):
         r = s[f][v]
@@ -54,4 +55,4 @@ wrong = ((p.cause == "OUTAGE") & p.v1.isin(["COMMS_FAILURE", "MISSED"])) | ((p.c
 hard = p.family.isin(["theft_5kW", "theft_10kW", "missing_3", "foreign_3"])
 out["wrong_outcomes_of_v1_that_become_abstentions"] = float((p[wrong & hard].robust == "UNCERTAIN").mean())
 out["correct_verdicts_of_v1_given_up_by_family"] = {f: float((x.robust == "UNCERTAIN").mean()) for f, x in p[p.v1 == p.cause].groupby("family")}
-write_json(OUT / "robust_pooled.json", out)
+json.dump(out, open(OUT / "robust_pooled.json", "w"), indent=1)

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b1220; }
+      #d-sim { position: absolute; right: 48px; top: 1000px; padding: 8px 16px; border-radius: 6px; background: #f59e0b;
+               color: #0b1220; font: 700 22px Inter, sans-serif; letter-spacing: 0.06em; z-index: 5; }
+    </style>
+  </head>
+  <body>
+    <!-- Deliverable 4: the comparison screen alone, 20 s, silent, for the deck (ledger rows CLF-07 and CLF-03). -->
+    <div id="root" data-composition-id="deck" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+      <div id="s7c-compare" data-composition-id="s7c-compare" data-composition-src="compositions/s7c-compare.html"
+           data-start="0" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="d-sim" class="clip" data-start="0" data-duration="20" data-track-index="2">SIMULATED</div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["deck"] = tl;
+    </script>
+  </body>
+</html>
