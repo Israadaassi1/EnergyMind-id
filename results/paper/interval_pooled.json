@@ -1,0 +1,45 @@
+{
+ "stamp": {
+  "commit": "2383354",
+  "config_hash": "31405d718894",
+  "config": {
+   "source": "results/p2/confirm.json",
+   "grids": [
+    "rural2",
+    "semiurb4"
+   ]
+  },
+  "command": "python -I scripts/paper_interval_pool.py",
+  "date": "2026-12-12T19:37:27",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "15": {
+  "n_outage": 549,
+  "n_comms": 811,
+  "coverage": 0.6051470588235294,
+  "false_outage_rate": 0.0,
+  "missed_outage_rate": 0.01639344262295082
+ },
+ "30": {
+  "n_outage": 549,
+  "n_comms": 811,
+  "coverage": 0.5742647058823529,
+  "false_outage_rate": 0.009864364981504316,
+  "missed_outage_rate": 0.020036429872495445
+ },
+ "60": {
+  "n_outage": 549,
+  "n_comms": 811,
+  "coverage": 0.6352941176470588,
+  "false_outage_rate": 0.016029593094944512,
+  "missed_outage_rate": 0.2641165755919854
+ },
+ "15_offsets": {
+  "n_outage": 272,
+  "n_comms": 408,
+  "coverage": 0.538235294117647,
+  "false_outage_rate": 0.0024509803921568627,
+  "missed_outage_rate": 0.04779411764705882
+ }
+}

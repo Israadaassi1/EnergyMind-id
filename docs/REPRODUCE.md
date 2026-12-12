@@ -15,7 +15,7 @@ Each stage is a Python entry point that writes a stamped JSON (commit, config ha
 | Held-out evaluation, leak audit | `python -m shahid.cp7_heldout`, `python -m shahid.leak_audit` | 17 min (measured 906 + 88 s, AU-08) |
 | Single-meter faults | `python -m shahid.cp8_single_meter` | 5 min |
 | Decision-log demo (G2/G3) | `python -m shahid.explain` | 1 min |
-| Robust balance (protocol 17) | `python -I scripts/paper_robust_balance.py confirm <network>` for urban6, rural3, rural2 and semiurb4, then `python -I scripts/paper_robust_pool.py`, then `python -I scripts/paper_robust_figure.py`; `check` proves that the code without its changes equals version 1 | RUNTIME |
+| Robust balance (protocol 17) | `python -I scripts/paper_robust_balance.py confirm <network>` for urban6, rural3, rural2 and semiurb4, then `python -I scripts/paper_robust_pool.py`, then `python -I scripts/paper_robust_figure.py`; `check` proves that the code without its changes equals version 1 | about 30 to 40 min per network on two workers (rural2 and semiurb4, 12 December, other jobs running) |
 | Figures | `python -m shahid.figures` | 1 min |
 | The core pipeline, in order | `python -m shahid.reproduce` | several hours |
 | Quick reproducibility check (fresh clone) | `python -m shahid.verify_repro` | 10 min |

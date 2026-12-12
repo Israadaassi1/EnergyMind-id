@@ -740,3 +740,20 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Merge:** `git merge --no-ff p2/REPORTFINAL` into the local `phase2` as `62b54b6`; base `a27e804`, the head of `origin/phase2`.
 - **Unchanged:** every result, config, threshold and line of code; the submission tags; any report already uploaded.
 - **Not pushed** (I8): the push and the upload of `report/Project_Report.pdf` are the team's.
+
+## 12 Dec 2026, ROBUST: robust balance, cleanup, business section, memberships (branch `p2/ROBUST`, after the freeze)
+
+- **Why:** a team member asked to use the robustness work of the team on `phase2`, clean the branch, rewrite the README,
+  state the society memberships and strengthen the business section (decisions W15 to W17). Base `f43cc55`, with
+  `origin/phase2` `d66e670` merged in as `fdf01ee`.
+- **Robust balance (protocol 17):** scripts, results and ledger rows P17-01 to P17-08; frozen version 1, the policy and
+  the console are unchanged. Run again from the committed code (`2383354`): the `check` command gives 0.0 as the largest
+  difference to version 1; semiurb4, rural2 and the development grid give equal values and equal event tables; the
+  interval and extra numbers are equal; the pooled file, computed again, is equal. Wrong-map runs: 8 of the 80 were
+  repeated (the worst draw of each condition), none differed.
+- **Not repeated:** urban6 and rural3. Their files are those of the first run and carry no stamp (time, deadline day).
+- **Corrections** from part 6 of `docs/process/onboarding/SHAHID_Defence_QA.md`: calibrated map is a study result only;
+  what `shahid.reproduce` covers; which protocols git proves; hourly missed-outage rate 0.264 (P17-07).
+- **Cleanup:** tool dumps and broken links removed, loose PDFs filed under `docs/process/strategy/`, README rewritten.
+- **Checks:** `scenarios.sh` on `fdf01ee` PASS (five replays value-identical); no product code, config or test changed
+  against `d66e670`. Gate result: last lines of `docs/process/verification_log.jsonl`.

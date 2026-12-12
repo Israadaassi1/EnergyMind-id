@@ -183,3 +183,13 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   place; the README names them as internal, and the judge export leaves them out); deleting dated records or result
   files (they are the evidence); rewriting history to shrink the repository (I8).
 - **Tradeoff:** the removed files stay in the git history. Dated records still name the old paths of the PDFs.
+
+## W17 (12 Dec, after the freeze, branch `p2/ROBUST`): the business section is extended and the society memberships are stated
+- **Choice:** at a team member's request the report's business section says who pays, what the alternatives are, the cost
+  per customer, the break-even in avoided crew visits, what is not counted, a pilot with a stop after each step, and what
+  could sink it. All prices are in dinars; the meter price (a European retail price, converted) is checked against two
+  meters sold in Tunisia (`docs/process/business_sources.md`). The membership section names one member (PES and IES).
+- **Rejected:** a positive return on investment (nobody knows how many needless visits STEG makes today); counting
+  recovered sales or theft recovery; replacing the stamped meter price by the Tunisian ones (it would change a frozen
+  result for a price that does not move the conclusion: operator time dominates the recurring cost).
+- **Tradeoff:** the pay model (open code, no licence fee) is a proposal that no utility has seen. The report is 19 pages.
