@@ -156,8 +156,8 @@ transformer's light swells and breathes slowly, and the arc crackles in its thin
 
 **Voice-over** (the film only; it fades out when the film is skipped). A synthetic woman's voice from ElevenLabs says the six
 captions and the title, word for word, so the captions are its subtitles. `stage/voice.py` makes it once; the recording is
-embedded in the page, which calls no service. The name is sent in phonemes, /ˈʃɑːhɪd/ (the Arabic word for "witness"), because
-spelling alone can come out as another word. The film follows the voice (`src/voice.js`): each caption starts with its line
+embedded in the page, which calls no service. The name is sent in Arabic script,
+شَاهِد ("witness"), because phonemes came out, take by take, as that word or as شهيد ("martyr"): listen to every new take. The film follows the voice (`src/voice.js`): each caption starts with its line
 and stays until it has been said. Browsers allow sound only after a click, so the page then opens on a **Play the
 introduction** button. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording;
 without a recording the film plays silent, in fourteen seconds. The recording was made on ElevenLabs' free plan, whose terms

@@ -877,3 +877,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   nobody has judged it by ear yet. Film played with and without autoplay permission: captions follow the lines, sound
   button, skip. `tests/test_stage_voice.py` passed. `stage/check_ui.py` on two days: PASS, 0 differences.
 - The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: Jessica's voice, the name pronounced correctly (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** Jessica is the chosen voice; the name was wrong. The entry above judged it by loudness; what separates the two
+  Arabic words is vowel length, and the phonemes came out as either word, take by take.
+- **Change:** `stage/voice.py` sends the name in Arabic script with its vowel marks; three new takes by Jessica, the first in the film.
+- **Check:** each name cut out and given to a local speech recogniser (Whisper small, Arabic): old takes' spelling mostly
+  "martyr", new takes "witness" in all six utterances; vowel lengths match the same voice speaking Arabic. The user's ear decides.
+  `tests/test_stage_voice.py` passed; `stage/check_ui.py` on the showcase day: PASS, 0 differences.
+- The Verify gate has not been run on this commit.

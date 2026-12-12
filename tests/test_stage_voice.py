@@ -21,9 +21,10 @@ def test_the_voice_says_the_captions():
     assert voice.LINES == caps + [f"{title[1]}. {title[2].capitalize()}."]
 
 
-def test_the_name_is_spelled_in_phonemes_everywhere():
-    # SHAA-hid (witness), stress on the long first vowel; the bare spelling would let the voice say sha-HEED
-    assert voice.NAME == '"/ˈʃɑːhɪd/"'
+def test_the_name_is_in_arabic_script_everywhere():
+    # SHAA-hid (witness): sheen, alif (the long a), ha, dal. A ya before the dal would make it sha-HEED (martyr)
+    letters = [c for c in voice.NAME if not "\u064b" <= c <= "\u0652"]  # without the vowel marks
+    assert letters == ["\u0634", "\u0627", "\u0647", "\u062f"]
     assert "SHAHID" not in " ".join(voice.spoken())
     assert sum(s.count(voice.NAME) for s in voice.spoken()) == 2
 

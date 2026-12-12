@@ -23,10 +23,11 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 API = "https://api.elevenlabs.io"
-MODEL = "eleven_v4"  # reads IPA between slashes, and returns the time of every character
-# The name is the Arabic word for "witness", SHAA-hid: long first vowel, stress on it, a sounded h, short i.
-# Left to spelling, a voice says sha-HEED, which is a different word (martyr).
-NAME = "\"/ˈʃɑːhɪd/\""
+MODEL = "eleven_v4"  # reads Arabic script inside an English text, and returns the time of every character
+# The name is the Arabic word for "witness", SHAA-hid: a long first vowel, then a short i. With the lengths the other
+# way round it is another word (sha-HEED, martyr). Phonemes (IPA between slashes) came out as either of the two, take
+# by take, so the name is sent in Arabic script with its vowel marks. Check every take all the same: listen to it.
+NAME = "شَاهِد"
 # One line per caption of src/film.js (CAPTIONS), in the same words, then the title. tests/test_stage_voice.py holds
 # the two together.
 LINES = [
