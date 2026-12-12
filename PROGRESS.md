@@ -924,3 +924,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `stage/voice.py` has no `master` step. The fix of the fit check (`dd0a7ff`) stays.
 - **Check:** recording, script, test and README identical to `dd0a7ff`; `tests/test_stage_voice.py` and hygiene passed;
   page rebuilt. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: the voice-over confident and professional (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** "make the voice more professional and confident"; the pronunciation of the name stays.
+- **Change:** `stage/voice.py` asks for a confident, professional, clear, assured reading (it asked for a soft, unhurried one), with
+  stability `0.5` (was `0.7`). Three new takes by Jessica, with a key the user supplied; seed `41` is in the film, unprocessed.
+- **Measured:** median pitch `200` Hz (take D: `184`), with a wider range; loudness `-23.8` LUFS (take D: `-25.0`).
+- **Check:** Whisper reads "witness" for all six names and every English line as written; the name is nearly as close to the
+  same voice's Arabic as take D's. `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay
+  permission; `stage/check_ui.py` on the showcase day: PASS, 0 differences. The user's ear decides. Verify gate not run.

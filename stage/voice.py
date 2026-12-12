@@ -40,7 +40,7 @@ LINES = [
     "SHAHID weighs the evidence. It never sends a crew.",
     "SHAHID. The witness.",
 ]
-DELIVERY = "[warm, soft, smooth, flowing, unhurried] "
+DELIVERY = "[confident, professional, clear, assured] "
 
 
 def key():
@@ -125,7 +125,7 @@ if __name__ == "__main__":
     t = s.add_parser("take")
     t.add_argument("--voice", nargs="+", required=True)
     t.add_argument("--seed", type=int, nargs="+", default=[1])
-    t.add_argument("--stability", type=float, default=0.7)
+    t.add_argument("--stability", type=float, default=0.5)
     s.add_parser("use").add_argument("take", type=Path)
     o = p.parse_args()
     sys.stdout.reconfigure(encoding="utf8")
