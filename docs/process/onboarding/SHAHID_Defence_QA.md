@@ -2,9 +2,17 @@
 
 Internal. For the pitchers only; not for judges. Everything SHAHID reports is **SIMULATED** on SimBench networks.
 
-**Which package this matches.** The answers follow the team's `final-submission` branch (11 Dec): its report, its
-demo order and the companion **research paper** with the robust balance. Codes in brackets, such as [P14-15], are rows
-of the claims ledger. "RP" is the research paper, "FR" the final project report.
+**Find out first which package the judges hold.** Two versions are called final, and they differ where it shows on
+stage. The answers work for both; where they differ, the text says "package A" or "package B".
+
+| | Package A: `final-submission` (11 Dec, 13:27) | Package B: the judge export built from `zeineb` (11 Dec, 20:06) |
+|---|---|---|
+| Report | Newer: has the robust balance, map errors and reading-interval figures | Older: has none of these |
+| Demo script opens with | The correct outage, `feeder_outage_morning` at 06:45 | The wrong verdict the guard catches, `feeder_outage` at 10:45 |
+| Offline web demo and file runner | No | Yes |
+| Research paper with the robust balance | Yes | Yes |
+
+Codes in brackets, such as [P14-15], are rows of the claims ledger. "RP" is the research paper, "FR" the project report.
 
 | Part | What it is for | When to use it |
 |---|---|---|
@@ -83,7 +91,7 @@ down. **Trap** is the mistake that loses the point.
 **Why they ask:** real outages are rare, so a grid engineer looks at quiet days first. Our slides show 0.000.
 **Say:** "On quiet data the frozen detector raises 9 to 33 false outage verdicts per transformer-year. Our zero counts labelled communication failures only. That is why no crew moves without a person, and why small silences are watched first." [P14-04, P14-16]
 **If they push:** "With one real outage a year, about 2 percent of raw outage verdicts would be real. With ten a year, about 17 percent. [P14-05] The verdict is a reason to look, not a reason to drive."
-**And under your new policy?** "We have no false-verdict rate for version 1.2. We measured its load. On quiet rural data it raises an immediate alarm about once every four days per transformer. That is more than version 1's immediate alarms, and we accept it because a person sees each one." (0.2432 per transformer-day [P11-10])
+**And under your new policy?** "We have no false-verdict rate for version 1.2. We measured its load. On quiet rural data it raises an immediate alarm about once every four days per transformer. That is more than version 1's immediate alarms, and we accept it because a person sees each one." (0.2432 per transformer-day [P11-10]; version 1 in `results/p11/policy_eval.json`, `conf_rural2_ff/table`, `immediate_alarms`)
 **Trap:** repeating the video's phrase "no false outages". If quoted at you: "That line means labelled communication failures. On quiet days there are false verdicts."
 
 ### D2. "This results table is the one we scored in Phase 1. What is new?"
@@ -264,14 +272,14 @@ down. **Trap** is the mistake that loses the point.
 
 ### B11. "Daily or hourly readings would be enough, surely?"
 **Say:** "Hourly is unsafe. In simulation 0.264 of outages were missed, against 0.016 at quarter-hour readings. Half-hour readings stayed inside our limits but decide more slowly." [PAPER-08]
-**Trap:** two other figures are in circulation. The prepared judges' Q&A says the study's code is lost, and the business case still quotes 0.245 from that old study. The final report measured it again: use 0.264.
+**Trap:** two other figures are in circulation. The prepared judges' Q&A says the study's code is lost, and the business case still quotes 0.245 from that old study. The research paper measured it again: use 0.264, in both packages.
 
 ### B12. "What happens in the first two weeks, or late in the evening?"
 **Say:** "For the first 14 days there is no verdict: it needs history. In our day-by-day replay, silences after 22:30 also get none, because the day's data ends. A continuous deployment would not have that second gap, but we have not built one." [limitation 35]
 
 ### B13. "Can you tell a real demand surge from a bad reading?"
 **Say:** "On one constructed day, yes. A real surge shows at the transformer too, so the balance holds. A reading ten times too high does not, and it is flagged. That bad reading also pushed one nearby verdict wrong, and a person still got it." [demo scenario surge_or_bad_reading]
-**Trap:** this is one built example on the `phase2` branch. Never present it as a detection rate.
+**Trap:** this day exists only on the `phase2` branch, in neither package. Bring it up only if the stage console has it, and never as a detection rate.
 
 ## 3C. Data and simulation
 
@@ -424,7 +432,7 @@ down. **Trap** is the mistake that loses the point.
 
 ### N2. "What if your input has a meter it does not know?"
 **Say:** "The core code would file that reading in the wrong place. It is a documented defect, and the integration guide requires a check before the detector." [limitation 36]
-**Note:** a runner with that check exists on the web-demo branch. Mention it only if that branch is what the judges have.
+**Package B only:** "A runner does that check before the detector, and reports what it drops. It has only seen simulated data."
 
 ### N3. "How do you know your documents match your code?"
 **Say:** "A checker compares the numbers in our documents with a ledger, and the ledger with the result files. It checks numbers, not wording. That is why a sentence can still be too strong, and we correct those when you find them." [claims ledger]
@@ -434,15 +442,18 @@ down. **Trap** is the mistake that loses the point.
 
 ## 3L. Demo questions
 
-The demo order in the final package: `feeder_outage_morning` at 06:45, `concentrator_comms` at 15:00 then 23:45,
-`feeder_outage` at 10:45.
+Rehearse the order of the package you will run, and only that one.
+
+- **Package A:** `feeder_outage_morning` at 06:45, `concentrator_comms` at 15:00 then 23:45, `feeder_outage` at 10:45.
+- **Package B:** `feeder_outage` at 10:45, `concentrator_comms` at 15:00 then 23:45, then back to the first. Its opening case
+  is the wrong verdict, so D20 is the question to expect first.
 
 ### M1. "Is this scripted?"
 **Say:** "The days are stored simulations, yes. The verdicts come from the real pipeline, not typed in. If time allows I can inject a fault now and it will be recomputed."
 **Before you offer:** it refuses a start after 22:30 and events shorter than 30 minutes. Rehearse one that works.
 
-### M2. "Why does the first case take 30 minutes?"
-**Say:** "Thirty-six meters stopped at 06:00. The system needs two missing quarter-hours, so it decided at 06:30. They would normally use 4.65 kilowatt-hours, and the transformer saw none of it." [final package demo script]
+### M2. "Why does the morning outage take 30 minutes to decide?" (package A order)
+**Say:** "Thirty-six meters stopped at 06:00. The system needs two missing quarter-hours, so it decided at 06:30. They would normally use 4.65 kilowatt-hours, and the transformer saw none of it." [package A demo script]
 **Careful:** other scenarios show 37 or 38 meters. Say the number on the screen.
 
 ### M3. "Why did the concentrator case not go to anyone?"
@@ -451,7 +462,11 @@ The demo order in the final package: `feeder_outage_morning` at 06:45, `concentr
 ### M4. "The screen looks different from your video."
 **Say:** "We restyled the console after recording. The verdicts and the logic are the same." (only if the newer version is on stage)
 
-### M5. The demo crashes.
+### M5. "Can I try it myself?" (package B only)
+**Say:** "Yes. This page runs offline in any browser. Pick a power cut or a data failure and see what SHAHID answered, including where it was wrong. Every answer was computed in advance by the same pipeline." [web demo]
+**Trap:** "live" or "it is computing now". The page replays stored results.
+
+### M6. The demo crashes.
 **Say:** "I'll continue on the recording. It is the same console." Play the fallback video. Never debug on stage.
 
 ## 3M. Team and process
@@ -547,16 +562,16 @@ Any 0 goes back on the list for the next session. Aim for no zeros and an averag
 
 # Part 6. Settle before stage
 
-Only the team lead can close these. Until then, use the wording given above.
+Only the team lead can close these. Until then, use the wording given above. Points 2 to 6 and 8 are in both packages.
 
 | # | Open point | Why it matters | Questions |
 |---|---|---|---|
-| 1 | Which package the judges hold, and which console version runs on stage | The final report, demo order and research paper are on `final-submission`; the web demo and file runner are on another branch; the restyled console is on `phase2` | D12, N2, M4 |
+| 1 | Do the judges hold package A or B, and which console runs on stage? | Report, demo order and web demo differ; the restyled console is on `phase2`, in neither package | 3L, B11, B13, N2, M4 |
 | 2 | The report says a calibrated value is "shown to operators". The console does not show it | A judge can check it live | D3 |
 | 3 | The report says one command "regenerates everything" in "about two hours" | It covers part of the results and takes much longer | D15 |
 | 4 | The report says every Phase 2 protocol was committed before its run | Not shown for protocol 17, the robust balance | D12, D16 |
 | 5 | The video says "no false outages" | True for labelled events only | D1 |
 | 6 | The report says "two grids that no earlier work had used" | They are already in the Phase 1 proposal | D2 |
 | 7 | The AI-use answer follows the paper's acknowledgment. Everyone must give the same one | The report itself does not mention it | D17 |
-| 8 | The business case still quotes 0.245 for hourly readings, from a study whose code is lost; the final report says 0.264 [PAPER-08] | Two numbers for one question | B11 |
+| 8 | The business case still quotes 0.245 for hourly readings, from a study whose code is lost; the research paper says 0.264 [PAPER-08] | Two numbers for one question | B11 |
 | 9 | Who answers which area, and who says the AI-use sentence | Two people answering differently is the fastest way to lose trust | Part 5 |

@@ -13,8 +13,8 @@ that are not built get one labelled line each.
 
 [SHAHID_Defence_QA.md](SHAHID_Defence_QA.md) ([PDF](SHAHID_Defence_QA.pdf)) is for practising hostile questions: 20
 dangerous ones with follow-ups and traps, the others by topic, a rapid-fire round, a score sheet and the points the
-team lead must settle. Written 12 Dec 2026 against the branch `final-submission` (`a33f132`: report, demo order, research
-paper). Its PAPER rows are in that branch's ledger, not in this one, so check its numbers with both:
+team lead must settle. Written 12 Dec 2026 to fit both final packages, `final-submission` (`a33f132`) and the judge
+export built from `zeineb` (`ae3bfb9`); it says where they differ. The PAPER rows are in those branches' ledgers, not in this one, so check its numbers with both:
 
 ```
 git show origin/final-submission:docs/CLAIMS_LEDGER.md > <scratch>/final_ledger.md

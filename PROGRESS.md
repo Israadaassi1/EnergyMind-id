@@ -689,8 +689,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Asked:** a detailed Q&A on the whole project for the pitchers to practise questions that need a defence.
 - **Added:** `docs/process/onboarding/SHAHID_Defence_QA.md` and its PDF (internal, not in the judge export), a section
   in `docs/process/onboarding/README.md`, the task contract. No code, config, result, report or pitch file changed.
-- **Written against** `origin/final-submission` (`a33f132`), because its report, demo order and research paper (robust
-  balance, ledger PAPER rows) are newer than `phase2`.
+- **Written for both final packages**, which differ: `origin/final-submission` (`a33f132`: newer report, new demo
+  order) and the judge export from `origin/zeineb` (`ae3bfb9`: web demo, runner, report and demo order as of `b9ed50b`).
+  Both hold the research paper (robust balance, ledger PAPER rows). Which one the judges hold is the team lead's to confirm.
 - **For the team lead:** part 6 of the drill lists statements in that package that do not hold as written (calibrated
   value in the console, one-command reproduction, protocol order for protocol 17, "no false outages" in the video,
   "no earlier work had used"). Nothing was corrected there.
