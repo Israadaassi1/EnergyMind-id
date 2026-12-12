@@ -144,3 +144,75 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Tradeoff:** V2 now checks more intervals on every day with `consistency` on; its tolerance is the declared
   one-sigma error, unchanged, and the clean stored test day stays without a flag. The submitted video, deck and
   report do not show the day.
+
+## W14 (11 Dec, after the freeze; W10 on branch `zeineb`, renumbered at the merge): an offline web demo, at the team's request
+- **Choice:** one self-contained page, `web/shahid_demo.html`, built by `python -m shahid.web_demo build` from the
+  committed replays, logs and a precomputed library of injected events (`ui/web/attacks.json`, each day computed by
+  `shahid.live.run`, the console's Live injection pipeline). It computes no verdict; it re-checks the hash chain in
+  the browser. Tests pin it to the stored files and to the Python hash check. The README was rewritten for judges
+  with the same numbers. Requested by the team on 11 Dec, after the 10 Dec freeze and before the brief's 12 Dec
+  deadline; the submitted tag `submission-2026-12-10b` is unchanged.
+- **Rejected:** running the detector in the browser (a second implementation of the frozen method that could drift
+  from `shahid/detect.py`); a hosted page (needs network and a server, and the judges get a page we can change).
+- **Tradeoff:** the visitor chooses only from the precomputed events (feeder, concentrator or one-meter, at fixed
+  hours), not any event; the page grows the repository by about 4.7 MB. Whether the submission uses it (a new tag
+  and export) is the team lead's call.
+
+## W15 (11 Dec, after the freeze; W11 on branch `zeineb`, renumbered at the merge): the integration guard as a runner, `python -m shahid.run`
+- **Choice:** a new module that reads a utility's files in the documented input contract (Parquet or CSV), applies
+  the guard that `docs/INTEGRATION.md` required before `detect.arrays` (LIMITATIONS item 36, CR-01) and runs each day
+  through `shahid.demo_day.replay`, the function that wrote the committed replays. The user confirmed: keep it, and
+  change no core code (a research paper describes the method). No core file changes; `tests/test_run.py` shows the
+  same verdicts as the frozen detector on the committed dataset.
+- **Rejected:** the guard inside `detect.arrays` (frozen, I1; it would change the method the paper describes); a
+  second implementation of the pipeline for real data (it could drift from the replays).
+- **Tradeoff:** one more module to maintain; the drop threshold (`0.01` of a day's readings) is a design choice, not
+  a measured value; tested on SIMULATED data only.
+
+## W16 (11 Dec, after the freeze; W12 on branch `zeineb`, renumbered at the merge): the research paper joins this branch
+- **Choice:** the team's branch `final-submission` (b9ed50b, a packaged tree on top of `main`, not of `phase2`) holds
+  the research paper (`docs/paper/`), its robust-balance study (protocol 17, `scripts/paper_*.py`, `results/paper/`,
+  `tests/test_paper_robust.py`, ledger PAPER-01 to 08) and the built PDFs (`submission/`). Its code equals `phase2`
+  except one `LEFT_OUT` line in `shahid/restamp.py`. These files are copied unchanged into `p2/WEBDEMO`, so the export
+  the user pushes holds both the paper and this branch's work. The paper source follows the team's latest PDF (author
+  block, Fig. 6 and the Console paragraph, one precision sentence), plus three sentences on the runner and the web
+  page; its numbers trace to the ledger (PAPER-09 to 12 added for numbers that had no row; all checked against their
+  result files). `submission/Research_Paper.pdf` is the team's latest PDF; it lacks the three new sentences until the
+  paper is rebuilt (no LaTeX on this laptop).
+- **Rejected:** a git merge of `final-submission` (it deletes the internal files and replaces the history; the user
+  asked for no merge); leaving the paper out of the export (its source would then be missing from the repository the
+  paper names); taking `final-submission`'s `level4_baseline.txt` (it lists the commits missing from a fresh history;
+  this repository has the history).
+- **Tradeoff:** the robust balance stays a study, not in the console (as the paper says); the README must still link
+  the paper (a teammate edits README; READ_ME_FIRST and docs/README link it).
+
+## W17 (12 Dec, after the freeze, at the user's request): one branch holds everyone's work (task INTEGRATE)
+- **Choice:** `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` (`50c3ab6`) and `origin/final-submission` (`a33f132`) are
+  merged, and both remote branches become ancestors. `final-submission` shares only the Phase 1 commit with `phase2`,
+  so it is first placed on its true source, the tag `submission-2026-12-10b` (commit `2ecab89`, parents: that tag and
+  `a33f132`): only the team's edits are merged, not the removal of the files the judge export leaves out.
+- **Where the sides differed:** the paper's results and scripts are the stamped ones of `zeineb` (every JSON equal by
+  value); the report and its PDF are `final-submission`'s (newer); the demo order is `final-submission`'s three tabs,
+  with the action line of W12; the paper source and PDF are `zeineb`'s; the README is `zeineb`'s with the deliverables
+  table; Q31 and Q32 of `zeineb` are now Q33 and Q34.
+- **Also merged, later the same day (the user asked for every local branch):** `p2/GUARDTAG` (the guard card keeps the
+  SIMULATED tag; the committed explainer is not rendered again) and `p2/STAGE3D` up to `820111a` (live injection).
+- **Rejected:** a plain `git merge` of `final-submission` (conflicts in nearly every file); merging `submission/phase-1`
+  (the frozen Phase 1 snapshot, I1).
+- **Tradeoff:** `submission/Research_Paper.pdf` and the paper's LaTeX package are older than `docs/paper/main.tex`: they
+  lack its sentences on the runner and the web page.
+
+## W18 (12 Dec, after the freeze, at the user's request): `pitch/` and `audit/` leave the repository
+- **Choice:** the pitch kit (deck source, speaker script, demo script, Q&A, fallback kit, the PowerPoint builder) and the
+  2 Dec gap audit PDF are removed. The finished deck stays in `submission/` (PDF and PowerPoint). Live documents, the
+  number and table checks, the allowlist and the export no longer name the folders; `tests/test_deck.py` goes with them.
+- **Rejected:** keeping them internal and only out of the judge export (the user asked for removal).
+- **Tradeoff:** the deck can no longer be rebuilt or number-checked from this tree, so the demo order and the Q&A
+  numbering of W17 survive only in the git history (`git show de7fb42:pitch/qa.md`). Dated records still name the files.
+
+## W19 (12 Dec, at the user's request, proposed): `final-submission` receives the complete work as the judge export
+- **Choice:** the content that `scripts/export_submission.sh --build` writes from `phase2` becomes one new commit on top
+  of `final-submission` (`a33f132`). The branch moves forward, so no force-push is needed.
+- **Rejected:** fast-forwarding `final-submission` to `phase2`: git allows it, but it would put the internal files
+  (governance files, planning, strategy PDFs, browser captures) on the branch the judges read.
+- **Tradeoff:** `final-submission` holds the complete work as content, not the development history; `phase2` keeps that.

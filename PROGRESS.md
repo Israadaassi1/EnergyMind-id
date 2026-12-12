@@ -591,6 +591,150 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `docs/figures/console_situation.png` (verdict hues included, decision W11); its behaviour, data and texts are the same.
 - **Not pushed** (I8): `phase2` is `15` commits ahead of `origin/phase2` (`5057e41`) with this records commit.
 
+## 11 Dec 2026, after the freeze, STAGE3D (branch `p2/STAGE3D`, not merged)
+
+- **Asked by:** the user, a 3D presentation view for the live pitch. Made after the feature freeze, in worktree
+  `shahid-wt-STAGE3D` from `2c58a43`; rollback tag `known-good-1796986571`. Nothing uploaded changes.
+- **Change:** new `stage/` (three.js scene, esbuild build into one offline HTML file): `stage/export.py` exports the
+  committed replays through `ui/state.py` (the console's display logic), so the stage shows the console's class,
+  evidence and route at each replay time and nothing earlier; explanations are the console's templates unchanged
+  (I6); the injected events are not exported (I3). New `tests/test_stage_export.py` checks both. `stage/README.md`,
+  a link in `ui/README.md`; `.gitignore` leaves out `stage/node_modules/`, `stage/dist/`, `stage/data/`.
+  No product code, config or result changed.
+- **Checks:** `pytest tests/test_stage_export.py tests/test_hygiene.py`: 4 passed. `check_numbers --doc` on the two
+  READMEs: exit 0. Built and driven headless in Edge (showcase at several replay times, present mode, intro): no page
+  error. No local path in the built file.
+- **Not run:** the full Verify gate (no merge proposed). The npm registry was unreachable from this machine; three.js
+  (the version pinned in `stage/package.json`) and esbuild came from local copies, as `stage/README.md` describes.
+- **Merge:** waits for the team lead.
+
+## 11 Dec 2026, after the freeze, STAGE3D round 2 (branch `p2/STAGE3D`, not merged)
+- **Correction to the entry above:** "the injected events are not exported (I3)" was wrong. The replay's event
+  configuration (`stamp`) is not exported, but the day's description and `shows` text from `configs/demo_scenarios.yaml`
+  are, as in the console, and they name the planted events. `stage/README.md`, the exporter docstring and the test
+  docstring now say so, and the README says to present in Present mode (P), which hides that panel.
+- **Fixes:** the "meters reporting" tile counted the meters drawn as reporting, not the console's figure
+  (`state.kpis`); on showcase at 00:00 it read 104 where the console reads 101. The four tiles now come from
+  `state.kpis` and `state.tally`. Every figure a person reads in the case card (R, M, spreads, evidence strength) is
+  now the console's own text (`ui/theme.py` `fmt_kwh`, `fmt_num`, `fmt_p`), so the ends read '>0.999' and '<0.001'
+  as in the console. Before, the page rounded numbers that had already been rounded to 3 decimals. Rewind or a jump no
+  longer silences captions and the follow camera on the next play. `ui/panels` goes last on `sys.path`, so
+  `ui/panels/trace.py` no longer shadows the standard library in pytest. The export test skips when `stage/` is absent
+  (judge export).
+- **New browser check:** `stage/expect.py` (oracle from `ui/state.py`, `ui/panels/network.py`, `ui/theme.py`, without
+  the exporter) and `stage/check_ui.py` (Playwright, Edge). They compare every day at every replay time (clock, tiles,
+  house colours, labels, every visible group's case card), then play each day twice with captions and walk Next
+  event. Result: PASS, 9 days, 873 replay times, 0 differences, 0 page or console errors. Three planted bugs were each
+  caught: a verdict in a label while forming, a route and explanation while forming, and the old tile formula.
+- **Checks:** `pytest tests/test_stage_export.py tests/test_hygiene.py` 4 passed; `check_numbers --doc
+  stage/README.md` unmatched 0. Not run: `run_all.sh`, `scenarios.sh`, the quickstart check. The merge waits for the
+  team lead.
+- **Restyle (same day, team member's request, with a reference image for the look):** deep indigo sky and
+  electric-blue cables, a large glowing ring (shader) that hangs over the network in the opening and lies down round
+  it on Enter, a light beam and a small ring over the transformer, rising dust, shock waves when a meter falls silent
+  or its group is decided, slow camera drift while playing, pill-shaped glass controls, an opening with wide-spaced
+  letters, a flash on the tile that changes, and screen-space stacking of group labels that would overlap. Class
+  colours are unchanged (`ui/theme.py`). Reporting meters move from light grey to periwinkle (they were
+  indistinguishable from a withheld verdict), and the energy flow moves from amber to white-violet (it looked like an
+  uncertain group). `?lite` turns off bloom, shadows and blur. A withheld group still forming now reads as in the
+  console (`ui/panels/detail.py`): no figure of the evidence. The browser check also asserts one colour per class and
+  a flow colour of its own.
+- **Checks after the restyle:** `stage/expect.py` regenerated; `check_ui.py` PASS, 9 days, 873 replay times, 0
+  differences, 0 page or console errors. Screenshots in headless Edge (software rendering): opening, Enter transition,
+  showcase 10:15, calm 15:00, all_paths 21:00 with a withheld group, feeder_outage in lite and present mode.
+- **Navy (same day, team member's request: "the blue is too light"):** sky, fog, ground, cables, houses, ring glow,
+  glass panels and shadows moved from electric blue and violet to navy; bloom and exposure lowered for softer
+  light. Class colours unchanged. The R value in the gauge is now drawn bright, as intended (the stylesheet had
+  greyed it). `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors.
+- **Opening film (same day, team member's request, with a reference video for the style):** `stage/src/film.js`, a
+  skippable film of a few seconds before the landing page, drawn live in the same page (one WebGL context, pixel
+  ratio 1 while it plays; no video file). It shows a procedural navy city in clay style with tilt-shift. Streets
+  light up from the substation, every roof pings, one street's pings stop (the buildings are unchanged, and a dashed
+  amber outline marks it as silent with evidence forming), and its transformer meter lights up and sends measuring
+  rings. Then come the title "SHAHID, the witness" (`docs/phase2/04_PRODUCT_VISION.md`) and a dissolve into the
+  landing page. It is tagged "illustration, SIMULATED" and uses no replay data. Skip: button, Esc, Enter, Space or S;
+  keys are captured while it plays. Bypassed by `?t`, `?auto`, `?lite`, `?nofilm` and reduced motion; `?film=<s>`
+  freezes it. Checks: frozen frames at five times, a full play-through to the landing page, and a mid-film skip,
+  all with no page errors; `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors.
+- **Longer opening film with panels (11 Dec, team member's request: "a bit longer, 3 to 5 more seconds, more visuals
+  and plots through a structured script, cinematic", with a second reference video):** the film grows from about
+  nine to about fourteen seconds in four acts (city, silence, witness, title) with six captions; the two new ones
+  are "Each cause leaves its own trace at the transformer." and "SHAHID weighs the evidence. It never sends a crew."
+  (I5). Added: letterbox bars, vignette and grain; three holographic panels in DOM and SVG, built in
+  `stage/src/film.js` and drawn as a function of film time only. Panel A plots the showcase day's meters reporting
+  (`trace[].n`, equal to the console's tile at every replay time), labelled as a SIMULATED replay, with no cause
+  named. Panels B (two causes, two traces) and C (the witness gauge, R between near 0 and near M, never settling)
+  are marked "schematic, not data", with the wording of `ui/panels/trace.py` and the stage gauge. Also added: an
+  energy arc over the roofs from the substation to the transformer, and a camera shot down the transformer's
+  street. The amber outline and the beam soften in close-ups. `main.js` reads `TITLE_AT` from the film (it was
+  hard-coded). The probe gains `filmAt(t)`, for a frozen film only. `check_ui.py` now also steps the film through
+  every frame panel A is on screen: each count must be the console's tile at the clock shown, the clock must pass
+  every replay time in order, and the curve must rank its points as the console's counts. Two planted errors
+  were each caught: one count off by one, and one curve point moved where no count is shown. Checks: frozen
+  frames at eight film times, a full play-through to the landing page and a mid-film skip, all with no page
+  errors; `check_ui.py` PASS, 9 days, 873 replay times, 0 differences, 0 errors, film panel 181 frames,
+  45 replay times.
+- **Film fixes after review (11 Dec, same task):** the light at the transformer jumped to a random brightness every
+  1/24 s, in the centre of the frame (a possible flash under WCAG 2.3.1); it now swells in and breathes under one
+  cycle a second, the arcs no longer flicker in opacity, and the panels blink once instead of flickering. Measured
+  through `filmAt` at 1/60 s over the whole film (mean luminance of the centre third): at most 0.5 flash a second
+  at the WCAG threshold of 0.1, 2.5 at a stricter 10 % of the local level; the limit is 3. The previous build
+  measured under the limit too (2 in its witness act), so this removes a risk, not a measured failure. Frame
+  times on this laptop's GPU (headless Edge, Iris Xe, Direct3D 11): the first film frames stalled for about a
+  second (shader compilation), and the clock, started at that frame's timestamp, skipped the first second, so the
+  film was on screen for 12.33 s of its 13.6. The film now compiles both scenes and draws one frame of each before
+  the clock starts, and the clock starts from the current time: 13.63 s on screen, median 16.7 ms a frame, p95
+  17.0 ms, worst 33.6 ms; the dissolve's worst frame is 34 ms (it had a 466 ms stall). The axis tick at the last
+  point of panel A reads 23:45 (it read 24:00).
+- **Console link to the stage (11 Dec, same task; team member's request "then we'll focus on linking to the
+  existing streamlit gui"):** `ui/app.py` shows "Open in the 3D stage" in the sidebar under the replay controls, a
+  link button to `app/static/shahid-stage.html?s=<day>&t=<cursor>`, only when `ui/static/shahid-stage.html` exists and
+  the day is not a live injection. `.streamlit/config.toml` enables static serving (the console still binds
+  localhost). `stage/build.mjs` writes the copy; it is ignored by git, so a fresh clone has no button and nothing
+  else changes. Facts read in the installed Streamlit: `ui/static/` is served at `app/static/`, typed by file name
+  (text/html), up to 200 MB. New `tests/test_ui_stage_link.py`: 3 passed, 1 skipped (no live day on disk). The
+  console's cursor in its URL is the clock (`cursor=10:15`), and the link carries the interval (`t=41`). End to end,
+  with the console served from the worktree and the button clicked in Edge: the stage opens in a new tab on the
+  same day and clock (feeder_outage 10:15, showcase 06:30), paused, without the film, with no page errors.
+- **Stage: one-frame black flash during playback (11 Dec, team member's report with a screen recording):** in the
+  recording the whole 3D picture went dark for one frame about ten times in 26 s, the panels unchanged. Cause:
+  `stage/src/scene.js` ran each house's shock wave with `k = waveT / 1.6` after adding the frame's time, so in its
+  last frame k passed 1 and the opacity `0.9 * (1 - k) ** 1.5` was NaN (a negative number to the power 1.5); one NaN
+  pixel through the bloom blanks the whole picture. Found by counting black frames on the GPU while the showcase
+  day played (49), then hiding parts: with bloom off 0, with the shock waves hidden 0, other parts no change. Fix: k
+  clamped to [0, 1] for the shock wave and the ping (whose opacity went slightly negative); in the shaders, squares
+  written as products, since `pow(x, 2.0)` is undefined for x < 0 and could fail on another GPU. After: 0 black
+  frames on showcase and feeder_outage. Also from the recording: labels showed cut off under the side panels and the
+  caption; a label that would show under a panel or the caption now fades out and returns once clear (it never
+  leaves its group). `check_ui.py` gains picture checks: finite animated values at the end of every shock wave and
+  ping, no black frame while showcase plays, no label shown under a panel (with the case card moved over a label to
+  prove it), no label faded with no panel over it. Planted errors caught: the unclamped wave (NaN in four
+  timings, 15 black frames) and the fade turned off (two labels shown under the card).
+
+### 2026-12-11 · STAGE3D · the console's views in the stage (after the feature freeze, at the user's request)
+- Request: the stage looked polished but showed far less than the console in the demo video; make the site show the
+  whole project, with the console's icon rail opening the equivalent pages, content first.
+- `stage/COMPARISON.md`: feature by feature, the console (as in the 3-minute demo video, `p2/DEMO3` `71cf782`) against
+  the stage before and after. The console itself lost nothing since the video (UIPOLISH and UINEON were styling only).
+- New: the icon rail (the console's Material Symbols, drawn as paths by `stage/icons.py`), pages Situation, Queues,
+  Trace, Audit, Trust, Collective, Evaluation, plus How it works (two answers, trust-layer diagram, what SHAHID never
+  does, a guided tour of the video's steps) and Results (naive rule against SHAHID from
+  `results/studies/classifier_comparison/summary.json`, ledger CLF-03 and CLF-07; the documented failures). Jump box.
+  Data from `stage/pages_export.py` through the console's panels; actions that write the operator log link to the
+  console (`?scenario=&cursor=&view=`).
+- Checks: `expect.py` gains a page oracle (console panels, results file, `shahid.collective` run again,
+  `state.jump`); `check_ui.py` compares the pages. Full run: PASS, 9 days, 873 replay times, 346 of them on the
+  pages, 0 differences, 0 page or console errors. Planted errors caught: queue waiting time, detail meta strip,
+  hypothesis line one point short, feed order, jump cursor. Stage-to-console link, end to end on a running console:
+  3 of 3 open the same day, time and view. pytest stage_export + hygiene + stage_link: 7 passed, 1 skipped.
+  check_numbers on stage/README, ui/README, stage/COMPARISON: 0 unmatched. Not run: run_all.sh, scenarios.sh,
+  quickstart check, full pytest (needed before any merge). Not merged, not pushed.
+- Follow-up, same day: tour step 5 opened the 09:30 group instead of the midday one (12:30); fixed, all nine steps
+  walked. The Results counter said "decided without a person"; an outage verdict waits for a person, so it now says
+  "of events given a cause (the rest abstain)". Correction to the entry above: the planted jump-search error had not
+  been seen in the output when that entry was written; it was rerun alone and is caught (2 differences). Full
+  `check_ui.py` again on the final build: PASS, 9 days, 873 replay times, 0 differences, 0 errors.
+
 ## 11 Dec 2026 13:45, ACTIONLINE: the action line on the item card (branch `p2/ACTIONLINE`, after the freeze)
 
 - **Why:** the team lead asked to check more boxes of the brief (11 Dec). Goal 3 asks for "thresholds for automatic
@@ -705,3 +849,478 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Checks:** V2, V3, V7, V9, V10 exit 0 on `19d66db` (the merged tree equals it); after the merge `check_numbers` and
   `pytest tests/test_hygiene.py tests/test_export.py` on `phase2`.
 - **Not pushed** (I8).
+
+## 12 Dec 2026, STAGE3D: brought up to phase2 before its Verify gate (branch `p2/STAGE3D`, not merged)
+
+- **Why:** the branch started at `2c58a43`; phase2 (`e4c1209`) has the action line (ACTIONLINE) and a tenth day
+  (SURGEDAY). phase2 merged into the branch; the only conflict was this file (both sides kept).
+- **Change:** the stage shows the tenth day with its Runtime flags lane, and the console's action line on every decided
+  item. Fixed, found on the way: the Audit page called meter-health entries (all_paths) and runtime flags "verdict";
+  the queue tables' rows did not sit under their headers (a style name shared with the scenario picker; the earlier
+  check compared text only); a link or reload at a page (`#queues`) played the film over it; two chart labels overlapped
+  or were cut. `stage/check_ui.py` now also compares the action line, the kinds of the log entries, the text of the
+  flag and meter-health rows, and the position of each column. Planted errors seen caught: action line, entry kind,
+  column position.
+- **Check:** `stage/check_ui.py` PASS: 10 days, 970 replay times, 0 differences, 0 page or console errors; 382 replay
+  times on the pages. Manifest `scripts/verify/tasks/STAGE3D.yaml` added; `stage/` added to CLAUDE.md's map.
+
+## 12 Dec 2026 01:35, STAGE3D: Verify gate (branch `p2/STAGE3D`, not merged)
+
+- **`run_all.sh STAGE3D` on `2727f33`: exit 1.** V1-V8 and V10 exit 0 (full pytest `789 passed, 6 skipped, 2 xfailed`);
+  V9 FAIL: `stage/COMPARISON.md` had a table and never said SIMULATED. One fix round: `941f736`, that file only; then
+  V2, V3, V7, V9, V10 exit 0 on `941f736`.
+- **`scenarios.sh` on `2727f33`: exit 0**, five replays, logs and evaluations value-identical, every log verifies.
+- **`check_quickstart.sh` on `2727f33`: exit 0**, QUICKSTART PASS (`785 passed, 10 skipped, 2 xfailed` in the clone; check_numbers,
+  demo, console HTTP 200). Parts 2 and 3 were not repeated on `941f736`: two lines of one document changed.
+- Not merged, not pushed: both are the team lead's. `docs/process/verification_log.jsonl` gets its line with the merge.
+
+## 12 Dec 2026, STAGE3D: the whole screen fits the window; voice-over prepared (branch `p2/STAGE3D`, not merged)
+
+- **Why (user, with a screenshot):** the page looked cropped and needed scrolling both ways. Cause: the panels were sized
+  for a `1600 x 900` window, the only one checked; a `1920 x 1080` laptop at 125 % leaves about `1536 x 730`, where nearly
+  every page overflowed. A trackpad pinch zoom added the sideways scrolling (inferred from the screenshot's scale).
+- **Change:** `stage/src/fit.js`: one scale fitted to the window, fixed places, tabs, and pages (‹ 1 / 3 ›) in place of
+  scrolling lists, every row kept; pinch zoom ignored; one scrolling column on phones; page title, description, one `h1`.
+  The event feed now lists every item (the console: the newest twelve), compared in full.
+- **Check:** `stage/check_ui.py` now measures the fit. PASS: 10 days, `970` replay times, `28244` fit views at eight window
+  sizes, 0 differences, 0 page or console errors. Planted overflow and a hidden row: caught.
+- **Voice-over for the opening film (user request):** generator `stage/voice.py` (ElevenLabs, the name in phonemes, "witness"),
+  playback `stage/src/voice.js`, tests `tests/test_stage_voice.py`. Tested with a placeholder tone only, since removed: **no
+  recording exists yet** (no API key on this side), so the film still plays silent.
+- **Found:** `video/tts.py` gives the name the stress of the other Arabic word (martyr) in the submitted videos. Not changed.
+- The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: voice-over recorded (branch `p2/STAGE3D`, not merged)
+
+- **Change:** the opening film speaks. Four takes made with ElevenLabs (`eleven_v4`, the user's key, read from their own file,
+  never stored in the repository); Sarah's is in the film (`stage/media/intro_voice.mp3`, `.json`) until the user chooses.
+  Credit "voice: elevenlabs.io" on the start screen and in the film: the free plan requires it and allows non-commercial use only.
+- **Check:** name measured in all eight utterances: first vowel the loudest, then the h, then a weaker vowel (the "witness" word);
+  nobody has judged it by ear yet. Film played with and without autoplay permission: captions follow the lines, sound
+  button, skip. `tests/test_stage_voice.py` passed. `stage/check_ui.py` on two days: PASS, 0 differences.
+- The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: Jessica's voice, the name pronounced correctly (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** Jessica is the chosen voice; the name was wrong. The entry above judged it by loudness; what separates the two
+  Arabic words is vowel length, and the phonemes came out as either word, take by take.
+- **Change:** `stage/voice.py` sends the name in Arabic script with its vowel marks; three new takes by Jessica, the first in the film.
+- **Check:** each name cut out and given to a local speech recogniser (Whisper small, Arabic): old takes' spelling mostly
+  "martyr", new takes "witness" in all six utterances; vowel lengths match the same voice speaking Arabic. The user's ear decides.
+  `tests/test_stage_voice.py` passed; `stage/check_ui.py` on the showcase day: PASS, 0 differences.
+- The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: the name smoother and fully Arabic in the voice-over (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** better, but to be smoother and said as in Arabic. Inside "SHAHID weighs" the name was rushed into the next word.
+- **Change:** name closed on the d (sukun) with a short breath after it inside the sentence; smoother delivery; new take by
+  Jessica in the film. Chosen from six full takes by its distance to the same voice speaking Arabic sentences and by its pauses.
+- **Check:** Whisper (Arabic) reads "witness" for both names; `tests/test_stage_voice.py` passed; `stage/check_ui.py` on the
+  showcase day: PASS, 0 differences. The user's ear decides. The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: correction to the entry above, and the check fixed (branch `p2/STAGE3D`, not merged)
+
+- **Correction:** the entry above says `stage/check_ui.py` passed on the showcase day. It was written before the run ended; that
+  run on `3e5b89c` FAILED with `12` differences.
+- **Cause:** the check, not the page: after a resize it waited a fixed `300` ms and could measure before the page had refitted.
+  Reproduced twice with the wait removed. It now waits until the page's scale matches the new window.
+- **Check:** all ten days with the new wait: PASS, `970` replay times, 0 differences, 0 page or console errors.
+
+## 12 Dec 2026, STAGE3D: the voice-over louder, clearer and higher (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** the name is right and stays; the voice was soft and quiet, and should be higher, motivational and professional.
+- **Change:** `stage/voice.py master` (ffmpeg): pitch up `1.5` semitones with the voice's colour kept, level evened out, speech
+  range lifted, loudness raised. In the film: Jessica's take F (the one the user was listening to) after this step. The script
+  now sends the comma after the name that take F was made with.
+- **Measured:** loudness `-24.9` to `-16.5` LUFS; median pitch `182` to `203` Hz; line timing unchanged; the name as close to the
+  same voice's Arabic as before (both processed alike).
+- **Limit:** the reading itself is still the soft take's. A new, more motivational reading needs a new recording, and the
+  ElevenLabs quota is used up (`152` credits left, one take needs `274`).
+- **Check:** `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay permission; `stage/check_ui.py`
+  on the showcase day: PASS, 0 differences. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: the voice-over change above reverted (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** "revert it back to how it was", after listening to the processed versions.
+- **Change:** `74f01c6` reverted, this log excepted: the film has Jessica's take D again, as the service returned it, and
+  `stage/voice.py` has no `master` step. The fix of the fit check (`dd0a7ff`) stays.
+- **Check:** recording, script, test and README identical to `dd0a7ff`; `tests/test_stage_voice.py` and hygiene passed;
+  page rebuilt. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: the voice-over confident and professional (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** "make the voice more professional and confident"; the pronunciation of the name stays.
+- **Change:** `stage/voice.py` asks for a confident, professional, clear, assured reading (it asked for a soft, unhurried one), with
+  stability `0.5` (was `0.7`). Three new takes by Jessica, with a key the user supplied; seed `41` is in the film, unprocessed.
+- **Measured:** median pitch `200` Hz (take D: `184`), with a wider range; loudness `-23.8` LUFS (take D: `-25.0`).
+- **Check:** Whisper reads "witness" for all six names and every English line as written; the name is nearly as close to the
+  same voice's Arabic as take D's. `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay
+  permission; `stage/check_ui.py` on the showcase day: PASS, 0 differences. The user's ear decides. Verify gate not run.
+
+## 12 Dec 2026, STAGE3D: the user chose the second confident take (branch `p2/STAGE3D`, not merged)
+
+- **Change:** `stage/media/intro_voice.mp3` and `.json` are now the take with seed `42`; same voice, direction and settings as `41`.
+- **Check:** `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay permission; `stage/check_ui.py`
+  on the showcase day: PASS, 0 differences. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: music and sound effects for the opening film (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** sound effects and subtle music with the voice: motivational, professional, firm, "like an action movie intro
+  but softer".
+- **Change:** `stage/sound.py` composes both in code (no recordings, samples or service; no licence to clear), timed to the
+  film through the voice's line times. A second track in the page, not mixed into the voice. The voice file is unchanged;
+  the page plays it at gain `1.35`. The page grows from `3.8` to `4.5` MB.
+- **Measured:** clock equal to the page's `pacing()`; music about `5` to `10` dB under the voice while it speaks, and a little
+  above it at the end; peak of the mix `-1.8` dBFS; two runs give the same file. Whisper, on the mix: both names "witness", every
+  line as written.
+- **Check:** in the browser both tracks start together; mute silences both; skip fades; the end rings out. New test: the music
+  belongs to this recording. `tests/test_stage_voice.py` and hygiene passed. How it sounds is for the user's ear. Verify gate
+  not run on this commit.
+
+## 10 Dec 2026 05:24, task DEMO3 (not in PLAN.md; asked by the user): 3-minute demo video, pass 1 of 5
+
+- **Where:** worktree `../shahid-wt-DEMO3`, branch `p2/DEMO3` from `4554608` (tag `known-good-1796854930`).
+- **Change:** `video/demo3/SHOTLIST.md`: script and shot list for approval. Nothing captured or rendered. Eight
+  shots in 170 s; nine brief items the repository cannot show, each with the real screen proposed instead
+  (SHAP, EN/FR/AR, meter trust states and history, grey abstain, the baseline comparison on the replay, a reduction
+  rate, `report_numbers.json` headline numbers, "fusion"); five decisions for the user (background images, sound,
+  end card identity, D5 go/no-go, the HyperFrames usage note). Checked while writing: the Collective "tampered"
+  exchange publishes no median (fewer than `MIN_PEERS` 3 accepted, `shahid/collective.py:37`, `:128-131`).
+- **Review fixes (same pass):** the false-outage captions scoped to a rate on held-out events (CLF-03 also counts
+  10 fault-free false outages in 91 transformer-days); the meter-health caption says what `ui/README.md:52` says;
+  G4 uses the privacy exchange; live injection copies the main checkout's `cache/` (`shahid/world.py:17`); decision
+  4 is the timing choice (a reduced cut to a 10:00 go/no-go, or pitch-only after packaging).
+- **Commands:** `check_numbers --doc video/demo3/SHOTLIST.md`: checked 116 numbers, unmatched 0, exit 0;
+  `pytest -q tests/test_hygiene.py`: 3 passed, exit 0.
+- **Timing:** written at 05:24; the feature freeze is 14:00 today. D5 (the short cut) stays the submitted video
+  unless the user decides otherwise.
+
+## 10 Dec 2026 12:35, task DEMO3: 3-minute demo video, passes 2 to 5 (capture, cut, sound and captions, export)
+
+- **Where:** worktree `../shahid-wt-DEMO3`, branch `p2/DEMO3`; not merged. After the tag `submission-2026-12-10`,
+  commits on `phase2` are records and status lines only, so merging this cut, or replacing D5 with it, is the team
+  lead's call.
+- **Change:** `video/demo3/capture.py` (the scripted console walk; eleven takes, take 11 used),
+  `video/demo3/build_hf.py` (scenes, overlay, captions anchored to the beats that show their claims, beats kept
+  off page-load frames), the HyperFrames projects `video/demo3/hf/` and `video/demo3/hf-deck/`,
+  `video/demo3/SHOTLIST.md` section 4 (what changed from the plan and why, the caption sheet, the rebuild steps),
+  `video/README.md` (the 3-minute cut, not the submitted video). Shot 7a uses the stored `feeder_outage` replay:
+  the live injection inside the take recomputed the day but did not open it (not diagnosed).
+- **Outputs (not committed, D6):** `video/build/demo3/shahid_demo_3min.mp4`, sha256
+  `87a16b9b9e2754a89a03c4c1844037b6f8aaf99d74af6269ea205c761c4d571c`; `shahid_compare_20s_silent.mp4`, sha256
+  `0d60651a083e7f2c69416b82fa0383c7488c27368c96f2fba2767031d28a544e`.
+- **Checks:** HyperFrames `check --json` ok true (warnings: dense timelines, scene-local media times, camera
+  overflow by design); `ffprobe`: `170.000000 s`, 1920x1080, 30/1, h264 + aac 48 kHz stereo; deck clip `20.000000 s`,
+  video only; `ebur128` after `loudnorm`: I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip present on 170 of 170
+  frames at one per second (amber pixels in the chip's corner, minimum `8271`); snapshots read at every caption and
+  chip moment; `check_numbers --doc video/demo3/SHOTLIST.md`: checked 159 numbers, unmatched 0;
+  `check_numbers --doc video/README.md`: checked 34 numbers, unmatched 0. The capture's own check: the operator log
+  has the approval flagged fast and the override.
+
+## 10 Dec 2026 20:10, task DEMO3: click sounds on the press; re-render
+
+- **Change:** `video/demo3/build_hf.py` places each click sound 0.10 s after its mark (`PRESS_LAG`), the delay from a
+  click mark to the frame that first shows the press, measured on take 11 (12 clicks; 3 outliers from the glide set
+  aside); before, the sound led the press by about 0.07 s. Re-rendered; supersedes the render in the entry above.
+- **Output:** `video/build/demo3/shahid_demo_3min.mp4`, sha256
+  `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4` (`video/README.md` updated).
+- **Checks:** HyperFrames `check --json` ok true; `ffprobe` `170.000000 s`, 1920x1080, 30/1, h264 + aac 48 kHz stereo;
+  `ebur128` I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip on 170 of 170 frames at one per second.
+- **Finding (not fixed: code after the tag is the team lead's call):** the take-6 live injection failed, not hung.
+  `shahid/explain.py:469` (`os.replace` of the log anchor) raised during `demo_day.write_day`, leaving
+  `ui/live/live_log.jsonl.anchor.tmp`; the console then shows `LIVE_FAILED` (`ui/app.py:28`, `:148`, `:243`). The
+  likely cause, not confirmed (the console's stderr was discarded), is a transient Windows sharing violation on the
+  anchor or its temporary file. For the pitch: if "Inject and decide" fails, pressing it again is the expected
+  remedy; a retry around that `os.replace` would remove it.
+
+## 10 Dec 2026 22:21, task DEMO3: the voiced 3-minute cut (ElevenLabs)
+- **Asked:** a smooth, natural female voice-over in sync with the 3-minute cut, made with ElevenLabs (the user's key,
+  given as a file path; read by the script only, never printed or stored).
+- **Change:** `video/demo3/narration3.py` (25 lines, each anchored to a beat of the take or a film time; spoken forms
+  of the numbers; every line says what the screen shows or a silent-cut caption said); `video/demo3/voiceover.py`
+  (one stitched request per line with character timings, cached per line; raw takes in `video/demo3/voice/`, the
+  film's takes 6 % faster, pitch kept, in `hf/assets/voice/`); `build_hf.py` places each take so its first word lands
+  on its anchor, stops on any line ending less than 0.15 s before the next, times captions on the words, ducks the
+  sound effects; `--silent` rebuilds the silent cut byte-identical (checked against `e8627e4`). Voice Lily
+  (premade), model `eleven_v4`, chosen from three samples. Six lines were shortened and some anchors moved by
+  tenths of a second to fit the voice's pace (about 2.3 words a second). Shot list section 5 (narration sheet with
+  sources), video/README, CREDITS (synthetic narrator named; plan terms to check before publishing).
+- **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, 1920x1080, 30 fps, h264 +
+  aac 48 kHz, −16.0 LUFS integrated, true peak −1.4 dBFS (loudnorm limits the voice's peaks), the
+  SIMULATED chip on 170/170 frames at 1 fps, sha256 `9ddc165ae0d2876ac1724aca1cafa1649f8e157a79ca41ea23c71a1e3bc70109`.
+  Rendered twice: the first render was checked by transcription (Parakeet, `hyperframes transcribe`): every line
+  present, first words within 0.32 s of their anchors, the words as written except one, "comms" in l14 heard as
+  "cons". l14 also read "re-checked 8 h later", which beside the console's "Re-check due at 17:45" points past the
+  real re-check (8 h after the silence): it is back to "A communication failure stays provisional: re-checked 8 h
+  after the silence.", started 0.8 s earlier, with l15 and l16 moved 0.2 s; only l14 was requested again. The second
+  render (above; 4 min 48 s) transcribes with l14 as written. Its raw mix is 2.5 dB louder than the first render's
+  (the voice now at unity gain on both channels); both were normalised to −16 LUFS.
+- **Checks:** HyperFrames `check` ok; `check_numbers --doc` SHOTLIST.md 226 numbers 0 unmatched, video/README.md 40
+  numbers 0 unmatched (CREDITS.md: 1 unmatched, the font version `2.304`, there before this change); `pytest
+  tests/test_hygiene.py tests/test_export.py` 5 passed; no local path or key in any changed file. Nobody has listened
+  to the cut yet: the voice's quality is for a person to judge.
+- **Not done:** no merge, no push; D5 unchanged (the team lead's decision).
+
+## 10 Dec 2026 23:00, task DEMO3: the name said as شاهد in the voiced cut
+- **Asked:** the user: pronounce SHAHID as the Arabic شاهد. The takes said "Shaheed" (the respelling copied from the
+  Phase 1 video's voice), which reads as shahīd, "martyr", not shāhid, "witness".
+- **Change:** four takes of the closing line, the name spelled Shah-hid, Shaahid, شاهد and شَاهِد; the user chose by ear
+  the last (Arabic script with its vowel marks). `narration3.py` sends that for SHAHID; l03, l23 and l25 requested
+  again (only those). The new takes are a little longer: l01 starts at 1.55 s, l02 at 5.1, l03 at 10.6, l23 at `152.5`,
+  l24 at `161.1`, l25 at `165.1`. Shot list section 5 and its narration sheet updated.
+- **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, −16.0 LUFS, true peak
+  −1.5 dBFS, the SIMULATED chip on 170/170 frames at 1 fps, sha256 `fba78a1f27a6610df36b10a4ac30afc1edddac548e284ceded9e907942369b6d`.
+- **Checks:** HyperFrames `check` ok; transcript of the render: every line present, on its anchor; the name is heard
+  by an English model as "Shahid"/"Shahhead", which proves nothing about the Arabic: the user's ear is the check.
+- **Found, not changed:** the Kokoro cuts, including the submitted short cut (D5), say the name /ʃəhˈid/
+  (`video/tts.py`, `FIX`), the same "martyr" reading. Changing them means re-rendering the submitted video: the team
+  lead's call.
+
+## 11 Dec 2026 13:50, after the freeze, task WEBDEMO (team's request): offline web demo and judge README
+
+- **Why:** the team asked on 11 Dec for a stronger, more visible product before the brief's 12 Dec deadline
+  (`DECISIONS.md` W10). Rollback tag `known-good-1796991446` on `5057e41`; worktree `shahid-wt-WEBDEMO`, branch
+  `p2/WEBDEMO`.
+- **Change:** `shahid/web_demo.py` precomputes a library of injected events with `shahid.live.run` (feeder cuts,
+  concentrator failures, one-meter data losses at fixed hours; `ui/web/attacks.json`, each validated by
+  `shahid.live.validate`) and builds `web/shahid_demo.html` from `ui/web/` and the committed replays and logs. The
+  page re-checks the hash chain in JavaScript. `tests/test_web_demo.py`: the page equals a fresh build, its data
+  equals the stored files, the library equals `attacks()`, no network access, and (Node) hash, chain verdict,
+  meter lags and posteriors equal the Python ones. README rewritten for judges (same results table and numbers);
+  `pitch/qa.md` Q31-Q32; READ_ME_FIRST, ui/README, CHANGELOG, FALLBACK_KIT, demo_script, CLAUDE.md follow; the
+  export whitelist adds `web/`. No detector, policy, config or stamped result changes.
+- **Checks so far:** `tests/test_web_demo.py tests/test_hygiene.py` pass; `check_numbers --doc` 0 unmatched on every
+  changed judge document; the export test needs the commit (it lists tracked files). Headless Chrome: no JS error
+  on every tab and deep link tried. Full Verify gate next.
+
+## 11 Dec 2026 14:40, task WEBDEMO, round 2: visual layer, code map, stale promises removed
+
+- **Gate on `038d728`:** `run_all.sh WEBDEMO` FAIL on V3 (my edits were uncommitted during the run) and V9
+  (`docs/figures/web_demo.png` had no producing script). V1 full suite `766 passed`, the rest ok.
+- **Fix (`a9e7a39`):** `python -m shahid.web_demo screenshot` regenerates the README figure (headless Chrome or Edge);
+  the page's visual layer (results strip copied from the README table, network animation, reveal banner, reduced
+  motion respected); README demo table corrected. `run_all.sh WEBDEMO` on `a9e7a39`: **PASS** (V1 `766 passed`, V1
+  to V10 exit 0). `scenarios.sh` on `a9e7a39`: **PASS** (five scenarios, 15 files equal, logs verify, 154 s).
+- **This commit:** `shahid/README.md`, a module map from the modules' own docstrings, linked from the README and
+  `docs/README.md`; `docs/README.md` lists the web demo. Two stale promises removed from judge documents ("task T04
+  will measure it" in README and REPRODUCE, which T04 never did; "the first run at the task head will measure it"
+  for the scenario suite). CI portability read statically: no case-mismatched link or path literal in tracked
+  files, no Windows-only pin in the lock files. The full gate reruns on this commit.
+
+## 11 Dec 2026 15:50, task WEBDEMO, final checks and judge export (not merged into phase2, by the user's decision)
+
+- **Fresh-clone check** (`check_quickstart.sh`, `QUICKSTART_PY`) on `3eb2548`: QUICKSTART PASS
+  (pytest `762 passed, 9 skipped, 2 xfailed`; check_numbers; demo; console HTTP 200).
+- **`ca554fa`** (reveal labels follow the route; ui/README wording): `tests/test_web_demo.py` 5 passed; the page and
+  `ui/README.md` only, checked by the export run below. README.md untouched after `3eb2548` (a teammate edits it).
+- **Judge export** `bash scripts/export_submission.sh --build <dir>` from `ca554fa`: `867 files`, one commit `e097e05`,
+  no remote, no internal file. In it, as a judge machine (no reference digests, empty LOCALAPPDATA):
+  QUICKSTART PASS (`762 passed`, console HTTP 200). On a clone of it, the CI workflow's remaining steps:
+  `check_tables` 0 unmatched, `shahid.demo` exit 0, `run_all.sh baseline` **PASS** (V1 to V10 exit 0).
+- **Not done here:** no merge into `phase2` and no push (the user pushes the export to a new repository).
+
+## 11 Dec 2026 16:40, task WEBDEMO, round 3: `python -m shahid.run` (the integration guard as a runner)
+
+- **Why:** the user asked for the project itself to be stronger, not only the demo. `docs/INTEGRATION.md` required
+  a guard before `detect.arrays` that was never built (LIMITATIONS item 36, CR-01), so the product could not be run
+  safely on a utility's own files. User decision (16:35): keep the new module; change no core code (`DECISIONS.md` W11).
+- **Change:** `shahid/run.py` (new; calls `demo_day.replay`, no core file changed: `git diff 5057e41 -- shahid/`
+  lists only new files and `shahid/README.md`), `tests/test_run.py` (9 tests: parity with the frozen detector on the
+  committed dataset written as CSV, every guard case, contract of the outputs), docs INTEGRATION, LIMITATIONS item
+  36, CHANGELOG, `shahid/README.md`, CLAUDE.md map. README.md and READ_ME_FIRST.md untouched (a teammate edits them).
+- **Checks so far:** `tests/test_run.py` 9 passed; module-wide tests 38 passed; check_numbers 0 unmatched on the
+  changed documents; the documented example decides the 35-meter outage of 2016-01-31 10:15 as an outage, a person
+  decides. Full gate next.
+
+## 11 Dec 2026 16:15, task WEBDEMO, round 4: the demo redesign (flat style, city map, plain-language evidence)
+
+- **Why:** the user found the page hard to follow and its look generic; they asked for a realistic, animated city map.
+- **Change (page only, `ui/web/`, `web/`, the figure, ui/README, CHANGELOG):** flat control-room style instead of the
+  glow look; a three-step how-to strip on each tab; the SVG network replaced by a canvas city map (one street per
+  feeder, a house per meter, concentrator masts, the substation's transformer meter, the utility data center). Data
+  on the map comes from the stored files (arrivals, groups, verdicts, transformer reading); in Break the grid the
+  injected event is drawn too (cut street dark, failed concentrator crossed). Streets, parks, cars, day and night and
+  the moving dots are decoration, and ui/README says so. A line under the map narrates the moment and opens the
+  evidence; the evidence panel starts with a plain-language sentence, the numbers and the what-if move into a fold.
+  No verdict, number or record changed; the reporting count on the map is the replay's `n_reporting`.
+- **Checks:** headless Chrome on every day, the attack view (cut and concentrator at 20:00), audit with tampering and
+  How it works: no script error. `tests/test_web_demo.py tests/test_hygiene.py tests/test_export.py` 10 passed;
+  check_numbers LEVELs 1-3 0 unmatched. `docs/figures/web_demo.png` regenerated by `python -m shahid.web_demo screenshot`.
+
+## 11 Dec 2026 16:30, task WEBDEMO, full gate on `f0d7c46` (round 3, `shahid.run`)
+
+- `bash scripts/verify/run_all.sh WEBDEMO` on a clean clone of `f0d7c46`: V1 `775 passed, 5 skipped, 2 xfailed`
+  (full suite), V2, V3, V4, V5, V6, V8, V9, V10 exit 0; **V7 FAIL**, two counts in this file's 15:50 entry written
+  outside a code span. Fixed (formatting only, the counts unchanged); `check_numbers --doc PROGRESS.md` now 0.
+  The round 4 commit `f7467f2` changes no Python; it is checked by the fast gate below.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `92fa89d`: **PASS** (V1 to V10 exit 0). Both
+  gate reports appended to `docs/process/verification_log.jsonl`.
+
+## 11 Dec 2026 17:00, task WEBDEMO, round 5: the research paper (DECISIONS W12)
+
+- **Found:** the paper the user sent is built from `docs/paper/main.tex` on the team branch `final-submission`, which
+  this branch did not have. Copied in unchanged: `docs/paper/`, protocol 17, `results/paper/`, `scripts/paper_*.py`,
+  `tests/test_paper_robust.py`, `submission/`, ledger PAPER-01 to 08, the `restamp.py` line, the pptx layout.
+- **Checked:** every number of the paper (`check_numbers --doc`, then by hand for the 12 with no row): all match
+  their result files. New ledger rows PAPER-09 to 12, allowlist entries for the STEG counts and two rounded costs.
+- **Paper source:** synced to the user's PDF (author block, Fig. 6 from `docs/figures/console_queues.png`, Console
+  paragraph, one precision sentence; caption "generated explanation" now "template explanation", I6), plus the
+  runner and the offline page (no new number). `check_numbers --doc docs/paper/main.tex`: `584 numbers, 0 unmatched`.
+- **Also:** export whitelist takes `submission/`; READ_ME_FIRST, docs/README, CHANGELOG link the paper.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `85acd66`: V1, V2, V4 to V6, V8 to V10 exit 0; V7 FAIL on one count
+  in this file (formatting, fixed); **V3 FAIL, kept and explained:** the 15 files of `results/paper/` carry no stamp,
+  because the team's `scripts/paper_*.py` write none. They are not stamped by hand (I7). Instead the three pooled files
+  the paper cites were regenerated in a scratch clone (`scripts/paper_robust_pool.py`, `paper_interval_pool.py`,
+  `paper_extra_numbers.py`): `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json` identical by value. The
+  per-network files (`robust_<network>.json`, hours of simulation each) were not rerun.
+
+## 11 Dec 2026 17:45, task WEBDEMO, final judge export (with the paper)
+
+- `bash scripts/export_submission.sh --build <dir>` from `6645e51`: `901 files`, one commit `6351251`, no remote; it now
+  holds `submission/` and `docs/paper/`. As a judge machine (no reference digests, empty LOCALAPPDATA): QUICKSTART PASS
+  (pytest `773 passed, 9 skipped, 2 xfailed`; check_numbers; demo; console HTTP 200). On a clone of it, the CI
+  workflow's steps: `check_tables` 0 unmatched, `run_all.sh baseline` PASS (V1 fast subset; the full suite ran in the
+  quickstart). The folder `shahid-judge-export` next to the repository now holds this export.
+- Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
+
+## 11 Dec 2026, task WEBDEMO, round 6: page restyle (user request)
+
+- **Changed:** `ui/web/style.css` (purple-blue glass style: frosted cards, gradient borders and tabs, glowing controls,
+  aurora background; reduced motion respected), `ui/web/template.html` (logo), `ui/web/app.js` (city map redrawn:
+  sidewalks, crosswalks, parks, homes with gardens and solar panels, fenced substation, lamps, lit windows, headlights;
+  homes fade between states over 450 ms and moving dots ease within each 15-minute step; colours retuned). Rebuilt
+  `web/shahid_demo.html`, regenerated `docs/figures/web_demo.png`; `ui/README.md` lists the new decoration.
+- **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one. README untouched.
+- Checked: headless Chrome on the four tabs (watch, attack `data-c0-13`, how, audit with tamper), no JS errors;
+  `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `62e12ec`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
+  the unstamped `results/paper/` files, the exception explained in round 5. Report in `verification_log.jsonl`.
+
+## 11 Dec 2026, task WEBDEMO, round 7: 3D city map (user request)
+
+- **Changed:** `ui/web/app.js` city map redrawn as a 3D city on a floating platform (fixed perspective camera): one
+  building per meter with floors and windows (lit at night, dark when its power is cut), the reporting state and
+  SHAHID's verdict on its roof, concentrator masts, the data center tower, the substation with its meter. Fewer
+  lights: no per-home data dots, no lamp halos, trees only in the parks; one light per mast to the data center.
+  `ui/web/template.html` and `style.css`: the map spans the full page width in both views; the attack choices sit
+  in one row above it; the evidence and chart below; clicking a home scrolls to its evidence.
+  `ui/README.md` and `CHANGELOG.md` describe the 3D map. Rebuilt page and `docs/figures/web_demo.png`.
+- **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one.
+- Checked: headless Chrome (watch by day, watch at night, attack with a cut feeder), no JS errors;
+  `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `be684fe`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
+  the unstamped `results/paper/` files (round 5 exception). Report in `verification_log.jsonl`.
+
+## 11 Dec 2026 18:20, task WEBDEMO, round 8: stamps for the paper's pooled results
+
+- **Changed:** `scripts/paper_extra_numbers.py`, `paper_interval_pool.py`, `paper_robust_pool.py` now write the usual
+  top-level `stamp` (`shahid.stamp`, commit `ac8d971`). Regenerated with their commands from that commit:
+  `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json`, each **identical by value** to the previous file
+  (stamp aside). No number of the paper changes. No detector, policy or config change.
+- **Still open, explained:** the five per-network files `results/paper/robust_<network>.json` carry no stamp. They come
+  from `scripts/paper_robust_balance.py` (one year of simulation per family and seed, hours per network) and were not
+  rerun before the deadline; they are not stamped by hand (I7). The non-JSON files of `results/paper/` are now covered
+  by the stamped JSONs in the same folder.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `5bfc978`: V1, V2, V4 to V10 exit 0; V3 down from 15 failures to 6:
+  the five per-network `robust_<network>.json` above, and `docs/process/verification_log.jsonl` outside the task's
+  `allowed_paths` (a process record written every round; now listed in `scripts/verify/tasks/WEBDEMO.yaml`).
+
+## 11 Dec 2026 20:06, task WEBDEMO, final judge export (3D map, stamped pooled paper results)
+
+- `bash scripts/export_submission.sh --build <dir>` from `8d5062d`: `901 files`, one commit `afee7d6`, no remote. As a
+  judge machine (no reference digests, empty LOCALAPPDATA): QUICKSTART PASS (pytest `773 passed, 9 skipped, 2 xfailed`;
+  check_numbers; demo; console HTTP 200). On a clone of it, the CI workflow's steps: `check_tables` 0 unmatched,
+  `run_all.sh baseline` PASS (V1 to V10, full pytest). The folder `shahid-judge-export` now holds this export.
+- Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
+
+## 12 Dec 2026 01:10, task WEBDEMO, round 9: stamps for the five per-network robust results
+
+- **Changed:** `scripts/paper_robust_balance.py` writes the usual top-level `stamp` (commit `56ec70b`). Rerun with its
+  commands from a clean clone of `56ec70b` (scheduled task, `SHAHID_SERIAL=1`, 11 Dec 22:30 to 12 Dec 00:56):
+  `dev`, `confirm urban6`, `confirm rural3`, `confirm rural2`, `confirm semiurb4` (each rc 0, 42 to 53 min), then
+  `paper_robust_pool.py`. Every `results/paper/robust_<network>.json` and `robust_pooled.json` is **identical by
+  value** to the committed file (stamp aside); the five `robust_<network>_events.parquet` are byte-identical and
+  stay as committed. No number of the paper changes. No detector, policy or config change.
+- Why: the CI workflow's `run_all.sh baseline` step (V3) failed on the five unstamped files (run #16 on `ae3bfb9`).
+- CI's last step, `run_all.sh baseline` (no reference digests) on a clean clone of `a6f61ab` against `phase2` `5057e41`:
+  PASS, V1 to V10 exit 0 (pytest `773 passed, 9 skipped, 2 xfailed`; V3 "68 changed files since 5057e41: result
+  stamps fresh and clean"). Report in `verification_log.jsonl`. No push (the user pushes).
+
+## 12 Dec 2026, INTEGRATE: every finished branch on one branch (branch `p2/INTEGRATE`, not merged)
+
+- **Asked (user):** commit everything to `phase2`, then merge the `zeineb` and `final-submission` branches.
+- **Change:** merges of `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` and `origin/final-submission`; choices in `DECISIONS.md`
+  W17. Rollback tag `known-good-1797091590` on `d66e670`. `p2/GUARDTAG` was left out at first and merged later the same day.
+- **References:** entries above written on branch `zeineb` cite decisions W10, W11 and W12 of that branch; they are now
+  W14, W15 and W16, and its Q31 and Q32 are Q33 and Q34.
+- **Unchanged:** detector, policy, configs, hooks, models, dataset and every committed replay; the paper's result files
+  equal the team's by value.
+
+## 12 Dec 2026, INTEGRATE: `pitch/` and `audit/` removed (branch `p2/INTEGRATE`, not merged)
+
+- **Asked (user):** remove `audit/` and `pitch/`. Decision W18; rollback tag on `de7fb42`.
+- **Change:** both folders and `tests/test_deck.py` removed; README, READ_ME_FIRST, submission/README, CHANGELOG, video
+  documents, CLAUDE.md, the number and table checks, the allowlist and the export whitelist follow.
+- The gate started on `de7fb42` was stopped before it finished, because the tree changed; it runs on the final commit.
+
+## 12 Dec 2026, STAGE3D: live injection in the stage (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** inject an event live in the site, to show the jury that the system works.
+- **Change:** `stage/serve.py` serves the page on this computer and runs an injection through `shahid.live`, the engine of
+  the console's Live injection; nothing under `shahid/` changed. New Inject panel (`stage/src/inject.js`): what fails, where
+  (list or a click on a house), when, up to four events, four examples; then what was injected beside what SHAHID says, right
+  or wrong, never before the replay reaches the decision. The page opened from disk stays the replay alone.
+- **Speed:** the grid files are kept in memory, so an injection takes about `5` s once the server is warm (about `20` s at start).
+- **Shown as they are:** "Both at once" and "A hard case" are the documented failures; the panel says "Wrong".
+- **Also:** pressing Enter twice on the landing page raised an error; the new button cut the top bar's chips; both fixed.
+- **Check:** `stage/check_live.py` PASS (injected day against the console's code: `97` replay times, 0 differences);
+  `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `55` tests passed, `1` skipped (stage, link, live, hygiene);
+  `check_numbers` LEVELs 1 to 3: 0 unmatched. Verify gate not run on this commit.
+
+## 12 Dec 2026, INTEGRATE: last local branches merged; roadmap to `final-submission` (branch `p2/INTEGRATE`, not merged)
+
+- **Asked (user):** merge the complete work into `final-submission`, with a roadmap, and merge the local branches first.
+- **Change:** `p2/GUARDTAG` and `p2/STAGE3D` (`69f85d2`) merged; roadmap in `PLAN.md` section 9; decision W19 (proposed).
+- **Check:** `pytest video/test_beats.py` passed. The second gate run was stopped before it finished, because the tree
+  changed; the gate runs on the final commit.
+- **Found and fixed:** `tests/test_stage_live.py::test_only_this_machines_own_page` failed at random (connection reset):
+  `stage/serve.py` refused a POST without reading its body, and Windows resets such a connection. It now reads the body
+  (within its size limit) before it answers. What is refused has not changed.
+
+## 12 Dec 2026, STAGE3D: Inject icon, first screen, and speed (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** an icon for live injection in the icon bar; no ElevenLabs credit in the page, and a line asking for speakers;
+  "the ui lags", then "still shows some latency".
+- **Icon:** Inject stands first in the rail; from any page it opens the panel beside the scene, pressed again it closes it.
+- **First screen:** "Please turn on your speakers". The credit is gone from the page; it stands in `stage/README.md` (the
+  free plan's terms ask for it: the user was told).
+- **Lag, cause:** `1346` draw calls per frame, drawn house by house, and shadows redrawn every frame. Now about `45` calls
+  (merged meshes, one mesh per kind of glow, shadows once). Processor time per frame `20` ms before, about `3` ms now; `43` to `49`
+  frames per second before, `58` to `60` now (Chrome and Edge, Intel graphics). Old and new pictures compared at the same instants: at most
+  `0.14` % of pixels visibly different.
+- **Latency, cause:** entry animations of up to `0.7` s with a blur and a changing letter spacing; now about `0.2` s, opacity and position
+  only; camera moves shorter. A machine that keeps dropping frames draws the 3D picture with fewer pixels.
+- **Check:** `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `stage/check_live.py` PASS; `18` tests passed.
+  One earlier test run, beside another session's full test run, had one failure whose name was not kept; the two runs since
+  passed. Verify gate not run on this commit.
+
+## 12 Dec 2026, STAGE3D: landing page without the small text (branch `p2/STAGE3D`, not merged)
+
+- **Change (user):** the small paragraph under "Enter the replay" is gone; the SIMULATED badge at the top stays (I4).
+- **Check:** film, landing page and network opened in the browser without an error; hygiene passed. Verify gate not run on this commit.
+
+## 12 Dec 2026 19:45, INTEGRATE: Verify gate and one fix round (branch `p2/INTEGRATE`, not merged)
+
+- **On `eb09b0a`:** part 1 (`run_all.sh INTEGRATE`) FAIL on V7 and V9 only (V1 full pytest `815 passed, 3 skipped, 2 xfailed`);
+  part 2 (`scenarios.sh`) PASS, the five replays equal by value; part 3 (`check_quickstart.sh`) QUICKSTART PASS.
+- **Fix round (format only):** the DEMO3 entries' clip lengths, pixel count, font version and cue times are marked as code (V7;
+  no value changed); `TEAM.md` and `video/CREDITS.md` say SIMULATED (V9).
+- **Also merged:** `p2/STAGE3D` up to `820111a` (an Inject icon in the stage's rail, fewer draw calls; only `stage/` and its
+  documents). Part 1 runs again on the result; parts 2 and 3 read nothing this changes, and the judge export gets its own
+  quickstart check.
+- **Export:** the team's `final-submission` leaves out the task contracts (`scripts/verify/tasks/`, except README and
+  baseline), and the export whitelist now does too. Two notes the export adds to `READ_ME_FIRST.md` had come into the source
+  with the merge and would have appeared twice; removed from the source. Documents and packaging only.
+- **CI:** `final-submission` is red on GitHub at `a33f132`: its last step compares the branch with `phase2`, whose only
+  common commit was the Phase 1 one, so every Phase 1 file counted as changed. With `phase2` pushed first, the common commit
+  is `a33f132` itself.

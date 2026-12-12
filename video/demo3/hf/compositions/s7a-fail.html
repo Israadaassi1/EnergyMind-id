@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; overflow: hidden; }
+    #s7a-fail-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  </style>
+  <div id="root" data-composition-id="s7a-fail" data-width="1920" data-height="1080">
+    <div id="s7a-fail-cam">
+      <video id="s7a-fail-v0" class="clip" src="assets/console.mp4" muted playsinline data-start="0.0" data-duration="2.417" data-media-start="203.025" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s7a-fail-v1" class="clip" src="assets/console.mp4" muted playsinline data-start="2.417" data-duration="1.717" data-media-start="206.472" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s7a-fail-v2" class="clip" src="assets/console.mp4" muted playsinline data-start="4.134" data-duration="2.417" data-media-start="209.494" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s7a-fail-v3" class="clip" src="assets/console.mp4" muted playsinline data-start="6.551" data-duration="3.217" data-media-start="213.572" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s7a-fail-v4" class="clip" src="assets/console.mp4" muted playsinline data-start="9.768" data-duration="2.017" data-media-start="224.641" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s7a-fail-v5" class="clip" src="assets/console.mp4" muted playsinline data-start="11.785" data-duration="4.217" data-media-start="227.931" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#s7a-fail-cam", { x: 0, y: 0, scale: 1 }, 0);
+    tl.fromTo("#s7a-fail-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 0.0);
+    tl.fromTo("#s7a-fail-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 2.417);
+    tl.fromTo("#s7a-fail-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -713.1, y: -154.2, scale: 1.371, duration: 0.55, ease: "power3.inOut" }, 4.134);
+    tl.fromTo("#s7a-fail-cam", { x: -713.1, y: -154.2, scale: 1.371 }, { x: -915.7, y: -256.9, scale: 1.477, duration: 0.55, ease: "power3.inOut" }, 6.551);
+    tl.fromTo("#s7a-fail-cam", { x: -915.7, y: -256.9, scale: 1.477 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 9.768);
+    tl.fromTo("#s7a-fail-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -713.1, y: -154.2, scale: 1.371, duration: 0.55, ease: "power3.inOut" }, 11.785);
+    tl.to({}, { duration: 0.01 }, 15.98);
+    window.__timelines["s7a-fail"] = tl;
+  </script>
+</template>

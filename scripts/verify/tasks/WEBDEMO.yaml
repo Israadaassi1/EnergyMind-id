@@ -1,0 +1,56 @@
+id: WEBDEMO
+title: "WEBDEMO (11 Dec, after the freeze, at the team's request): one offline web page (web/shahid_demo.html) that replays the stored days, offers a library of precomputed injected events and re-checks the decision-log hash chain in the browser; README rewritten for judges; Q&A 31-32; documents follow. No detector, policy, config or stamped result changes. Round 5: the research paper and its robust-balance study brought in unchanged from the team branch final-submission (results/paper/, scripts/paper_*.py, protocol 17, ledger PAPER-01 to 08), the paper source updated to the team's latest PDF plus the runner and the web page, ledger PAPER-09 to 12"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py tests/test_run.py tests/test_paper_robust.py tests/test_numbers.py
+  - $PY -m shahid.check_numbers --doc docs/paper/main.tex
+  - $PY -m shahid.check_numbers --doc docs/INTEGRATION.md
+  - $PY -m shahid.check_numbers --doc docs/LIMITATIONS.md
+  - $PY -m shahid.check_numbers --doc README.md
+  - $PY -m shahid.check_numbers --doc READ_ME_FIRST.md
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - $PY -m shahid.check_numbers --doc pitch/qa.md
+  - $PY -m shahid.check_numbers --doc CHANGELOG.md
+  - $PY -m shahid.check_numbers --doc docs/BRIEF_COVERAGE.md
+  - $PY -m shahid.check_numbers --doc docs/REPRODUCE.md
+  - $PY -m shahid.check_numbers --doc shahid/README.md
+  - git diff --quiet "$BASE" HEAD -- results/ ':!results/paper/' configs/ proposal/ report/ models/ dataset/ schemas/ shahid/detect.py shahid/policy.py shahid/explain.py shahid/live.py ui/app.py ui/state.py
+allowed_paths:
+  - shahid/web_demo.py
+  - shahid/run.py
+  - tests/test_run.py
+  - docs/INTEGRATION.md
+  - docs/LIMITATIONS.md
+  - ui/web/*
+  - web/*
+  - tests/test_web_demo.py
+  - tests/test_export.py
+  - scripts/export_submission.sh
+  - README.md
+  - READ_ME_FIRST.md
+  - CHANGELOG.md
+  - ui/README.md
+  - pitch/qa.md
+  - pitch/FALLBACK_KIT.md
+  - pitch/demo_script.md
+  - docs/figures/*
+  - docs/BRIEF_COVERAGE.md
+  - docs/REPRODUCE.md
+  - docs/README.md
+  - shahid/README.md
+  - CLAUDE.md
+  - PROGRESS.md
+  - DECISIONS.md
+  - scripts/verify/tasks/WEBDEMO.yaml
+  - docs/paper/*
+  - results/paper/*
+  - scripts/paper_*
+  - submission/*
+  - tests/test_paper_robust.py
+  - docs/process/protocols/17_robust_balance.md
+  - docs/CLAIMS_LEDGER.md
+  - docs/number_allowlist.yaml
+  - shahid/restamp.py
+  - pitch/slides/build_pptx.py
+  - docs/process/verification_log.jsonl   # gate reports, appended per round (CLAUDE.md)

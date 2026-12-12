@@ -17,9 +17,28 @@ subtitles, `video/build/shahid_demo_short_subtitled.mp4`, assembled again on 5 D
 team lead's video backup has the same hash). It is uploaded with the submission and not committed, like the
 report and deck PDFs (D6). Checked on 8 Dec at one frame per second: every frame carries SIMULATED (the scene
 tag, the console's header chip, or the closing card's footer line). The guard card drawn without the tag
-(GUARDTAG, parked) is in the explainer and the summary, not in this cut. The summary cut also shows two numbers of the
+(GUARDTAG: fixed in the code on 12 Dec, not rendered again) is in the explainer and the summary, not in this cut. The summary cut also shows two numbers of the
 reporting-interval study (CAD-4), withdrawn under D2 because the code that produced them is lost: it is not shown as it
 stands. The short cut and the explainer show none of them.
+
+**The 3-minute cut** (task DEMO3, 10 Dec; not the submitted video unless the team lead replaces D5) is built
+differently: a scripted walk records the real console (`video/demo3/capture.py`), and HyperFrames composes the
+take with motion graphics, burned-in captions tagged G1 to G4 and recorded UI sounds (`video/demo3/build_hf.py`,
+project `video/demo3/hf/`). [demo3/SHOTLIST.md](demo3/SHOTLIST.md) is its script, shot list and caption sheet,
+with every value's source. Render of 10 Dec: `video/build/demo3/shahid_demo_3min.mp4`, 2:50, −16.0 LUFS,
+sha256 `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4`; every frame at one per second carries
+the SIMULATED chip. Shot 7c alone, 20 s and silent, for the deck: `video/build/demo3/shahid_compare_20s_silent.mp4`
+(project `video/demo3/hf-deck/`). Neither file is committed (D6).
+
+**The voiced 3-minute cut** (10 Dec, evening; asked for after the silent cut, not the submitted video unless the
+team lead replaces D5): the same picture with a synthetic narrator, ElevenLabs voice Lily (model `eleven_v4`),
+25 lines in `video/demo3/narration3.py`, each starting on its beat; the captions are the spoken words.
+`video/demo3/voiceover.py` makes the takes (it needs an ElevenLabs key, read from the environment or a named file,
+never stored), and `build_hf.py` places them (`--silent` rebuilds the silent cut, unchanged). Render of 10 Dec:
+`video/build/demo3/shahid_demo_3min_vo.mp4`, 2:50, −16.0 LUFS, sha256
+`fba78a1f27a6610df36b10a4ac30afc1edddac548e284ceded9e907942369b6d`; the SIMULATED chip on every frame at one per
+second. Its narration sheet, with each line's source, is section 5 of [demo3/SHOTLIST.md](demo3/SHOTLIST.md). Not
+committed (D6).
 
 [cuts.py](cuts.py) defines the cuts. Each writes `<name>.mp4`, `<name>_subtitled.mp4` and `<name>.srt`
 to `video/build/` (not tracked). The explainer also writes [docs/media/](../docs/media/): the subtitled
@@ -128,7 +147,7 @@ $SHAHID_PY video/measure_beats.py --cut short --quality 240p --scene SIdeaShort 
 `build.py --cut short fallback` records the console capture on its own: no voice, no Manim scenes. It runs
 the console step's walk (Streamlit from the project environment, Chromium from the video environment) with
 its chips and captions and no sound, paced by the voice's beat lengths when the voice step ran, otherwise by
-the narration's words. It writes `build/shahid_console_fallback.mp4`, the file `pitch/demo_script.md` opens (the summary cut:
+the narration's words. It writes `build/shahid_console_fallback.mp4`, the recorded fallback for the live demo (the summary cut:
 `shahid_console_fallback_summary.mp4`) and works in `build/<cut>/fallback/`, so the cut's own `console.mp4`
 is untouched. Like the console step, it writes `ui/operator_log.jsonl` (git-ignored). The walk finds each
 queue row from its grid's box and waits for that item's card, and it types the reason the console requires
@@ -174,7 +193,7 @@ The build needs no TeX: every symbol is Unicode text.
 | [measure_beats.py](measure_beats.py) | renders the chunks under the memory and free-space watcher; `beat_memory.json` |
 | [test_glyphs.py](test_glyphs.py) | no updater builds a Text (scan of every scene file); the glyph labels show the old strings |
 | [test_console_walk.py](test_console_walk.py) | the console walk against the current console: the queues it clicks are console tabs, its rows and onsets are where the replay puts them, the texts it hovers are on that card, the escalation reason is accepted |
-| [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher, the shared text cache and the fallback (no render) |
+| [test_beats.py](test_beats.py) | fast tests of the chunked render, the join, the quality switch, the watcher, the shared text cache, the fallback, the explainer's loop window, and that no scene clears the SIMULATED tag (no render) |
 | [test_layout.py](test_layout.py) | every scene header ends `TAG_GAP` before the SIMULATED tag; only a header that would not fit is scaled, and by under a tenth; the items card (policy v1.2) keeps inside the margins, its bars start together, no text crosses the dashed promise line, and its note stays above the short cut's footnote (needs Manim and the fonts: run it directly with the video environment, `$V video/test_layout.py`) |
 | [test_seams.py](test_seams.py) | the seams check on synthetic frames: a still, keyframe noise on text edges and a moving picture pass, stray glyphs fail (no render) |
 | [test_livetext.py](test_livetext.py) | a glyph `LiveText` drops is transparent, one taken back is visible again (needs Manim: skipped under the project environment; run it directly with the video environment, `$V video/test_livetext.py`) |

@@ -20,8 +20,10 @@ def _dry_run():
 
 def test_dry_run_lists_judge_material_and_leaves_internal_out():
     files = _dry_run()
-    for need in ("READ_ME_FIRST.md", "report/main.tex", "pitch/qa.md", "schemas/bulletin.schema.json"):
+    for need in ("READ_ME_FIRST.md", "report/main.tex", "submission/Presentation.pdf", "schemas/bulletin.schema.json", "web/shahid_demo.html"):
         assert need in files, need
+    tasks = sorted(f for f in files if f.startswith("scripts/verify/tasks/"))
+    assert tasks == ["scripts/verify/tasks/README.md", "scripts/verify/tasks/baseline.yaml"]  # CI runs the baseline contract
     for left_out in ("CLAUDE.md", "docs/PHASE2_STATUS.md"):
         assert left_out not in files
     assert not [f for f in files if f.startswith(("docs/phase2/", ".claude/", "docs/PHASE2_"))]
