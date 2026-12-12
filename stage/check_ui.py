@@ -341,7 +341,9 @@ def main(names):
         still = page.add_style_tag(content="*, *::before, *::after { animation: none !important; transition: none !important; }")  # panels at rest, not sliding in
         for w, h in FIT_VIEWPORTS:
             page.set_viewport_size({"width": w, "height": h})
-            page.wait_for_timeout(300)  # the resize event and its refit
+            page.wait_for_function("""() => { const s = getComputedStyle(document.documentElement);  // the page has refitted to this size
+              return Math.abs(s.getPropertyValue("--k") * parseFloat(s.getPropertyValue("--vh")) - innerHeight) < 1; }""", timeout=20000)
+            page.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
             for day in (days if (w, h) == FIT_VIEWPORTS[0] else [d for d in ("showcase", "all_paths", "surge_or_bad_reading") if d in days] or days[:1]):
                 r = page.evaluate(FIT, [day, [exp["days"][day]["events"][len(exp["days"][day]["events"]) // 2], 96]])
                 fits += r["n"]

@@ -895,3 +895,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   Jessica in the film. Chosen from six full takes by its distance to the same voice speaking Arabic sentences and by its pauses.
 - **Check:** Whisper (Arabic) reads "witness" for both names; `tests/test_stage_voice.py` passed; `stage/check_ui.py` on the
   showcase day: PASS, 0 differences. The user's ear decides. The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: correction to the entry above, and the check fixed (branch `p2/STAGE3D`, not merged)
+
+- **Correction:** the entry above says `stage/check_ui.py` passed on the showcase day. It was written before the run ended; that
+  run on `3e5b89c` FAILED with `12` differences.
+- **Cause:** the check, not the page: after a resize it waited a fixed `300` ms and could measure before the page had refitted.
+  Reproduced twice with the wait removed. It now waits until the page's scale matches the new window.
+- **Check:** all ten days with the new wait: PASS, `970` replay times, 0 differences, 0 page or console errors.
