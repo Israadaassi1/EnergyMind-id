@@ -3,8 +3,10 @@
 // and where. Verdict, route and explanation of a group appear only once the console would show them (status decided).
 import { SCENARIOS, PROJECT } from "../data/scenarios.js";
 import { Stage, HUE } from "./scene.js";
-import { Film, FILM_LENGTH, TITLE_AT, captionState } from "./film.js";
+import { Film, FILM_LENGTH, TITLE_AT, CAPTIONS, captionState } from "./film.js";
+import { Voice, pacing, held as heldCaptions } from "./voice.js";
 import { initPages } from "./pages.js";
+import { view, measure, fitAll, sentences } from "./fit.js";
 
 const $ = (s) => document.querySelector(s);
 const SHORT = { OUTAGE: "Outage", UNCERTAIN: "Uncertain", COMMS_FAILURE: "Comms failure", UNSUPPORTED: "Unsupported", UPSTREAM: "Upstream item", REPORTING: "Reporting" };
@@ -13,10 +15,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 const Q = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+measure(); addEventListener("resize", measure);  // before every other resize handler
 if (Q.has("lite")) document.body.classList.add("lite");
 const stage = new Stage($("#gl"), $("#labels"), { lite: Q.has("lite"), reduced: REDUCED });
 let pages = null;  // src/pages.js, set up below
-const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set() };
+const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set(), part: "ev" };
 
 // ---------------------------------------------------------------- scenario
 const pick = $("#scenario");
@@ -35,6 +38,7 @@ function load(name, fly) {
   const lc = $("#log-chip"); lc.textContent = sc.log_ok ? "decision log verified" : "decision log does NOT verify"; lc.className = "chip " + (sc.log_ok ? "ok" : "bad");
   ui.events = [...new Set(sc.groups.flatMap((g) => [g.onset_i + 2, g.decided_i]))].filter((x) => x <= 96).sort((a, b) => a - b);
   ui.maxTx = Math.max(...sc.trace.map((t) => Math.max(t.tx ?? 0, t.rep ?? 0)), 1e-6);
+  fitAll($("#left"));
   ui.sel = null; ui.seenVisible = new Set(); ui.ci = -1; setCursor(0);
   if (fly) stage.overview(1.6);
 }
@@ -163,9 +167,9 @@ function gauge(L, band) {
 
 function renderCase() {
   const box = $("#case");
-  if (ui.sel == null) { box.hidden = true; return; }
+  if (ui.sel == null) { box.hidden = true; return frameScene(); }
   const sc = ui.sc, g = sc.groups[ui.sel], x = sc.frames[ui.ci].g.find((y) => y.g === ui.sel);
-  if (!x) { box.hidden = true; return; }
+  if (!x) { box.hidden = true; return frameScene(); }
   box.hidden = false;
   const chip = $("#c-chip"); chip.textContent = SHORT[x.shown]; chip.style.background = CSS(x.shown); chip.style.color = "#04121a";
   $("#c-title").textContent = `Silent group #${g.index}`;
@@ -186,16 +190,31 @@ function renderCase() {
     if (x.shown === "OUTAGE") h += `<div class="authority out"><b>Waits for a person</b>SHAHID never dispatches a crew. ${esc(g.action)}</div>`;
     else if (x.shown === "COMMS_FAILURE") h += `<div class="authority com"><b>Provisional${g.handled_by === "AUTOMATED" ? ", handled automatically" : ""}</b>${esc(g.action)}${due}</div>`;
     else h += `<div class="authority unc"><b>${g.handled_by === "WATCH" ? "Watched" : "A person decides"}</b>${esc(g.action)}${due}</div>`;
-    h += `<details class="explain" open><summary>Explanation (from the verdict record)</summary><div class="ex-text">${esc(g.explanation)}</div></details>`;
   }
-  $("#c-body").innerHTML = h;
+  const exp = decided ? `<div class="cap">From the verdict record, a template (no generated text).</div><div class="ex-text units">${sentences(esc(g.explanation))}</div>` : `<div class="cap">The explanation is issued when the verdict is final.</div>`;
+  const parts = [["ev", "Evidence and route", h], ["ex", "Explanation", exp]];
+  $("#c-body").innerHTML = `<div class="parts" role="tablist">${parts.map(([k, t]) => `<button role="tab" aria-selected="${k === ui.part}" class="part${k === ui.part ? " on" : ""}" data-part="${k}">${t}</button>`).join("")}</div>`
+    + parts.map(([k, , b]) => `<div class="pane"${k === ui.part ? "" : " hidden"}><div class="fit" data-fit="case:${k}${ui.sel}">${b}</div></div>`).join("");
+  fitAll(box); frameScene();
 }
+$("#c-body").addEventListener("click", (e) => { const b = e.target.closest("[data-part]"); if (b) { ui.part = b.dataset.part; renderCase(); } });
+$("#left").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-left]"); if (!b) return;
+  for (const x of $("#left").querySelectorAll("[data-left]")) { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); $(`#left-${x.dataset.left}`).hidden = x !== b; }
+  fitAll($("#left"));
+});
+// the picture is centred on the part of the window that the panels leave free
+function frameScene() {
+  const shut = document.body.classList.contains("intro") || view.flow, k = view.k, box = $("#case");
+  stage.frameTo(shut ? 0 : (ui.present ? 80 : 396) * k, shut || box.hidden ? 0 : (ui.present ? 480 : 404) * k, shut ? 0 : 66 * k, shut ? 0 : 92 * k);
+}
+addEventListener("resize", () => { if (ui.sc) { renderCase(); fitAll($("#left")); } });
 
 // ---------------------------------------------------------------- timeline
 const tl = $("#timeline"), tctx = tl.getContext("2d");
 function drawTimeline() {
-  const dpr = Math.min(devicePixelRatio, 2), w = tl.clientWidth, h = tl.clientHeight;
-  if (tl.width !== w * dpr || tl.height !== h * dpr) { tl.width = w * dpr; tl.height = h * dpr; }
+  const dpr = Math.min(devicePixelRatio, 2) * view.k, w = tl.clientWidth, h = tl.clientHeight;
+  const pw = Math.round(w * dpr), ph = Math.round(h * dpr); if (tl.width !== pw || tl.height !== ph) { tl.width = pw; tl.height = ph; }
   const g = tctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   if (!ui.sc) return;
   const top = 6, bot = h - 16, X = (i) => (w * i) / 96, Y = (v) => bot - (bot - top) * (v / ui.maxTx);
@@ -214,6 +233,7 @@ function drawTimeline() {
     g.fillStyle = CSS(x.shown); g.beginPath(); g.moveTo(xx, top + 1); g.lineTo(xx - r, top + 1 + r * 1.6); g.lineTo(xx + r, top + 1 + r * 1.6); g.closePath(); g.fill();
   }
   g.shadowColor = "#fff"; g.shadowBlur = 10; g.fillStyle = "#ffffff"; g.fillRect(X(ui.c) - 1, top - 4, 2, bot - top + 8); g.shadowBlur = 0;
+  g.fillStyle = "rgba(8,16,36,.8)"; g.fillRect(w - 156, top, 156, 14);
   g.fillStyle = "#eae6ff"; g.fillText("transformer", w - 150, top + 10); g.fillStyle = "#8b9cff"; g.fillText("reporting meters", w - 88, top + 10);
 }
 let drag = false;
@@ -228,7 +248,7 @@ $("#play").onclick = () => { if (ui.c >= 96) setCursor(0); ui.playing = !ui.play
 $("#step").onclick = () => { ui.playing = false; syncPlay(); setCursor(ui.ci + 1); };
 $("#next").onclick = () => { ui.playing = false; syncPlay(); const n = ui.events.find((e) => e > ui.ci); if (n != null) { for (let k = ui.ci + 1; k <= n; k++) setCursor(k); } };
 $("#speed").onchange = (e) => (ui.speed = +e.target.value);
-const tog = (id, key, cls) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle("on", ui[key]); if (cls) document.body.classList.toggle(cls, ui[key]); }; };
+const tog = (id, key, cls) => { const b = $(id); b.onclick = () => { ui[key] = !ui[key]; b.classList.toggle("on", ui[key]); if (cls) document.body.classList.toggle(cls, ui[key]); renderCase(); }; };
 tog("#follow", "follow"); tog("#present", "present", "present");
 $("#overview").onclick = () => stage.overview(1.6);
 addEventListener("keydown", (e) => {
@@ -263,21 +283,36 @@ $("#gl").addEventListener("click", (e) => {
 // A link or a reload that names a page (#queues) opens that page: no film and no landing page over it.
 const DEEP = /^#(?!network$)./.test(location.hash);
 const FILM_ON = !(DEEP || Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
-let film = null, filmCap = null;
+let film = null, filmCap = null, voice = null, held = false, captions = CAPTIONS;
 if (FILM_ON) {
-  film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null, $("#hud"));
+  const rec = Q.has("film") ? null : Voice.recorded;
+  if (rec) voice = new Voice();
+  film = new Film(stage.renderer, Q.has("film") ? +Q.get("film") : null, $("#hud"),
+    rec && pacing(rec.lines, [...CAPTIONS.map((c) => c[0]), TITLE_AT], FILM_LENGTH));
+  if (rec) captions = heldCaptions(CAPTIONS, rec.lines, film.pace, TITLE_AT);
   film.warm(stage);  // the clock starts at the first frame after this
   document.body.classList.add("film"); $("#film").hidden = false;
   $("#film-skip").onclick = () => { if (film) film.skip = true; };
-  addEventListener("keydown", (e) => {  // while the film plays, keys only skip it: they never reach the replay underneath
-    if (!film) return;
+  const sound = $("#film-sound"), begin = $("#film-begin");
+  const release = () => { if (held) { held = false; begin.hidden = true; voice.ctx.resume(); } };
+  const toggle = () => { if (!voice) return; const on = voice.toggle(); sound.textContent = on ? "Sound on" : "Sound off"; sound.setAttribute("aria-pressed", on); };
+  if (voice) {  // wait for the first click when the browser asks for one; the film and its sound then start together
+    held = true; sound.hidden = false; sound.onclick = toggle; $("#film-play").onclick = release;
+    voice.ready.catch((e) => { console.warn("the voice-over cannot be decoded; the film plays silent", e); held = false; voice = null; begin.hidden = sound.hidden = true; });
+    setTimeout(() => { if (held && voice.allowed) release(); else if (held) { begin.hidden = false; $("#film-play").focus(); } }, 250);
+  }
+  addEventListener("keydown", (e) => {  // while the film plays, keys only skip it or switch its sound: they never reach the replay underneath
+    if (!film || e.key === "Tab") return;
+    if (held && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopImmediatePropagation(); if (document.activeElement === $("#film-skip")) film.skip = true; else release(); return; }
     e.preventDefault(); e.stopImmediatePropagation();
+    if (e.key === "m" || e.key === "M" || ((e.key === "Enter" || e.key === " ") && document.activeElement === sound)) return toggle();
     if (["Escape", "Enter", " ", "s", "S", "ArrowRight"].includes(e.key)) film.skip = true;
   }, true);
 }
 function filmFrame(now) {
-  if (!film.ready) { if (film.skip) endFilm(true); return; }
-  const t = film.time(now), cs = captionState(t), cap = $("#film-cap");
+  if (!film.ready || held || (voice && !voice.buffer)) { if (film.skip) endFilm(true); return; }
+  if (voice && film.start == null) voice.play();
+  const t = film.time(now), cs = captionState(t, captions), cap = $("#film-cap");
   if (cs.cap !== filmCap) { filmCap = cs.cap; cap.innerHTML = cs.cap || ""; }
   cap.style.opacity = cs.capA; cap.style.filter = `blur(${(1 - cs.capA) * 8}px)`; cap.style.translate = `0 ${(1 - cs.capA) * 12}px`;
   const ti = $("#film-title"); ti.style.opacity = cs.title; ti.style.setProperty("--sp", `${0.12 + 0.2 * Math.min(1, Math.max(0, (t - TITLE_AT) / 1.2))}em`);
@@ -292,7 +327,7 @@ function filmFrame(now) {
 function endFilm(fast) {  // right after a film frame: keep it on a 2D canvas and dissolve it into the landing page
   const fade = $("#film-fade"), g = fade.getContext("2d");
   fade.width = innerWidth; fade.height = innerHeight; g.drawImage(stage.renderer.domElement, 0, 0, innerWidth, innerHeight); fade.hidden = false;
-  film.dispose(); film = null;
+  film.dispose(); film = null; if (voice) voice.stop();
   stage.renderer.setPixelRatio(stage.pixelRatio); stage.resize();
   document.body.classList.remove("film"); $("#film").classList.add("out");
   requestAnimationFrame(() => { fade.style.transition = `opacity ${fast ? 0.5 : 0.9}s ease`; fade.style.opacity = 0; });
@@ -352,7 +387,7 @@ $("#go").onclick = () => {
   const dur = REDUCED ? 0.8 : 3.4;
   $("#intro").classList.add("leave"); setTimeout(() => $("#intro").remove(), 1400);
   document.body.classList.add("entering"); setTimeout(() => document.body.classList.remove("entering"), 2600);
-  document.body.classList.remove("intro"); stage.enter(dur);
+  document.body.classList.remove("intro"); fitAll($("#left")); frameScene(); stage.enter(dur);
   setTimeout(() => { if (!ui.hold) { ui.playing = true; syncPlay(); } }, dur * 1000 + 200);
 };
 const t0 = Q.get("t");

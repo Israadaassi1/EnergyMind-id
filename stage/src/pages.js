@@ -3,6 +3,7 @@
 // (ui/state.py, ui/panels/*, ui/theme.py formats) or reads a stamped results file; this file places it. Actions that
 // write the operator log (approve, override, defer, escalate) belong to the running console: the pages link to it.
 import { ICONS, ICON_EM } from "./icons.js";
+import { fitAll, sentences } from "./fit.js";
 
 export const TABS = [  // the console's icon rail (ui/theme.py VIEWS, then Evaluation), then the story pages
   ["situation", "Situation", "dashboard"], ["queues", "Queues", "inbox"], ["network", "Network", "hub"],
@@ -26,7 +27,7 @@ export function initPages(ctx) {
   const { ui, PROJECT, SCENARIOS, esc, hhmm, SHORT } = ctx;
   const $ = (s) => document.querySelector(s);
   const P = PROJECT;
-  const pg = { tab: "network", lane: "OUTAGE", evaluation: false, run: null, trusteval: false };
+  const pg = { tab: "network", lane: "OUTAGE", evaluation: false, run: null, trusteval: false, part: "ev" };
   const day = () => ui.sc.pages, at = () => day().cursor[ui.ci], str = (i) => day().strings[i];
   const frameG = (gi) => ui.sc.frames[ui.ci].g.find((x) => x.g === gi);
 
@@ -46,6 +47,7 @@ export function initPages(ctx) {
     refresh();
     $("#page").scrollTop = 0;
   }
+  addEventListener("resize", () => refresh());
   addEventListener("hashchange", () => show(location.hash.slice(1)));
 
   // ------------------------------------------------------------ the console link
@@ -67,6 +69,7 @@ export function initPages(ctx) {
   const chip = (t, cls = "") => `<span class="pchip ${cls}">${t}</span>`;
   const tile = (name, col, s = 16) => `<span class="gtile" style="--c:${col};--s:${s}px">${icon(name)}</span>`;
   const card = (body, cls = "") => `<div class="pcard ${cls}">${body}</div>`;
+  const fit = (key, body) => `<div class="fit" data-fit="${pg.tab}:${key}">${body}</div>`;  // paged when longer than its card (src/fit.js)
   const empty = (ic, title, sub = "") => `<div class="empty">${icon(ic)}<b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>`;
   const table = (head, rows, cls = "") => `<table class="ptable ${cls}"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
     <tbody>${rows.join("")}</tbody></table>`;
@@ -81,7 +84,8 @@ export function initPages(ctx) {
   }
 
   // ------------------------------------------------------------ grid balance (ui/panels/trace.py chart)
-  function chart(gi, height) {
+  let drawChart = null;  // the page's one chart, drawn by refresh() once its box has a size
+  function chart(gi) {
     const sc = ui.sc, c = ui.ci, f = sc.frames[c];
     const tr = sc.trace.slice(0, Math.max(c, 1));
     const g = gi ?? at().default_group, G = g == null ? null : sc.groups[g], E = g == null ? null : day().groups[g];
@@ -89,12 +93,14 @@ export function initPages(ctx) {
     const ys = [...tr.flatMap((t) => [t.tx ?? 0, t.rep ?? 0]), ...hyp.map((h) => h[1])];
     const hiV = Math.max(...ys, 0.1), loV = Math.min(...ys, 0), step = niceMax((hiV - loV) / 4);
     const top = Math.ceil(hiV / step) * step, low = Math.floor(loV / step) * step;
-    const W = 960, H = height, L = 46, R = 12, T = 10, B = 24;
+    const draw = (W, H) => {
+    const L = 46, R = 12, T = 10, B = 24;
     const X = (i) => L + ((W - L - R) * i) / 96, Y = (v) => T + (H - T - B) * (1 - (v - low) / (top - low));
     let s = `<svg class="bal" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid balance over the replayed day">`;
-    for (let v = low; v <= top + 1e-9; v += step) { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
-    for (let k = 0; k <= 8; k++) s += `<text x="${X(k * 12)}" y="${H - 6}" text-anchor="${k === 8 ? "end" : "middle"}">${hhmm(k * 12)}</text>`;
-    s += `<text x="12" y="${T + (H - T - B) / 2}" transform="rotate(-90 12 ${T + (H - T - B) / 2})" text-anchor="middle">kWh per 15-min interval</text>`;
+    const each = step * Math.ceil((22 * (top - low)) / step / (H - T - B));  // gridlines at least 22 px apart
+    for (let v = low; v <= top + 1e-9; v += each) { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+    for (let k = 0; k <= 8; k += W < 360 ? 2 : 1) s += `<text x="${X(k * 12)}" y="${H - 6}" text-anchor="${k === 8 ? "end" : "middle"}">${hhmm(k * 12)}</text>`;
+    s += `<text x="12" y="${T + (H - T - B) / 2}" transform="rotate(-90 12 ${T + (H - T - B) / 2})" text-anchor="middle">${H > 190 ? "kWh per 15-min interval" : "kWh per 15 min"}</text>`;
     for (const x of f.g) {  // tinted band from onset to verdict (or now), multi-meter groups
       const gg = sc.groups[x.g]; if (gg.n <= 1) continue;
       const b = Math.min(gg.decided_i, c);
@@ -116,9 +122,12 @@ export function initPages(ctx) {
       s += `<path class="tri" d="M${xx} ${yy - 11} L${xx - 6} ${yy} L${xx + 6} ${yy} Z" fill="${COL[gg.final]}"><title>${hhmm(gg.decided_i)} ${SHORT[gg.final]}</title></path>`;
     }
     s += `<line x1="${X(c)}" x2="${X(c)}" y1="${T}" y2="${H - B}" stroke="rgba(232,237,247,.55)" stroke-dasharray="2 2"/></svg>`;
+    return s;
+    };
+    drawChart = draw;
     const who = G == null ? "" : ` · group ${G.n} m from ${G.onset}`;
     const legend = `<div class="legend-row">${chip(`<i class="sw" style="background:${COL.TEXT}"></i>Transformer`)}${chip(`<i class="sw" style="background:${COL.FAINT}"></i>Reporting meters`)}${G && G.withheld ? "" : chip(`<i class="sw dash"></i>If only data were lost${esc(who)}`)}${chip(`<i class="sw box"></i>Gap`)}</div>`;
-    return { svg: legend + s, g };
+    return { svg: `${legend}<div class="chartbox"></div>`, g };
   }
   const niceMax = (v) => { const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
   const fmt = (v) => (Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1));
@@ -131,28 +140,35 @@ export function initPages(ctx) {
     const L = final ? g.decided_lead : x.lead, ev = g.leads[L];
     let h = `<div class="dhead">${tile(GLYPH[v], COL[v], 20)}<div><div class="dtitle">${final ? TITLE[v] : "Evidence accumulating"} ${final ? chip("decided", "c-" + v) : chip("forming", "amber")}</div>
       <div class="dsub">#${g.index} · ${g.n} m · ${esc(E.where)} · ${g.onset}</div></div></div>`;
+    const head = h; let evi = "", act = ""; h = "";
     if (!held && ev) {
       h += `<div class="hero2"><div><div class="micro">Expected if only data lost</div><div class="hnum" style="color:${COL.COMMS_FAILURE}">${esc(ev.Mt)}<span>kWh ± ${esc(ev.sdCt)}</span></div></div>
         <div><div class="micro">Visible at transformer</div><div class="hnum">${esc(ev.Rt)}<span>kWh ± ${esc(ev.sdOt)}</span></div></div></div>` + whiskers(ev);
       h += `<div class="micro">Evidence strength for a communication failure · <span class="mono d-p">${esc(ev.pt)}</span></div>` + pscale(ev.p);
       h += `<div class="cap">a score from zero to one, not a frequency: likelihood ratio combined with the prior · prior ${esc(P.prior)} · log-LR ${esc(str(E.llr[L]))} · ${final ? `decided at lead ${L}` : `lead ${L} of ${P.L_MAX}, not final`}</div>`;
     }
-    h += `<div class="dexp">${final ? esc(g.explanation) : "The explanation is issued when the verdict is final."}</div>`;
-    if (held && !final) h += `<div class="cap">The transformer meter cannot serve as the witness for this group: no figure of the evidence is shown.</div>`;
+    if (held) h += `<div class="cap">No figure of the evidence: the transformer meter cannot serve as the witness for this group.</div>`;
+    if (final && E.resolution != null) h += `<div class="note warn">${icon("visibility_off")}<span>${esc(str(E.resolution))}</span></div>`;
+    evi = h; h = "";
+    h += `<div class="dexp units">${final ? sentences(esc(g.explanation)) : "The explanation is issued when the verdict is final."}</div>`;
     if (final && E.runner_up && !held) h += `<div class="cap">Alternative cause considered: ${esc(E.runner_up)}</div>`;
     const handled = final ? str(A.handled[gi]) : ({ HUMAN: "human", AUTOMATED: "automatic", WATCH: "watch" })[g.handled_by];
-    h += `<div class="meta"><div><span>Onset</span><b class="mono">${g.onset}</b></div><div><span>Decided</span><b class="mono">${final ? hhmm(g.decided_i) : "pending"}</b></div>
+    const exp = h; h = "";
+    const meta = `<div class="meta"><div><span>Onset</span><b class="mono">${g.onset}</b></div><div><span>Decided</span><b class="mono">${final ? hhmm(g.decided_i) : "pending"}</b></div>
       <div><span>Handled</span><b>${esc(handled)}</b></div><div><span>Rule</span><b title="${esc(str(E.rule_action))}">${esc(E.rule)}</b></div></div>`;
     if (final && A.action[gi]) {  // who acts and what the rule does (ui/state.py action_line); `x` is a code name
       const [who, i] = A.action[gi];
-      h += `<div class="note info who">${icon({ HUMAN: "person", AUTOMATED: "bolt", WATCH: "hourglass_top" }[who])}<span>${esc(str(i)).replace(/`([^`]+)`/g, "<code>$1</code>")}</span></div>`;
+      h += `<div class="note info who">${icon({ HUMAN: "person", AUTOMATED: "bolt", WATCH: "hourglass_top" }[who])}<span class="units">${sentences(esc(str(i)).replace(/`([^`]+)`/g, "<code>$1</code>"))}</span></div>`;
     }
     if (final) for (const n of A.notes[gi] || []) h += `<div class="note info">${icon("schedule")}<span>${esc(str(n))}</span></div>`;
-    if (final && E.resolution != null) h += `<div class="note warn">${icon("visibility_off")}<span>${esc(str(E.resolution))}</span></div>`;
-    if (final) h += `<div class="actions"><div class="acts">${["Approve", "Override", "Defer", "Escalate to supervisor"].map((a) => `<span class="act">${a}</span>`).join("")}</div>
+    if (!final) h += `<div class="cap">The rule and the action are issued when the verdict is final.</div>`;
+    if (final) h += `<div class="actions units"><div class="acts">${["Approve", "Override", "Defer", "Escalate to supervisor"].map((a) => `<span class="act">${a}</span>`).join("")}</div>
       <div class="cap">A person decides here. Override, Defer and Escalate each need a reason; an override also names the replacement cause. Each action is appended to the hash-chained operator log with the seconds it took (an approval under ${esc(P.fast_s)} s is flagged). SHAHID never dispatches a crew.</div>
       ${consoleLink(VIEW[pg.tab] === "Situation" ? "Situation" : VIEW[pg.tab] || "Queues", "Act on this item in the operator console")}</div>`;
-    return card(h, "detail");
+    act = h;
+    const parts = [["ev", "Evidence", evi], ["ex", "Explanation", exp], ["ac", "Action", act]];
+    return card(head + meta + `<div class="parts" role="tablist">${parts.map(([k, t]) => `<button role="tab" aria-selected="${k === pg.part}" class="part${k === pg.part ? " on" : ""}" data-part="${k}">${t}</button>`).join("")}</div>`
+      + parts.map(([k, , body]) => `<div class="pane"${k === pg.part ? "" : " hidden"}>${fit("d" + k + gi, body)}</div>`).join(""), "detail");
   }
   function whiskers(ev) {
     const lo = Math.min(0, ev.R - ev.sdO, ev.M - ev.sdC), hi = Math.max(ev.R + ev.sdO, ev.M + ev.sdC, 0.1), W = 360;
@@ -167,7 +183,7 @@ export function initPages(ctx) {
   function pscale(p) {
     if (p == null) return `<div class="cap">posterior not computed: expected energy too small for the balance</div>`;
     const b = ui.sc.band * 100;
-    return `<div class="scale"><div class="band" style="left:${b}%;width:${100 - 2 * b}%"></div><div class="mk" style="left:calc(${p * 100}% - 2px)"></div></div>
+    return `<div class="scale"><div class="band" style="left:${b}%;width:${100 - 2 * b}%"></div><div class="mk" style="left:calc(${p} * (100% - 4px))"></div></div>
       <div class="scale-ends"><span>0 · outage</span><span>abstention band</span><span>comms failure · 1</span></div>`;
   }
 
@@ -178,11 +194,11 @@ export function initPages(ctx) {
       const [value, delta, sub] = A.tiles[j], col = COL[key] || "#cbd5e1";
       const sp = kind === "area" ? A.spark.a : kind === "bar" ? A.spark.l : kind === "line" ? sc.trace.slice(0, ui.ci + 1).slice(-24).map((t) => t.n) : null;
       const bad = delta && ((dc === "inverse") === delta.startsWith("+"));
-      return `<div class="ktile" data-key="${key}" style="--k:${col}"><div class="klabel">${esc(label)}</div><div class="kval">${esc(value)}${delta ? `<span class="kd ${bad ? "bad" : "good"}">${esc(delta)}</span>` : ""}</div>
+      return `<div class="ktile" data-key="${key}" style="--kc:${col}"><div class="klabel">${esc(label)}</div><div class="kval">${esc(value)}${delta ? `<span class="kd ${bad ? "bad" : "good"}">${esc(delta)}</span>` : ""}</div>
         ${spark(sp, kind, col)}<div class="ksub">${esc(str(sub))}</div></div>`;
     }).join("");
-    const ch = chart(sel, 300);
-    const feed = A.feed.length ? A.feed.slice(0, 12).map(([gi, t, s, v]) => `<button class="feed${gi === sel ? " on" : ""}" data-g="${gi}">${tile(GLYPH[v], COL[v])}<span><b>${esc(str(t))}</b><small>${esc(str(s))}</small></span></button>`).join("")
+    const ch = chart(sel);
+    const feed = A.feed.length ? `<div class="units">` + A.feed.map(([gi, t, s, v]) => `<button class="feed${gi === sel ? " on" : ""}" data-g="${gi}">${tile(GLYPH[v], COL[v])}<span><b>${esc(str(t))}</b><small>${esc(str(s))}</small></span></button>`).join("") + "</div>"
       : empty("info", "No silent group yet at this replay time.");
     const ring = A.ring.share == null ? `<div class="ring">—</div>` : `<div class="ring" style="--p:${A.ring.share * 100}">${esc(A.ring.text)}</div>`;
     const matrix = `<div class="vm"><span></span><span class="micro">awaiting</span><span class="micro">resolved</span>${A.matrix.map(([k, a, r]) => `<span>${chip(SHORT[k], "c-" + k)}</span><b>${a}</b><b>${r}</b>`).join("")}</div>`;
@@ -193,15 +209,14 @@ export function initPages(ctx) {
       <div class="meta m3"><div><span>Outstanding</span><b>${esc(H[2])}</b></div><div><span>Late today</span><b>${esc(H[3])}</b></div><div><span>Link</span><b style="color:${COL.UNCERTAIN}">simulated replay</b></div></div>
       <div class="meta m3"><div><span>Decided</span><b>${esc(H[4])}</b></div><div><span>Audit pending</span><b>${esc(H[5])}</b></div><div><span>Fast approvals</span><b>session</b></div></div>
       <div class="cap">Gap: transformer minus reporting meters, with its fitted per-interval spread; baseline: median gap of the previous day. Select an item in the event feed, a queue or the network to see its evidence.</div>`);
-    return `<div class="kstrip">${tiles}</div><div class="cols"><div class="main">
-      ${card(section("Grid balance — replayed day", "show_chart") + ch.svg + `<div class="cap">${esc(P.trace_caption)}</div>`)}
-      ${card(section("Event feed", "event_note", `${A.feed.length} active`) + `<div class="feedlist">${feed}</div>`)}</div>
-      <div class="side">${sel != null ? detail(sel) : ""}
+    return `<div class="kstrip">${tiles}</div><div class="g-sit">
+      ${card(section("Grid balance — replayed day", "show_chart") + ch.svg, "a-chart")}
+      ${card(section("Event feed", "event_note", `${A.feed.length} active`) + fit("feed", feed), "a-feed")}
+      <div class="a-side">${sel != null ? detail(sel) : health}</div>
       ${card(section("Abstention today", "help") + `<div class="ringrow">${ring}<div><b>${esc(A.ring.of)}</b><div class="cap">abstain when ${esc(P.band)} &lt; comms strength &lt; ${esc(P.band_hi)}</div></div></div>`)}
-      ${card(section("Verdict matrix", "grid_view") + matrix + `<div class="cap">resolved: closed by an operator action in the console (none in a replay)</div>`)}
-      ${card(section("Open-item evidence strength", "bar_chart") + strength + `<div class="cap">current evidence strength (a score, not a frequency), not validated accuracy</div>`)}
-      ${card(section("Decisions today", "schedule") + `<div class="tickbar">${ticks}</div><div class="cap">one tick per decision in time order; grey = abstained, pale = no verdict given</div>`)}
-      ${sel == null ? health : ""}</div></div>`;
+      ${card(`` + section("Verdict matrix", "grid_view") + matrix)}
+      ${card(section("Open-item evidence strength", "bar_chart") + strength + `<div class="cap">a score, not a frequency and not accuracy</div>`)}
+      ${card(section("Decisions today", "schedule") + `<div class="tickbar">${ticks}</div><div class="cap">one tick per decision; grey = abstained, pale = no verdict</div>`)}</div>`;
   }
 
   // ------------------------------------------------------------ Queues (ui/panels/queues.py)
@@ -221,9 +236,9 @@ export function initPages(ctx) {
     else body += table(["Onset", "Meters", "Item", "Comms strength", "Visible energy by lead", "Waiting", "Handled by", "Status"],
       rows.map(([gi, item, p, wait, hb, st]) => { const g = sc.groups[gi]; return `<tr class="pick${gi === ui.sel ? " on" : ""}" data-g="${gi}"><td class="mono">${g.onset}</td><td>${g.n}</td><td>${esc(str(item))}</td>
         <td class="mono">${esc(str(p))}</td><td>${spark(day().groups[gi].evidence, "line", "#cbd5e1")}</td><td>${wait} int</td><td>${esc(str(hb))}</td><td>${esc(str(st))}</td></tr>`; }), "queue");
-    const sel = ui.sel != null && frameG(ui.sel) ? ui.sel : null, ch = chart(sel, 260);
-    return `<div class="cols"><div class="main">${card(section("Queues", "inbox", esc(P.policy)) + `<div class="lanes">${tabs}</div>` + body)}
-      ${card(section("Grid balance — selected item", "show_chart") + ch.svg + `<div class="cap">${esc(P.trace_caption)}</div>`)}</div>
+    const sel = ui.sel != null && frameG(ui.sel) ? ui.sel : null, ch = chart(sel);
+    return `<div class="cols"><div class="main rows2">${card(`<div class="lanes">${tabs}</div>` + fit("lane" + k, body) + `<div class="cap src1">${esc(P.policy)}</div>`)}
+      ${card(section("Grid balance — selected item", "show_chart", esc(P.trace_caption)) + ch.svg, "a-chart")}</div>
       <div class="side">${sel != null ? detail(sel) : card(empty("inbox", "Select an item in a queue to see its evidence."))}</div></div>`;
   }
 
@@ -232,10 +247,10 @@ export function initPages(ctx) {
     const sc = ui.sc, f = sc.frames[ui.ci], vis = f.g.filter((x) => sc.groups[x.g].n > 1);
     const sel = ui.sel != null && frameG(ui.sel) ? ui.sel : null;
     const pills = vis.map((x) => { const g = sc.groups[x.g]; return `<button class="pill${x.g === sel ? " on" : ""}" data-g="${x.g}">${g.n} m · ${g.onset}</button>`; }).join("");
-    const ch = chart(sel, 420), G = ch.g == null ? null : sc.groups[ch.g], st = G ? frameG(ch.g) : null;
+    const ch = chart(sel), G = ch.g == null ? null : sc.groups[ch.g], st = G ? frameG(ch.g) : null;
     const line = G ? `<div class="cap">Dotted line for: ${st && st.status === "decided" ? esc(SHORT[G.final]) : "evidence accumulating"}, ${G.n} meters silent from ${G.onset}.${G.withheld ? " No expected-energy line is drawn: the transformer meter cannot serve as the witness." : ""}</div>` : "";
     return `<div class="cols"><div class="main">${card(section("Grid balance — replayed day", "show_chart") + (pills ? `<div class="pills">${pills}</div>` : "") + ch.svg
-      + `<div class="cap">${esc(P.trace_caption)} Triangles: verdicts of multi-meter groups; tinted bands: from onset to verdict.</div>` + line)}</div>
+      + `<div class="cap">${esc(P.trace_caption)} Triangles: verdicts of multi-meter groups; tinted bands: from onset to verdict.</div>` + line, "a-chart")}</div>
       <div class="side">${sel != null ? detail(sel) : card(empty("show_chart", "Pick a silent group above, in a queue or in the network to see its evidence."))}</div></div>`;
   }
 
@@ -247,12 +262,12 @@ export function initPages(ctx) {
       + chip(`head <span class="mono">${esc(L.rows.length ? L.rows[L.rows.length - 1][6] : "genesis")}…</span>`)
       + (L.anchor ? chip(`anchor: ${L.anchor.count} entries, head <span class="mono">${esc(L.anchor.head)}…</span>`, "ok") : chip("no anchor", "amber"))
       + chip("append-only · SHA-256");
-    return card(section("Decision log of this day", "receipt_long", esc(L.file)) + `<div class="legend-row">${chips}</div>
-      <div class="cap">${esc(L.reason)}. Every verdict, re-check, meter-health finding and runtime flag is one entry; each entry carries the hash of the one before, so an entry edited in place breaks the chain, and the head anchor also reveals a deleted tail. Entries after ${now} are dimmed (later today).</div>`
-      + table(["seq", "entry", "onset", "decided / at", "verdict / state", "rule", "hash", "previous"], rows, "log"))
-      + (tm ? card(section("Tamper test — edit a copy of the log, then verify", "gpp_maybe") + `<div class="cap">Run when this page was built: ${esc(tm.change)} in a copy, then the same verifier as the console (shahid.explain.verify_log_ex).</div>`
-        + `<div class="note ${tm.ok ? "info" : "bad"}">${icon(tm.ok ? "verified" : "gpp_maybe")}<span>${tm.ok ? "Copy verifies: no change detected" : `Verification fails: the edit is detected. ${esc(tm.reason)}${tm.line == null ? "" : ` (line ${tm.line})`}`}</span></div>`) : "")
-      + card(section("Operator log", "receipt_long", "session") + session("Approve, Override, Defer and Escalate, with their reasons and the operator name; Verify chain; the tamper test on your own edits; the shift report; Reset session; live injection of an event", "Audit"));
+    return `<div class="cols"><div class="main">${card(section("Decision log of this day", "receipt_long", esc(L.file)) + `<div class="legend-row">${chips}</div>`
+      + fit("log", table(["seq", "entry", "onset", "decided / at", "verdict / state", "rule", "hash", "previous"], rows, "log"))
+      + `<div class="cap">Entries after ${now} are dimmed (later today).</div>`)}</div>
+      <div class="side">${card(section("Tamper test, and how the log is protected", "gpp_maybe") + fit("tamper", (tm ? `<div class="note ${tm.ok ? "info" : "bad"}">${icon(tm.ok ? "verified" : "gpp_maybe")}<span>${tm.ok ? "Copy verifies: no change detected" : `Verification fails: the edit is detected. ${esc(tm.reason)}${tm.line == null ? "" : ` (line ${tm.line})`}`}</span></div>
+        <div class="cap">Run when this page was built: ${esc(tm.change)} in a copy, then the same verifier as the console (shahid.explain.verify_log_ex).</div>` : "") + `<div class="cap units">${sentences(`${esc(L.reason)}. Every verdict, re-check, meter-health finding and runtime flag is one entry; each entry carries the hash of the one before, so an entry edited in place breaks the chain, and the head anchor also reveals a deleted tail.`)}</div>`))}
+      ${card(section("Operator log", "receipt_long", "session") + fit("oplog", session("Approve, Override, Defer and Escalate, with their reasons and the operator name; Verify chain; the tamper test on your own edits; the shift report; Reset session; live injection of an event", "Audit")))}</div></div>`;
   }
 
   // ------------------------------------------------------------ Trust (ui/panels/trust.py)
@@ -261,36 +276,35 @@ export function initPages(ctx) {
     const track = pg.trusteval ? T.rows.map((r) => `<div class="prow wide"><span>${tile(GLYPH[r.verdict], COL[r.verdict])} ${esc(r.short)}</span><div class="bar"><i style="width:${r.w ?? 0}%;--c:${COL[r.verdict]}"></i></div><b>${r.confirmed} confirmed of ${r.decided}</b></div>`).join("") + `<div class="cap">${esc(T.label)}; ${esc(T.caption)}</div>`
       : empty("lock", "Track record is hidden.", `It compares verdicts with simulated truth, which an operator never has. Switch on the evaluation view above to see it; ${T.label}.`);
     return `<label class="switch"><input type="checkbox" id="trusteval" ${pg.trusteval ? "checked" : ""}> Evaluation view: ${esc(T.label)}</label>
-      <div class="cols even"><div class="main">${card(section("Track record per verdict class", "verified", pg.trusteval ? "all replayed scenarios · EVALUATION ONLY" : "") + track)}
-      ${card(section("Overrides this session", "swap_horiz", "session") + session("The override share, each override with its replacement cause and reason", "Trust"))}
-      ${card(section("Trust flags this session", "flag", "counted from the operator log") + `<div class="cap">An override of strong evidence (strength &gt;0.999 or &lt;0.001, or a balance beyond the measured resolution) and an approval of an item that fits neither cause are flagged in the operator log.</div>`)}</div>
-      <div class="side">${card(section("Approval time", "timer", `under ${esc(P.fast_s)} s flagged`) + session("The seconds from opening an item to approving it, as a histogram", "Trust"))}
-      ${card(section("Random audit sample", "fact_check", `${esc(T.audit_share)} of automatic closures (comms verdicts handled automatically, re-check and watch closures)`)
-        + `<div class="big">${A.lanes.AUDIT.length} pending at this replay time</div><button class="go" data-goto="queues" data-lane="AUDIT">${icon("fact_check")}Open audit sample</button>`)}</div></div>`;
+      <div class="cols even"><div class="main rows2">${card(section("Track record per verdict class", "verified", pg.trusteval ? "all replayed scenarios · EVALUATION ONLY" : "") + fit("track", track))}
+      <div class="pair2">${card(section("Overrides this session", "swap_horiz", "session") + fit("over", session("The override share, each override with its replacement cause and reason", "Trust")))}
+      ${card(section("Trust flags this session", "flag", "from the operator log") + fit("flags", `<div class="cap">An override of strong evidence (strength &gt;0.999 or &lt;0.001, or a balance beyond the measured resolution) and an approval of an item that fits neither cause are flagged in the operator log.</div>`))}</div></div>
+      <div class="side rows2">${card(section("Approval time", "timer", `under ${esc(P.fast_s)} s flagged`) + fit("time", session("The seconds from opening an item to approving it, as a histogram", "Trust")))}
+      ${card(section("Random audit sample", "fact_check") + `<div class="cap">${esc(T.audit_share)} of automatic closures (comms verdicts handled automatically, re-check and watch closures)</div>
+        <div class="big">${A.lanes.AUDIT.length} pending at this replay time</div><button class="go" data-goto="queues" data-lane="AUDIT">${icon("fact_check")}Open audit sample</button>`)}</div></div>`;
   }
 
   // ------------------------------------------------------------ Collective (ui/panels/collective.py)
   function collective() {
     const runs = P.collective, keys = Object.keys(runs);
     const pick = `<div class="lanes">${keys.map((k) => `<button class="lane${k === pg.run ? " on" : ""}" data-run="${k}">${icon("share")}${esc(runs[k].label)}</button>`).join("")}</div>`;
-    let h = card(section("Collective defence", "share", "three simulated nodes · SIMULATED") + `<div class="cap">Each node signs a bulletin of its noise-shape parameters and writes it to a shared folder; nothing else leaves a node (no readings, no meter ids, no verdicts). A coordinator checks every bulletin against the closed schema and the sender's key, logs each exclusion with its reason, and publishes the median only when at least three bulletins pass. Each node then takes it tighten-only: its intervals can widen, never narrow. A demonstration of docs/SHARING_PROTOCOL.md, not a measurement.</div>
-      <div class="micro">Exchange</div>${pick}<div class="cap">Each exchange was run with shahid.collective when this page was built, as a console runs it before its operator confirms any event; the console runs it live.</div>`);
+    const intro = (extra) => `<div class="side">${card(section("Collective defence", "share", "three simulated nodes · SIMULATED") + `<div class="micro">Exchange</div>${pick}` + fit("intro", `<div class="cap units">${sentences(`Each node signs a bulletin of its noise-shape parameters and writes it to a shared folder; nothing else leaves a node (no readings, no meter ids, no verdicts). A coordinator checks every bulletin against the closed schema and the sender's key, logs each exclusion with its reason, and publishes the median only when at least three bulletins pass. Each node then takes it tighten-only: its intervals can widen, never narrow. A demonstration of docs/SHARING_PROTOCOL.md, not a measurement. Each exchange was run with shahid.collective when this page was built, as a console runs it before its operator confirms any event; the console runs it live.`)}</div>`))}${extra}</div>`;
     const s = runs[pg.run];
-    if (!s) return h + card(empty("info", "Choose an exchange above."));
+    if (!s) return `<div class="cols flip">${intro("")}<div class="main">${card(empty("info", "Choose an exchange on the left."))}</div></div>`;
     const nOk = s.received.filter((r) => r.accepted).length;
-    h += card(section("1 · Bulletins received by the coordinator", "inbox") + `<div class="nodes">${s.received.map((r) => `<div class="node"><b>${esc(r.node)}</b> ${chip(r.accepted ? "accepted" : "excluded", r.accepted ? "ok" : "bad")}<div class="cap">${esc(r.reason)}</div></div>`).join("")}</div>`);
-    h += card(section("2 · Aggregate", "merge") + (s.published ? `<div class="note ok">${icon("merge")}<span>Median of ${nOk} accepted bulletins published.</span></div>`
+    const c1 = card(section("1 · Bulletins received by the coordinator", "inbox") + `<div class="nodes">${s.received.map((r) => `<div class="node"><b>${esc(r.node)}</b> ${chip(r.accepted ? "accepted" : "excluded", r.accepted ? "ok" : "bad")}<div class="cap">${esc(r.reason)}</div></div>`).join("")}</div>`);
+    const c2 = card(section("2 · Aggregate", "merge") + fit("agg", s.published ? `<div class="note ok">${icon("merge")}<span>Median of ${nOk} accepted bulletins published.</span></div>`
       : `<div class="note warn">${icon("block")}<span>Only ${nOk} bulletins passed, fewer than ${s.min_peers}: no aggregate is published and every node keeps its local fit (the exclusion is in the log).</span></div>`));
-    h += card(section("3 · What each node takes (tighten-only)", "compress") + table(["node", "kept its local fit", "coordinates widened", "coordinates narrowed"],
+    const c3 = card(section("3 · What each node takes (tighten-only)", "compress") + fit("takes", table(["node", "kept its local fit", "coordinates widened", "coordinates narrowed"],
       s.receipts.map((r) => `<tr><td>${esc(r.node)}</td><td>${r.kept_local ? "yes" : "no"}</td><td>${esc(r.widened)}</td><td>${esc(r.narrowed)}</td></tr>`))
       + (pg.run === "poisoned" ? `<div class="cap">The narrowed bulletin carries a valid signature, so the coordinator accepts it and the median is pulled down. Tighten-only is what holds: the table shows how many coordinates each node narrowed.</div>` : "")
-      + `<details><summary>Noise multipliers by lead, local fit and adopted</summary>${table(["node", "lead", "local", "adopted"], s.receipts.flatMap((r) => r.mult.map(([a, b], i) => `<tr><td>${esc(r.node)}</td><td>${i}</td><td class="mono">${esc(a)}</td><td class="mono">${esc(b)}</td></tr>`)))}</details>`);
-    h += card(section("4 · Failure signatures from peers (context only)", "group") + `<div class="cap">This console is node ${esc(s.console_node)}. It shared ${esc(s.shared)} confirmed events: its operator's approvals and overrides of outages and communication failures, as cause, decision lead and size class only (no time, no meter, no user). The two other nodes share fixed SIMULATED placeholders. Signatures of an excluded bulletin are not counted. They are shown to a person in the item detail and never change a verdict, a route or a re-check.</div>`
-      + (s.peers.length ? table(["cause", "group size", "decision lead", "confirmed by peers"], s.peers.map((r) => `<tr><td>${esc(r.cause)}</td><td>${esc(r.size)}</td><td>${esc(r.lead)}</td><td>${esc(r.count)}</td></tr>`))
-        : empty("info", "No accepted peer bulletin carries a confirmed event.")));
-    h += card(section("5 · Exchange log", "link") + chip(s.log_ok ? "exchange log verifies" : "exchange log broken", s.log_ok ? "ok" : "bad")
-      + `<div class="cap">Hash-chained, one entry per bulletin, the aggregate decision and each receipt.</div>`);
-    return h;
+      + `<div class="cap"><b>Noise multipliers by lead, local fit and adopted</b></div>${table(["node", "lead", "local", "adopted"], s.receipts.flatMap((r) => r.mult.map(([a, b], i) => `<tr><td>${esc(r.node)}</td><td>${i}</td><td class="mono">${esc(a)}</td><td class="mono">${esc(b)}</td></tr>`)))}`));
+    const peers = s.peers.length ? table(["cause", "group size", "decision lead", "confirmed by peers"], s.peers.map((r) => `<tr><td>${esc(r.cause)}</td><td>${esc(r.size)}</td><td>${esc(r.lead)}</td><td>${esc(r.count)}</td></tr>`))
+        : empty("info", "No accepted peer bulletin carries a confirmed event.");
+    const c4 = card(section("4 · Failure signatures from peers (context only)", "group") + fit("peers", peers + `<div class="cap units">${sentences(`This console is node ${esc(s.console_node)}. It shared ${esc(s.shared)} confirmed events: its operator's approvals and overrides of outages and communication failures, as cause, decision lead and size class only (no time, no meter, no user). The two other nodes share fixed SIMULATED placeholders. Signatures of an excluded bulletin are not counted. They are shown to a person in the item detail and never change a verdict, a route or a re-check.`)}</div>`));
+    const c5 = card(section("5 · Exchange log", "link") + fit("xlog", chip(s.log_ok ? "exchange log verifies" : "exchange log broken", s.log_ok ? "ok" : "bad")
+      + `<div class="cap">Hash-chained, one entry per bulletin, the aggregate decision and each receipt.</div>`));
+    return `<div class="cols flip">${intro(c2 + c5)}<div class="main rows2">${c1}<div class="pair2">${c3}${c4}</div></div></div>`;
   }
 
   // ------------------------------------------------------------ Evaluation (ui/panels/evaluation.py)
@@ -302,18 +316,18 @@ export function initPages(ctx) {
     if (!E) return card(sw + banner + `<div class="note info">${icon("science")}<span>No simulation outcomes are kept for this day. A constructed demonstration day shows paths; it measures nothing and is never presented as evidence.</span></div>`);
     const m = (l, v) => `<div class="metric"><span>${l}</span><b>${esc(String(v))}</b></div>`;
     const cm = E.confusion;
-    return card(sw + banner + section("Labelled episodes", "fact_check") + `<div class="metrics">${m("Labelled episodes today", E.episodes)}${m("Decided", E.decided)}${m("Coverage", E.coverage)}${m("False outages", E.false_outage)}${m("Missed outages", E.missed_outage)}</div>`
-      + table(["cause", "start", "n_meters", "verdict"], E.table.map((r) => `<tr>${r.map((v) => `<td>${esc(String(v))}</td>`).join("")}</tr>`)))
+    return card(sw + banner) + `<div class="cols half">` + card(section("Labelled episodes", "fact_check") + `<div class="metrics">${m("Labelled episodes today", E.episodes)}${m("Decided", E.decided)}${m("Coverage", E.coverage)}${m("False outages", E.false_outage)}${m("Missed outages", E.missed_outage)}</div>`
+      + fit("eps", table(["cause", "start", "n_meters", "verdict"], E.table.map((r) => `<tr>${r.map((v) => `<td>${esc(String(v))}</td>`).join("")}</tr>`))))
       + card(section("Every silent group of the day", "grid_view", "simulated cause (rows) against verdict (columns)")
-      + table(["truth", ...cm.cols.map(esc)], cm.rows.map((r, i) => `<tr><td>${esc(r)}</td>${cm.cells[i].map((v) => `<td>${v}</td>`).join("")}</tr>`))
-      + `<div class="cap">One day, one scenario: these counts illustrate behaviour and are not results. The measured rates are in the proposal (Section VI) and docs/RESULTS.md; the held-out comparison is on the Results page.</div>`);
+      + fit("cm", table(["truth", ...cm.cols.map(esc)], cm.rows.map((r, i) => `<tr><td>${esc(r)}</td>${cm.cells[i].map((v) => `<td>${v}</td>`).join("")}</tr>`)))
+      + `<div class="cap">One day, one scenario: these counts illustrate behaviour and are not results. The measured rates are in the proposal (Section VI) and docs/RESULTS.md; the held-out comparison is on the Results page.</div>`) + "</div>";
   }
 
   // ------------------------------------------------------------ How it works (the video's opening slides, as a page)
   function how() {
-    const step = (t, s, tab, ic) => `<button class="flow" data-goto="${tab}">${icon(ic)}<b>${t}</b><span>${s}</span></button>`;
+    const step = (t, s, tab, ic) => `<button class="flow" data-goto="${tab}"><b>${icon(ic)}${t}</b><span>${s}</span></button>`;
     const tour = TOUR.map((t, i) => `<button class="tour" data-tour="${i}"><em>${i + 1}</em><span><b>${esc(val(t.title))}</b><small>${esc(val(t.sub))}</small></span></button>`).join("");
-    return card(`<div class="twoq"><div><div class="hero-q">Did they lose power, or only their data?</div>
+    return `<div class="cols half"><div class="main">` + card(`<div class="twoq"><div><div class="hero-q">Did they lose power, or only their data?</div>
         <p>When smart meters go silent, the same alarm can need opposite answers. SHAHID decides which, using the meter at their transformer as the witness: it still counts the energy of customers whose data stopped, and not the energy of customers who lost power.</p></div>
         <div class="ans"><div class="a out"><b>Outage?</b><span>Send a crew.</span></div><div class="or">or</div><div class="a com"><b>Data lost?</b><span>Send no crew.</span></div></div></div>`)
       + card(section("The trust layer between meter data and any action", "account_tree") + `<div class="flowgrid">
@@ -326,11 +340,11 @@ export function initPages(ctx) {
         ${step("Escalation table", `policy ${esc(P.policy_version)}: who may act`, "queues", "rule")}
         ${step("Hash-chained log", "every step is logged", "audit", "receipt_long")}
         ${step("Collective", "three nodes share noise shapes only", "collective", "share")}</div>
-        <div class="cap">Each box opens the page that shows it. SIMULATED: every day here is a replay of the SimBench network, not utility data.</div>`)
+        <div class="cap">Each box opens the page that shows it. SIMULATED: every day here is a replay of the SimBench network, not utility data.</div>`, "grow") + `</div><div class="side">`
       + card(section("What SHAHID never does", "block") + `<ul class="plain"><li>It never dispatches a crew or disconnects a customer: an outage verdict waits for a person.</li>
         <li>A communication-failure verdict is provisional: a re-check runs on the delivered readings; if fewer than half of its meters have delivered their readings ${esc(P.recheck_h)} h after the silence began, it goes to a person as a possible outage.</li>
         <li>Inside the abstention band it makes no call: a person decides.</li><li>Every explanation is a template filled from the verdict record: no generated text.</li></ul>`)
-      + card(section("A guided tour (the demo video, step by step)", "event_note") + `<div class="tours">${tour}</div><div class="cap">Each step sets the day, the replay time and the page; the replay stays paused.</div>`);
+      + card(section("A guided tour (the demo video, step by step)", "event_note") + fit("tour", `<div class="tours units">${tour}</div>`) + `<div class="cap">Each step sets the day, the replay time and the page; the replay stays paused.</div>`, "grow") + "</div></div>";
   }
 
   // ------------------------------------------------------------ Results (held-out comparison and the documented failures)
@@ -349,12 +363,12 @@ export function initPages(ctx) {
         ${g ? `<div class="cap">Largest silent group: ${g.n} meters from ${g.onset}, ${esc(SHORT[g.final])}${L ? `, evidence strength for a communication failure ${esc(L.pt)}` : ""}.</div>` : ""}
         <button class="go" data-day="${n}">${icon("open_in_new")}Open this day</button></div>`;
     }).join("");
-    return card(section("A naive rule against SHAHID", "bar_chart", `the same held-out episodes · urban network, test weeks · SIMULATED`)
+    return `<div class="cols half">` + card(section("A naive rule against SHAHID", "bar_chart", `the same held-out episodes · urban network, test weeks · SIMULATED`)
       + `<div class="counters">${big(R.rows[0].shahid_t, "of events given a cause (the rest abstain)")}${big(R.rows[1].shahid_t, "false outages: a crew sent for lost data")}${big(R.rows[2].shahid_t, "missed outages")}</div>
       <div class="legend-row">${chip(`<i class="sw" style="background:#64748b"></i>naive share rule`)}${chip(`<i class="sw" style="background:#e2e8f0"></i>SHAHID`)}</div>${bars}
       <div class="cap">Same held-out episodes (${esc(R.episodes)}): a naive rule decides more, and errs more. SHAHID 95% intervals: decides ${esc(R.ci.coverage[0])}–${esc(R.ci.coverage[1])}, false outages ${esc(R.ci.false[0])}–${esc(R.ci.false[1])}, missed ${esc(R.ci.missed[0])}–${esc(R.ci.missed[1])}; accuracy when it decides ${esc(R.accuracy)}; median latency ${esc(R.latency)} intervals; ${esc(R.fault_free)}.</div>
       <div class="src">${icon("verified")}<span>${esc(R.file)} (stamp ${esc(R.commit)}; ${esc(R.label)}) · ledger ${esc(R.ledger)}</span></div>`)
-      + card(section("Where it fails, kept in on purpose", "warning") + `<div class="cap">Negative results stay in. Each of these days is a committed replay you can open and step through.</div><div class="fails">${fail}</div>`);
+      + card(section("Where it fails, kept in on purpose", "warning") + `<div class="cap">Negative results stay in. Each of these days is a committed replay you can open and step through.</div>` + fit("fails", `<div class="fails units">${fail}</div>`)) + "</div>";
   }
 
   // ------------------------------------------------------------ tour: the demo video's steps, found in the data
@@ -414,14 +428,19 @@ export function initPages(ctx) {
   const RENDER = { situation, queues, trace, audit, trust, collective, evaluation, how, results };
   function refresh() {
     if (pg.tab === "network" || !ui.sc) return;
-    const el = $("#page"), y = el.scrollTop;
-    el.innerHTML = `<div class="ptitle">${icon(TABS.find((t) => t && t[0] === pg.tab)[2])}<h2>${esc(TABS.find((t) => t && t[0] === pg.tab)[1])}</h2>
-      <span class="pchip amber">SIMULATED REPLAY</span><span class="muted">${esc(ui.name.replaceAll("_", " "))} · ${hhmm(ui.ci)}</span></div>` + RENDER[pg.tab]();
+    const el = $("#page"), y = el.scrollTop, tab = TABS.find((t) => t && t[0] === pg.tab);
+    drawChart = null;
+    el.innerHTML = `<div class="ptitle">${icon(tab[2])}<h2>${esc(tab[1])}</h2>
+      <span class="pchip amber">SIMULATED REPLAY</span><span class="muted">${esc(ui.name.replaceAll("_", " "))} · ${hhmm(ui.ci)}</span></div><div class="pbody p-${pg.tab}">${RENDER[pg.tab]()}</div>`;
+    const box = el.querySelector(".chartbox");
+    if (box && drawChart) box.innerHTML = drawChart(Math.max(320, box.clientWidth), Math.max(90, box.clientHeight || 260));
+    fitAll(el);
     el.scrollTop = y;
   }
   $("#page").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-g],[data-lane],[data-run],[data-goto],[data-tour],[data-day]");
+    const b = e.target.closest("[data-g],[data-lane],[data-run],[data-goto],[data-tour],[data-day],[data-part]");
     if (!b) return;
+    if (b.dataset.part) { pg.part = b.dataset.part; return refresh(); }
     if (b.dataset.tour != null) return tour(+b.dataset.tour);
     if (b.dataset.day) { ctx.load(b.dataset.day); ctx.seek(SCENARIOS[b.dataset.day].default_cursor); const g = big(b.dataset.day)[0]; if (g && frameG(g.index)) ctx.select(g.index); return show("situation"); }
     if (b.dataset.goto) { if (b.dataset.lane) pg.lane = b.dataset.lane; return show(b.dataset.goto); }
@@ -457,7 +476,7 @@ export function initPages(ctx) {
       out.rows = [...el.querySelectorAll("table.queue tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent.trim()).filter((_, i) => i !== 4));
       out.skew = Math.max(0, ...[...el.querySelectorAll("table.ptable")].flatMap((t) => {  // px between a header and its column
         const h = [...t.querySelectorAll("thead th")].map((x) => x.getBoundingClientRect().left);
-        return [...t.querySelectorAll("tbody tr")].flatMap((tr) => [...tr.children].map((td, i) => Math.abs(td.getBoundingClientRect().left - h[i])));
+        return [...t.querySelectorAll("tbody tr:not(.off)")].flatMap((tr) => [...tr.children].map((td, i) => Math.abs(td.getBoundingClientRect().left - h[i])));
       }));
       out.other = [...el.querySelectorAll("table.ptable:not(.queue) tbody tr")].map((tr) => [...tr.children].map((td) => (td.querySelector(".full") || td).textContent.trim()));
     }

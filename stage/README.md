@@ -48,7 +48,11 @@ and decision, the Situation tiles, event feed, verdict matrix and abstention rin
 Trace chart's "if only data were lost" line and the item detail of every visible group (title, meta strip, notes,
 log-odds line, alternative cause, action line, explanation), with every queue column under its header; per day the decision log's entries and verdict, its tamper test and
 the evaluation; once the held-out comparison against the results file, the four collective exchanges (run again) and
-eleven jump searches against `state.jump`. Any page or console error fails it.
+eleven jump searches against `state.jump`. Last, the fit: at eight window sizes (every day at `1536 x 730`, the
+usable window of a `1920 x 1080` laptop at 125 %; three days at the others, `1100 x 900` to `2560 x 1290`), every page,
+queue, item tab, exchange and list page must not scroll, cut or push anything out of its
+panel, and turning the pages of a list must show each of its rows exactly once; at a phone and a tablet size nothing may
+need sideways scrolling. Any page or console error fails it.
 
 Without network access, copy a `three` package into `stage/node_modules/` and point the `ESBUILD` environment
 variable at an esbuild executable. `data/`, `dist/` and `node_modules/` are generated and not tracked.
@@ -64,6 +68,16 @@ A meter that falls silent, or whose group gets its verdict, sends out a shock wa
 URL options: `#<page>` (such as `#queues`) opens that page with no film over it, `?s=<scenario>` picks the day, `?t=<interval>` opens paused at that interval, `?auto` skips the
 opening, `?lite` turns off bloom, shadows and glass blur for a slow machine or projector. With reduced motion set in
 the operating system the camera does not drift and the panels do not animate.
+
+## Layout: the whole screen, no scrolling
+
+`src/fit.js` draws the interface at one scale that maps a `1440 x 700` design on to the window (`--k`, up to twice), so at
+125 % display scaling, on a projector or on a large screen every panel is complete and in the same place. Panels that
+hold more than one subject have tabs (evidence, explanation, action). A list or text longer than its panel is split into pages
+with a ‹ 1 / 3 › pager under it; nothing is dropped, and the selected row's page opens by itself. A trackpad pinch is
+ignored, since it would crop the picture; the browser's own zoom still works and the page refits. Below `1100 x 500`
+(phones, strong browser zoom) the page is one column that scrolls down only. The page carries a title, a description,
+a language, one `h1` and a theme colour for browsers and search engines.
 
 ## Pages: the console's views
 
@@ -133,12 +147,26 @@ The city is procedural and carries an "illustration, SIMULATED" tag. The caption
 5. Its transformer meter still counts the energy.
 6. SHAHID weighs the evidence. It never sends a crew.
 
-Skip it with the button or Esc, Enter, Space or S (while it plays, keys do nothing else). It does not play with `?t`,
+Skip it with the button or Esc, Enter, Space or S; M or the **Sound** button switches the voice off and on (while it plays, keys do nothing else). It does not play with `?t`,
 `?auto`, `?lite`, `?nofilm` or reduced motion. `?film=<seconds>` freezes it at that time, for review. Every frame
 depends only on the film's clock, so a slow machine drops frames but keeps the timing. Before the clock starts, the
 page compiles every shader and draws one frame of the film and one of the landing page (about a second of dark
 screen on a laptop GPU), so the first second and the dissolve are not cut short. No light in the film flashes: the
 transformer's light swells and breathes slowly, and the arc crackles in its thin lines only, never in brightness.
+
+**Voice-over** (the film only; it fades out when the film is skipped). A synthetic woman's voice from ElevenLabs says the six
+captions and the title, word for word, so the captions are its subtitles. `stage/voice.py` makes it once; the recording is
+embedded in the page, which calls no service. The name is sent in phonemes, /ˈʃɑːhɪd/ (the Arabic word for "witness"), because
+spelling alone can come out as another word. The film follows the voice (`src/voice.js`): each caption starts with its line
+and stays until it has been said. Browsers allow sound only after a click, so the page then opens on a **Play the
+introduction** button. `stage/media/intro_voice.json` records the model, voice, seed, text and hash of the recording;
+without a recording the film plays silent, in fourteen seconds. To make or change it:
+
+```bash
+python stage/voice.py voices                       # needs ELEVENLABS_API_KEY, or the key in stage/.elevenlabs_key (untracked)
+python stage/voice.py take --voice <id> <id>       # takes to listen to, in stage/takes/ (untracked)
+python stage/voice.py use stage/takes/<take>.mp3   # then: node stage/build.mjs
+```
 
 Colours: the class colours are the console's (`ui/theme.py`); a meter that reports is periwinkle, apart from the grey
 of a withheld verdict, and the energy flow is white-violet, apart from the amber of an uncertain group. The blue and

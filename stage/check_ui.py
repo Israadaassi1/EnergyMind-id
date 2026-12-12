@@ -118,6 +118,49 @@ LABELS = """() => {  // every shown label against the glass panels and the capti
   }
   return { under, stale, overlapping };
 }"""
+# Nothing scrolls and nothing is cut: at every window size below, every page, queue, item part, exchange and pager page
+# fits its panel, and the pages of a list show each of its rows once (src/fit.js). 1536 x 730 is a 1920 x 1080 laptop
+# at 125 % with the browser's bars; below 1100 x 500 the page is one column that scrolls down (checked: never sideways).
+FIT_VIEWPORTS = [(1536, 730), (1440, 700), (1920, 970), (1366, 650), (1280, 600), (1852, 916), (1100, 900), (2560, 1290)]
+FIT = r"""([name, times]) => {
+  const P = window.__probe, G = P.pages, bad = []; let n = 0;
+  const id = (e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + (e.getAttribute("class") || "");
+  const look = (where) => { n++;
+    const d = document.scrollingElement; if (d.scrollWidth > innerWidth || d.scrollHeight > innerHeight) bad.push([where, "the window scrolls"]);
+    for (const e of document.querySelectorAll("#top,#rail,#left,#case,#page,#bottom,#top *,#rail *,#left *,#case *,#page *,#bottom *")) {
+      if ((e.closest("svg") && e.tagName !== "svg") || e.tagName === "INPUT" || e.tagName === "SELECT" || !e.getClientRects().length || !e.checkVisibility()) continue;
+      const c = getComputedStyle(e);
+      if (c.display !== "inline" && c.overflowY !== "visible" && e.clientHeight && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2)) bad.push([where, id(e) + " is cut", e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]);
+      const p = e.parentElement.closest((e.classList.contains("full") ? "" : ".fit,") + ".pcard,#page,#left,#case,#rail,#top,#bottom"), b = e.getBoundingClientRect(), q = p ? p.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+      if (b.right > q.right + 2 || b.bottom > q.bottom + 2 || b.left < q.left - 2 || b.top < q.top - 2) bad.push([where, id(e) + " leaves " + (p ? id(p) : "the window"), Math.round(b.right - q.right), Math.round(b.bottom - q.bottom)]);
+    } };
+  const leaf = (root) => [...root.querySelectorAll(".fit tbody tr, .fit > .units > *, .fit > * > .units > *, .fit > *:not(table):not(.units):not(:has(> .units))")];
+  const all = (where, root) => { for (const d of root.querySelectorAll("details")) d.open = true;  // the long meter lists of the runtime flags
+     // every page of every paged list in this panel
+    look(where); const seen = new Map(leaf(root).map((e) => [e, 0])), count = () => { for (const e of seen.keys()) if (e.getClientRects().length) seen.set(e, seen.get(e) + 1); };
+    for (const bar of [...root.querySelectorAll(".pager")].filter((x) => x.getClientRects().length)) {
+      const el = bar.previousElementSibling; let b, k = 0; const rows = [...el.querySelectorAll("*")].filter((e) => seen.has(e)); rows.forEach((e) => seen.set(e, 0));
+      const tick = () => rows.forEach((e) => { if (e.getClientRects().length) seen.set(e, seen.get(e) + 1); });
+      while ((b = el.nextElementSibling.querySelector('[data-turn="-1"]:not(:disabled)')) && k++ < 60) b.click();
+      tick(); while ((b = el.nextElementSibling.querySelector('[data-turn="1"]:not(:disabled)')) && k++ < 99) { b.click(); tick(); look(where + " page+"); }
+      const wrong = rows.filter((e) => seen.get(e) !== 1); if (wrong.length) bad.push([where, `${wrong.length} of ${rows.length} rows not shown exactly once`, id(wrong[0])]);
+      while ((b = el.nextElementSibling.querySelector('[data-turn="-1"]:not(:disabled)')) && k++ < 160) b.click();
+    } };
+  P.load(name); const page = document.querySelector("#page"), keep = { ...G.pg };
+  const cases = document.querySelector("#case"), left = document.querySelector("#left");
+  for (const c of times) {
+    P.seek(c); const at = `${innerWidth}x${innerHeight} ${name} c=${c} `;
+    G.show("network"); for (const b of left.querySelectorAll("[data-left]")) { b.click(); all(at + "network left " + b.dataset.left, left); } left.querySelector("[data-left]").click();
+    for (const x of P.ui.sc.frames[c].g) { P.select(x.g); for (const k of ["ex", "ev"]) { cases.querySelector(`[data-part=${k}]`).click(); all(`${at}network card #${x.g} ${k}`, cases); } }
+    P.deselect(); G.pg.evaluation = G.pg.trusteval = true;
+    for (const t of ["situation", "trace", "audit", "trust", "evaluation", "how", "results"]) { G.show(t); all(at + t, page); }
+    G.pg.evaluation = G.pg.trusteval = false; for (const t of ["trust", "evaluation"]) { G.show(t); all(at + t + " off", page); }
+    G.show("queues"); for (const [k] of G.read().lanes) { G.pg.lane = k; G.refresh(); all(at + "queue " + k, page); }
+    G.pg.run = null; G.show("collective"); all(at + "collective", page); for (const r of Object.keys(P.PROJECT.collective)) { G.pg.run = r; G.refresh(); all(at + "collective " + r, page); }
+    for (const x of P.ui.sc.frames[c].g) { P.select(x.g); for (const t of ["situation", "queues", "trace"]) { G.show(t); for (const k of ["ex", "ac", "ev"]) { G.pg.part = k; G.refresh(); all(`${at}${t} #${x.g} ${k}`, page); } } }
+  }
+  Object.assign(G.pg, keep); G.show("network"); return { n, bad: bad.slice(0, 12), count: bad.length };
+}"""
 LABEL_VIEWPORTS = [{"width": 1600, "height": 900}, {"width": 1852, "height": 916}, {"width": 1366, "height": 768}]
 LABEL_TIMES = [("showcase", 26), ("showcase", 40), ("showcase", 52), ("showcase", 62), ("feeder_outage", 41)]
 BLACK_SPAN = ("showcase", 24, 66)
@@ -275,7 +318,7 @@ def main(names):
             return e.style.display !== "none" && r.left > 340 && r.right < innerWidth - 40 && r.top > 120 && r.bottom < innerHeight - 140; };
           const el = [...document.querySelectorAll("#labels > div")].find((e) => e.firstElementChild && e.firstElementChild.classList.contains("glabel") && shown(e));
           if (!el) return null; const r = el.firstElementChild.getBoundingClientRect(), c = document.querySelector("#case");
-          Object.assign(c.style, { left: `${r.left - 30}px`, top: `${r.top - 20}px`, right: "auto" }); return el.textContent.slice(0, 40); }""")
+          const k = +getComputedStyle(document.documentElement).getPropertyValue("--k"); Object.assign(c.style, { left: `${(r.left - 30) / k}px`, top: `${(r.top - 20) / k}px`, right: "auto" }); return el.textContent.slice(0, 40); }""")
         page.wait_for_timeout(700)
         g = page.evaluate(LABELS)
         faded += g["overlapping"]
@@ -293,6 +336,30 @@ def main(names):
             bad("labels", "labels that reach a panel", 0, "some: the check would prove nothing")
         print(f"picture: {len(nonfinite)} animated values out of range; {bk['frames']} frames played, "
               f"{len(bk['black'])} black; labels at {len(LABEL_TIMES)} replay times, {faded} reach a panel, {under} shown under one", flush=True)
+
+        fits = 0  # nothing scrolls, nothing is cut
+        still = page.add_style_tag(content="*, *::before, *::after { animation: none !important; transition: none !important; }")  # panels at rest, not sliding in
+        for w, h in FIT_VIEWPORTS:
+            page.set_viewport_size({"width": w, "height": h})
+            page.wait_for_timeout(300)  # the resize event and its refit
+            for day in (days if (w, h) == FIT_VIEWPORTS[0] else [d for d in ("showcase", "all_paths", "surge_or_bad_reading") if d in days] or days[:1]):
+                r = page.evaluate(FIT, [day, [exp["days"][day]["events"][len(exp["days"][day]["events"]) // 2], 96]])
+                fits += r["n"]
+                for x in r["bad"]:
+                    bad("fit", x[0], x[1:], "inside its panel")
+        for w, h in ((390, 780), (820, 1100)):  # phone, tablet: one column, scrolls down only
+            page.set_viewport_size({"width": w, "height": h})
+            for tab in page.evaluate("() => [...document.querySelectorAll('#rail button')].map((b) => b.dataset.tab)"):
+                wide = page.evaluate("""(t) => { const P = window.__probe; P.pages.show(t); const r = [];
+                  for (const e of document.querySelectorAll("#top,#rail,#page,#bottom,#top > *,#rail > *,#page .pcard")) { const b = e.getBoundingClientRect();
+                    if (e.getClientRects().length && (b.right > innerWidth + 1 || b.left < -1)) r.push(e.id || e.className); }
+                  const p = document.querySelector("#page"); if (!p.hidden && p.scrollWidth > p.clientWidth + 1) r.push("page scrolls sideways"); return r.slice(0, 4); }""", tab)
+                if wide:
+                    bad("fit", f"{w}x{h} {tab}", wide, "inside the window")
+        still.evaluate("(e) => e.remove()")
+        page.evaluate("() => window.__probe.pages.show('network')")
+        page.set_viewport_size({"width": 1600, "height": 900})
+        print(f"fit: {fits} views at {len(FIT_VIEWPORTS)} window sizes, plus phone and tablet", flush=True)
 
         pages_checked = 0  # the console's pages
         for name in days:
@@ -333,7 +400,7 @@ def main(names):
                         bad(at, f"#{gi} detail title", gd["title"], wd["title"])
                     if gd["meta"] != wd["meta"]:
                         bad(at, f"#{gi} detail meta", gd["meta"], wd["meta"])
-                    if gd["notes"] != wd["notes"]:
+                    if sorted(gd["notes"]) != sorted(wd["notes"]):  # the same notes; they stand on two tabs (evidence, action)
                         bad(at, f"#{gi} detail notes", gd["notes"], wd["notes"])
                     if gd["action"] != wd["action"]:
                         bad(at, f"#{gi} action line", gd["action"], wd["action"])

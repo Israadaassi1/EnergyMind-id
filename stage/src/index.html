@@ -3,15 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SHAHID Stage: did they lose power, or only their data?</title>
+<title>SHAHID: did the meters lose power, or only their data?</title>
+<meta name="description" content="SHAHID decides whether silent smart meters lost power or only their data, with the transformer meter as the witness. Step through simulated days: queues, evidence, decision log and results.">
+<meta name="theme-color" content="#02050d">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SHAHID: did the meters lose power, or only their data?">
+<meta property="og:description" content="A simulated replay of a low-voltage network: which silent meters lost power, which lost only their data, and who decides.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2302050d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <style>/*__CSS__*/</style>
 </head>
 <body>
+<noscript>SHAHID is an interactive replay of simulated days and needs JavaScript.</noscript>
 <canvas id="gl" aria-label="3D view of the simulated low-voltage network: transformer, cables and one house per smart meter"></canvas>
 <div id="labels"></div>
 
 <header id="top" class="glass">
-  <div class="brand"><span class="ringmark"></span><b>SHAHID</b><span class="sub">Stage</span></div>
+  <div class="brand"><span class="ringmark"></span><h1>SHAHID</h1><span class="sub">Stage</span></div>
   <label class="pick"><span class="micro">Scenario</span><select id="scenario"></select></label>
   <div class="chips">
     <span class="chip warn" id="sim-chip">SIMULATED REPLAY</span>
@@ -33,18 +41,21 @@
 <main id="page" class="glass" hidden></main>
 
 <aside id="left" class="glass">
-  <div class="micro">About this day</div>
-  <p id="desc"></p>
-  <ul id="shows"></ul>
-  <p class="note" id="note"></p>
-  <div class="micro">At this time</div>
+  <h2 class="micro">At this time</h2>
   <div class="kpis">
     <div class="kpi"><span class="k" id="k-rep">0</span><span>meters reporting</span></div>
     <div class="kpi c-out"><span class="k" id="k-out">0</span><span>outage verdicts today</span></div>
     <div class="kpi c-unc"><span class="k" id="k-unc">0</span><span>uncertain or forming today</span></div>
     <div class="kpi c-com"><span class="k" id="k-com">0</span><span>comms-failure verdicts today</span></div>
   </div>
-  <div class="micro">How to read the scene</div>
+  <div class="parts" role="tablist">
+    <button role="tab" class="part on" aria-selected="true" data-left="about">About this day</button>
+    <button role="tab" class="part" aria-selected="false" data-left="legend">How to read it</button></div>
+  <div class="pane" id="left-about"><div class="fit" data-fit="left:about">
+    <p id="desc"></p>
+    <ul id="shows" class="units"></ul>
+    <p class="note" id="note"></p></div></div>
+  <div class="pane" id="left-legend" hidden>
   <ul class="legend">
     <li><i class="dot rep"></i>a meter's reading arrived (data ping)</li>
     <li><i class="dot flow"></i>energy the transformer meter still measures</li>
@@ -52,7 +63,7 @@
     <li><i class="dot out"></i>outage verdict, waits for a person</li>
     <li><i class="dot com"></i>communication-failure verdict, provisional</li>
     <li><i class="dot pv"></i>rooftop PV</li>
-  </ul>
+  </ul></div>
 </aside>
 
 <section id="case" class="glass" hidden>
@@ -87,6 +98,9 @@
   <div id="film-cap" aria-live="polite"></div>
   <div id="film-title"><b>SHAHID</b><span>the witness</span></div>
   <div class="film-tag">illustration &middot; SIMULATED</div>
+  <div id="film-begin" hidden><span class="ringmark"></span><b>SHAHID</b>
+    <button id="film-play">&#9654;&ensp;Play the introduction</button><small>with sound &middot; captions on screen</small></div>
+  <button id="film-sound" aria-pressed="true" title="Sound on or off (M)" hidden>Sound on</button>
   <button id="film-skip">Skip intro <kbd>Esc</kbd></button>
   <div id="film-bar"><i></i></div>
 </div>
@@ -95,7 +109,7 @@
   <div class="intro-top"><span class="ringmark"></span><b>SHAHID</b><span class="chip warn">SIMULATED</span><span class="sub">IEEE TSYP14 &middot; EnergyMind</span></div>
   <div id="mega" aria-label="SHAHID"></div>
   <div class="intro-copy">
-    <h1>Did they lose power, or only their data?</h1>
+    <h2>Did they lose power, or only their data?</h2>
     <p>When smart meters go silent, the meter at their transformer is the witness: it still counts the energy of
     customers whose data stopped, and not the energy of customers who lost power.</p>
     <button id="go" class="pill-white">Enter the replay</button>

@@ -27,7 +27,7 @@ Classes in the plan column:
 | Icon rail | Situation, Queues, Network, Trace, Audit, Trust, Collective, Evaluation | none: one view only | the same icons (Material Symbols paths from the console's font) as a tab bar | tab bar, same icons and order, plus two story pages |
 | Situation | Six KPI tiles: outages, uncertain, comms (each with the 1 h delta), abstention share, median latency with IQR, reporting n/N with missing, late, outstanding | four counts (reporting, outage, uncertain or forming, comms) | replay | all six tiles with their sub lines and deltas |
 | Situation | Abstention gauge, verdict matrix, open-item evidence strength, decisions tick bar | none | replay | all four |
-| Situation | Event feed (newest first; title, onset, feeder, route, rule) | captions only | replay | event feed, a click opens the item |
+| Situation | Event feed (newest first; title, onset, feeder, route, rule) | captions only | replay | event feed with every item (the console lists the newest twelve), a click opens the item |
 | Situation | Grid-balance hero chart | the timeline strip (transformer and reporting lines) | replay | the Trace chart, smaller |
 | Queues | Outages awaiting approval, Uncertain, Comms unconfirmed: never merged | none | replay | three queue tabs with the console's columns (onset, meters, item, comms strength, visible energy by lead, waiting, handled by, status) |
 | Queues | Provisional (re-check pending), Audit sample, Escalated to supervisor, Meter health, Planned work, Runtime flags | none | replay; Escalated is session | all lanes; Escalated explains that only an operator fills it |

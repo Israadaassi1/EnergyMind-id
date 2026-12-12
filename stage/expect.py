@@ -171,7 +171,7 @@ def pages(name, scn):
         dg = tp.default_group(scn, c, None)
         hyp = tp.hypothesis(scn, c, dg)
         at[str(c)] = {
-            "tiles": tiles, "feed": [it["title"] for it in sp.feed_items(scn, c, [])][:12],
+            "tiles": tiles, "feed": [it["title"] for it in sp.feed_items(scn, c, [])],
             "matrix": [state.matrix(scn, c, [])[x]["awaiting"] for x in state.QUEUE_ORDER],
             "ring": fmt_pct(share), "lanes": lanes,
             "hyp": None if dg is None else {"g": dg["index"], "points": [[r.time.strftime("%H:%M"), round(float(r.kwh), 3)] for r in hyp.itertuples()]},

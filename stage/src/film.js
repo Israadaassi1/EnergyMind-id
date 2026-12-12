@@ -3,7 +3,7 @@
 // (their pings stop, the buildings stay as they are); the transformer meter lights up and measures; the title follows.
 // Holographic panels: one plots real committed data (meters reporting on the showcase day, a SIMULATED replay, from
 // stage/export.py: no cause named); the others are schematics of the method, with no numbers. Every frame is a function
-// of film time only (wall clock since the start, or ?film=<seconds> frozen), so a slow machine drops frames but keeps
+// of film time only (wall clock since the start, paced by the voice-over, or ?film=<seconds> frozen), so a slow machine drops frames but keeps
 // the length and the caption timing.
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -52,8 +52,8 @@ const TILT = {
 };
 
 export class Film {
-  constructor(renderer, freezeAt = null, hudRoot = null) {
-    this.r = renderer; this.freeze = freezeAt; this.start = null; this.done = false;
+  constructor(renderer, freezeAt = null, hudRoot = null, pace = null) {  // pace: seconds -> film time (src/voice.js)
+    this.r = renderer; this.freeze = freezeAt; this.pace = pace || ((s) => s); this.start = null; this.done = false;
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0x040a18); s.fog = new THREE.FogExp2(0x081228, 0.00032);
     this.cam = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 5, 8000);
@@ -287,7 +287,7 @@ export class Film {
   }
 
   // the clock starts now, not at the frame's timestamp: that can date from before a long task (the warm-up)
-  time(now) { if (this.freeze != null) return this.freeze; if (this.start == null) this.start = performance.now(); return Math.max(0, (now - this.start) / 1000); }
+  time(now) { if (this.freeze != null) return this.freeze; if (this.start == null) this.start = performance.now(); return this.pace(Math.max(0, (now - this.start) / 1000)); }
 
   dispose() {
     this.disposed = true; removeEventListener("resize", this.resize);
@@ -367,8 +367,8 @@ class Hud {
 }
 
 // caption and title opacity at film time t: fade in and out over 0.35 s, as a function of t only
-export function captionState(t) {
-  const cap = CAPTIONS.find(([a, b]) => t >= a && t <= b);
+export function captionState(t, caps = CAPTIONS) {
+  const cap = caps.find(([a, b]) => t >= a && t <= b);
   const fade = (a, b) => Math.min(smooth(a, a + 0.35, t), 1 - smooth(b - 0.35, b, t));
   return { cap: cap ? cap[2] : null, capA: cap ? fade(cap[0], cap[1]) : 0, title: smooth(TITLE_AT, TITLE_AT + 0.6, t),
     bars: smooth(0, 0.9, t) * (1 - smooth(TITLE_AT, TITLE_AT + 0.8, t)) };

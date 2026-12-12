@@ -14,6 +14,10 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const at = (...p) => join(here, ...p);
 const bin = process.env.ESBUILD || at("node_modules", ".bin", process.platform === "win32" ? "esbuild.cmd" : "esbuild");
+// the opening film's voice-over (stage/voice.py), when it has been recorded
+const take = at("media", "intro_voice.mp3"), rec = existsSync(take) ? JSON.parse(readFileSync(at("media", "intro_voice.json"), "utf8")) : null;
+mkdirSync(at("data"), { recursive: true });
+writeFileSync(at("data", "voice.js"), `export const VOICE = ${rec ? JSON.stringify({ lines: rec.lines, mp3: readFileSync(take).toString("base64") }) : "null"};\n`);
 const js = execFileSync(bin, [at("src", "main.js"), "--bundle", "--minify", "--format=iife", "--target=es2020",
   "--legal-comments=none", "--log-level=warning"], { cwd: here, maxBuffer: 64 * 1024 * 1024, shell: bin.endsWith(".cmd") }).toString();
 const font = (pkg, file, name) => {

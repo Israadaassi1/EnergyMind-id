@@ -851,3 +851,19 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **`check_quickstart.sh` on `2727f33`: exit 0**, QUICKSTART PASS (`785 passed, 10 skipped, 2 xfailed` in the clone; check_numbers,
   demo, console HTTP 200). Parts 2 and 3 were not repeated on `941f736`: two lines of one document changed.
 - Not merged, not pushed: both are the team lead's. `docs/process/verification_log.jsonl` gets its line with the merge.
+
+## 12 Dec 2026, STAGE3D: the whole screen fits the window; voice-over prepared (branch `p2/STAGE3D`, not merged)
+
+- **Why (user, with a screenshot):** the page looked cropped and needed scrolling both ways. Cause: the panels were sized
+  for a `1600 x 900` window, the only one checked; a `1920 x 1080` laptop at 125 % leaves about `1536 x 730`, where nearly
+  every page overflowed. A trackpad pinch zoom added the sideways scrolling (inferred from the screenshot's scale).
+- **Change:** `stage/src/fit.js`: one scale fitted to the window, fixed places, tabs, and pages (‹ 1 / 3 ›) in place of
+  scrolling lists, every row kept; pinch zoom ignored; one scrolling column on phones; page title, description, one `h1`.
+  The event feed now lists every item (the console: the newest twelve), compared in full.
+- **Check:** `stage/check_ui.py` now measures the fit. PASS: 10 days, `970` replay times, `28244` fit views at eight window
+  sizes, 0 differences, 0 page or console errors. Planted overflow and a hidden row: caught.
+- **Voice-over for the opening film (user request):** generator `stage/voice.py` (ElevenLabs, the name in phonemes, "witness"),
+  playback `stage/src/voice.js`, tests `tests/test_stage_voice.py`. Tested with a placeholder tone only, since removed: **no
+  recording exists yet** (no API key on this side), so the film still plays silent.
+- **Found:** `video/tts.py` gives the name the stress of the other Arabic word (martyr) in the submitted videos. Not changed.
+- The Verify gate has not been run on this commit.

@@ -104,8 +104,11 @@ export class Stage {
   resize() {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h, false); this.composer.setSize(w, h); this.labels.setSize(w, h);
-    this.bloom.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.bloom.setSize(w, h); this.camera.aspect = w / h; this.offset();
   }
+  // panels cover the edges of the picture: its centre moves to the middle of the free part (left, right, top, bottom in px)
+  frameTo(l, r, t, b) { this.want = [(r - l) / 2, (b - t) / 2]; if (!this.shift) this.shift = [0, 0]; }
+  offset() { const w = innerWidth, h = innerHeight, [x, y] = this.shift || [0, 0]; this.camera.setViewOffset(w, h, x, y, w, h); }
 
   // ---------------------------------------------------------------- the network, built once per grid
   build(topo) {
@@ -313,6 +316,9 @@ export class Stage {
   // ---------------------------------------------------------------- one animation frame
   frame(dt, drift = false) {
     this.time += dt;
+    if (this.want && (Math.abs(this.want[0] - this.shift[0]) > 0.3 || Math.abs(this.want[1] - this.shift[1]) > 0.3)) {
+      const e = this.calm ? 1 : Math.min(1, dt * 5); this.shift = this.shift.map((v, i) => v + (this.want[i] - v) * e); this.offset();
+    }
     if (this.tween) {
       const tw = this.tween; tw.t = Math.min(1, tw.t + dt / tw.dur);
       const e = ease(tw.t);
