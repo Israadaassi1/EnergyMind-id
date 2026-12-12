@@ -270,8 +270,8 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 
 ## W24 (12 Dec, after the freeze, at a team member's request): SHAHID is sold as a subscription
 - **Choice:** a managed service: 10000 TND setup per district and 10 TND per substation and month. The price sits between our
-  direct cost and what it saves: two engineers are covered from the third district, and the subscription equals 1.14 to 3.43
-  avoided visits per substation and year. The code stays MIT; the utility pays for connection, hosting, calibration and support.
+  direct cost and what it saves: two engineers are covered from the third district, and the subscription equals one to four
+  avoided visits per substation and year (`docs/BUSINESS_CASE.md` section 8). The code stays MIT; the utility pays for connection, hosting, calibration and support.
 - **Rejected:** a price per alert or per verdict (we would earn from false alarms); a fee on households; a closed licence (the
   repository is public under MIT, and a public utility avoids lock-in); a share of the savings (nobody measures them today).
 - **Tradeoff:** the price and the team size are our assumptions, marked as a proposal. The plan depends on one buyer first.
