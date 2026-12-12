@@ -21,8 +21,8 @@ git show origin/final-submission:docs/CLAIMS_LEDGER.md > <scratch>/final_ledger.
 python -m shahid.check_numbers --doc docs/process/onboarding/SHAHID_Defence_QA.md --ledger <scratch>/final_ledger.md
 ```
 
-Five numbers stay unmatched, each checked by hand: the year of the data-protection law; three costs rounded to
-thousands of dinars (BIZ-07, BIZ-12); and 4.65 kWh, the demo-day figure in that branch's demo script. The PDF is the
+Four numbers stay unmatched, each checked by hand: the year of the data-protection law, and three costs rounded to
+thousands of dinars (BIZ-07, BIZ-12). The PDF is the
 Markdown printed from a browser; print it again after an edit.
 
 ## Contents

@@ -694,3 +694,6 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **For the team lead:** part 6 of the drill lists statements in that package that do not hold as written (calibrated
   value in the console, one-command reproduction, protocol order for protocol 17, "no false outages" in the video,
   "no earlier work had used"). Nothing was corrected there.
+- **Checks (documents-only gate, on `e777978`):** V2, V3, V7, V9, V10 exit 0; `pytest tests/test_hygiene.py
+  tests/test_export.py` `5 passed`; `check_numbers --doc` with the final package's ledger leaves four numbers, explained
+  in the onboarding README. Not merged, not pushed.
