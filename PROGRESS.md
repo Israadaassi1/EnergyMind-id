@@ -683,3 +683,14 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   tests `132 passed`.
 - **Unchanged:** the five gate replays, the ledger's numbers, the submission tags and the uploaded report, deck and video.
 - **Not pushed** (I8): `phase2` is `9` commits ahead of `origin/phase2` (`a27e804`) with this records commit.
+
+## 12 Dec 2026, task QADRILL: a defence drill for the pitchers (branch `p2/QADRILL`, not merged)
+
+- **Asked:** a detailed Q&A on the whole project for the pitchers to practise questions that need a defence.
+- **Added:** `docs/process/onboarding/SHAHID_Defence_QA.md` and its PDF (internal, not in the judge export), a section
+  in `docs/process/onboarding/README.md`, the task contract. No code, config, result, report or pitch file changed.
+- **Written against** `origin/final-submission` (`a33f132`), because its report, demo order and research paper (robust
+  balance, ledger PAPER rows) are newer than `phase2`.
+- **For the team lead:** part 6 of the drill lists statements in that package that do not hold as written (calibrated
+  value in the console, one-command reproduction, protocol order for protocol 17, "no false outages" in the video,
+  "no earlier work had used"). Nothing was corrected there.

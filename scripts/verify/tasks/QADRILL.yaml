@@ -1,0 +1,16 @@
+id: QADRILL
+title: "QADRILL (12 Dec, documents only, after the freeze): an internal defence drill for the pitchers (hostile questions, answers, follow-ups, traps), Markdown and PDF"
+kind: none
+results: []
+dod:
+  - test -s docs/process/onboarding/SHAHID_Defence_QA.md
+  - test -s docs/process/onboarding/SHAHID_Defence_QA.pdf
+  - grep -q 'SHAHID_Defence_QA.md' docs/process/onboarding/README.md
+  - "! bash scripts/export_submission.sh --dry-run | grep -q SHAHID_Defence_QA"
+  - $PY -m pytest -q -p no:cacheprovider tests/test_hygiene.py tests/test_export.py
+  - git diff --quiet "$BASE" HEAD -- shahid/ ui/ tests/ configs/ results/ schemas/ proposal/ models/ dataset/ video/ report/ pitch/
+allowed_paths:
+  - docs/process/onboarding/*
+  - docs/process/verification_log.jsonl
+  - PROGRESS.md
+  - scripts/verify/tasks/QADRILL.yaml
