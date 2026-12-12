@@ -1422,3 +1422,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Gate:** `VERIFY_FAST=1 run_all.sh ROBUST` on `afa7af4`: V1 to V10 exit 0. The full suite was not repeated on this merge:
   product code, tests and configs are those of `c17f3fa`, which has its own gate; CI runs the full suite at the push.
 - **Merge:** into the local `phase2` as `1c679e1`. **Not pushed** (I8).
+
+## 12 Dec 2026, ROBUST: subscription model and membership proof (decision W24)
+
+- **Change:** the business section and `docs/BUSINESS_CASE.md` propose a paid service (setup fee and subscription, with our break-even
+  and STEG's); the IEEE account page is in `submission/IEEE_Membership_Proof.jpg` and in the report. The report is 20 pages.
+- **Checks:** result in the last lines of `docs/process/verification_log.jsonl`.
