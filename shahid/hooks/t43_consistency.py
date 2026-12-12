@@ -22,9 +22,12 @@ input is missing.
      cannot exceed the transformer energy by more than the declared error of every meter involved. The bound adds the
      declared one-sigma terms linearly (no multiplier; not a worst case: an error beyond one sigma, such as a
      transformer gain error, can flag a correct interval): sum over meters of (noise_abs_kwh + quant_kwh + (noise_rel_sd + gain_sd) |E_i|) plus
-     (tmeter.noise_rel_sd + tmeter.gain_sd) |T| + tmeter.quant_kwh + tmeter.noise_abs_kwh. Checked only on intervals
-     where every meter under the transformer reported and the transformer reading exists; otherwise the interval
-     abstains. One flag per interval, meters = every reporting meter (all of them).
+     (tmeter.noise_rel_sd + tmeter.gain_sd) |T| + tmeter.quant_kwh + tmeter.noise_abs_kwh, the sum over the meters
+     that reported. Checked on intervals where the transformer reading exists and every meter that did not report
+     has no PV (context pv_kw 0, SURGEDAY): such a meter cannot export, so its energy can only add to the customer
+     total, and the reported readings alone still cannot exceed the transformer energy beyond their own declared
+     error. A missing meter with PV, or with no PV information, makes the interval abstain (before SURGEDAY every
+     meter had to report). One flag per interval, meters = the meters that reported.
      Physical assumption: no unmetered generation and no storage discharging behind the transformer. The data contract
      balance (docs/data_contract.md) has a storage term; the context files carry no storage information, so on a grid
      with storage this rule could flag a correct day. The demo grid has none.
@@ -127,21 +130,28 @@ def rule_negative(E, A, meters, pv, day0, m):
     return out
 
 
-def rule_balance(E, A, T, meters, day0, m, tm):
-    """V2 flags: only intervals where every meter reported and the transformer reading exists."""
+def rule_balance(E, A, T, meters, day0, m, tm, pv=None):
+    """V2 flags: intervals where the transformer reading exists and every meter that did not report has no PV.
+    pv: {meter id: pv_kw or None}; without it every meter must report (a missing meter could be exporting)."""
     rows, known = _known(A, day0)
+    no_pv = np.array([pv is not None and pv.get(mid) == 0 for mid in meters], dtype=bool)
     out = []
     for k, t in enumerate(rows):
-        if not known[k].all() or not np.isfinite(T[t]) or not np.isfinite(E[t]).all():
+        rep = known[k] & np.isfinite(E[t])
+        if not np.isfinite(T[t]) or not rep.any() or not (rep | no_pv).all():
             continue
-        s, tol = float(E[t].sum()), tol_balance(E[t], T[t], m, tm)
+        s, tol = float(E[t][rep].sum()), tol_balance(E[t][rep], T[t], m, tm)
         if s - float(T[t]) > tol:
-            i = int(t - day0)
-            out.append({"kind": KIND, "meters": list(meters), "at_interval": _at(A[t].max(), day0),
+            i, n_rep, n_miss = int(t - day0), int(rep.sum()), int((~rep).sum())
+            who = (f"every one of the {len(meters)} meters under the transformer reported; their readings" if not n_miss
+                   else f"{n_rep} of the {len(meters)} meters under the transformer reported and the {n_miss} that did "
+                        f"not have no PV (context pv_kw 0), so their energy could only add to the total; the reported "
+                        f"readings")
+            out.append({"kind": KIND, "meters": [mid for mid, r in zip(meters, rep) if r],
+                        "at_interval": _at(A[t][rep].max(), day0),
                         "text": (f"Consistency rule V2 (SIMULATED): for the interval starting {_hm(i)} (interval {i}) "
-                                 f"every one of the {len(meters)} meters under the transformer reported; their readings "
-                                 f"add up to {s:.3f} kWh, above the transformer reading {float(T[t]):.3f} kWh by more "
-                                 f"than the declared tolerance {tol:.3f} kWh (line losses are never negative; "
+                                 f"{who} add up to {s:.3f} kWh, above the transformer reading {float(T[t]):.3f} kWh by "
+                                 f"more than the declared tolerance {tol:.3f} kWh (line losses are never negative; "
                                  f"tolerance from meter.* and tmeter.* in configs/defaults.yaml). A meter or the "
                                  f"transformer meter reads wrongly. A flag, not a verdict: a person checks; no "
                                  f"automatic action.")})
@@ -170,7 +180,7 @@ def day(E, A, T, meters, inputs, day0, ctx):
     ids = mt.meter_id.astype(str).tolist()
     vals = mt["pv_kw"].tolist() if "pv_kw" in mt.columns else [None] * len(ids)
     pv = {i: (None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)) for i, v in zip(ids, vals)}
-    flags = (rule_negative(E, A, meters, pv, day0, m) + rule_balance(E, A, T, meters, day0, m, tm)
+    flags = (rule_negative(E, A, meters, pv, day0, m) + rule_balance(E, A, T, meters, day0, m, tm, pv)
              + rule_rating() + rule_register())
     return sorted(flags, key=lambda f: (f["at_interval"], f["text"]))
 

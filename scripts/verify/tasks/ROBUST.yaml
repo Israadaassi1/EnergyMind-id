@@ -26,6 +26,7 @@ allowed_paths:
   - scripts/paper_*.py
   - scripts/export_submission.sh
   - scripts/verify/tasks/ROBUST.yaml
+  - scripts/verify/tasks/REPORTFINAL.yaml
   - docs/*
   - pitch/qa.md
   - .playwright-mcp/*

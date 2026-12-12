@@ -28,7 +28,7 @@ python -m streamlit run ui/app.py --server.headless true --server.address localh
 ```
 
 Then, if you have time: `python -m pytest -q` (several minutes), `python -m shahid.verify_repro` (about
-7 minutes) and `python -m shahid.reproduce` (about two hours, an ESTIMATE; [docs/REPRODUCE.md](docs/REPRODUCE.md)).
+7 minutes) and `python -m shahid.reproduce` (the core pipeline: one run took about two hours on four workers, much longer on two; [docs/REPRODUCE.md](docs/REPRODUCE.md)).
 In the console, open the scenario `feeder_outage_morning`.
 
 ## Where each deliverable lives

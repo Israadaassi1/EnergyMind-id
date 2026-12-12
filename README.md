@@ -55,9 +55,9 @@ Frozen method, each evaluation run once (SIMULATED). *Coverage* is the share of 
 | Network | Coverage | Accuracy when deciding | False-outage rate | Missed-outage rate | Ledger |
 |---|---|---|---|---|---|
 | held-out urban (111 meters) | 0.723 | 0.995 | 0.000 | 0.009 | C7-01 |
-| untouched rural (118 meters) | 0.494 | 1.000 | 0.000 | 0.000 | CP11-T2f |
-| never used, rural (99 meters) | 0.6705 | 1.0 | 0.0 | 0.0093 | P2C-01, RPT-01 |
-| never used, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
+| unused until this run, rural (118 meters) | 0.494 | 1.000 | 0.000 | 0.000 | CP11-T2f |
+| unused until this run, rural (99 meters) | 0.6705 | 1.0 | 0.0 | 0.0093 | P2C-01, RPT-01 |
+| unused until this run, semi-urban (41 meters) | 0.5265 | 1.0 | 0.0 | 0.0 | P2C-01, RPT-01 |
 
 - **Safety, pooled over these four networks:** 2 of 391 outages missed (exact 95% interval 0.0006 to 0.0184) and none
   of 577 communication failures called an outage (0 to 0.0064). Descriptive, post hoc, on a simulated event mix
@@ -108,7 +108,7 @@ built from source and not stored here ([video/README.md](video/README.md) gives 
 | Check that the committed files match git HEAD | `python -m shahid.verify_repro --compare-only` | seconds |
 | Rerun five stages and compare | `python -m shahid.verify_repro` | about 7 minutes (measured once) |
 | Verify the frozen model artefacts | `python -m shahid.models verify` | seconds |
-| Regenerate the core pipeline, `cp1` to `cp12`; each Phase 2 study has its own command in the ledger | `python -m shahid.reproduce` | about two hours on four workers (an ESTIMATE, CP11-REPRO) |
+| Regenerate the core pipeline, `cp1` to `cp12`; each Phase 2 study has its own command in the ledger | `python -m shahid.reproduce` | one run took about two hours on four workers (CP11-REPRO); much longer on two |
 | Run this quickstart in a fresh clone | `bash scripts/check_quickstart.sh` | the full test suite |
 
 Keep `SHAHID_WORKERS` at 4 or below on a 32 GB machine. Commands and times per stage: [docs/REPRODUCE.md](docs/REPRODUCE.md).

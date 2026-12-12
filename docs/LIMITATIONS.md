@@ -155,7 +155,8 @@ Read these before any number in this repository.
     this repository comes from the frozen value. None of the three is repaired: a change would be a new artefact
     with its own protocol (`models/cards/detector_v1.md`).
 34. **The value-consistency rules (T43) are built and tested, but no detection or false-flag rate is
-    measured.** Rule V2 assumes no unmetered generation and no storage discharging behind the transformer: the
+    measured.** Since SURGEDAY, V2 also checks an interval whose missing meters have no PV (they cannot export); one
+    constructed day (`surge_or_bad_reading`) shows it flag a reading ten times too high, a path and not a rate. On that day the same reading also tips a one-meter communication failure under the same transformer, in the same hour, to a confident wrong outage verdict: the detector does not read the V2 flag, so a wrong value on one meter can mislead the verdict on another (the watch route still hands it to a person, and nothing is dispatched). Rule V2 assumes no unmetered generation and no storage discharging behind the transformer: the
     data-contract balance has a storage term, the context files carry no storage information, and the demo grid
     has none, so on a grid with storage V2 could flag a correct day. A rule on energy above a connection rating is
     not checkable (the context files hold no rating) and a register-going-backwards rule is not checkable (the

@@ -32,7 +32,9 @@ missed outages at or below 0.05, false outages at or below 0.05, and fault-free 
 \textbf{Fitted parameters, not a trained classifier.} The models are the fitted probabilistic parameters. Two settings are
 set by hand and not fitted: the degrees of freedom of the Student-$t$ and the 50/50 prior (\texttt{docs/LIMITATIONS.md}).
 Under the same safety limits no full-feature classifier met all limits on validation. Missed outages were 0.089
-for logistic regression and 0.179 to 0.196 for gradient boosting, against 0.036 for the fitted method (CLF-02).
+for logistic regression and 0.179 to 0.196 for gradient boosting, against 0.036 for the fitted method (CLF-02). They have one real
+advantage: they raised no false outage on the fault-free test weeks, where the fitted method gives 40.1 per
+transformer-year on urban6 (CLF-08). We prefer a false alarm that a person can dismiss to a missed outage.
 Isolation Forest \cite{liu2008isolation} separates events from ordinary loss but not outage from communication
 failure (CP10-T6).
 

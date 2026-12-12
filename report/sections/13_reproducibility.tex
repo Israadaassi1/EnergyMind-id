@@ -2,7 +2,7 @@
 Every reported number has a row in the claims ledger that names the result file, the command and the commit.
 Seeds are fixed. A fresh-clone reproduction gave 177 of 178 result files identical; the one difference only added
 rows (CP11-REPRO2). That run is a dated record of 10 October 2026, at commit 5ecffc9. For the current code, the quickstart
-check passed in a fresh clone on 11 December 2026, at commit 349cc4a: the full test suite (772 passed, 9 skipped, 2 expected failures), the
+check passed in a fresh clone on 11 December 2026, at commit 9da8f7d: the full test suite (781 passed, 9 skipped, 2 expected failures), the
 number check, the demonstration and the console. Commands, run in the project folder:
 \begin{itemize}
 \item \texttt{python -m pytest -q} runs the test suite, including the leak test.
@@ -40,8 +40,8 @@ contain information from the SimBench database, made available under the ODbL 1.
 
 \textbf{Judge quickstart.} The root \texttt{README.md} gives the install line (Python 3.11, pinned lock files) and the
 test, number-check, demo and console commands. \texttt{scripts/check\_quickstart.sh} runs them in a fresh clone.
-\texttt{python -m shahid.reproduce} regenerates the core pipeline (\texttt{cp1} to \texttt{cp12}); the estimated time is about two hours on
-four workers (CP11-REPRO). Each Phase 2 study has its own command in the ledger.
+\texttt{python -m shahid.reproduce} regenerates the core pipeline (\texttt{cp1} to \texttt{cp12}); one full run took
+about two hours on four workers (CP11-REPRO), and later runs on two workers took much longer. Each Phase 2 study has its own command in the ledger.
 
 \textbf{Shorter checks.} A quick check reruns five stages and compares them (\texttt{python -m shahid.verify\_repro}); it
 took about 7 minutes once, on one machine. Its option \texttt{-{}-compare-only} compares the committed files with git HEAD without rerunning.

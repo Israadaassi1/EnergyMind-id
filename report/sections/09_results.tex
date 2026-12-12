@@ -169,24 +169,24 @@ Calibration (Fig.~\ref{fig:reliability}) is good on decided labelled episodes (0
 Of the groups scored below 0.1 for communication failure, between 0.41 and 0.52 were in fact communication failures
 (customers had power); among groups of three or more meters the same cell holds 0 of 67, 3 of 81, 0 of 31, 3 of 72
 and 1 of 56 (P14-07). A display map fitted on semiurb5 only brings the group-level calibration error to 0.024 or less
-(P14-08). It is shown to operators as ``P(comms given simulated base rates)'' and never re-decides a case.
+(P14-08). It is a study result: the console shows the evidence strength only, and the map never re-decides a case.
 The 90th percentile of the detection latency is 6 intervals (90 minutes) on all five grids
 (Fig.~\ref{fig:latency}). It excludes human approval
 and the 8-hour re-check (P14-09).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p14_precision_curve.png}
+\includegraphics[width=0.9\columnwidth]{p14_precision_curve.png}
 \caption{Precision of an OUTAGE verdict against the real outage rate (SIMULATED).}\label{fig:precision}
 \end{figure}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p14_reliability.png}
+\includegraphics[width=0.8\columnwidth]{p14_reliability.png}
 \caption{Reliability of the communication-failure probability (SIMULATED).}\label{fig:reliability}
 \end{figure}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p14_latency.png}
+\includegraphics[width=0.86\columnwidth]{p14_latency.png}
 \caption{Detection latency on matched labelled episodes (SIMULATED).}\label{fig:latency}
 \end{figure}
 
@@ -216,3 +216,9 @@ Phase 1 target of 1.93 is met on semiurb4 only. semiurb4 is a spent grid and the
 \subsection{Drift, Falsified Readings and Red Team}
 Meter-health results are in Section~\ref{sec:data} (P12-01 to P12-06). The poisoning test of shared parameters is in
 Section~\ref{sec:collective} (P13-01 to P13-05; the post-hoc guard P13-06 to P13-09, development-only).
+
+\textbf{A real surge or a bad reading?} A constructed day, \texttt{surge\_or\_bad\_reading}, puts the two side by side. The
+transformer meter also sees a demand surge, so the balance holds and nothing is flagged. A reading ten times too high
+breaks it, and a consistency rule sends that meter group to a person. The day also shows a weakness: the bad reading tips one
+concurrent communication failure to a wrong OUTAGE verdict, which still goes to a person. It shows a path, not a
+rate (\texttt{docs/LIMITATIONS.md}, item 34).

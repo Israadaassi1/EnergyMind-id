@@ -27,7 +27,7 @@ level decides the rest of the budget.
 |---|---|---|
 | LV energy meter at each transformer, read every 15 min | Without it the method cannot decide: every energy-balance method answers UNSUPPORTED for 0.997 of episodes (TN-H2) | **Required.** A costed hardware line wherever absent; the share of substations without one is unknown (first question to STEG) |
 | Head-end export of customer readings with arrival times | The detector needs readings and when they arrived (`docs/data_contract.md`) | adapter to build (integration) |
-| Quarter-hour customer readings | Hourly readings are outside the measured envelope: missed-outage rate 0.245 (CAD-4) | to confirm with STEG |
+| Quarter-hour customer readings | Hourly readings are outside the measured envelope: missed-outage rate 0.264 (P17-07) | to confirm with STEG |
 | Zone and topology register | Which customers a line opening isolates (`context/zones`) | from GIS |
 | Concentrator mapping | Which meters share a concentrator (`context/meters`) | from the AMI head-end |
 
@@ -181,7 +181,7 @@ so STEG's real data-loss level decides the budget.
 ## 8. To verify with STEG before deployment
 
 1. Which substations have an LV energy meter, its interval, and how fast its data arrive (TN-H1, TN-H2).
-2. The customer reading interval and delivery cadence (CAD-4, TN-H3).
+2. The customer reading interval and delivery cadence (P17-07, TN-H3).
 3. The communication technology and whether meters store and forward readings after a link failure.
 4. The real random data-loss level (it drives operator load, §6).
 5. Real outage and communication-failure durations (they set the re-check timeout, CP12-T2b).
