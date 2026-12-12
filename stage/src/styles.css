@@ -46,14 +46,14 @@ body.lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; backgro
 @keyframes breathe { 50% { box-shadow: 0 0 14px #c5d4f2, 0 0 30px #4a72d6, inset 0 0 8px #c5d4f2; } }
 
 /* ---------------------------------------------------------------- top bar: one pill */
-#top, #left, #case, #rail, #page, #bottom, #caption, #tip, .glabel, .txlabel { zoom: var(--k, 1); }  /* src/fit.js: one scale, fitted to the window */
-#top { position: fixed; top: 10px; left: 10px; right: 10px; height: 50px; display: flex; align-items: center; gap: 14px; padding: 0 8px 0 18px; z-index: 5; border-radius: 999px; }
+#top, #left, #case, #inject, #rail, #page, #bottom, #caption, #tip, .glabel, .txlabel { zoom: var(--k, 1); }  /* src/fit.js: one scale, fitted to the window */
+#top { position: fixed; top: 10px; left: 10px; right: 10px; height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; z-index: 5; border-radius: 999px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 600 17px var(--display); letter-spacing: .32em; }
 .brand h1 { font: inherit; letter-spacing: inherit; margin: 0; }
 .brand .sub { color: var(--muted); letter-spacing: .14em; font-size: 12px; font-family: var(--font); }
 label.pick { display: flex; align-items: center; gap: 8px; }
 label.pick .micro { margin: 0; }
-.chips { display: flex; gap: 8px; flex-wrap: nowrap; flex: 1; min-width: 0; overflow: hidden; }
+.chips { display: flex; gap: 6px; flex-wrap: nowrap; flex: 1; min-width: 0; overflow: hidden; }
 #grid-chip, #top .chips .chip:nth-child(2) { display: none; }
 .clock { font-family: var(--mono); color: var(--muted); }
 .clock b { color: #fff; font: 600 24px var(--display); letter-spacing: .06em; margin-left: 6px; text-shadow: 0 0 18px var(--glow); }
@@ -451,3 +451,32 @@ body.flow .pbody .legend-row { flex-wrap: wrap; } body.flow .fit { overflow-x: a
 body.flow .ksub { white-space: normal; }
 body.present #case svg.gauge { max-width: 352px; margin-left: auto; margin-right: auto; }
 .intro-copy h2 { text-wrap: balance; }
+
+/* ---------------------------------------------------------------- live injection (src/inject.js): in the place of the left panel */
+#inject { position: fixed; top: 68px; left: 80px; width: 304px; bottom: 94px; padding: 10px 14px 12px; z-index: 4; display: flex; flex-direction: column; }
+#inject[hidden] { display: none; } body.injecting #left { display: none; } body.paged #inject, body.intro #inject { display: none; }
+body.present.injecting #inject { left: 80px; }
+#inject-open { border-color: rgba(255, 255, 255, .55); color: #fff; font-weight: 600; white-space: nowrap; }
+#inject .case-head .ic { width: 18px; height: 18px; } #inject .case-head button { margin-left: auto; padding: 2px 10px; }
+#inject .lead { margin: 5px 0 6px; font-size: 12.5px; color: var(--soft); } #inject .micro { margin: 9px 0 4px; }
+#inject .try { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 11.5px; color: var(--muted); } #inject .try span { width: 100%; } #inject .try button { padding: 3px 9px; font-size: 11.5px; }
+#inject .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#inject .kinds button { border-radius: 12px; padding: 7px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+#inject .kinds .ic { width: 20px; height: 20px; } #inject .kinds b { font-size: 12.5px; } #inject .kinds span { font-size: 10.5px; line-height: 1.2; color: var(--muted); text-align: center; }
+#inject .kinds button.on { background: #fff; color: #0a0c2e; border-color: #fff; } #inject .kinds button.on span { color: #3b4568; }
+#inject .where { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); } #inject .where select { flex: 1; min-width: 0; padding: 5px 10px; font-size: 13px; }
+#inject .slide { display: grid; grid-template-columns: 30px 1fr 66px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); height: 25px; }
+#inject .slide b { color: #fff; font: 600 13px var(--mono); text-align: right; } #inject input[type=range] { accent-color: #fff; width: 100%; margin: 0; }
+#inject .also { list-style: none; margin: 6px 0 0; padding: 0; font-size: 11.5px; color: var(--soft); } #inject .also li { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); height: 22px; white-space: nowrap; }
+#inject .also button { padding: 0 6px; border: 0; background: none; box-shadow: none; color: var(--muted); }
+#inject .oops { margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--amber); }
+#inject .go { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; } #inject .go button { flex: 1; white-space: nowrap; padding: 7px 8px; } #inject button:disabled { opacity: .45; cursor: default; }
+#inject .busy { margin: auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; } #inject .busy .ringmark { width: 46px; height: 46px; } #inject .busy > .ic { width: 34px; height: 34px; }
+#inject .busy p { margin: 0; font-size: 12.5px; color: var(--soft); } #inject .busy .sec { font: 600 22px var(--display); } #inject .busy code { font: 13px var(--mono); padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; user-select: all; }
+#inject .told { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+#inject .tell { border: 1px solid var(--line); border-radius: 12px; --t: var(--muted); } #inject .tell.ok { --t: var(--green); } #inject .tell.bad { --t: var(--rose); } #inject .tell.none { --t: var(--amber); }
+#inject .you { display: flex; align-items: center; gap: 6px; padding: 5px 10px 4px; font-size: 11.5px; color: var(--soft); white-space: nowrap; } #inject .you .ic { width: 14px; height: 14px; flex: none; }
+#inject .she { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; padding: 5px 10px 6px; } #inject .she:disabled { opacity: 1; background: none; box-shadow: none; }
+#inject .she b { display: flex; align-items: center; gap: 6px; color: var(--t); font-size: 13.5px; } #inject .she b .ic { width: 16px; height: 16px; } #inject .she span { display: block; font-size: 11.5px; line-height: 1.35; color: var(--soft); }
+#inject .fine { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+body.flow #inject { top: 112px; left: 6px; right: 6px; bottom: 74px; width: auto; overflow-y: auto; } body.flow #inject .go { flex: none; }

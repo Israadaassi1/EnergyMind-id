@@ -152,7 +152,7 @@ def decision_log(name, scn):
     """The day's committed decision log, the verifier's verdict on it, and a tamper test run here on an edited
     copy (shahid.explain.verify_log_ex, the verifier the console uses)."""
     from shahid.explain import anchor_path, verify_log_ex
-    src = state.DEMO / f"{name}_log.jsonl"
+    src = state.folder(name) / f"{name}_log.jsonl"
     lines = [x for x in src.read_text(encoding="utf8").split("\n") if x]
     rows = []
     for x in lines:
@@ -194,7 +194,7 @@ def decision_log(name, scn):
                 shutil.copy(anchor_path(src), anchor_path(p))
             ok2, reason2, line2 = verify_log_ex(p)
         tamper = {"change": change, "target": target, "ok": ok2, "reason": reason2, "line": line2}
-    return {"file": f"results/demo/{name}_log.jsonl", "rows": rows, "ok": bool(ok), "reason": reason, "line": line,
+    return {"file": f"{'ui/live' if name == state.LIVE_NAME else 'results/demo'}/{name}_log.jsonl", "rows": rows, "ok": bool(ok), "reason": reason, "line": line,
             "anchor": None if anchor is None else {"count": anchor.get("count"), "head": str(anchor.get("head", ""))[:12]},
             "tamper": tamper}
 

@@ -31,6 +31,7 @@
     <input id="jump" placeholder="m042 · 7 · 10:15" aria-label="Jump to a meter, a group or a time" autocomplete="off"><span id="jump-hint"></span></label>
   <div class="clock"><span id="date"></span> <b id="time">00:00</b></div>
   <div class="tools">
+    <button id="inject-open" title="Inject an event and let SHAHID decide (I)">&#x26A1;&#xFE0E; Inject</button>
     <button id="follow" class="tog on" title="Camera follows the newest silent group (F)">Follow</button>
     <button id="present" class="tog" title="Present mode: hide the side panel (P)">Present</button>
     <button id="overview" title="Back to the whole network (O)">Overview</button>
@@ -65,6 +66,8 @@
     <li><i class="dot pv"></i>rooftop PV</li>
   </ul></div>
 </aside>
+
+<section id="inject" class="glass" aria-label="Live injection" hidden></section>
 
 <section id="case" class="glass" hidden>
   <div class="case-head"><span id="c-chip" class="vchip"></span><span id="c-title"></span><button id="c-close" title="Close">&#x2715;</button></div>
@@ -113,8 +116,8 @@
     <p>When smart meters go silent, the meter at their transformer is the witness: it still counts the energy of
     customers whose data stopped, and not the energy of customers who lost power.</p>
     <button id="go" class="pill-white">Enter the replay</button>
-    <p class="fine">Replay of committed simulated days, exactly as the operator console shows them. Nothing here is
-    computed in the browser: every verdict and sentence comes from the frozen detector's stored records.</p>
+    <p class="fine">Committed simulated days, exactly as the operator console shows them, and days with an event you inject.
+    Nothing is decided in the browser: every verdict and sentence comes from the frozen detector's records.</p>
   </div>
 </div>
 <script>/*__JS__*/</script>

@@ -954,3 +954,17 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Check:** in the browser both tracks start together; mute silences both; skip fades; the end rings out. New test: the music
   belongs to this recording. `tests/test_stage_voice.py` and hygiene passed. How it sounds is for the user's ear. Verify gate
   not run on this commit.
+
+## 12 Dec 2026, STAGE3D: live injection in the stage (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** inject an event live in the site, to show the jury that the system works.
+- **Change:** `stage/serve.py` serves the page on this computer and runs an injection through `shahid.live`, the engine of
+  the console's Live injection; nothing under `shahid/` changed. New Inject panel (`stage/src/inject.js`): what fails, where
+  (list or a click on a house), when, up to four events, four examples; then what was injected beside what SHAHID says, right
+  or wrong, never before the replay reaches the decision. The page opened from disk stays the replay alone.
+- **Speed:** the grid files are kept in memory, so an injection takes about `5` s once the server is warm (about `20` s at start).
+- **Shown as they are:** "Both at once" and "A hard case" are the documented failures; the panel says "Wrong".
+- **Also:** pressing Enter twice on the landing page raised an error; the new button cut the top bar's chips; both fixed.
+- **Check:** `stage/check_live.py` PASS (injected day against the console's code: `97` replay times, 0 differences);
+  `stage/check_ui.py` PASS (`10` days, `970` replay times, 0 differences); `55` tests passed, `1` skipped (stage, link, live, hygiene);
+  `check_numbers` LEVELs 1 to 3: 0 unmatched. Verify gate not run on this commit.

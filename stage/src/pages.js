@@ -267,7 +267,7 @@ export function initPages(ctx) {
       + `<div class="cap">Entries after ${now} are dimmed (later today).</div>`)}</div>
       <div class="side">${card(section("Tamper test, and how the log is protected", "gpp_maybe") + fit("tamper", (tm ? `<div class="note ${tm.ok ? "info" : "bad"}">${icon(tm.ok ? "verified" : "gpp_maybe")}<span>${tm.ok ? "Copy verifies: no change detected" : `Verification fails: the edit is detected. ${esc(tm.reason)}${tm.line == null ? "" : ` (line ${tm.line})`}`}</span></div>
         <div class="cap">Run when this page was built: ${esc(tm.change)} in a copy, then the same verifier as the console (shahid.explain.verify_log_ex).</div>` : "") + `<div class="cap units">${sentences(`${esc(L.reason)}. Every verdict, re-check, meter-health finding and runtime flag is one entry; each entry carries the hash of the one before, so an entry edited in place breaks the chain, and the head anchor also reveals a deleted tail.`)}</div>`))}
-      ${card(section("Operator log", "receipt_long", "session") + fit("oplog", session("Approve, Override, Defer and Escalate, with their reasons and the operator name; Verify chain; the tamper test on your own edits; the shift report; Reset session; live injection of an event", "Audit")))}</div></div>`;
+      ${card(section("Operator log", "receipt_long", "session") + fit("oplog", session("Approve, Override, Defer and Escalate, with their reasons and the operator name; Verify chain; the tamper test on your own edits; the shift report; Reset session", "Audit")))}</div></div>`;
   }
 
   // ------------------------------------------------------------ Trust (ui/panels/trust.py)

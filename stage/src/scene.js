@@ -269,6 +269,17 @@ export class Stage {
     });
   }
 
+  mark(list) {  // a white ring on the ground round each house a visitor has chosen (src/inject.js); no class colour: nothing is decided
+    const on = new Set(list);
+    this.houses.forEach((h, i) => {
+      if (on.has(i) && !h.mark) {
+        h.mark = new THREE.Mesh(new THREE.RingGeometry(17, 20.5, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+        h.mark.rotation.x = -Math.PI / 2; h.mark.position.y = 0.9; h.g.add(h.mark);
+      }
+      if (h.mark) h.mark.visible = on.has(i);
+    });
+  }
+
   setFlow(rate) { this.flowRate = rate; }
 
   groupLabel(id, meters, text, color, onClick) {

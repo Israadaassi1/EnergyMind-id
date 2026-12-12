@@ -199,8 +199,9 @@ JUMP = """(texts) => { const P = window.__probe; P.load("showcase"); const out =
   for (const t of texts) { const r = P.pages.jump(t); out[t] = [r.g ?? null, r.c ?? null, r.hint ?? ""]; } return out; }"""  # the morning outage, the concentrator failure and the midday groups: many shock waves
 
 
-def main(names):
-    exp = json.loads(EXPECTED.read_text(encoding="utf8"))
+def main(names, exp=None, url=None, prepare=None):  # exp, url, prepare(page): stage/check_live.py checks an injected day
+    exp = json.loads(EXPECTED.read_text(encoding="utf8")) if exp is None else exp
+    url, prepare = url or PAGE.as_uri(), prepare or (lambda page: None)
     days = names or list(exp["days"])
     problems, errors, checked = [], [], 0
 
@@ -221,8 +222,9 @@ def main(names):
             if m.type == "error":
                 errors.append(f"console error: {m.text}")
         page.on("console", on_console)
-        page.goto(PAGE.as_uri() + "?t=0")
+        page.goto(url + "?t=0")
         page.wait_for_function("window.__probe !== undefined")
+        prepare(page)
 
         hue = page.evaluate("Object.fromEntries(Object.entries(window.__probe.HUE).map(([k, v]) => [k, v.toString(16).padStart(6, '0')]))")
         hex_of = {k: hue[k] for k in CODES}
@@ -278,8 +280,9 @@ def main(names):
                 bad(name, "Next event stops", play["stops"], [e for e in want_day["events"] if e > 0])
             print(f"{name}: {len(got)} replay times checked", flush=True)
 
-        page.goto(PAGE.as_uri() + "?t=0")
+        page.goto(url + "?t=0")
         page.wait_for_function("window.__probe !== undefined && window.__probe.ui.ci >= 0")
+        prepare(page)
         nonfinite = page.evaluate(FINITE)
         for b_ in nonfinite:
             bad("picture", "animated value", b_, "a finite number in range")

@@ -6,6 +6,7 @@ import { Stage, HUE } from "./scene.js";
 import { Film, FILM_LENGTH, TITLE_AT, CAPTIONS, captionState } from "./film.js";
 import { Voice, pacing, held as heldCaptions } from "./voice.js";
 import { initPages } from "./pages.js";
+import { initInject } from "./inject.js";
 import { view, measure, fitAll, sentences } from "./fit.js";
 
 const $ = (s) => document.querySelector(s);
@@ -18,7 +19,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 measure(); addEventListener("resize", measure);  // before every other resize handler
 if (Q.has("lite")) document.body.classList.add("lite");
 const stage = new Stage($("#gl"), $("#labels"), { lite: Q.has("lite"), reduced: REDUCED });
-let pages = null;  // src/pages.js, set up below
+let pages = null, inject = null;  // src/pages.js and src/inject.js, set up below
 const ui = { name: null, sc: null, c: 0, ci: -1, playing: false, speed: 0.7, sel: null, follow: true, grid: null, seenVisible: new Set(), part: "ev" };
 
 // ---------------------------------------------------------------- scenario
@@ -27,7 +28,9 @@ for (const n of Object.keys(SCENARIOS)) pick.add(new Option(n.replaceAll("_", " 
 pick.onchange = () => load(pick.value, true);
 
 function load(name, fly) {
-  const sc = ui.sc = SCENARIOS[name]; ui.name = name; pick.value = name;
+  const sc = ui.sc = SCENARIOS[name]; ui.name = name;
+  if (![...pick.options].some((o) => o.value === name)) pick.add(new Option(`${name} injection`, name), 0);  // the injected day
+  pick.value = name; $("#sim-chip").textContent = name === "live" ? "LIVE · SIMULATED" : "SIMULATED REPLAY";
   if (ui.grid !== sc.grid) { stage.build(sc.topo); ui.grid = sc.grid; }
   for (const o of stage.groupLabels.values()) o.visible = false;
   $("#desc").textContent = sc.description;
@@ -35,7 +38,7 @@ function load(name, fly) {
   $("#note").textContent = sc.note;
   $("#date").textContent = sc.date;
   $("#grid-chip").textContent = `grid ${sc.grid}`;
-  const lc = $("#log-chip"); lc.textContent = sc.log_ok ? "decision log verified" : "decision log does NOT verify"; lc.className = "chip " + (sc.log_ok ? "ok" : "bad");
+  const lc = $("#log-chip"); lc.textContent = sc.log_ok ? "log verified" : "log does NOT verify"; lc.className = "chip " + (sc.log_ok ? "ok" : "bad");
   ui.events = [...new Set(sc.groups.flatMap((g) => [g.onset_i + 2, g.decided_i]))].filter((x) => x <= 96).sort((a, b) => a - b);
   ui.maxTx = Math.max(...sc.trace.map((t) => Math.max(t.tx ?? 0, t.rep ?? 0)), 1e-6);
   fitAll($("#left"));
@@ -103,6 +106,7 @@ function apply(forward) {
   if (forward && ui.follow && ui.sel != null && !selSilent && ui.cleared !== ui.sel) { ui.cleared = ui.sel; if (onScene()) stage.overview(2.2); }
   renderCase();
   if (pages) pages.refresh();
+  if (inject) inject.refresh();
 }
 
 // ---------------------------------------------------------------- captions
@@ -232,6 +236,12 @@ function drawTimeline() {
     const gg = ui.sc.groups[x.g], xx = X(gg.onset_i), r = gg.n >= 2 ? 6 : 3.5;
     g.fillStyle = CSS(x.shown); g.beginPath(); g.moveTo(xx, top + 1); g.lineTo(xx - r, top + 1 + r * 1.6); g.lineTo(xx + r, top + 1 + r * 1.6); g.closePath(); g.fill();
   }
+  const told = new Map();  // what a visitor injected: a white bar along the foot, from start to end, with one label per start
+  for (const [a, n, what] of inject ? inject.events() : []) { g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(X(a), bot - 3, X(a + n) - X(a), 3); told.set(a, [...(told.get(a) || []), what]); }
+  for (const [a, what] of told) {
+    const s = what.length > 2 ? `${what.length} events` : what.join(" + "), tw = g.measureText(s).width, x0 = Math.min(X(a), w - tw - 6);
+    g.fillStyle = "rgba(8,16,36,.8)"; g.fillRect(x0, bot - 17, tw + 6, 13); g.fillStyle = "#fff"; g.fillText(s, x0 + 3, bot - 7);
+  }
   g.shadowColor = "#fff"; g.shadowBlur = 10; g.fillStyle = "#ffffff"; g.fillRect(X(ui.c) - 1, top - 4, 2, bot - top + 8); g.shadowBlur = 0;
   g.fillStyle = "rgba(8,16,36,.8)"; g.fillRect(w - 156, top, 156, 14);
   g.fillStyle = "#eae6ff"; g.fillText("transformer", w - 150, top + 10); g.fillStyle = "#8b9cff"; g.fillText("reporting meters", w - 88, top + 10);
@@ -261,6 +271,7 @@ addEventListener("keydown", (e) => {
   else if (k === "f") $("#follow").click();
   else if (k === "p") $("#present").click();
   else if (k === "o") $("#overview").click();
+  else if (k === "i") $("#inject-open").click();
 });
 
 // hover a house: its meter; click: its silent group, if it has one now
@@ -274,7 +285,7 @@ $("#gl").addEventListener("pointermove", (e) => {
     (code === "REPORTING" ? "reporting" : `<span style="color:${CSS(code)}">silent · ${SHORT[code]}</span>`);
 });
 $("#gl").addEventListener("click", (e) => {
-  const i = stage.pick(e.clientX, e.clientY); if (i == null) return;
+  const i = stage.pick(e.clientX, e.clientY); if (i == null || inject.house(i)) return;
   const f = ui.sc.frames[ui.ci], hit = [...f.g].reverse().find((x) => ui.sc.groups[x.g].meters.includes(i));
   if (hit) select(hit.g, true);
 });
@@ -282,7 +293,7 @@ $("#gl").addEventListener("click", (e) => {
 // ---------------------------------------------------------------- the opening film (src/film.js), skippable
 // A link or a reload that names a page (#queues) opens that page: no film and no landing page over it.
 const DEEP = /^#(?!network$)./.test(location.hash);
-const FILM_ON = !(DEEP || Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
+const FILM_ON = !(DEEP || Q.has("inject") || Q.has("t") || Q.has("auto") || Q.has("nofilm") || Q.has("lite") || REDUCED);
 let film = null, filmCap = null, voice = null, held = false, captions = CAPTIONS;
 if (FILM_ON) {
   const rec = Q.has("film") ? null : Voice.recorded;
@@ -374,6 +385,11 @@ const probe = window.__probe = {
 // ---------------------------------------------------------------- the console's pages (src/pages.js) and the icon rail
 const seek = (c) => { ui.playing = false; syncPlay(); ui.sel = null; ui.ci = -1; setCursor(c); };
 pages = initPages({ ui, PROJECT, SCENARIOS, esc, hhmm, SHORT, load: (n) => load(n, false), seek, select: (gi, fly) => select(gi, fly) });
+ui.pick = (gi) => { if (ui.sc.frames[ui.ci].g.some((x) => x.g === gi)) { pages.show("network"); select(gi, true); } };
+inject = initInject({ ui, SCENARIOS, esc, hhmm, stage, load: (n) => load(n, false), pause: () => { ui.playing = false; syncPlay(); pages.show("network"); },
+  clear: () => { ui.playing = false; syncPlay(); ui.sel = null; renderCase(); if (!view.flow) stage.overview(1.2); },
+  start: (c) => { pages.show("network"); ui.sel = null; ui.ci = -1; setCursor(c); if (!view.flow) stage.overview(1.2); ui.playing = true; syncPlay(); } });
+probe.inject = inject; probe.SCENARIOS = SCENARIOS;
 function onScene() { return !pages || pages.tab === "network"; }
 probe.pages = pages; probe.PROJECT = PROJECT;
 
@@ -384,6 +400,7 @@ load(SCENARIOS[first] ? first : Object.keys(SCENARIOS)[0], false);
 stage.opening();
 $("#mega").innerHTML = [..."SHAHID"].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("");
 $("#go").onclick = () => {
+  if (!document.body.classList.contains("intro")) return;  // pressed twice
   const dur = REDUCED ? 0.8 : 3.4;
   $("#intro").classList.add("leave"); setTimeout(() => $("#intro").remove(), 1400);
   document.body.classList.add("entering"); setTimeout(() => document.body.classList.remove("entering"), 2600);
@@ -394,5 +411,6 @@ const t0 = Q.get("t");
 if (t0) { ui.hold = true; $("#go").click(); for (let k = 1; k <= +t0; k++) setCursor(k); }
 else if (DEEP) { ui.hold = true; $("#go").click(); if (!Q.has("s")) setCursor(ui.sc.default_cursor); }
 else if (Q.has("auto")) $("#go").click();
+else if (Q.has("inject")) { ui.hold = true; $("#go").click(); inject.show(true); }  // straight to the injection panel
 pages.show(location.hash.slice(1) || "network");
 requestAnimationFrame(loop);
