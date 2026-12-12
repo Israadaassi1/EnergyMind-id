@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- SHAHID pitch deck, version 4, in the look of SHAHID Stage. One file, works offline.
+Keys: Right, Space or click = next; Left = back; F fullscreen; N speaker notes; P auto-play; L light mode; Home = start, End = first backup slide.
+To change a text, edit the sections below; speaker notes are in data-notes, [Click] marks the steps.
+Bundled: three.js (MIT, Copyright 2010-2025 three.js authors); Inter, JetBrains Mono and Barlow (SIL Open Font License 1.1).
+All results are SIMULATED on SimBench networks. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>SHAHID: the silent witness</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2302050d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="scrim"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="top" class="glass">
+  <div class="brand"><span class="ringmark"></span><b>SHAHID</b></div>
+  <nav id="chapters" aria-label="Parts of the talk"></nav>
+  <div id="clock"><span>Simulated day</span><b>06:00</b></div>
+  <span class="chip warn">SIMULATED</span>
+</header>
+
+<main id="deck">
+
+<section class="slide title" data-part="" data-place="street" data-near="1.12" data-sec="20"
+ data-notes="Good morning. We are team SHAHID, from South Mediterranean University. Shahid means witness. Everything we show today is simulated on public benchmark networks, and we say so up front. In five minutes: a problem every smart-meter utility has, the physics that solves it, and the numbers that prove it.">
+ <div class="col">
+  <p class="kick">TSYP14 &middot; EnergyMind Tunisia &middot; IEEE PES &amp; IES</p>
+  <p class="team">Team SHAHID</p>
+  <h1>SHAHID</h1>
+  <p class="sub">The silent witness <span lang="ar" dir="rtl">شاهد</span></p>
+  <p class="lead">When smart meters go quiet, the transformer still talks. We use it to tell a power outage from lost meter data, and we decide only when the physics is clear.</p>
+  <p class="uni">South Mediterranean University (SMU), Tunis</p>
+  <p class="fine">Everything we show is <b>simulated</b> on public SimBench networks.</p>
+ </div>
+</section>
+
+<section class="slide" data-part="The problem" data-place="street" data-near="1" data-sec="30" data-clock="06:00"
+ data-notes="Six in the morning. Thirty-six smart meters stop reporting at once. Did those families lose power, or did only their data stop? One needs a crew, the other no truck. Today utilities wait, count calls and ping meters, but a ping fails exactly when the link itself is broken. And Tunisia is scaling from 80,000 meters to 450,000.">
+ <div class="col">
+  <p class="kick">The problem</p>
+  <h2>06:00. 36 meters<br>go silent.</h2>
+  <div class="two">
+   <div class="card out"><h3>Power lost</h3><p>Send a crew, fast. Families are in the dark.</p></div>
+   <div class="card lost"><h3>Only data lost</h3><p>Fix the link. No truck needed.</p></div>
+  </div>
+  <p class="lead">What utilities do today: wait, count, ping. But a ping fails exactly when the link itself is broken.</p>
+  <p class="fine">Tunisia: about 80,000 smart meters in pilot zones by March 2026, 450,000 in STEG's first phase (press reports). In one US utility's wide outages, last-gasp alarms arrived under 20% of the time.</p>
+ </div>
+</section>
+
+<section class="slide" data-part="The idea" data-place="transformer" data-near="1" data-steps="1" data-sec="33" data-clock="06:30" data-clock1="14:30"
+ data-notes="Our answer: ask the transformer. Its meter still sees every customer who has power. These 36 meters normally use 4.65 kilowatt-hours in half an hour; the transformer sees almost none of it. Power is gone: outage, at 06:30. [Click] On another day, 22 meters go silent but the transformer still sees their energy: only data lost, no truck. Shift the transformer data by a week and outage recall falls from 0.641 to 0.103: the physics does the work.">
+ <div class="col">
+  <p class="kick">The idea</p>
+  <h2>The transformer<br>is the witness</h2>
+  <p class="lead">A meter on its low-voltage side still sees every customer who has power, reporting or not.</p>
+  <div class="stack">
+   <div class="case out" data-only="0">
+    <dl><div><dd>4.65 kWh</dd><dt>what the 36 silent meters normally use in 30 minutes (M)</dt></div><div><dd>&asymp; 0 kWh</dd><dt>what the transformer still sees of it (R): <b>power lost</b></dt></div></dl>
+    <footer><p><b>06:30 &middot; OUTAGE</b>, 30 minutes after the silence</p></footer></div>
+   <div class="case lost" data-only="1">
+    <dl><div><dd>14:00 &middot; 22 meters</dd><dt>silent on another simulated day</dt></div><div><dd>R &asymp; M</dd><dt>the transformer still sees their energy: <b>only data lost</b></dt></div></dl>
+    <footer><p><b>DATA FAILURE</b>: no truck, a data ticket re-checked 8 hours later</p></footer></div>
+  </div>
+  <p class="fine"><b>Leak check:</b> shift the transformer series by one week and outage recall falls from 0.641 to 0.103: the physics does the work. In the work we reviewed, no method uses the transformer balance to make this separation.</p>
+ </div>
+</section>
+
+<section class="slide dim ai" data-part="The idea" data-place="transformer" data-near="1.1" data-sec="32"
+ data-notes="Where is the AI? SHAHID is a learned model: its noise is fitted on fault-free days, and it knows when not to decide. In between, a person decides. We trained the usual models too. Under the same safety limits they missed two to seven times more outages: 8.9 percent up to 25, against 3.6 for SHAHID. Isolation Forest notices that something happened, but at saying which cause it is worse than a coin.">
+ <div class="col">
+  <p class="kick">Where the AI is</p>
+  <h2>A learned model that knows when not to decide</h2>
+  <p class="lead">Noise fitted on fault-free days. It decides only near either end; in between, a person decides.</p>
+  <ul class="why">
+   <li><b>Learns</b> normal noise from fault-free days: no outage labels</li>
+   <li><b>Compares</b> expected use (M) with what the transformer sees (R)</li>
+   <li><b>R &asymp; M</b> data lost &middot; <b>R &asymp; 0</b> outage</li>
+   <li><b>Decides</b> only when 97% sure; otherwise a person</li>
+   <li><b>Explains</b> every verdict in kWh</li>
+  </ul>
+  <p class="fine"><b>Isolation Forest</b> notices that something happened (0.95) but scores only 0.41, worse than a coin, at saying which cause.</p>
+ </div>
+ <div class="side"><div class="holo bars">
+   <header><em>Outages missed under the same safety limits</em></header>
+   <div class="m me" style="--w:14.4%"><span>SHAHID</span><i></i><b>3.6%</b></div>
+   <div class="m" style="--w:35.6%"><span>Logistic regression</span><i></i><b>8.9%</b></div>
+   <div class="m" style="--w:78.4%"><span>Gradient boosting</span><i></i><b>18–20%</b></div>
+   <div class="m" style="--w:100%"><span>Neural network</span><i></i><b>23–25%</b></div>
+ </div></div>
+</section>
+
+<section class="slide dim full goals" data-part="The 4 goals" data-place="transformer" data-near="1.1" data-sec="28"
+ data-notes="This covers the challenge's four goals. Detect: zero of 577 data failures called outages. Explain: all 271 explanations trace to their records. Escalate: a person approves every dispatch, and a guard caught a confident wrong call. Share: the median held with two poisoned sites of six. Since Phase 1 we added the escalation policy, the meter-health monitor, the poisoning test, the robust balance and the console.">
+ <div class="col">
+  <p class="kick">The challenge goals</p>
+  <h2>Four goals, four results</h2>
+  <div class="four">
+   <article><header><em>G1</em> <i>&middot;</i> <span>DETECT</span></header><h3>Energy balance with abstention</h3><p><b>0 of 577</b> data failures called outages</p></article>
+   <article><header><em>G2</em> <i>&middot;</i> <span>SCORE &amp; EXPLAIN</span></header><h3>Evidence in kWh, plain words</h3><p><b>271 / 271</b> explanations trace to their records</p></article>
+   <article><header><em>G3</em> <i>&middot;</i> <span>ESCALATE</span></header><h3>A person approves every dispatch</h3><p>A guard caught a confident wrong call (<b class="in">p = 0.999</b>)</p></article>
+   <article><header><em>G4</em> <i>&middot;</i> <span>SHARE</span></header><h3>Signed bulletins, median</h3><p>Held with <b>2 poisoned sites of 6</b></p></article>
+  </div>
+  <p class="fine">Every decision is written to a hash-chained log: change one character and verification fails.</p>
+ </div>
+</section>
+
+<section class="slide dim" data-part="The proof" data-place="transformer" data-near="1.16" data-steps="1" data-sec="30"
+ data-notes="On the brief's own metrics: precision 73 of 73. Missed outages: 2 of 391 on four new networks. False positives: zero of 577. Latency: 30 minutes. Explanation quality: 271 of 271. And 72 percent decided on its own. [Click] On the chart, lower is safer and further right decides more: inside the safety band, SHAHID decides the most, with zero false outages.">
+ <div class="col">
+  <p class="kick">The results</p>
+  <h2>Measured on<br>the brief's metrics</h2>
+  <div class="stats">
+   <div><em>Precision</em><b>73 / 73</b><p>outage verdicts correct (labelled events, held-out network)</p></div>
+   <div><em>Missed outages</em><b>2 of 391</b><p>on four networks never used for design</p></div>
+   <div><em>False-positive rate</em><b>0 of 577</b><p>data failures called outages</p></div>
+   <div><em>Latency</em><b>30 min</b><p>median, from the silence to the verdict</p></div>
+   <div><em>Explanation quality</em><b>271 / 271</b><p>explanations trace to their records</p></div>
+   <div><em>Decided on its own</em><b>72%</b><p>of held-out events</p></div>
+  </div>
+ </div>
+ <div class="side" data-s="1"><div class="holo plot">
+   <header><em>Lower is safer, further right decides more</em><small>held-out network, simulated</small></header>
+   <svg viewBox="0 0 560 372" role="img" aria-label="Share of events decided against share of data failures called outages, for SHAHID and five other methods">
+    <rect class="band" x="62" y="301.5" width="460" height="14.5"/>
+    <path class="grid" d="M62 26H522M62 98.5H522M62 171H522M62 243.5H522"/><path class="axis" d="M62 20V316H526"/>
+    <g class="tick"><text x="54" y="320" text-anchor="end">0%</text><text x="54" y="175" text-anchor="end">50%</text><text x="54" y="30" text-anchor="end">100%</text><text x="62" y="334" text-anchor="middle">40%</text><text x="212" y="334" text-anchor="middle">60%</text><text x="362" y="334" text-anchor="middle">80%</text><text x="512" y="334" text-anchor="middle">100%</text></g>
+    <text class="ax" x="287" y="360" text-anchor="middle">Events decided</text><text class="ax" transform="translate(13 171) rotate(-90)" text-anchor="middle">False outages</text>
+    <text class="lim" x="70" y="294">safety limit: false outages &le; 0.05</text>
+    <g class="pts"><circle cx="415.3" cy="297.2" r="6"/><text x="427" y="294">Naive share</text><circle cx="335.8" cy="201.7" r="6"/><text x="348" y="206">Structure</text><circle cx="512" cy="209.3" r="6"/><text x="500" y="214" text-anchor="end">Step rule</text><circle cx="512" cy="126.9" r="6"/><text x="500" y="131" text-anchor="end">Count rule</text><circle cx="512" cy="48.3" r="6"/><text x="500" y="53" text-anchor="end">Isolation Forest</text></g>
+    <circle class="halo" cx="304.3" cy="316" r="15"/><circle class="us" cx="304.3" cy="316" r="8"/><text class="us" x="304.3" y="290" text-anchor="middle">SHAHID</text>
+   </svg>
+ </div></div>
+</section>
+
+<section class="slide" data-part="The proof" data-place="street" data-near=".95" data-steps="1" data-sec="25" data-clock1="13:00"
+ data-notes="Every silence has an owner. One or two silent homes: last gasps cover them, and SHAHID watches for an hour, then a person decides. [Click] Rotating load shedding: the transformer goes silent with its customers, and that is one upstream item for a person, not an alarm per meter. And an outage with a data loss at the same moment goes to a person.">
+ <div class="col">
+  <p class="kick">No blind spots</p>
+  <h2>Every silence<br>has an owner</h2>
+  <ol class="owners">
+   <li><p><b>One or two silent homes:</b> last gasps cover them (82% arrive for a single meter); SHAHID watches for 1 hour, then a person decides</p></li>
+   <li><p><b>Rotating load shedding:</b> one upstream item per transformer for a person, not an alarm per meter</p></li>
+   <li><p><b>Outage and data loss at the same moment:</b> the guard sends it to a person</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="slide" data-part="The proof" data-place="transformer" data-near="1.06" data-steps="1" data-sec="25"
+ data-notes="Then we attacked our own method. Load-following theft and wrong customer maps broke it: heavy theft made it miss a quarter of outages. [Click] Our robust balance treats the unexplained energy as one more customer. Missed outages fell from 24.8 to 1.1 percent under theft, and from 9.2 to 1.0 with a wrong map. It is in our research paper; next, the console.">
+ <div class="col">
+  <p class="kick">The stress test</p>
+  <h2>We broke it.<br>Then we fixed it.</h2>
+  <p class="lead">The robust balance treats the unexplained energy as one more customer. Outages missed:</p>
+  <table class="ba"><thead><tr><th>Attack</th><th>Before</th><th data-s="1">After</th></tr></thead><tbody>
+   <tr><td>Heavy theft (10 kW)</td><td>24.8%</td><td data-s="1">1.1%</td></tr>
+   <tr><td>3 customers missing from the map</td><td>9.2%</td><td data-s="1">1.0%</td></tr>
+   <tr><td>Outage starts mid-interval</td><td>5.4%</td><td data-s="1">1.1%</td></tr></tbody></table>
+  <p class="fine">Rule written before the test, run once on four networks not used for design. In our research paper; next step: moving it into the console.</p>
+ </div>
+</section>
+
+<section class="slide" data-part="Sharing" data-place="district" data-near="1" data-sec="25"
+ data-notes="Collective defence runs in our code. Readings and maps stay home; only noise-shape parameters travel, in signed bulletins. Three nodes and a coordinator that rejects and logs bad bulletins and publishes a median. The red one carries a meter ID: rejected. Nodes accept only values that make them more careful, and the median held with two bad sites of six.">
+ <div class="col">
+  <p class="kick">Collective defence</p>
+  <h2>Share patterns,<br>not people</h2>
+  <div class="two"><div class="card"><h3>Stays home</h3><p>readings, meter IDs and network maps</p></div><div class="card lit"><h3>Travels</h3><p>noise-shape parameters, in a signed bulletin</p></div></div>
+  <ul class="ticks">
+   <li><p><b>3 nodes, 1 coordinator</b> that rejects and logs bad bulletins and publishes a median</p></li>
+   <li><p>A node accepts only values that make it <b>more careful</b></p></li>
+   <li><p>Poisoning test: the median held with <b>2 bad sites of 6</b></p></li>
+  </ul>
+ </div>
+</section>
+
+<section class="slide tn" data-part="Tunisia" data-place="district" data-near="1.06" data-sec="30"
+ data-notes="One meter, two payoffs. The transformer meter SHAHID needs also helps locate losses, and the World Bank's TEREG programme pays STEG 1.74 million dollars per 0.1 point of losses cut and 5.7 million per minute of outage duration cut. SHAHID itself is cheap: 13 seconds per transformer-year. Our routing roughly halves review cost, about 167,000 dinars instead of 360,000, an estimate. Our question to STEG: does each substation have a transformer meter?">
+ <div class="col">
+  <p class="kick">Impact in Tunisia</p>
+  <h2>One meter, two payoffs</h2>
+  <p class="lead">The transformer meter SHAHID needs also helps locate network losses. STEG's World Bank TEREG programme pays for both:</p>
+  <div class="two money">
+   <div class="card lit"><h3>US$1.74M</h3><p>per 0.1 point of losses cut (18.4% toward 15%)</p></div>
+   <div class="card lit"><h3>US$5.7M</h3><p>per minute of outage duration (SAIDI) cut</p></div>
+  </div>
+  <p class="fine src"><b>Source:</b> <a href="https://documents1.worldbank.org/curated/en/099041025150537909/pdf/BOSIB-5b68fe2f-7a73-435b-930b-ec670325463c.pdf" target="_blank" rel="noopener">World Bank, TEREG Program Appraisal Document (P507304), 4 April 2025, Table 3 &middot; documents.worldbank.org</a></p>
+  <div class="nums">
+   <div><b>13 s</b><p>per simulated transformer-year on a laptop</p></div>
+   <div><b>&asymp;167k TND</b><p>review time a year, instead of &asymp;360k (estimate)</p></div>
+  </div>
+  <div class="foot"><p class="fine"><b>First-year budget, one district:</b> 113k–354k TND (estimate) for implementation, integration, deployment, production and continuous training. <b>Pilot:</b> 90-day replay, then shadow mode.</p>
+  <div class="ask"><span class="ringmark"></span><p><b>Our question to STEG:</b> does each substation have a transformer meter?</p></div></div>
+ </div>
+</section>
+
+<section class="slide last" data-part="" data-place="street" data-near="1.2" data-sec="12" data-last="1"
+ data-notes="When the meters go quiet, the transformer still talks. Thank you. Now, the live demo.">
+ <div class="col">
+  <h1>Thank you</h1>
+  <h2>When the meters go quiet, the transformer still talks.</h2>
+  <p class="names">Maether&nbsp;Guennichi&nbsp;&middot; Israa&nbsp;Daassi&nbsp;&middot; Zeineb&nbsp;Megaadi&nbsp;&middot; Hiba&nbsp;Allah&nbsp;Msallem&nbsp;&middot; Zeineb&nbsp;Almagbari<br><b>South Mediterranean University (SMU), Tunis</b></p>
+  <p class="cta"><i>&#9654;</i><span>Next: the 3-minute live demo</span></p>
+  <p class="fine">Simulated on SimBench networks &middot; needs a meter on each transformer's low-voltage side and 15-minute readings</p>
+ </div>
+</section>
+
+<section class="slide dim full bk" data-part="" data-place="transformer" data-near="1.16" data-backup="1"
+ data-notes="Backup. For 'where is the AI' or 'why not deep learning': every trained classifier either decides little or misses outages; the fitted test is the only point that decides most events with near-zero error.">
+ <div class="col">
+  <p class="kick">Backup 1 &middot; Where is the AI?</p>
+  <h2>Coverage against safety, trained classifiers included</h2>
+  <div class="fig"><img alt="Coverage against false-outage plus missed-outage rate on the held-out urban network: the frozen likelihood-ratio test at 0.72 coverage and near zero error; logistic regression, gradient boosting and neural networks either decide less or err more; count, step and structure rules err most." src="data:image/jpeg;base64,__CHART__">
+   <ul class="ticks">
+    <li><p>Star: SHAHID, <b>0.72</b> decided with near-zero error</p></li>
+    <li><p>Under the same limits: logistic regression missed <b>8.9%</b>, gradient boosting <b>18–20%</b>, neural network <b>23–25%</b></p></li>
+    <li><p>Its parameters are fitted on fault-free days: a learned model, by a measured choice</p></li>
+   </ul></div>
+ </div>
+</section>
+
+<section class="slide dim full bk" data-part="" data-place="transformer" data-near="1.16" data-backup="1"
+ data-notes="Backup. Review workload: we promised 1.93 items per transformer-day in Phase 1. Policy v1.2 halves the load from 9.8 to 4.55, but does not reach 1.93. We chose safety: no real outage is ever closed automatically.">
+ <div class="col">
+  <p class="kick">Backup 2 &middot; Review workload</p>
+  <h2>Workload halved; safety came first</h2>
+  <div class="stats three">
+   <div><em>Version 1</em><b>9.80</b><p>items for a person per transformer-day</p></div>
+   <div><em>Policy v1.2</em><b>4.55</b><p>items per transformer-day</p></div>
+   <div><em>Phase 1 promise</em><b>1.93</b><p>not reached</p></div>
+  </div>
+  <p class="lead">Why we stopped there: going lower would mean closing items automatically, and v1.2 closes no real outage automatically. We kept the safety limits instead of the number.</p>
+ </div>
+</section>
+
+<section class="slide dim full bk" data-part="" data-place="transformer" data-near="1.16" data-backup="1"
+ data-notes="Backup. The robust balance has a price: it is more careful. Under 10 kilowatts of theft it decides 26 percent of events instead of 50; the rest go to a person. It is in the paper, not yet in the console.">
+ <div class="col">
+  <p class="kick">Backup 3 &middot; The cost of the robust balance</p>
+  <h2>Fewer misses, more cases for a person</h2>
+  <table class="tbl"><tbody>
+   <tr><th>Condition (4 networks, pooled)</th><th>Missed outages v1 &rarr; RB</th><th>Decided v1 &rarr; RB</th></tr>
+   <tr><td>Nominal</td><td>1.3% &rarr; 1.1%</td><td>62% &rarr; 60%</td></tr>
+   <tr><td>Load-shaped theft 5 kW</td><td>13.4% &rarr; <b>0.7%</b></td><td>51% &rarr; 38%</td></tr>
+   <tr><td>Load-shaped theft 10 kW</td><td>24.8% &rarr; <b>1.1%</b></td><td>50% &rarr; 26%</td></tr>
+   <tr><td>3 customers missing</td><td>9.2% &rarr; <b>1.0%</b></td><td>57% &rarr; 45%</td></tr></tbody></table>
+  <p class="fine">560 outages and 848 communication failures per condition, simulated. Developed on one network, then run once on four others under a rule written first. In the research paper; not yet in the console.</p>
+ </div>
+</section>
+
+<section class="slide dim full bk" data-part="" data-place="transformer" data-near="1.16" data-backup="1"
+ data-notes="Backup. What SHAHID needs, and what it does without each prerequisite. It never guesses: without its inputs it says unsupported or stays silent, and a person covers.">
+ <div class="col">
+  <p class="kick">Backup 4 &middot; Prerequisites</p>
+  <h2>What SHAHID needs, and what it does without it</h2>
+  <table class="tbl"><tbody>
+   <tr><th>Needs</th><th>Without it</th></tr>
+   <tr><td>A meter on each transformer's low-voltage side</td><td>The witness check answers "unsupported": no verdict, a person decides</td></tr>
+   <tr><td>15-minute customer readings</td><td>With hourly readings, 26.4% of outages were missed (simulated)</td></tr>
+   <tr><td>14 days of history per feeder</td><td>No verdict in the first 14 days; a person covers the silence</td></tr>
+   <tr><td>A correct customer-to-transformer map</td><td>Version 1 can miss outages; the robust balance limits the damage</td></tr></tbody></table>
+ </div>
+</section>
+
+<section class="slide dim full bk" data-part="" data-place="transformer" data-near="1.16" data-backup="1"
+ data-notes="Backup. The escalation table: what the system may do alone and what needs a person. The only automatic action is a provisional data ticket, re-checked 8 hours after the silence. No rule dispatches a crew.">
+ <div class="col">
+  <p class="kick">Backup 5 &middot; Goal 3: escalation</p>
+  <h2>What it does alone, what needs a person</h2>
+  <table class="tbl rules"><tbody>
+   <tr><th>Rule</th><th>When</th><th>Who acts</th></tr>
+   <tr><td>R1</td><td>Outage verdict on 20 meters or more: alert at once</td><td>Person decides on dispatch</td></tr>
+   <tr><td>R2</td><td>Outage verdict with score 0.95 or more: alert with the evidence</td><td>Person confirms</td></tr>
+   <tr><td>R3</td><td>Data failure, score 0.95 or more, at most 40 meters: provisional ticket, re-checked after 8 h</td><td><b>Automatic, provisional</b></td></tr>
+   <tr><td>R4 &middot; R5</td><td>Any other data failure &middot; abstention</td><td>Person reviews</td></tr>
+   <tr><td>v1.2</td><td>Fits neither cause (guard) &middot; 1–2 meters (watched 1 h) &middot; transformer silent too (upstream item)</td><td>Person</td></tr></tbody></table>
+  <p class="fine">No rule dispatches a crew. Every decision and operator action goes into a hash-chained log.</p>
+ </div>
+</section>
+</main>
+
+<footer id="foot"><span id="auto"></span><span id="hint">Right arrow: next &middot; F: fullscreen &middot; N: notes</span><div id="nav" class="glass"><button id="prev" aria-label="Previous">&lsaquo;</button><span id="num"></span><button id="next" aria-label="Next">&rsaquo;</button></div></footer>
+<div id="bar"><i></i></div>
+<div id="notes" class="glass" hidden></div>
+<script>/*__JS__*/</script>
+</body>
+</html>

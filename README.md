@@ -71,7 +71,7 @@ of these numbers is abstention: see [Results](#results) and [Limitations](#limit
 |---|---|---|
 | Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | IEEE LaTeX [report/](report/main.tex) (`cd report && latexmk -pdf main.tex`), package [Project_Report_LaTeX.zip](submission/latex/Project_Report_LaTeX.zip) |
 | Research paper (IEEE format) | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex), package [Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
-| Presentation (5-minute pitch) | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | |
+| Presentation (5-minute pitch) | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx), [3D HTML](submission/SHAHID_Pitch_Deck.html) | |
 | Demo video | the console short cut, uploaded with the submission, not stored in the repository | [video/](video/README.md), rebuilt from source |
 | Working application | operator console `ui/app.py` | [ui/](ui/README.md) |
 | Web demo (offline, no install) | [web/shahid_demo.html](web/shahid_demo.html) | [ui/web/](ui/README.md), `python -m shahid.web_demo build` |
