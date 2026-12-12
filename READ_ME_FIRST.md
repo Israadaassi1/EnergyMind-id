@@ -45,7 +45,7 @@ SIMULATED days, a library of precomputed power cuts and data failures to try, an
 | Console | `ui/app.py` ([ui/README.md](ui/README.md)), a replay of simulated days |
 | Web demo | [web/shahid_demo.html](web/shahid_demo.html): one offline page, no install; built by `python -m shahid.web_demo build` |
 | Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
-| Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) (IEEE format); source `docs/paper/main.tex`, its numbers in ledger rows PAPER-01 to PAPER-12 |
+| Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) (IEEE format); source `docs/paper/main.tex`; its numbers in ledger rows PAPER-01 to PAPER-12 |
 | Pitch | [submission/Presentation.pdf](submission/Presentation.pdf); source [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (34 prepared answers) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
@@ -111,3 +111,7 @@ The original git history of Phase 1 is lost, so the order of the earlier runs ca
 ([docs/process/LOST_HISTORY.md](docs/process/LOST_HISTORY.md)); a fresh clone reproduced 177 of 178 result
 files identically on 10 Oct 2026 (CP11-REPRO2, a dated record of commit 5ecffc9); on 8 Dec 2026
 `scripts/check_quickstart.sh` passed in a fresh clone of the current code.
+
+> Cited commits (ledger rows, result stamps) resolve only in the development repository, which the team can show on request; here `check_numbers` LEVEL 4 uses `scripts/verify/level4_baseline.txt`.
+
+> Registered protocols and dated records keep their original text, so a few of them name internal planning files (under `docs/phase2/` or `docs/process/`) that this export leaves out; those stay in the development repository and can be shown on request.

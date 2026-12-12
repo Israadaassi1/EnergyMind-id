@@ -27,6 +27,21 @@ IEEE TSYP14 EnergyMind Tunisia challenge &middot; Phase 2, on top of the frozen 
 
 [![SHAHID offline web demo: the street, the transformer witness, the energy balance and the verdict](docs/figures/web_demo.png)](#try-it-now-no-install)
 
+## Deliverables
+
+| Deliverable | Finished file | Source |
+|---|---|---|
+| Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | [report/](report/main.tex), LaTeX package [Project_Report_LaTeX.zip](submission/latex/Project_Report_LaTeX.zip) |
+| Demo video | uploaded with the submission, not stored in the repository | [video/](video/README.md) |
+| Research paper (IEEE format) | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex), LaTeX package [Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
+| Presentation | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | [pitch/](pitch/deck.md) |
+| Solution code | [shahid/](shahid/) | |
+| Trained models | [models/](models/MANIFEST.yaml) | |
+| Application | [ui/](ui/README.md) | |
+| Web demo (offline, no install) | [web/shahid_demo.html](web/shahid_demo.html) | [ui/web/](ui/README.md) |
+
+Team: [TEAM.md](TEAM.md). Submission index: [submission/README.md](submission/README.md).
+
 ## The problem
 
 When the meters under one MV/LV transformer go silent, their data cannot say why. An outage needs a crew;
@@ -230,6 +245,7 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 
 | Path | Content |
 |---|---|
+| `submission/` | the finished report, research paper and presentation |
 | `shahid/` | simulator, detector, baselines, explanations, evaluation, studies, checks ([module map](shahid/README.md)) |
 | `configs/` | assumptions and parameters, including the escalation table and the business model |
 | `dataset/` | simulated dataset, ODbL 1.0 ([dataset/README.md](dataset/README.md)), 24.6 MB tracked |

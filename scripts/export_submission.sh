@@ -30,8 +30,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 # prefixes (a trailing slash means a folder) and exact files that may be exported
 ALLOW=(
   shahid/ ui/ .streamlit/ tests/ configs/ results/ dataset/ models/ notebooks/ video/ proposal/ scripts/ .github/ docs/ LICENSES/
-  report/ pitch/ schemas/ web/ submission/
-  README.md READ_ME_FIRST.md CHANGELOG.md LICENSE REUSE.toml pyproject.toml requirements.txt requirements-dev.txt requirements.lock
+  report/ pitch/ schemas/ web/ submission/ stage/
+  TEAM.md README.md READ_ME_FIRST.md CHANGELOG.md LICENSE REUSE.toml pyproject.toml requirements.txt requirements-dev.txt requirements.lock
   requirements-ui.lock SHAHID_Phase1_Proposal.pdf .gitignore .gitattributes
 )
 # denied even when under an allowed prefix (checked first)

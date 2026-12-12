@@ -14,7 +14,11 @@ energy meter is unverified. Without it the method has no witness: policy v1.2 se
 with the reason that the transformer meter cannot serve as a witness (route \texttt{U-witness-unsupported}).
 \item \textbf{Load-shaped unmetered energy breaks the balance.} Missed outages were 0.122 at 5 kW and 0.241 at
 10 kW (C6-05). A simulated Tunisia study also found that frozen version 1 does not transfer in every such
-family; its code is lost, so that finding is not reproducible.
+family; its code is lost, so that finding is not reproducible. The robust balance of the research paper keeps missed
+outages at 0.011 or less under this theft on four grids, but decides only 0.26 of events at 10 kW, and it is not in
+the console (PAPER-05).
+\item \textbf{Wrong customer maps break version 1.} One wrong customer can push missed outages to 0.256 in the worst
+draw (PAPER-03). The map must be checked before deployment.
 \item \textbf{Single-meter faults are not detected} below large errors (P2C-06). The method diagnoses silent
 groups, not faulty meters.
 \item \textbf{Small groups are often undecidable}, and false outage verdicts on tiny groups are a base-rate effect
@@ -42,8 +46,8 @@ tighten-only guard. With it, no rule broke at $f=3$ on development data, but wid
 decisions to UNCERTAIN (P13-06, P13-09), and the guard was designed after that result was seen.
 \item \textbf{Two studies cannot be regenerated.} The code of the reporting-interval and Tunisia studies is absent, so their
 result files can be read but not rerun (\texttt{docs/process/LOST\_HISTORY.md}). Their numbers are therefore
-not reported; only their findings are, in words: quarter-hour readings are safe and hourly ones are not, and
-frozen version 1 does not transfer to every simulated Tunisian condition.
+not reported. The reading-interval finding was measured again from reproducible runs (PAPER-08); the Tunisia
+finding is kept in words only: frozen version 1 does not transfer to every simulated Tunisian condition.
 \item \textbf{The Phase 1 run order cannot be proven.} Protocol order before runs is checked from git for Phase 2 only.
 \item \textbf{Detector version 1 has three frozen quirks.} The minimum-energy gate is inactive for the shipped method
 (\texttt{min\_expected\_kwh} is 0.0 in \texttt{results/detector\_params.json}). A silent meter's own late readings
