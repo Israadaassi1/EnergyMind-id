@@ -697,4 +697,4 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   "no earlier work had used"). Nothing was corrected there.
 - **Checks (documents-only gate, on `e777978`):** V2, V3, V7, V9, V10 exit 0; `pytest tests/test_hygiene.py
   tests/test_export.py` `5 passed`; `check_numbers --doc` with the final package's ledger leaves four numbers, explained
-  in the onboarding README. Not merged, not pushed.
+  in the onboarding README. The same five checks exit 0 again on `faa536b`, after the drill was changed to cover both packages. Not merged, not pushed.

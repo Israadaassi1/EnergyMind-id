@@ -21,8 +21,9 @@ git show origin/final-submission:docs/CLAIMS_LEDGER.md > <scratch>/final_ledger.
 python -m shahid.check_numbers --doc docs/process/onboarding/SHAHID_Defence_QA.md --ledger <scratch>/final_ledger.md
 ```
 
-Four numbers stay unmatched, each checked by hand: the year of the data-protection law, and three costs rounded to
-thousands of dinars (BIZ-07, BIZ-12). The PDF is the
+The checker reports one unmatched number, the year of the data-protection law. Three more, costs rounded to thousands
+of dinars (BIZ-07, BIZ-12), match only by accident, because the checker also reads the result file that D1 names; they
+were checked by hand. The PDF is the
 Markdown printed from a browser; print it again after an edit.
 
 ## Contents
