@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; font-family: Inter, sans-serif; color: #e2e8f0; overflow: hidden; }
+    #e-nums { position: absolute; left: 140px; top: 250px; width: 1640px; display: flex; gap: 60px; }
+    .e-k { flex: 1; border-top: 3px solid #1e293b; padding-top: 28px; }
+    .e-v { font: 700 112px "JetBrains Mono", monospace; letter-spacing: -0.02em; }
+    .e-l { font: 600 32px Inter, sans-serif; color: #94a3b8; margin-top: 10px; }
+    #e-scope { position: absolute; left: 140px; top: 560px; font: 500 30px Inter, sans-serif; color: #94a3b8; }
+    #e-card { position: absolute; inset: 0; background: #0b1220; }
+    #e-mark { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font: 900 150px Inter, sans-serif; letter-spacing: 0.06em; color: #334155; }
+    #e-fill { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font: 900 150px Inter, sans-serif; letter-spacing: 0.06em;
+              color: #e2e8f0; clip-path: inset(100% 0 0 0); }
+    #e-line { position: absolute; left: 0; right: 0; top: 540px; text-align: center; font: 600 44px Inter, sans-serif; }
+    #e-line span { color: #94a3b8; }
+    #e-foot { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font: 500 30px Inter, sans-serif; color: #94a3b8; }
+  </style>
+  <div id="root" data-composition-id="s8-close" data-width="1920" data-height="1080">
+    <div id="e-nums">
+      <div class="e-k"><div class="e-v"><span id="e-v1">0.0</span>%</div><div class="e-l">of events decided without a person</div></div>
+      <div class="e-k"><div class="e-v" id="e-v2">0.000</div><div class="e-l">false-outage rate</div></div>
+      <div class="e-k"><div class="e-v" id="e-v3">0.000</div><div class="e-l">missed-outage rate</div></div>
+    </div>
+    <div id="e-scope">Held-out events, urban network · method frozen, evaluated once · SIMULATED</div>
+    <div id="e-card" class="clip" data-start="5" data-duration="5" data-layout-allow-occlusion>
+      <div id="e-mark">SHAHID</div>
+      <div id="e-fill">SHAHID</div>
+      <div id="e-line">Arabic for “witness”. <span>It asks the transformer.</span></div>
+      <div id="e-foot">IEEE TSYP14 · EnergyMind Tunisia · Phase 2 · SIMULATED on SimBench</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const a = { v: 0 }, b = { v: 0 }, c = { v: 0 };
+    tl.fromTo(".e-k", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.25, ease: "power3.out" }, 0.1);
+    tl.fromTo(a, { v: 0 }, { v: 72.3, duration: 1.3, ease: "power2.out",
+      onUpdate: () => { document.getElementById("e-v1").textContent = a.v.toFixed(1); } }, 0.2);
+    tl.fromTo(b, { v: 0 }, { v: 0, duration: 0.6,
+      onUpdate: () => { document.getElementById("e-v2").textContent = b.v.toFixed(3); } }, 0.45);
+    tl.fromTo(c, { v: 0 }, { v: 0.009, duration: 1.0, ease: "power2.out",
+      onUpdate: () => { document.getElementById("e-v3").textContent = c.v.toFixed(3); } }, 0.7);
+    tl.fromTo("#e-scope", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.6);
+    tl.fromTo(["#e-nums", "#e-scope"], { opacity: 1 }, { opacity: 0, duration: 0.3 }, 4.65);
+    tl.fromTo("#e-card", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 5.0);
+    tl.fromTo("#e-mark", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 5.15);
+    tl.fromTo("#e-fill", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.9, ease: "power2.inOut" }, 5.6);
+    tl.fromTo("#e-line", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 6.2);
+    tl.fromTo("#e-foot", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.8);
+    window.__timelines["s8-close"] = tl;
+  </script>
+</template>

@@ -976,3 +976,102 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Check:** in the browser both tracks start together; mute silences both; skip fades; the end rings out. New test: the music
   belongs to this recording. `tests/test_stage_voice.py` and hygiene passed. How it sounds is for the user's ear. Verify gate
   not run on this commit.
+
+## 10 Dec 2026 05:24, task DEMO3 (not in PLAN.md; asked by the user): 3-minute demo video, pass 1 of 5
+
+- **Where:** worktree `../shahid-wt-DEMO3`, branch `p2/DEMO3` from `4554608` (tag `known-good-1796854930`).
+- **Change:** `video/demo3/SHOTLIST.md`: script and shot list for approval. Nothing captured or rendered. Eight
+  shots in 170 s; nine brief items the repository cannot show, each with the real screen proposed instead
+  (SHAP, EN/FR/AR, meter trust states and history, grey abstain, the baseline comparison on the replay, a reduction
+  rate, `report_numbers.json` headline numbers, "fusion"); five decisions for the user (background images, sound,
+  end card identity, D5 go/no-go, the HyperFrames usage note). Checked while writing: the Collective "tampered"
+  exchange publishes no median (fewer than `MIN_PEERS` 3 accepted, `shahid/collective.py:37`, `:128-131`).
+- **Review fixes (same pass):** the false-outage captions scoped to a rate on held-out events (CLF-03 also counts
+  10 fault-free false outages in 91 transformer-days); the meter-health caption says what `ui/README.md:52` says;
+  G4 uses the privacy exchange; live injection copies the main checkout's `cache/` (`shahid/world.py:17`); decision
+  4 is the timing choice (a reduced cut to a 10:00 go/no-go, or pitch-only after packaging).
+- **Commands:** `check_numbers --doc video/demo3/SHOTLIST.md`: checked 116 numbers, unmatched 0, exit 0;
+  `pytest -q tests/test_hygiene.py`: 3 passed, exit 0.
+- **Timing:** written at 05:24; the feature freeze is 14:00 today. D5 (the short cut) stays the submitted video
+  unless the user decides otherwise.
+
+## 10 Dec 2026 12:35, task DEMO3: 3-minute demo video, passes 2 to 5 (capture, cut, sound and captions, export)
+
+- **Where:** worktree `../shahid-wt-DEMO3`, branch `p2/DEMO3`; not merged. After the tag `submission-2026-12-10`,
+  commits on `phase2` are records and status lines only, so merging this cut, or replacing D5 with it, is the team
+  lead's call.
+- **Change:** `video/demo3/capture.py` (the scripted console walk; eleven takes, take 11 used),
+  `video/demo3/build_hf.py` (scenes, overlay, captions anchored to the beats that show their claims, beats kept
+  off page-load frames), the HyperFrames projects `video/demo3/hf/` and `video/demo3/hf-deck/`,
+  `video/demo3/SHOTLIST.md` section 4 (what changed from the plan and why, the caption sheet, the rebuild steps),
+  `video/README.md` (the 3-minute cut, not the submitted video). Shot 7a uses the stored `feeder_outage` replay:
+  the live injection inside the take recomputed the day but did not open it (not diagnosed).
+- **Outputs (not committed, D6):** `video/build/demo3/shahid_demo_3min.mp4`, sha256
+  `87a16b9b9e2754a89a03c4c1844037b6f8aaf99d74af6269ea205c761c4d571c`; `shahid_compare_20s_silent.mp4`, sha256
+  `0d60651a083e7f2c69416b82fa0383c7488c27368c96f2fba2767031d28a544e`.
+- **Checks:** HyperFrames `check --json` ok true (warnings: dense timelines, scene-local media times, camera
+  overflow by design); `ffprobe`: 170.000000 s, 1920x1080, 30/1, h264 + aac 48 kHz stereo; deck clip 20.000000 s,
+  video only; `ebur128` after `loudnorm`: I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip present on 170 of 170
+  frames at one per second (amber pixels in the chip's corner, minimum 8271); snapshots read at every caption and
+  chip moment; `check_numbers --doc video/demo3/SHOTLIST.md`: checked 159 numbers, unmatched 0;
+  `check_numbers --doc video/README.md`: checked 34 numbers, unmatched 0. The capture's own check: the operator log
+  has the approval flagged fast and the override.
+
+## 10 Dec 2026 20:10, task DEMO3: click sounds on the press; re-render
+
+- **Change:** `video/demo3/build_hf.py` places each click sound 0.10 s after its mark (`PRESS_LAG`), the delay from a
+  click mark to the frame that first shows the press, measured on take 11 (12 clicks; 3 outliers from the glide set
+  aside); before, the sound led the press by about 0.07 s. Re-rendered; supersedes the render in the entry above.
+- **Output:** `video/build/demo3/shahid_demo_3min.mp4`, sha256
+  `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4` (`video/README.md` updated).
+- **Checks:** HyperFrames `check --json` ok true; `ffprobe` 170.000000 s, 1920x1080, 30/1, h264 + aac 48 kHz stereo;
+  `ebur128` I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip on 170 of 170 frames at one per second.
+- **Finding (not fixed: code after the tag is the team lead's call):** the take-6 live injection failed, not hung.
+  `shahid/explain.py:469` (`os.replace` of the log anchor) raised during `demo_day.write_day`, leaving
+  `ui/live/live_log.jsonl.anchor.tmp`; the console then shows `LIVE_FAILED` (`ui/app.py:28`, `:148`, `:243`). The
+  likely cause, not confirmed (the console's stderr was discarded), is a transient Windows sharing violation on the
+  anchor or its temporary file. For the pitch: if "Inject and decide" fails, pressing it again is the expected
+  remedy; a retry around that `os.replace` would remove it.
+
+## 10 Dec 2026 22:21, task DEMO3: the voiced 3-minute cut (ElevenLabs)
+- **Asked:** a smooth, natural female voice-over in sync with the 3-minute cut, made with ElevenLabs (the user's key,
+  given as a file path; read by the script only, never printed or stored).
+- **Change:** `video/demo3/narration3.py` (25 lines, each anchored to a beat of the take or a film time; spoken forms
+  of the numbers; every line says what the screen shows or a silent-cut caption said); `video/demo3/voiceover.py`
+  (one stitched request per line with character timings, cached per line; raw takes in `video/demo3/voice/`, the
+  film's takes 6 % faster, pitch kept, in `hf/assets/voice/`); `build_hf.py` places each take so its first word lands
+  on its anchor, stops on any line ending less than 0.15 s before the next, times captions on the words, ducks the
+  sound effects; `--silent` rebuilds the silent cut byte-identical (checked against `e8627e4`). Voice Lily
+  (premade), model `eleven_v4`, chosen from three samples. Six lines were shortened and some anchors moved by
+  tenths of a second to fit the voice's pace (about 2.3 words a second). Shot list section 5 (narration sheet with
+  sources), video/README, CREDITS (synthetic narrator named; plan terms to check before publishing).
+- **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, 1920x1080, 30 fps, h264 +
+  aac 48 kHz, −16.0 LUFS integrated, true peak −1.4 dBFS (loudnorm limits the voice's peaks), the
+  SIMULATED chip on 170/170 frames at 1 fps, sha256 `9ddc165ae0d2876ac1724aca1cafa1649f8e157a79ca41ea23c71a1e3bc70109`.
+  Rendered twice: the first render was checked by transcription (Parakeet, `hyperframes transcribe`): every line
+  present, first words within 0.32 s of their anchors, the words as written except one, "comms" in l14 heard as
+  "cons". l14 also read "re-checked 8 h later", which beside the console's "Re-check due at 17:45" points past the
+  real re-check (8 h after the silence): it is back to "A communication failure stays provisional: re-checked 8 h
+  after the silence.", started 0.8 s earlier, with l15 and l16 moved 0.2 s; only l14 was requested again. The second
+  render (above; 4 min 48 s) transcribes with l14 as written. Its raw mix is 2.5 dB louder than the first render's
+  (the voice now at unity gain on both channels); both were normalised to −16 LUFS.
+- **Checks:** HyperFrames `check` ok; `check_numbers --doc` SHOTLIST.md 226 numbers 0 unmatched, video/README.md 40
+  numbers 0 unmatched (CREDITS.md: 1 unmatched, the font version 2.304, there before this change); `pytest
+  tests/test_hygiene.py tests/test_export.py` 5 passed; no local path or key in any changed file. Nobody has listened
+  to the cut yet: the voice's quality is for a person to judge.
+- **Not done:** no merge, no push; D5 unchanged (the team lead's decision).
+
+## 10 Dec 2026 23:00, task DEMO3: the name said as شاهد in the voiced cut
+- **Asked:** the user: pronounce SHAHID as the Arabic شاهد. The takes said "Shaheed" (the respelling copied from the
+  Phase 1 video's voice), which reads as shahīd, "martyr", not shāhid, "witness".
+- **Change:** four takes of the closing line, the name spelled Shah-hid, Shaahid, شاهد and شَاهِد; the user chose by ear
+  the last (Arabic script with its vowel marks). `narration3.py` sends that for SHAHID; l03, l23 and l25 requested
+  again (only those). The new takes are a little longer: l01 starts at 1.55 s, l02 at 5.1, l03 at 10.6, l23 at 152.5,
+  l24 at 161.1, l25 at 165.1. Shot list section 5 and its narration sheet updated.
+- **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, −16.0 LUFS, true peak
+  −1.5 dBFS, the SIMULATED chip on 170/170 frames at 1 fps, sha256 `fba78a1f27a6610df36b10a4ac30afc1edddac548e284ceded9e907942369b6d`.
+- **Checks:** HyperFrames `check` ok; transcript of the render: every line present, on its anchor; the name is heard
+  by an English model as "Shahid"/"Shahhead", which proves nothing about the Arabic: the user's ear is the check.
+- **Found, not changed:** the Kokoro cuts, including the submitted short cut (D5), say the name /ʃəhˈid/
+  (`video/tts.py`, `FIX`), the same "martyr" reading. Changing them means re-rendering the submitted video: the team
+  lead's call.

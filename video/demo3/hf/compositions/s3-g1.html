@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1220; overflow: hidden; }
+    #s3-g1-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  </style>
+  <div id="root" data-composition-id="s3-g1" data-width="1920" data-height="1080">
+    <div id="s3-g1-cam">
+      <video id="s3-g1-v0" class="clip" src="assets/console.mp4" muted playsinline data-start="0.0" data-duration="5.168" data-media-start="13.266" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v1" class="clip" src="assets/console.mp4" muted playsinline data-start="5.168" data-duration="2.068" data-media-start="19.387" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v2" class="clip" src="assets/console.mp4" muted playsinline data-start="7.236" data-duration="3.568" data-media-start="23.137" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v3" class="clip" src="assets/console.mp4" muted playsinline data-start="10.804" data-duration="3.368" data-media-start="27.716" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v4" class="clip" src="assets/console.mp4" muted playsinline data-start="14.172" data-duration="3.368" data-media-start="35.809" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v5" class="clip" src="assets/console.mp4" muted playsinline data-start="17.54" data-duration="3.568" data-media-start="40.1" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v6" class="clip" src="assets/console.mp4" muted playsinline data-start="21.108" data-duration="3.733" data-media-start="43.934" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v7" class="clip" src="assets/console.mp4" muted playsinline data-start="24.841" data-duration="1.668" data-media-start="52.55" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+      <video id="s3-g1-v8" class="clip" src="assets/console.mp4" muted playsinline data-start="26.509" data-duration="3.492" data-media-start="55.041" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain"></video>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#s3-g1-cam", { x: 0, y: 0, scale: 1 }, 0);
+    tl.fromTo("#s3-g1-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 0.0);
+    tl.fromTo("#s3-g1-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.01, ease: "power3.inOut" }, 5.168);
+    tl.fromTo("#s3-g1-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -358.6, y: -175.8, scale: 1.256, duration: 0.55, ease: "power3.inOut" }, 7.236);
+    tl.fromTo("#s3-g1-cam", { x: -358.6, y: -175.8, scale: 1.256 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 10.804);
+    tl.fromTo("#s3-g1-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -474.8, y: -193.6, scale: 1.28, duration: 0.55, ease: "power3.inOut" }, 14.172);
+    tl.fromTo("#s3-g1-cam", { x: -474.8, y: -193.6, scale: 1.28 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 17.54);
+    tl.fromTo("#s3-g1-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -537.6, y: -193.6, scale: 1.28, duration: 0.55, ease: "power3.inOut" }, 21.108);
+    tl.fromTo("#s3-g1-cam", { x: -537.6, y: -193.6, scale: 1.28 }, { x: 0.0, y: 0.0, scale: 1.0, duration: 0.55, ease: "power3.inOut" }, 24.841);
+    tl.fromTo("#s3-g1-cam", { x: 0.0, y: 0.0, scale: 1.0 }, { x: -474.8, y: -265.2, scale: 1.28, duration: 0.55, ease: "power3.inOut" }, 26.509);
+    tl.to({}, { duration: 0.01 }, 29.98);
+    window.__timelines["s3-g1"] = tl;
+  </script>
+</template>
