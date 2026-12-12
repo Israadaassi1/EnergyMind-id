@@ -34,7 +34,7 @@ IEEE TSYP14 EnergyMind Tunisia challenge &middot; Phase 2, on top of the frozen 
 | Project report | [submission/Project_Report.pdf](submission/Project_Report.pdf) | [report/](report/main.tex), LaTeX package [Project_Report_LaTeX.zip](submission/latex/Project_Report_LaTeX.zip) |
 | Demo video | uploaded with the submission, not stored in the repository | [video/](video/README.md) |
 | Research paper (IEEE format) | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) | [docs/paper/](docs/paper/main.tex), LaTeX package [Research_Paper_LaTeX.zip](submission/latex/Research_Paper_LaTeX.zip) |
-| Presentation | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | [pitch/](pitch/deck.md) |
+| Presentation | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) | |
 | Solution code | [shahid/](shahid/) | |
 | Trained models | [models/](models/MANIFEST.yaml) | |
 | Application | [ui/](ui/README.md) | |
@@ -166,7 +166,7 @@ under the same safety limits: 0.089 (logistic regression), 0.179 to 0.196 (gradi
 | Demo video | the console short cut, uploaded with the submission ([video/README.md](video/README.md)); explainer in `docs/media/` |
 | Working application | operator console `ui/app.py` ([ui/README.md](ui/README.md)); offline web demo [web/shahid_demo.html](web/shahid_demo.html) |
 | Code and trained models | [shahid/](shahid/), [models/MANIFEST.yaml](models/MANIFEST.yaml) (`python -m shahid.models verify`) |
-| 5-minute pitch and 3-minute demo | [pitch/deck.md](pitch/deck.md), [pitch/demo_script.md](pitch/demo_script.md), [pitch/qa.md](pitch/qa.md) |
+| 5-minute pitch | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) |
 | Business case (bonus) | [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md) |
 | Integration contract | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 | Shared learning across nodes | [docs/SHARING_PROTOCOL.md](docs/SHARING_PROTOCOL.md); three simulated nodes in the console's Collective view |
@@ -235,7 +235,7 @@ Details and per-stage times: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 Each result in the documents and the paper traces to a [claims ledger](docs/CLAIMS_LEDGER.md) row (result
 file, command, commit). Other numbers carry a reason in [docs/number_allowlist.yaml](docs/number_allowlist.yaml).
 [check_numbers](shahid/check_numbers.py) and [check_tables](shahid/check_tables.py) check every judge-facing
-document (this README, READ_ME_FIRST, the docs, the report sections, the pitch kit and the video storyboard)
+document (this README, READ_ME_FIRST, the docs, the report sections and the video storyboard)
 against the ledger, and each ledger row against the result files and decision logs it cites.
 Protocols written from now on are committed before their runs ([docs/process/protocols/](docs/process/protocols/),
 [docs/eval_protocol.md](docs/eval_protocol.md)). The original git history is lost, so the order of the earlier (Phase 1) runs
@@ -252,7 +252,6 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 | `results/` | stamped result files ([results/README.md](results/README.md)) |
 | `models/` | every fitted artefact with its hash, loader and card ([models/MANIFEST.yaml](models/MANIFEST.yaml)) |
 | `report/` | the Phase 2 report, IEEE LaTeX (`cd report && latexmk -pdf main.tex`) |
-| `pitch/` | 5-minute deck, 3-minute demo script, speaker script, prepared answers, offline fallback kit |
 | `schemas/` | JSON Schemas of the integration contract ([docs/INTEGRATION.md](docs/INTEGRATION.md)) |
 | `docs/` | method, results, claims ledger, limitations, studies, process records ([index](docs/README.md)) |
 | `ui/`, `video/` | operator console ([ui/README.md](ui/README.md)), web demo source (`ui/web/`); videos, rebuilt from source ([video/README.md](video/README.md)) |

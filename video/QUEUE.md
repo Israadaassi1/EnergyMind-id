@@ -32,7 +32,7 @@ Output folders: the summary cut works in `video/build/`, any other cut in `video
 | 1 | `$SHAHID_PY video/measure_beats.py --cut short --quality 240p`, then `$SHAHID_PY video/build.py --cut short --quality 240p seams` | every chunk finishes, every scene joins (`[join]` lines), no `JUMP` | the whole short cut's scenes at `240p`: a dress rehearsal of the chunking |
 | 2 | short cut, full HD: `$SHAHID_PY video/measure_beats.py --cut short`, then `$SHAHID_PY video/build.py --cut short seams`, then `$V video/build.py --cut short console assemble` | as step 1; `assemble` prints the length | `build/shahid_demo_short.mp4`, `_subtitled.mp4`, `.srt` |
 | 3 | summary cut: `$V video/build.py voice cards`, then `$SHAHID_PY video/measure_beats.py`, then `$SHAHID_PY video/build.py seams`, then `$V video/build.py console assemble` | as step 2 | `build/shahid_demo.mp4`, `_subtitled.mp4`, `.srt` |
-| 4 | silent console fallback: `$V video/build.py --cut short fallback` | it prints the file and its length | `build/shahid_console_fallback.mp4` (the file `pitch/demo_script.md` opens) |
+| 4 | silent console fallback: `$V video/build.py --cut short fallback` | it prints the file and its length | `build/shahid_console_fallback.mp4` (the recorded fallback for the live demo) |
 
 **Known risk for step 0 (probes of 2-3 Dec, records in `build/short/beat_memory.json` of the VIDEO worktree):**
 chunk 0 of `SIdeaShort` beat 1 finished at `240p` with a correct stop file, but chunk 1 was stopped at the

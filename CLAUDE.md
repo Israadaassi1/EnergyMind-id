@@ -148,7 +148,7 @@ else heavy alongside.
 ## Documentation follows every change (team lead, 26 Nov)
 Any change to code, configs, results, rules or process also updates every document that describes it, in
 the same commit or the next: README, READ_ME_FIRST, docs/*.md, ui/README, video/README and STORYBOARD,
-the report sections, the pitch kit, briefs, results/README, the guide source (docs/process/guide/), and
+the report sections, briefs, results/README, the guide source (docs/process/guide/), and
 the governance files (CLAUDE.md, AGENTS.md, SKILLS.md). Grep the repository for the changed names, numbers
 and behaviours; never touch proposal/ (I1); dated records (SESSION_LOG, PROGRESS.md entries, phase0,
 checkpoints, decisions) stay as written. Then run `check_numbers`.
@@ -162,10 +162,11 @@ table; `demo_scenarios.yaml` the replay days) · `results/` stamped artefacts (`
 cards · `docs/` (ledger, protocols in `docs/process/protocols/`, Phase 0 evidence in `docs/process/phase0/`,
 audit drafts in `docs/phase2/`, reviews in `docs/process/reviews/`) · `report/` Phase 2 report (IEEE LaTeX)
 · `docs/paper/` the research paper (study scripts `scripts/paper_*.py`, results `results/paper/`) · `submission/` the finished PDFs, slides and LaTeX packages · `TEAM.md`
-· `pitch/` deck and talk kit · `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
+(the pitch kit `pitch/` and the gap audit `audit/` were removed on 12 Dec, `DECISIONS.md` W18; they stay in the git history)
+· `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
 `video/` video pipeline · `stage/` the 3D presentation site, one offline HTML page built from the committed
 replays through the console's own code (`stage/README.md`; the built page is not tracked) · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·
-`audit/` the 2 Dec gap audit PDF · `notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
+`notebooks/` executed notebooks. Not tracked: `cache/`, `data/`,
 `reports/`, `research_notes/` (the last two excluded on purpose: never commit them).
 
 ## Orchestration

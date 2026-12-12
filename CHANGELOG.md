@@ -42,7 +42,7 @@ built, what was tested and failed, and what was withdrawn.
 - **Reproduction** ([docs/REPRODUCE.md](docs/REPRODUCE.md)): one command per stage, `python -m shahid.reproduce`,
   the quick check `python -m shahid.verify_repro`, the fresh-clone check `scripts/check_quickstart.sh`, and the
   replay check `scripts/verify/scenarios.sh`.
-- **Report** (`report/`, IEEE LaTeX), **pitch kit** (`pitch/`) and **demo video** (the console short cut, built by
+- **Report** (`report/`, IEEE LaTeX), **presentation** (`submission/Presentation.pdf`) and **demo video** (the console short cut, built by
   `video/build.py --cut short`; [video/README.md](video/README.md)).
 
 ## Tested and not adopted, or not met

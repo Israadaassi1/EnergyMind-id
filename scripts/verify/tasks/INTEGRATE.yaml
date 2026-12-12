@@ -1,5 +1,5 @@
 id: INTEGRATE
-title: "INTEGRATE (12 Dec, after the freeze, at the user's request): p2/STAGE3D, p2/DEMO3, origin/zeineb and origin/final-submission merged on one branch; no frozen method, policy, config or committed replay changes; the paper results equal the team's by value"
+title: "INTEGRATE (12 Dec, after the freeze, at the user's request): p2/STAGE3D, p2/DEMO3, origin/zeineb and origin/final-submission merged on one branch; no frozen method, policy, config or committed replay changes; the paper results equal the team's by value; pitch/ and audit/ removed"
 kind: none
 results: []
 dod:
@@ -7,8 +7,8 @@ dod:
   - $PY -m shahid.check_numbers --doc README.md
   - $PY -m shahid.check_numbers --doc READ_ME_FIRST.md
   - $PY -m shahid.check_numbers --doc ui/README.md
-  - $PY -m shahid.check_numbers --doc pitch/qa.md
-  - $PY -m shahid.check_numbers --doc pitch/demo_script.md
+  - "! test -e pitch"
+  - "! test -e audit"
   - $PY -m shahid.check_numbers --doc docs/paper/main.tex
   - git merge-base --is-ancestor a33f132 HEAD
   - git merge-base --is-ancestor 50c3ab6 HEAD
@@ -24,11 +24,14 @@ allowed_paths:
   - READ_ME_FIRST.md
   - TEAM.md
   - docs/*
+  - audit/*
   - pitch/*
   - report/*
   - results/paper/*
   - scripts/*
   - shahid/README.md
+  - shahid/check_numbers.py
+  - shahid/check_tables.py
   - shahid/restamp.py
   - shahid/run.py
   - shahid/web_demo.py

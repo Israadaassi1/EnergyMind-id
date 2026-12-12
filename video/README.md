@@ -147,7 +147,7 @@ $SHAHID_PY video/measure_beats.py --cut short --quality 240p --scene SIdeaShort 
 `build.py --cut short fallback` records the console capture on its own: no voice, no Manim scenes. It runs
 the console step's walk (Streamlit from the project environment, Chromium from the video environment) with
 its chips and captions and no sound, paced by the voice's beat lengths when the voice step ran, otherwise by
-the narration's words. It writes `build/shahid_console_fallback.mp4`, the file `pitch/demo_script.md` opens (the summary cut:
+the narration's words. It writes `build/shahid_console_fallback.mp4`, the recorded fallback for the live demo (the summary cut:
 `shahid_console_fallback_summary.mp4`) and works in `build/<cut>/fallback/`, so the cut's own `console.mp4`
 is untouched. Like the console step, it writes `ui/operator_log.jsonl` (git-ignored). The walk finds each
 queue row from its grid's box and waits for that item's card, and it types the reason the console requires

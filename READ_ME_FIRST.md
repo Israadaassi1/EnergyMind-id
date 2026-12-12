@@ -46,7 +46,7 @@ SIMULATED days, a library of precomputed power cuts and data failures to try, an
 | Web demo | [web/shahid_demo.html](web/shahid_demo.html): one offline page, no install; built by `python -m shahid.web_demo build` |
 | Video | the demo video of the console (the short cut, Full HD, subtitled), uploaded with the submission and built by `video/build.py --cut short` (its sha256 in [video/README.md](video/README.md)); the explainer `docs/media/shahid_explainer.mp4` |
 | Research paper | [submission/Research_Paper.pdf](submission/Research_Paper.pdf) (IEEE format); source `docs/paper/main.tex`; its numbers in ledger rows PAPER-01 to PAPER-12 |
-| Pitch | [submission/Presentation.pdf](submission/Presentation.pdf); source [pitch/deck.md](pitch/deck.md) (5-minute deck), [pitch/demo_script.md](pitch/demo_script.md) (3-minute demo), [pitch/qa.md](pitch/qa.md) (34 prepared answers) |
+| Pitch | [submission/Presentation.pdf](submission/Presentation.pdf), [PowerPoint](submission/Presentation.pptx) (5-minute deck) |
 | Integration | [docs/INTEGRATION.md](docs/INTEGRATION.md), JSON Schemas in `schemas/` |
 
 ## Goal coverage

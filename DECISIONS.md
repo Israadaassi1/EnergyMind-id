@@ -199,3 +199,11 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   never tested or rendered).
 - **Tradeoff:** `submission/Research_Paper.pdf` and the paper's LaTeX package are older than `docs/paper/main.tex`: they
   lack its sentences on the runner and the web page.
+
+## W18 (12 Dec, after the freeze, at the user's request): `pitch/` and `audit/` leave the repository
+- **Choice:** the pitch kit (deck source, speaker script, demo script, Q&A, fallback kit, the PowerPoint builder) and the
+  2 Dec gap audit PDF are removed. The finished deck stays in `submission/` (PDF and PowerPoint). Live documents, the
+  number and table checks, the allowlist and the export no longer name the folders; `tests/test_deck.py` goes with them.
+- **Rejected:** keeping them internal and only out of the judge export (the user asked for removal).
+- **Tradeoff:** the deck can no longer be rebuilt or number-checked from this tree, so the demo order and the Q&A
+  numbering of W17 survive only in the git history (`git show de7fb42:pitch/qa.md`). Dated records still name the files.

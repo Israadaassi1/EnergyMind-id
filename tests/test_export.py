@@ -20,7 +20,7 @@ def _dry_run():
 
 def test_dry_run_lists_judge_material_and_leaves_internal_out():
     files = _dry_run()
-    for need in ("READ_ME_FIRST.md", "report/main.tex", "pitch/qa.md", "schemas/bulletin.schema.json", "web/shahid_demo.html"):
+    for need in ("READ_ME_FIRST.md", "report/main.tex", "submission/Presentation.pdf", "schemas/bulletin.schema.json", "web/shahid_demo.html"):
         assert need in files, need
     for left_out in ("CLAUDE.md", "docs/PHASE2_STATUS.md"):
         assert left_out not in files

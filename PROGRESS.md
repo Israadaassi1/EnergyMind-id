@@ -1255,3 +1255,10 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   W14, W15 and W16, and its Q31 and Q32 are Q33 and Q34.
 - **Unchanged:** detector, policy, configs, hooks, models, dataset and every committed replay; the paper's result files
   equal the team's by value.
+
+## 12 Dec 2026, INTEGRATE: `pitch/` and `audit/` removed (branch `p2/INTEGRATE`, not merged)
+
+- **Asked (user):** remove `audit/` and `pitch/`. Decision W18; rollback tag on `de7fb42`.
+- **Change:** both folders and `tests/test_deck.py` removed; README, READ_ME_FIRST, submission/README, CHANGELOG, video
+  documents, CLAUDE.md, the number and table checks, the allowlist and the export whitelist follow.
+- The gate started on `de7fb42` was stopped before it finished, because the tree changed; it runs on the final commit.
