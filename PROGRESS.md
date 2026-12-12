@@ -887,3 +887,11 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   "martyr", new takes "witness" in all six utterances; vowel lengths match the same voice speaking Arabic. The user's ear decides.
   `tests/test_stage_voice.py` passed; `stage/check_ui.py` on the showcase day: PASS, 0 differences.
 - The Verify gate has not been run on this commit.
+
+## 12 Dec 2026, STAGE3D: the name smoother and fully Arabic in the voice-over (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** better, but to be smoother and said as in Arabic. Inside "SHAHID weighs" the name was rushed into the next word.
+- **Change:** name closed on the d (sukun) with a short breath after it inside the sentence; smoother delivery; new take by
+  Jessica in the film. Chosen from six full takes by its distance to the same voice speaking Arabic sentences and by its pauses.
+- **Check:** Whisper (Arabic) reads "witness" for both names; `tests/test_stage_voice.py` passed; `stage/check_ui.py` on the
+  showcase day: PASS, 0 differences. The user's ear decides. The Verify gate has not been run on this commit.

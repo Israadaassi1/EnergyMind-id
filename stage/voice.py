@@ -26,8 +26,9 @@ API = "https://api.elevenlabs.io"
 MODEL = "eleven_v4"  # reads Arabic script inside an English text, and returns the time of every character
 # The name is the Arabic word for "witness", SHAA-hid: a long first vowel, then a short i. With the lengths the other
 # way round it is another word (sha-HEED, martyr). Phonemes (IPA between slashes) came out as either of the two, take
-# by take, so the name is sent in Arabic script with its vowel marks. Check every take all the same: listen to it.
-NAME = "شَاهِد"
+# by take, so the name is sent in Arabic script with its vowel marks, closed on the d (sukun) as at the end of an Arabic
+# phrase. Inside a sentence a short breath follows it ("…"), or it runs into the English word after it. Listen to every take.
+NAME = "شَاهِدْ"
 # One line per caption of src/film.js (CAPTIONS), in the same words, then the title. tests/test_stage_voice.py holds
 # the two together.
 LINES = [
@@ -39,7 +40,7 @@ LINES = [
     "SHAHID weighs the evidence. It never sends a crew.",
     "SHAHID. The witness.",
 ]
-DELIVERY = "[warm, soft, unhurried] "
+DELIVERY = "[warm, soft, smooth, flowing, unhurried] "
 
 
 def key():
@@ -62,7 +63,7 @@ def call(path, body=None, **query):
 
 
 def spoken():
-    return [s.replace("SHAHID", NAME) for s in LINES]
+    return [s.replace("SHAHID ", NAME + "… ").replace("SHAHID", NAME) for s in LINES]
 
 
 def line_times(alignment):
@@ -96,7 +97,7 @@ def voices():
 def take(voice, seed, stability):
     text = DELIVERY + "\n\n".join(spoken())
     r = call(f"/v1/text-to-speech/{urllib.parse.quote(voice, safe='')}/with-timestamps", output_format="mp3_44100_128", body={
-        "text": text, "model_id": MODEL, "language_code": "en", "seed": seed, "voice_settings": {"stability": stability}})
+        "text": text, "model_id": MODEL, "seed": seed, "voice_settings": {"stability": stability}})
     mp3 = base64.b64decode(r["audio_base64"])
     out = HERE / "takes" / f"{re.sub(r'[^A-Za-z0-9]', '', voice)}_{seed}.mp3"
     out.parent.mkdir(exist_ok=True)
@@ -124,7 +125,7 @@ if __name__ == "__main__":
     t = s.add_parser("take")
     t.add_argument("--voice", nargs="+", required=True)
     t.add_argument("--seed", type=int, nargs="+", default=[1])
-    t.add_argument("--stability", type=float, default=0.5)
+    t.add_argument("--stability", type=float, default=0.7)
     s.add_parser("use").add_argument("take", type=Path)
     o = p.parse_args()
     sys.stdout.reconfigure(encoding="utf8")

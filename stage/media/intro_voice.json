@@ -2,38 +2,38 @@
  "service": "ElevenLabs text to speech (synthetic voice)",
  "model": "eleven_v4",
  "voice_id": "cgSgspJ2msm6clMCkdW9",
- "seed": 11,
- "stability": 0.5,
- "text": "[warm, soft, unhurried] A smart city listens to its meters.\n\nEvery home reports every fifteen minutes.\n\nA street goes silent. Power lost, or only data?\n\nEach cause leaves its own trace at the transformer.\n\nIts transformer meter still counts the energy.\n\nشَاهِد weighs the evidence. It never sends a crew.\n\nشَاهِد. The witness.",
+ "seed": 22,
+ "stability": 0.7,
+ "text": "[warm, soft, smooth, flowing, unhurried] A smart city listens to its meters.\n\nEvery home reports every fifteen minutes.\n\nA street goes silent. Power lost, or only data?\n\nEach cause leaves its own trace at the transformer.\n\nIts transformer meter still counts the energy.\n\nشَاهِدْ… weighs the evidence. It never sends a crew.\n\nشَاهِدْ. The witness.",
  "lines": [
   [
-   0.075,
-   2.72
+   0.082,
+   2.842
   ],
   [
-   2.96,
-   5.68
+   3.122,
+   5.802
   ],
   [
-   5.92,
-   10.0
+   6.082,
+   10.322
   ],
   [
-   10.32,
-   13.2
+   10.642,
+   13.482
   ],
   [
-   13.44,
-   16.08
+   13.762,
+   16.522
   ],
   [
-   16.48,
-   20.24
+   16.882,
+   21.202
   ],
   [
-   20.32,
-   22.24
+   21.282,
+   23.362
   ]
  ],
- "sha256": "fe12caa3a8f023ac23fa81484cd6bd95cbf2a4ba64a210f9ea30262d88430295"
+ "sha256": "640735713ba7494a0d1585b93db68ae6a91c2007359666ffd87b3c0c9c656921"
 }
