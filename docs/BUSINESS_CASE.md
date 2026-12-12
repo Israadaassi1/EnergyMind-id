@@ -107,7 +107,9 @@ STEG), so the deployment line and the budget are **lower bounds** on those parts
 on SIMULATED rates; none is a STEG price.
 
 The meter unit price has no public source. The only reference found is a retail CT-connected meter at
-490.04 TND (BIZ-06): a floor for the hardware, not a cost line. The share of substations without a meter is
+490.04 TND (BIZ-06): a floor for the hardware, not a cost line. Two three-phase meters with a data port sold in Tunisia
+cost 419 and 577.9 TND (`docs/process/business_sources.md`, opened 12 Dec 2026), on both sides of that reference; none of the three
+includes current transformers. The share of substations without a meter is
 unknown, so no one-off meter total is given.
 
 **Recurring per year (TND).**
@@ -178,7 +180,31 @@ so STEG's real data-loss level decides the budget.
   restoring supply sooner does not recover margin. SHAHID does not address theft or non-technical
   losses; the reported network losses of 19.7% are outside its scope.
 
-## 8. To verify with STEG before deployment
+- **Break-even.** SHAHID is charged with all its review time (policy v1.2, 5 min per item) and credited only with crew
+  visits avoided (BIZ-03). The review pays for itself at 4.25 to 5.98 avoided visits per substation and year on semiurb4
+  rates and at 10.74 to 15.12 on rural2 rates (BIZ-07 divided by BIZ-03 and 149 substations, at the three labour rates). At
+  2 min per item the range is 1.7 to 6.05. The one-off meter cost comes on top. How many needless visits STEG makes today is unknown, so no positive return is claimed.
+- **Cost per customer.** For 24,400 customers, the first year costs 4.64 to 14.5 TND per customer (BIZ-12) and each later year
+  0.92 to 9.83 TND (BIZ-09 plus BIZ-11).
+- **Against version 1.** On rural2 rates policy v1.2 costs 64534.79 TND a year less than version 1 at the legal minimum wage, and
+  273077.59 TND less at the high rate (BIZ-01 minus BIZ-07).
+
+## 8. Who pays, the alternatives and the pilot
+
+- **Customer and model (a proposal; no contact with STEG).** One customer, STEG; two users, the district operator and the field
+  crew. The code is open (MIT), so no licence fee is proposed: STEG would pay for integration, hosting, recalibration and support.
+- **Alternatives.** Sending a crew each time costs one visit even when only data was lost. A last-gasp message or a ping is more direct when
+  meters and link support it, and is silent when the link has failed. A trained classifier needs labelled outages
+  and missed more of them under the same limits (CLF-02).
+- **Pilot with exits.** (1) Replay: Phase A above, on substations that already have a meter; go on only inside the frozen limits. (2) Shadow:
+  Phase B; go on only if STEG accepts the review load. (3) Assisted: operators use the verdicts and a person approves every
+  dispatch; go on only if avoided visits reach the break-even. (4) Extend to the next district under the same gates.
+- **What could sink it.** The review load on rural2 rates is 56.5 hours a day, about seven full-time people in a district with 17 staff
+  (`results/business/business.json`, `workload_v1_2`): too much, so the one- and two-meter silences come first. The share of substations without a meter sets most of the one-off cost. A higher data-loss level raises the load several-fold.
+- **Scale.** Calibration needs no labelled outage, and the adapters are built once. STEG has about 4.7 million subscribers (La Presse, 18
+  February 2025; `configs/business.yaml`), the equivalent of about 190 districts of this size.
+
+## 9. To verify with STEG before deployment
 
 1. Which substations have an LV energy meter, its interval, and how fast its data arrive (TN-H1, TN-H2).
 2. The customer reading interval and delivery cadence (P17-07, TN-H3).
