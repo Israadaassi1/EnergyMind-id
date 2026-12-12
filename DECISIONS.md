@@ -196,7 +196,7 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   with the action line of W12; the paper source and PDF are `zeineb`'s; the README is `zeineb`'s with the deliverables
   table; Q31 and Q32 of `zeineb` are now Q33 and Q34.
 - **Also merged, later the same day (the user asked for every local branch):** `p2/GUARDTAG` (the guard card keeps the
-  SIMULATED tag; the committed explainer is not rendered again) and `p2/STAGE3D` up to `69f85d2` (live injection).
+  SIMULATED tag; the committed explainer is not rendered again) and `p2/STAGE3D` up to `820111a` (live injection).
 - **Rejected:** a plain `git merge` of `final-submission` (conflicts in nearly every file); merging `submission/phase-1`
   (the frozen Phase 1 snapshot, I1).
 - **Tradeoff:** `submission/Research_Paper.pdf` and the paper's LaTeX package are older than `docs/paper/main.tex`: they

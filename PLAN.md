@@ -227,7 +227,7 @@ Each step starts only when the one before it has passed. Pushes, branch deletion
 
 | Step | What | Owner | Done when |
 |---|---|---|---|
-| R1 | Local branches into `p2/INTEGRATE`: `p2/STAGE3D` (to `69f85d2`), `p2/DEMO3`, `p2/GUARDTAG`. Not `submission/phase-1` (frozen, I1) | orchestrator | merged |
+| R1 | Local branches into `p2/INTEGRATE`: `p2/STAGE3D` (to `820111a`), `p2/DEMO3`, `p2/GUARDTAG`. Not `submission/phase-1` (frozen, I1) | orchestrator | merged |
 | R2 | `origin/zeineb` and `origin/final-submission` into `p2/INTEGRATE`; `pitch/` and `audit/` removed (W17, W18) | orchestrator | both are ancestors |
 | R3 | Full Verify gate on the final commit; no new work on any branch from here | orchestrator | three parts exit 0 |
 | R4 | `p2/INTEGRATE` into `phase2`; records | orchestrator | spot-check on `phase2` passes |

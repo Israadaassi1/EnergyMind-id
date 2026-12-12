@@ -1010,9 +1010,9 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   `87a16b9b9e2754a89a03c4c1844037b6f8aaf99d74af6269ea205c761c4d571c`; `shahid_compare_20s_silent.mp4`, sha256
   `0d60651a083e7f2c69416b82fa0383c7488c27368c96f2fba2767031d28a544e`.
 - **Checks:** HyperFrames `check --json` ok true (warnings: dense timelines, scene-local media times, camera
-  overflow by design); `ffprobe`: 170.000000 s, 1920x1080, 30/1, h264 + aac 48 kHz stereo; deck clip 20.000000 s,
+  overflow by design); `ffprobe`: `170.000000 s`, 1920x1080, 30/1, h264 + aac 48 kHz stereo; deck clip `20.000000 s`,
   video only; `ebur128` after `loudnorm`: I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip present on 170 of 170
-  frames at one per second (amber pixels in the chip's corner, minimum 8271); snapshots read at every caption and
+  frames at one per second (amber pixels in the chip's corner, minimum `8271`); snapshots read at every caption and
   chip moment; `check_numbers --doc video/demo3/SHOTLIST.md`: checked 159 numbers, unmatched 0;
   `check_numbers --doc video/README.md`: checked 34 numbers, unmatched 0. The capture's own check: the operator log
   has the approval flagged fast and the override.
@@ -1024,7 +1024,7 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   aside); before, the sound led the press by about 0.07 s. Re-rendered; supersedes the render in the entry above.
 - **Output:** `video/build/demo3/shahid_demo_3min.mp4`, sha256
   `74d2b944cf7e12c7adb4e88727d072af3c7e18d48cbc92b65e478f421f1e8bc4` (`video/README.md` updated).
-- **Checks:** HyperFrames `check --json` ok true; `ffprobe` 170.000000 s, 1920x1080, 30/1, h264 + aac 48 kHz stereo;
+- **Checks:** HyperFrames `check --json` ok true; `ffprobe` `170.000000 s`, 1920x1080, 30/1, h264 + aac 48 kHz stereo;
   `ebur128` I -16.0 LUFS, true peak -6.6 dBFS; SIMULATED chip on 170 of 170 frames at one per second.
 - **Finding (not fixed: code after the tag is the team lead's call):** the take-6 live injection failed, not hung.
   `shahid/explain.py:469` (`os.replace` of the log anchor) raised during `demo_day.write_day`, leaving
@@ -1056,7 +1056,7 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   render (above; 4 min 48 s) transcribes with l14 as written. Its raw mix is 2.5 dB louder than the first render's
   (the voice now at unity gain on both channels); both were normalised to −16 LUFS.
 - **Checks:** HyperFrames `check` ok; `check_numbers --doc` SHOTLIST.md 226 numbers 0 unmatched, video/README.md 40
-  numbers 0 unmatched (CREDITS.md: 1 unmatched, the font version 2.304, there before this change); `pytest
+  numbers 0 unmatched (CREDITS.md: 1 unmatched, the font version `2.304`, there before this change); `pytest
   tests/test_hygiene.py tests/test_export.py` 5 passed; no local path or key in any changed file. Nobody has listened
   to the cut yet: the voice's quality is for a person to judge.
 - **Not done:** no merge, no push; D5 unchanged (the team lead's decision).
@@ -1066,8 +1066,8 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   Phase 1 video's voice), which reads as shahīd, "martyr", not shāhid, "witness".
 - **Change:** four takes of the closing line, the name spelled Shah-hid, Shaahid, شاهد and شَاهِد; the user chose by ear
   the last (Arabic script with its vowel marks). `narration3.py` sends that for SHAHID; l03, l23 and l25 requested
-  again (only those). The new takes are a little longer: l01 starts at 1.55 s, l02 at 5.1, l03 at 10.6, l23 at 152.5,
-  l24 at 161.1, l25 at 165.1. Shot list section 5 and its narration sheet updated.
+  again (only those). The new takes are a little longer: l01 starts at 1.55 s, l02 at 5.1, l03 at 10.6, l23 at `152.5`,
+  l24 at `161.1`, l25 at `165.1`. Shot list section 5 and its narration sheet updated.
 - **Output (not committed, D6):** `video/build/demo3/shahid_demo_3min_vo.mp4`, 170.000 s, −16.0 LUFS, true peak
   −1.5 dBFS, the SIMULATED chip on 170/170 frames at 1 fps, sha256 `fba78a1f27a6610df36b10a4ac30afc1edddac548e284ceded9e907942369b6d`.
 - **Checks:** HyperFrames `check` ok; transcript of the render: every line present, on its anchor; the name is heard
@@ -1308,3 +1308,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 
 - **Change (user):** the small paragraph under "Enter the replay" is gone; the SIMULATED badge at the top stays (I4).
 - **Check:** film, landing page and network opened in the browser without an error; hygiene passed. Verify gate not run on this commit.
+
+## 12 Dec 2026 19:45, INTEGRATE: Verify gate and one fix round (branch `p2/INTEGRATE`, not merged)
+
+- **On `eb09b0a`:** part 1 (`run_all.sh INTEGRATE`) FAIL on V7 and V9 only (V1 full pytest `815 passed, 3 skipped, 2 xfailed`);
+  part 2 (`scenarios.sh`) PASS, the five replays equal by value; part 3 (`check_quickstart.sh`) QUICKSTART PASS.
+- **Fix round (format only):** the DEMO3 entries' clip lengths, pixel count, font version and cue times are marked as code (V7;
+  no value changed); `TEAM.md` and `video/CREDITS.md` say SIMULATED (V9).
+- **Also merged:** `p2/STAGE3D` up to `820111a` (an Inject icon in the stage's rail, fewer draw calls; only `stage/` and its
+  documents). Part 1 runs again on the result; parts 2 and 3 read nothing this changes, and the judge export gets its own
+  quickstart check.

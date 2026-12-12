@@ -1,7 +1,8 @@
 # Credits and licences
 
 No music, no stock footage, no images from outside this repository. Every visual is drawn by the build
-(Manim scenes, Pillow overlays) or recorded from this repository's own console.
+(Manim scenes, Pillow overlays) or recorded from this repository's own console,
+which shows SIMULATED data.
 
 The 3-minute demo cut (`video/demo3/`) adds seven sound effects and nothing else from outside (its voiced version
 also has an ElevenLabs voice: see Voice below): `click-soft`,
@@ -43,7 +44,7 @@ terms for that account's plan; any attribution those terms ask for is to be chec
 | Font | Use | Licence |
 |---|---|---|
 | Inter 4.1 (Rasmus Andersson) | all text and subtitles | SIL Open Font License 1.1 |
-| JetBrains Mono 2.304 | terminal cards | SIL Open Font License 1.1 |
+| JetBrains Mono `2.304` | terminal cards | SIL Open Font License 1.1 |
 
 The console capture also shows the fonts the console itself loads (Streamlit's defaults and Material
 Symbols, Apache-2.0).
