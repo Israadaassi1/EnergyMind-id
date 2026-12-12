@@ -903,3 +903,16 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Cause:** the check, not the page: after a resize it waited a fixed `300` ms and could measure before the page had refitted.
   Reproduced twice with the wait removed. It now waits until the page's scale matches the new window.
 - **Check:** all ten days with the new wait: PASS, `970` replay times, 0 differences, 0 page or console errors.
+
+## 12 Dec 2026, STAGE3D: the voice-over louder, clearer and higher (branch `p2/STAGE3D`, not merged)
+
+- **Why (user):** the name is right and stays; the voice was soft and quiet, and should be higher, motivational and professional.
+- **Change:** `stage/voice.py master` (ffmpeg): pitch up `1.5` semitones with the voice's colour kept, level evened out, speech
+  range lifted, loudness raised. In the film: Jessica's take F (the one the user was listening to) after this step. The script
+  now sends the comma after the name that take F was made with.
+- **Measured:** loudness `-24.9` to `-16.5` LUFS; median pitch `182` to `203` Hz; line timing unchanged; the name as close to the
+  same voice's Arabic as before (both processed alike).
+- **Limit:** the reading itself is still the soft take's. A new, more motivational reading needs a new recording, and the
+  ElevenLabs quota is used up (`152` credits left, one take needs `274`).
+- **Check:** `tests/test_stage_voice.py` and hygiene passed; film played with and without autoplay permission; `stage/check_ui.py`
+  on the showcase day: PASS, 0 differences. Verify gate not run on this commit.
