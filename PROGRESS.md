@@ -841,3 +841,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
   column position.
 - **Check:** `stage/check_ui.py` PASS: 10 days, 970 replay times, 0 differences, 0 page or console errors; 382 replay
   times on the pages. Manifest `scripts/verify/tasks/STAGE3D.yaml` added; `stage/` added to CLAUDE.md's map.
+
+## 12 Dec 2026 01:35, STAGE3D: Verify gate (branch `p2/STAGE3D`, not merged)
+
+- **`run_all.sh STAGE3D` on `2727f33`: exit 1.** V1-V8 and V10 exit 0 (full pytest 789 passed, 6 skipped, 2 xfailed);
+  V9 FAIL: `stage/COMPARISON.md` had a table and never said SIMULATED. One fix round: `941f736`, that file only; then
+  V2, V3, V7, V9, V10 exit 0 on `941f736`.
+- **`scenarios.sh` on `2727f33`: exit 0**, five replays, logs and evaluations value-identical, every log verifies.
+- **`check_quickstart.sh` on `2727f33`: exit 0**, QUICKSTART PASS (785 passed, 10 skipped, 2 xfailed in the clone; check_numbers,
+  demo, console HTTP 200). Parts 2 and 3 were not repeated on `941f736`: two lines of one document changed.
+- Not merged, not pushed: both are the team lead's. `docs/process/verification_log.jsonl` gets its line with the merge.
