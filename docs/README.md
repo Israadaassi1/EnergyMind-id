@@ -14,6 +14,7 @@ In reading order.
 | [METHOD.md](METHOD.md) | how a silent group is formed, scored and decided |
 | [../shahid/README.md](../shahid/README.md) | the code, module by module: where the detector, the policy and the log live |
 | [../web/shahid_demo.html](../web/shahid_demo.html) | the offline web demo, no install ([../ui/README.md](../ui/README.md), section Web demo) |
+| [../stage/README.md](../stage/README.md) | the 3D presentation page: how to build it and what it shows (SIMULATED) |
 | [RESULTS.md](RESULTS.md) | every result table, generated from result files |
 | [LIMITATIONS.md](LIMITATIONS.md) | where the method fails or is untested |
 | [ACTION_CATALOGUE.md](ACTION_CATALOGUE.md) | what each verdict may trigger, and who decides |

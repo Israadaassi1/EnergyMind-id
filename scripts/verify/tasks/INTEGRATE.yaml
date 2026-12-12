@@ -1,0 +1,40 @@
+id: INTEGRATE
+title: "INTEGRATE (12 Dec, after the freeze, at the user's request): p2/STAGE3D, p2/DEMO3, origin/zeineb and origin/final-submission merged on one branch; no frozen method, policy, config or committed replay changes; the paper results equal the team's by value"
+kind: none
+results: []
+dod:
+  - $PY -m pytest -q -p no:cacheprovider tests/test_web_demo.py tests/test_run.py tests/test_paper_robust.py tests/test_stage_export.py tests/test_stage_voice.py tests/test_ui_stage_link.py tests/test_export.py tests/test_hygiene.py
+  - $PY -m shahid.check_numbers --doc README.md
+  - $PY -m shahid.check_numbers --doc READ_ME_FIRST.md
+  - $PY -m shahid.check_numbers --doc ui/README.md
+  - $PY -m shahid.check_numbers --doc pitch/qa.md
+  - $PY -m shahid.check_numbers --doc pitch/demo_script.md
+  - $PY -m shahid.check_numbers --doc docs/paper/main.tex
+  - git merge-base --is-ancestor a33f132 HEAD
+  - git merge-base --is-ancestor 50c3ab6 HEAD
+  - git diff --quiet "$BASE" HEAD -- shahid/detect.py shahid/policy.py shahid/explain.py shahid/live.py shahid/hooks/ configs/ results/ ':!results/paper/' schemas/ proposal/ models/ dataset/ SHAHID_Phase1_Proposal.pdf
+allowed_paths:
+  - .gitignore
+  - .streamlit/config.toml
+  - CHANGELOG.md
+  - CLAUDE.md
+  - DECISIONS.md
+  - PROGRESS.md
+  - README.md
+  - READ_ME_FIRST.md
+  - TEAM.md
+  - docs/*
+  - pitch/*
+  - report/*
+  - results/paper/*
+  - scripts/*
+  - shahid/README.md
+  - shahid/restamp.py
+  - shahid/run.py
+  - shahid/web_demo.py
+  - stage/*
+  - submission/*
+  - tests/*
+  - ui/*
+  - video/*
+  - web/*

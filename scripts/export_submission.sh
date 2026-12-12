@@ -10,7 +10,7 @@
 # writes scripts/verify/level4_baseline.txt (every commit cited by the ledger or a stamp: none resolves in a
 # one-commit repository), adds one line to READ_ME_FIRST.md, and prints the markdown links that still point to a
 # left-out path (it exits 1 if there is any).
-# Whitelist: code, tests, configs, results, dataset, models, README, READ_ME_FIRST, LICENSE, report and pitch
+# Whitelist: code, tests, configs, results, dataset, models, web demo, 3D stage, finished PDFs, TEAM, README, READ_ME_FIRST, LICENSE, report and pitch
 # sources, schemas, public docs, protocols.
 # Left out: docs/phase2/, docs/process/ (except the scientific records judge documents cite: protocols/,
 # LOST_HISTORY.md, findings/, decisions/, checkpoints/, people_study/, business_sources.md, the CP10 candidates list

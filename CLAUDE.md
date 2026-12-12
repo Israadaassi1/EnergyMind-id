@@ -20,6 +20,8 @@ answers D1-D7 (`DECISIONS.md` W9). Phase 3 done. Phase 4 on Thu 10 Dec: the firs
 current submission tag and its checks are in the last T9 entry of PROGRESS.md. The push (I8) and the upload (D6,
 D7) are the team lead's. After the freeze, at the team's request (11 Dec), task WEBDEMO added the offline web demo
 and the judge-facing README (`DECISIONS.md` W14); it changes no detector, policy, config or stamped result.
+On 12 Dec, at the user's request, task INTEGRATE merged `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` and
+`origin/final-submission` (`DECISIONS.md` W17): the report, paper, web demo, 3D stage and console are on one branch.
 
 ## Invariants — violating any is a failure, not a tradeoff
 1. `phase2` always runs. It is the integration branch (the team lead pushes it to `origin`); `main` is the
@@ -159,6 +161,7 @@ table; `demo_scenarios.yaml` the replay days) · `results/` stamped artefacts (`
 `results/local/` untracked reports) · `dataset/` (ODbL, read-only) · `models/` fitted artefacts, hashes,
 cards · `docs/` (ledger, protocols in `docs/process/protocols/`, Phase 0 evidence in `docs/process/phase0/`,
 audit drafts in `docs/phase2/`, reviews in `docs/process/reviews/`) · `report/` Phase 2 report (IEEE LaTeX)
+· `docs/paper/` the research paper (study scripts `scripts/paper_*.py`, results `results/paper/`) · `submission/` the finished PDFs, slides and LaTeX packages · `TEAM.md`
 · `pitch/` deck and talk kit · `schemas/` integration JSON Schemas · `proposal/` Phase 1 LaTeX (frozen) ·
 `video/` video pipeline · `stage/` the 3D presentation site, one offline HTML page built from the committed
 replays through the console's own code (`stage/README.md`; the built page is not tracked) · `scripts/verify/` V-checks and task contracts (`scripts/verify/tasks/<id>.yaml`) ·

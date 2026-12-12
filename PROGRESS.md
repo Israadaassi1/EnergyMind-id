@@ -1245,3 +1245,13 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - CI's last step, `run_all.sh baseline` (no reference digests) on a clean clone of `a6f61ab` against `phase2` `5057e41`:
   PASS, V1 to V10 exit 0 (pytest `773 passed, 9 skipped, 2 xfailed`; V3 "68 changed files since 5057e41: result
   stamps fresh and clean"). Report in `verification_log.jsonl`. No push (the user pushes).
+
+## 12 Dec 2026, INTEGRATE: every finished branch on one branch (branch `p2/INTEGRATE`, not merged)
+
+- **Asked (user):** commit everything to `phase2`, then merge the `zeineb` and `final-submission` branches.
+- **Change:** merges of `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` and `origin/final-submission`; choices in `DECISIONS.md`
+  W17. Rollback tag `known-good-1797091590` on `d66e670`. `p2/GUARDTAG` stays out (parked).
+- **References:** entries above written on branch `zeineb` cite decisions W10, W11 and W12 of that branch; they are now
+  W14, W15 and W16, and its Q31 and Q32 are Q33 and Q34.
+- **Unchanged:** detector, policy, configs, hooks, models, dataset and every committed replay; the paper's result files
+  equal the team's by value.

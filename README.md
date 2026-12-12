@@ -257,6 +257,7 @@ cannot be proven from git: [docs/process/LOST_HISTORY.md](docs/process/LOST_HIST
 | `docs/` | method, results, claims ledger, limitations, studies, process records ([index](docs/README.md)) |
 | `ui/`, `video/` | operator console ([ui/README.md](ui/README.md)), web demo source (`ui/web/`); videos, rebuilt from source ([video/README.md](video/README.md)) |
 | `web/` | the offline web demo, one HTML file built by `python -m shahid.web_demo build` |
+| `stage/` | source of the 3D presentation page, built from the same stored days ([stage/README.md](stage/README.md)) |
 | `tests/`, `notebooks/`, `proposal/` | tests, executed notebooks, paper source |
 
 Phase 1 paper: [SHAHID_Phase1_Proposal.pdf](SHAHID_Phase1_Proposal.pdf). Documents index: [docs/README.md](docs/README.md).

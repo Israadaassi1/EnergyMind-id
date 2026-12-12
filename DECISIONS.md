@@ -185,3 +185,17 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
   this repository has the history).
 - **Tradeoff:** the robust balance stays a study, not in the console (as the paper says); the README must still link
   the paper (a teammate edits README; READ_ME_FIRST and docs/README link it).
+
+## W17 (12 Dec, after the freeze, at the user's request): one branch holds everyone's work (task INTEGRATE)
+- **Choice:** `p2/STAGE3D`, `p2/DEMO3`, `origin/zeineb` (`50c3ab6`) and `origin/final-submission` (`a33f132`) are
+  merged, and both remote branches become ancestors. `final-submission` shares only the Phase 1 commit with `phase2`,
+  so it is first placed on its true source, the tag `submission-2026-12-10b` (commit `2ecab89`, parents: that tag and
+  `a33f132`): only the team's edits are merged, not the removal of the files the judge export leaves out.
+- **Where the sides differed:** the paper's results and scripts are the stamped ones of `zeineb` (every JSON equal by
+  value); the report and its PDF are `final-submission`'s (newer); the demo order is `final-submission`'s three tabs,
+  with the action line of W12; the paper source and PDF are `zeineb`'s; the README is `zeineb`'s with the deliverables
+  table; Q31 and Q32 of `zeineb` are now Q33 and Q34.
+- **Rejected:** a plain `git merge` of `final-submission` (conflicts in nearly every file); `p2/GUARDTAG` (parked,
+  never tested or rendered).
+- **Tradeoff:** `submission/Research_Paper.pdf` and the paper's LaTeX package are older than `docs/paper/main.tex`: they
+  lack its sentences on the runner and the web page.
