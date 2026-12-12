@@ -266,4 +266,13 @@ written (a later decision supersedes by number). Earlier decisions: D1-D8 in `do
 - **Rejected:** a positive return on investment (nobody knows how many needless visits STEG makes today); counting
   recovered sales or theft recovery; replacing the stamped meter price by the Tunisian ones (it would change a frozen
   result for a price that does not move the conclusion: operator time dominates the recurring cost).
-- **Tradeoff:** the pay model (open code, no licence fee) is a proposal that no utility has seen. The report is 19 pages.
+- **Tradeoff:** the pay model is a proposal that no utility has seen (W24 replaces the first one).
+
+## W24 (12 Dec, after the freeze, at a team member's request): SHAHID is sold as a subscription
+- **Choice:** a managed service: 10000 TND setup per district and 10 TND per substation and month. The price sits between our
+  direct cost and what it saves: two engineers are covered from the third district, and the subscription equals 1.14 to 3.43
+  avoided visits per substation and year. The code stays MIT; the utility pays for connection, hosting, calibration and support.
+- **Rejected:** a price per alert or per verdict (we would earn from false alarms); a fee on households; a closed licence (the
+  repository is public under MIT, and a public utility avoids lock-in); a share of the savings (nobody measures them today).
+- **Tradeoff:** the price and the team size are our assumptions, marked as a proposal. The plan depends on one buyer first.
+- **Also:** the IEEE account page that proves the PES and IES memberships is in `submission/` and is the report's last figure.

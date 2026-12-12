@@ -3,7 +3,7 @@
 **Status.** Every figure here is a FACT with a public source (`configs/business.yaml`, sources quoted with
 access dates in `docs/process/business_sources.md`), a ledger value from SIMULATED evaluations, an ESTIMATE or
 ASSUMPTION derived from them (ledger BUS-01 to BUS-05 and BIZ-01 to BIZ-12), or a formula where a price has no
-public source. No price was invented, and none is a STEG procurement price. Two prices were not found: the
+public source. No cost price was invented, and none is a STEG procurement price; our own selling price (§8) is a proposal. Two prices were not found: the
 transformer meter unit and the operator course fee. They stay unknown: ask STEG (the deployment line and the budget use the hardware floor and operator time, as lower bounds). All money is in Tunisian dinars
 (TND). Regenerate with `python -m shahid.business_model`.
 
@@ -191,15 +191,26 @@ so STEG's real data-loss level decides the budget.
 
 ## 8. Who pays, the alternatives and the pilot
 
-- **Customer and model (a proposal; no contact with STEG).** One customer, STEG; two users, the district operator and the field
-  crew. The code is open (MIT), so no licence fee is proposed: STEG would pay for integration, hosting, recalibration and support.
+- **Customer.** First customer STEG; users: the district operator and the field crew. Households pay nothing.
+- **Model: a subscription (a PROPOSAL; no contact with STEG).** A managed service: a setup fee of 10000 TND per district (our
+  cost: 1862.0 to 9502.5, BIZ-08) and 10 TND per substation and month, 17880 TND per district and year. It covers hosting,
+  recalibration every 90 days, updates, the decision log and support. The code stays open (MIT), so the utility is not locked in;
+  it pays for the service. The price does not depend on the number of alerts. The setup fee covers the replay and shadow steps;
+  the subscription starts with the assisted step. STEG pays for its meters and its operators itself.
+- **Our side.** Direct cost per district and year at most 966.0 (hosting, BIZ-04) plus 2203.5 (recalibration, BIZ-09), which leaves
+  14710.5 TND. Two engineers cost 39820 TND a year (an ASSUMPTION: 220 days each at 90.5 TND), so the service covers its
+  team from the third district (39820 / 14710.5 = 2.71). About 190 districts would be about 3.4 million TND a year: a market size, not a forecast.
+- **STEG's side at this price.** First year, every meter missing: 138953.36 to 369030.55 TND (BIZ-07 plus BIZ-10 plus 27880), 5.69
+  to 15.12 TND per customer; later years 1.64 to 10.44 TND per customer, of which the subscription is 0.73. With the subscription
+  the break-even moves to 7.12 to 7.68 avoided visits per substation and year on semiurb4 rates and 14.17 to 16.26 on rural2 rates;
+  the subscription alone equals 1.14 to 3.43 visits. The review time weighs more than the price.
 - **Alternatives.** Sending a crew each time costs one visit even when only data was lost. A last-gasp message or a ping is more direct when
   meters and link support it, and is silent when the link has failed. A trained classifier needs labelled outages
   and missed more of them under the same limits (CLF-02).
 - **Pilot with exits.** (1) Replay: Phase A above, on substations that already have a meter; go on only inside the frozen limits. (2) Shadow:
   Phase B; go on only if STEG accepts the review load. (3) Assisted: operators use the verdicts and a person approves every
   dispatch; go on only if avoided visits reach the break-even. (4) Extend to the next district under the same gates.
-- **What could sink it.** The review load on rural2 rates is 56.5 hours a day, about seven eight-hour shifts every day in a district with 17 staff
+- **What could sink it.** The plan depends on one buyer first. The review load on rural2 rates is 56.5 hours a day, about seven eight-hour shifts every day in a district with 17 staff
   (`results/business/business.json`, `workload_v1_2`): too much, so the one- and two-meter silences come first. The share of substations without a meter sets most of the one-off cost. A higher data-loss level raises the load several-fold.
 - **Scale.** Calibration needs no labelled outage, and the adapters are built once. STEG has about 4.7 million subscribers (La Presse, 18
   February 2025; `configs/business.yaml`), the equivalent of about 190 districts of this size.

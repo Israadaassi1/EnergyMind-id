@@ -8,6 +8,7 @@ Everything a judge needs, in one folder. All results are SIMULATED on SimBench n
 | Research paper (IEEE conference format) | [Research_Paper.pdf](Research_Paper.pdf) | [../docs/paper/](../docs/paper/main.tex), Overleaf package in [latex/](latex/) |
 | Presentation (5 minutes) | [Presentation.pdf](Presentation.pdf), [Presentation.pptx](Presentation.pptx) | |
 | Demo video | `Demo_Video.mp4` (added with the submission) | [../video/](../video/README.md) |
+| IEEE society membership (bonus) | [IEEE_Membership_Proof.jpg](IEEE_Membership_Proof.jpg) | also the last figure of the report |
 | Solution code | [../shahid/](../shahid/) | |
 | Trained models | [../models/](../models/MANIFEST.yaml) | |
 | Application (operator console) | [../ui/](../ui/README.md) | |
