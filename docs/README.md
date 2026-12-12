@@ -12,6 +12,8 @@ In reading order.
 | [../READ_ME_FIRST.md](../READ_ME_FIRST.md) | the ten-minute judge path: commands, deliverables, limits |
 | [BRIEF_COVERAGE.md](BRIEF_COVERAGE.md) | each brief item, with status and evidence |
 | [METHOD.md](METHOD.md) | how a silent group is formed, scored and decided |
+| [../shahid/README.md](../shahid/README.md) | the code, module by module: where the detector, the policy and the log live |
+| [../web/shahid_demo.html](../web/shahid_demo.html) | the offline web demo, no install ([../ui/README.md](../ui/README.md), section Web demo) |
 | [RESULTS.md](RESULTS.md) | every result table, generated from result files |
 | [LIMITATIONS.md](LIMITATIONS.md) | where the method fails or is untested |
 | [ACTION_CATALOGUE.md](ACTION_CATALOGUE.md) | what each verdict may trigger, and who decides |
@@ -42,6 +44,7 @@ One line each; none is needed to follow the path above.
 | [literature/REVIEW.md](literature/REVIEW.md) | positioning against published work ([references](literature/REFERENCES.md), [search log](literature/search_log.md)) |
 | [studies/classifier_comparison/](studies/classifier_comparison/README.md) | trained classifiers against the frozen method, post-hoc |
 | [studies/reporting_interval/](studies/reporting_interval/README.md) | the effect of 15, 30 and 60 min readings, post-hoc |
+| [paper/](paper/main.tex) | the research paper (IEEE format; built PDF `submission/Research_Paper.pdf`); the robust-balance study behind it is protocol 17, `scripts/paper_*.py`, `results/paper/` |
 | [tunisia/TUNISIA_EVIDENCE_REVIEW.md](tunisia/TUNISIA_EVIDENCE_REVIEW.md) | sources behind the Tunisia facts |
 | [PHASE2_PLAN.md](PHASE2_PLAN.md) | the Phase 2 plan: tasks, waves, cuts |
 | [PHASE2_STATUS.md](PHASE2_STATUS.md) | the current Phase 2 status (dated top section) and the Phase 0 report that opened Phase 2 |

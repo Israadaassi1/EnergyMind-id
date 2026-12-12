@@ -18,7 +18,8 @@ Window phases: 0 governance files · 1 `GAPS.md` · 2 `PLAN.md`, then STOP for t
 answers D1-D7 (`DECISIONS.md` W9). Phase 3 done. Phase 4 on Thu 10 Dec: the first tag `submission-2026-12-10`
 (`7c58b79`) was followed by the G5 review (`docs/process/reviews/G5.md`) and its fixes (tasks G5FIX, VIDTEST); the
 current submission tag and its checks are in the last T9 entry of PROGRESS.md. The push (I8) and the upload (D6,
-D7) are the team lead's.
+D7) are the team lead's. After the freeze, at the team's request (11 Dec), task WEBDEMO added the offline web demo
+and the judge-facing README (`DECISIONS.md` W14); it changes no detector, policy, config or stamped result.
 
 ## Invariants — violating any is a failure, not a tradeoff
 1. `phase2` always runs. It is the integration branch (the team lead pushes it to `origin`); `main` is the
@@ -152,7 +153,8 @@ checkpoints, decisions) stay as written. Then run `check_numbers`.
 
 ## Repository map (PROJ)
 `shahid/` method, studies, checks (frozen v1: `detect.py`, `results/detector_params.json`; runtime hooks in
-`shahid/hooks/`) · `ui/` Streamlit console · `tests/` · `configs/` (`escalation.yaml` is the authority
+`shahid/hooks/`; `shahid/run.py` the same pipeline on a utility's own files, behind the input guard) · `ui/` Streamlit console (`ui/web/` the source of the offline web demo) · `web/` the built web demo
+(`web/shahid_demo.html`, `python -m shahid.web_demo build`; a test checks it equals a fresh build) · `tests/` · `configs/` (`escalation.yaml` is the authority
 table; `demo_scenarios.yaml` the replay days) · `results/` stamped artefacts (`results/demo/` the replays;
 `results/local/` untracked reports) · `dataset/` (ODbL, read-only) · `models/` fitted artefacts, hashes,
 cards · `docs/` (ledger, protocols in `docs/process/protocols/`, Phase 0 evidence in `docs/process/phase0/`,

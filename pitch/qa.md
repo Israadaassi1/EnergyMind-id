@@ -1,4 +1,4 @@
-# Judges' Q&A: 32 hard questions (SIMULATED)
+# Judges' Q&A: 34 hard questions (SIMULATED)
 
 Every answer is at most 40 words and cites a claims-ledger row (`docs/CLAIMS_LEDGER.md`) or a file in brackets.
 Everything is SIMULATED on SimBench networks. We have no utility or STEG data, and nothing here has been validated
@@ -100,3 +100,9 @@ v1.2 and v1_2m are the Phase 2 routing policy.
 
 **Q32. Can you tell a real surge from a bad reading?**
 **A:** Only on a constructed day: the transformer sees a demand surge, so the balance holds; a reading ten times too high breaks it and rule V2 flags it. That reading also misled one concurrent verdict; a person still got it. [docs/LIMITATIONS.md, configs/demo_scenarios.yaml]
+
+**Q33. Some approaches check readings against second-by-second grid-frequency signatures. Why not you?**
+**A:** A signature check needs one-second data from every meter. SHAHID needs only quarter-hour energy readings and one transformer meter. Where one-second data exists, the two are complementary: a signature authenticates a reading; SHAHID tells lost power from lost data. [README.md, docs/METHOD.md]
+
+**Q34. Can we try it ourselves, without installing anything?**
+**A:** Yes: web/shahid_demo.html runs offline in any browser. Replay the stored days, pick a power cut or a data failure from its precomputed library, and try to tamper with the log. Every verdict is a stored pipeline output. [tests/test_web_demo.py]

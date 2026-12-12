@@ -1075,3 +1075,173 @@ Earlier work is recorded in `docs/process/SESSION_LOG.md` and `docs/process/veri
 - **Found, not changed:** the Kokoro cuts, including the submitted short cut (D5), say the name /ʃəhˈid/
   (`video/tts.py`, `FIX`), the same "martyr" reading. Changing them means re-rendering the submitted video: the team
   lead's call.
+
+## 11 Dec 2026 13:50, after the freeze, task WEBDEMO (team's request): offline web demo and judge README
+
+- **Why:** the team asked on 11 Dec for a stronger, more visible product before the brief's 12 Dec deadline
+  (`DECISIONS.md` W10). Rollback tag `known-good-1796991446` on `5057e41`; worktree `shahid-wt-WEBDEMO`, branch
+  `p2/WEBDEMO`.
+- **Change:** `shahid/web_demo.py` precomputes a library of injected events with `shahid.live.run` (feeder cuts,
+  concentrator failures, one-meter data losses at fixed hours; `ui/web/attacks.json`, each validated by
+  `shahid.live.validate`) and builds `web/shahid_demo.html` from `ui/web/` and the committed replays and logs. The
+  page re-checks the hash chain in JavaScript. `tests/test_web_demo.py`: the page equals a fresh build, its data
+  equals the stored files, the library equals `attacks()`, no network access, and (Node) hash, chain verdict,
+  meter lags and posteriors equal the Python ones. README rewritten for judges (same results table and numbers);
+  `pitch/qa.md` Q31-Q32; READ_ME_FIRST, ui/README, CHANGELOG, FALLBACK_KIT, demo_script, CLAUDE.md follow; the
+  export whitelist adds `web/`. No detector, policy, config or stamped result changes.
+- **Checks so far:** `tests/test_web_demo.py tests/test_hygiene.py` pass; `check_numbers --doc` 0 unmatched on every
+  changed judge document; the export test needs the commit (it lists tracked files). Headless Chrome: no JS error
+  on every tab and deep link tried. Full Verify gate next.
+
+## 11 Dec 2026 14:40, task WEBDEMO, round 2: visual layer, code map, stale promises removed
+
+- **Gate on `038d728`:** `run_all.sh WEBDEMO` FAIL on V3 (my edits were uncommitted during the run) and V9
+  (`docs/figures/web_demo.png` had no producing script). V1 full suite `766 passed`, the rest ok.
+- **Fix (`a9e7a39`):** `python -m shahid.web_demo screenshot` regenerates the README figure (headless Chrome or Edge);
+  the page's visual layer (results strip copied from the README table, network animation, reveal banner, reduced
+  motion respected); README demo table corrected. `run_all.sh WEBDEMO` on `a9e7a39`: **PASS** (V1 `766 passed`, V1
+  to V10 exit 0). `scenarios.sh` on `a9e7a39`: **PASS** (five scenarios, 15 files equal, logs verify, 154 s).
+- **This commit:** `shahid/README.md`, a module map from the modules' own docstrings, linked from the README and
+  `docs/README.md`; `docs/README.md` lists the web demo. Two stale promises removed from judge documents ("task T04
+  will measure it" in README and REPRODUCE, which T04 never did; "the first run at the task head will measure it"
+  for the scenario suite). CI portability read statically: no case-mismatched link or path literal in tracked
+  files, no Windows-only pin in the lock files. The full gate reruns on this commit.
+
+## 11 Dec 2026 15:50, task WEBDEMO, final checks and judge export (not merged into phase2, by the user's decision)
+
+- **Fresh-clone check** (`check_quickstart.sh`, `QUICKSTART_PY`) on `3eb2548`: QUICKSTART PASS
+  (pytest `762 passed, 9 skipped, 2 xfailed`; check_numbers; demo; console HTTP 200).
+- **`ca554fa`** (reveal labels follow the route; ui/README wording): `tests/test_web_demo.py` 5 passed; the page and
+  `ui/README.md` only, checked by the export run below. README.md untouched after `3eb2548` (a teammate edits it).
+- **Judge export** `bash scripts/export_submission.sh --build <dir>` from `ca554fa`: `867 files`, one commit `e097e05`,
+  no remote, no internal file. In it, as a judge machine (no reference digests, empty LOCALAPPDATA):
+  QUICKSTART PASS (`762 passed`, console HTTP 200). On a clone of it, the CI workflow's remaining steps:
+  `check_tables` 0 unmatched, `shahid.demo` exit 0, `run_all.sh baseline` **PASS** (V1 to V10 exit 0).
+- **Not done here:** no merge into `phase2` and no push (the user pushes the export to a new repository).
+
+## 11 Dec 2026 16:40, task WEBDEMO, round 3: `python -m shahid.run` (the integration guard as a runner)
+
+- **Why:** the user asked for the project itself to be stronger, not only the demo. `docs/INTEGRATION.md` required
+  a guard before `detect.arrays` that was never built (LIMITATIONS item 36, CR-01), so the product could not be run
+  safely on a utility's own files. User decision (16:35): keep the new module; change no core code (`DECISIONS.md` W11).
+- **Change:** `shahid/run.py` (new; calls `demo_day.replay`, no core file changed: `git diff 5057e41 -- shahid/`
+  lists only new files and `shahid/README.md`), `tests/test_run.py` (9 tests: parity with the frozen detector on the
+  committed dataset written as CSV, every guard case, contract of the outputs), docs INTEGRATION, LIMITATIONS item
+  36, CHANGELOG, `shahid/README.md`, CLAUDE.md map. README.md and READ_ME_FIRST.md untouched (a teammate edits them).
+- **Checks so far:** `tests/test_run.py` 9 passed; module-wide tests 38 passed; check_numbers 0 unmatched on the
+  changed documents; the documented example decides the 35-meter outage of 2016-01-31 10:15 as an outage, a person
+  decides. Full gate next.
+
+## 11 Dec 2026 16:15, task WEBDEMO, round 4: the demo redesign (flat style, city map, plain-language evidence)
+
+- **Why:** the user found the page hard to follow and its look generic; they asked for a realistic, animated city map.
+- **Change (page only, `ui/web/`, `web/`, the figure, ui/README, CHANGELOG):** flat control-room style instead of the
+  glow look; a three-step how-to strip on each tab; the SVG network replaced by a canvas city map (one street per
+  feeder, a house per meter, concentrator masts, the substation's transformer meter, the utility data center). Data
+  on the map comes from the stored files (arrivals, groups, verdicts, transformer reading); in Break the grid the
+  injected event is drawn too (cut street dark, failed concentrator crossed). Streets, parks, cars, day and night and
+  the moving dots are decoration, and ui/README says so. A line under the map narrates the moment and opens the
+  evidence; the evidence panel starts with a plain-language sentence, the numbers and the what-if move into a fold.
+  No verdict, number or record changed; the reporting count on the map is the replay's `n_reporting`.
+- **Checks:** headless Chrome on every day, the attack view (cut and concentrator at 20:00), audit with tampering and
+  How it works: no script error. `tests/test_web_demo.py tests/test_hygiene.py tests/test_export.py` 10 passed;
+  check_numbers LEVELs 1-3 0 unmatched. `docs/figures/web_demo.png` regenerated by `python -m shahid.web_demo screenshot`.
+
+## 11 Dec 2026 16:30, task WEBDEMO, full gate on `f0d7c46` (round 3, `shahid.run`)
+
+- `bash scripts/verify/run_all.sh WEBDEMO` on a clean clone of `f0d7c46`: V1 `775 passed, 5 skipped, 2 xfailed`
+  (full suite), V2, V3, V4, V5, V6, V8, V9, V10 exit 0; **V7 FAIL**, two counts in this file's 15:50 entry written
+  outside a code span. Fixed (formatting only, the counts unchanged); `check_numbers --doc PROGRESS.md` now 0.
+  The round 4 commit `f7467f2` changes no Python; it is checked by the fast gate below.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `92fa89d`: **PASS** (V1 to V10 exit 0). Both
+  gate reports appended to `docs/process/verification_log.jsonl`.
+
+## 11 Dec 2026 17:00, task WEBDEMO, round 5: the research paper (DECISIONS W12)
+
+- **Found:** the paper the user sent is built from `docs/paper/main.tex` on the team branch `final-submission`, which
+  this branch did not have. Copied in unchanged: `docs/paper/`, protocol 17, `results/paper/`, `scripts/paper_*.py`,
+  `tests/test_paper_robust.py`, `submission/`, ledger PAPER-01 to 08, the `restamp.py` line, the pptx layout.
+- **Checked:** every number of the paper (`check_numbers --doc`, then by hand for the 12 with no row): all match
+  their result files. New ledger rows PAPER-09 to 12, allowlist entries for the STEG counts and two rounded costs.
+- **Paper source:** synced to the user's PDF (author block, Fig. 6 from `docs/figures/console_queues.png`, Console
+  paragraph, one precision sentence; caption "generated explanation" now "template explanation", I6), plus the
+  runner and the offline page (no new number). `check_numbers --doc docs/paper/main.tex`: `584 numbers, 0 unmatched`.
+- **Also:** export whitelist takes `submission/`; READ_ME_FIRST, docs/README, CHANGELOG link the paper.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `85acd66`: V1, V2, V4 to V6, V8 to V10 exit 0; V7 FAIL on one count
+  in this file (formatting, fixed); **V3 FAIL, kept and explained:** the 15 files of `results/paper/` carry no stamp,
+  because the team's `scripts/paper_*.py` write none. They are not stamped by hand (I7). Instead the three pooled files
+  the paper cites were regenerated in a scratch clone (`scripts/paper_robust_pool.py`, `paper_interval_pool.py`,
+  `paper_extra_numbers.py`): `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json` identical by value. The
+  per-network files (`robust_<network>.json`, hours of simulation each) were not rerun.
+
+## 11 Dec 2026 17:45, task WEBDEMO, final judge export (with the paper)
+
+- `bash scripts/export_submission.sh --build <dir>` from `6645e51`: `901 files`, one commit `6351251`, no remote; it now
+  holds `submission/` and `docs/paper/`. As a judge machine (no reference digests, empty LOCALAPPDATA): QUICKSTART PASS
+  (pytest `773 passed, 9 skipped, 2 xfailed`; check_numbers; demo; console HTTP 200). On a clone of it, the CI
+  workflow's steps: `check_tables` 0 unmatched, `run_all.sh baseline` PASS (V1 fast subset; the full suite ran in the
+  quickstart). The folder `shahid-judge-export` next to the repository now holds this export.
+- Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
+
+## 11 Dec 2026, task WEBDEMO, round 6: page restyle (user request)
+
+- **Changed:** `ui/web/style.css` (purple-blue glass style: frosted cards, gradient borders and tabs, glowing controls,
+  aurora background; reduced motion respected), `ui/web/template.html` (logo), `ui/web/app.js` (city map redrawn:
+  sidewalks, crosswalks, parks, homes with gardens and solar panels, fenced substation, lamps, lit windows, headlights;
+  homes fade between states over 450 ms and moving dots ease within each 15-minute step; colours retuned). Rebuilt
+  `web/shahid_demo.html`, regenerated `docs/figures/web_demo.png`; `ui/README.md` lists the new decoration.
+- **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one. README untouched.
+- Checked: headless Chrome on the four tabs (watch, attack `data-c0-13`, how, audit with tamper), no JS errors;
+  `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `62e12ec`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
+  the unstamped `results/paper/` files, the exception explained in round 5. Report in `verification_log.jsonl`.
+
+## 11 Dec 2026, task WEBDEMO, round 7: 3D city map (user request)
+
+- **Changed:** `ui/web/app.js` city map redrawn as a 3D city on a floating platform (fixed perspective camera): one
+  building per meter with floors and windows (lit at night, dark when its power is cut), the reporting state and
+  SHAHID's verdict on its roof, concentrator masts, the data center tower, the substation with its meter. Fewer
+  lights: no per-home data dots, no lamp halos, trees only in the parks; one light per mast to the data center.
+  `ui/web/template.html` and `style.css`: the map spans the full page width in both views; the attack choices sit
+  in one row above it; the evidence and chart below; clicking a home scrolls to its evidence.
+  `ui/README.md` and `CHANGELOG.md` describe the 3D map. Rebuilt page and `docs/figures/web_demo.png`.
+- **Not changed:** no Python, no result, no number; every state drawn at a step is the stored one.
+- Checked: headless Chrome (watch by day, watch at night, attack with a cut feeder), no JS errors;
+  `pytest tests/test_web_demo.py tests/test_export.py tests/test_hygiene.py`: `10 passed`.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on a clean clone of `be684fe`: V1, V2, V4 to V10 exit 0; V3 FAIL only on
+  the unstamped `results/paper/` files (round 5 exception). Report in `verification_log.jsonl`.
+
+## 11 Dec 2026 18:20, task WEBDEMO, round 8: stamps for the paper's pooled results
+
+- **Changed:** `scripts/paper_extra_numbers.py`, `paper_interval_pool.py`, `paper_robust_pool.py` now write the usual
+  top-level `stamp` (`shahid.stamp`, commit `ac8d971`). Regenerated with their commands from that commit:
+  `extra_numbers.json`, `interval_pooled.json`, `robust_pooled.json`, each **identical by value** to the previous file
+  (stamp aside). No number of the paper changes. No detector, policy or config change.
+- **Still open, explained:** the five per-network files `results/paper/robust_<network>.json` carry no stamp. They come
+  from `scripts/paper_robust_balance.py` (one year of simulation per family and seed, hours per network) and were not
+  rerun before the deadline; they are not stamped by hand (I7). The non-JSON files of `results/paper/` are now covered
+  by the stamped JSONs in the same folder.
+- Fast gate `VERIFY_FAST=1 run_all.sh WEBDEMO` on `5bfc978`: V1, V2, V4 to V10 exit 0; V3 down from 15 failures to 6:
+  the five per-network `robust_<network>.json` above, and `docs/process/verification_log.jsonl` outside the task's
+  `allowed_paths` (a process record written every round; now listed in `scripts/verify/tasks/WEBDEMO.yaml`).
+
+## 11 Dec 2026 20:06, task WEBDEMO, final judge export (3D map, stamped pooled paper results)
+
+- `bash scripts/export_submission.sh --build <dir>` from `8d5062d`: `901 files`, one commit `afee7d6`, no remote. As a
+  judge machine (no reference digests, empty LOCALAPPDATA): QUICKSTART PASS (pytest `773 passed, 9 skipped, 2 xfailed`;
+  check_numbers; demo; console HTTP 200). On a clone of it, the CI workflow's steps: `check_tables` 0 unmatched,
+  `run_all.sh baseline` PASS (V1 to V10, full pytest). The folder `shahid-judge-export` now holds this export.
+- Not done here: no merge into `phase2`, no push (the user pushes the export to a new repository).
+
+## 12 Dec 2026 01:10, task WEBDEMO, round 9: stamps for the five per-network robust results
+
+- **Changed:** `scripts/paper_robust_balance.py` writes the usual top-level `stamp` (commit `56ec70b`). Rerun with its
+  commands from a clean clone of `56ec70b` (scheduled task, `SHAHID_SERIAL=1`, 11 Dec 22:30 to 12 Dec 00:56):
+  `dev`, `confirm urban6`, `confirm rural3`, `confirm rural2`, `confirm semiurb4` (each rc 0, 42 to 53 min), then
+  `paper_robust_pool.py`. Every `results/paper/robust_<network>.json` and `robust_pooled.json` is **identical by
+  value** to the committed file (stamp aside); the five `robust_<network>_events.parquet` are byte-identical and
+  stay as committed. No number of the paper changes. No detector, policy or config change.
+- Why: the CI workflow's `run_all.sh baseline` step (V3) failed on the five unstamped files (run #16 on `ae3bfb9`).
+- CI's last step, `run_all.sh baseline` (no reference digests) on a clean clone of `a6f61ab` against `phase2` `5057e41`:
+  PASS, V1 to V10 exit 0 (pytest `773 passed, 9 skipped, 2 xfailed`; V3 "68 changed files since 5057e41: result
+  stamps fresh and clean"). Report in `verification_log.jsonl`. No push (the user pushes).

@@ -320,8 +320,8 @@ def build(out):
     # ---- 7 promise
     s = new_slide(prs, 8, src[7]["title"])
     text(s, 0.6, 1.8, 12, 0.4, "Human items per transformer-day, fault-free year, 1% data loss", 16, MUTED)
-    table(s, src[7]["tables"][0], 0.6, 2.35, 12.1, [3.7, 2.4, 2.4, 3.6], size=16, row_h=0.55)
-    text(s, 0.6, 5.2, 12.1, 0.9,
+    table(s, src[7]["tables"][0], 0.6, 2.35, 12.1, [3.7, 2.4, 2.4, 3.6], size=16, row_h=0.46)
+    text(s, 0.6, 5.25, 12.1, 0.8,
          "On the variant networks v1_2m gives 4.9413 and 5.0806; a longer small-group watch of 1, 2, 4 h reaches 3.7131 on rural2, never 1.93.",
          16, MUTED)
     text(s, 0.6, 6.1, 12.1, 0.7, "Only the policy that lets real outages close with no person gets below 1.93. We did not ship it.",
@@ -338,14 +338,14 @@ def build(out):
                                              [("shape parameters, anonymous failure signatures", {"size": 15})],
                                              [("(PROPOSED, not built)", {"size": 14, "italic": True})]], 18, align=PP_ALIGN.CENTER)
     rows = [r[:2] for r in src[8]["tables"][0]]
-    table(s, rows, 4.6, 2.0, 8.1, [4.3, 3.8], size=14, row_h=0.8)
-    text(s, 0.6, 6.15, 12.1, 0.6, "We claim no robustness at half the peers.", 22, RED, True)
+    table(s, rows, 4.6, 2.0, 8.1, [4.3, 3.8], size=14, row_h=0.64)
+    text(s, 0.6, 6.4, 12.1, 0.6, "We claim no robustness at half the peers.", 22, RED, True)
     notes(s, src[8]["ids"], say_for[8])
 
     # ---- 9 limits
     s = new_slide(prs, 10, src[9]["title"])
     text(s, 0.6, 1.8, 12, 0.4, "Policy v1 unless stated", 16, MUTED)
-    table(s, [r[:2] for r in src[9]["tables"][0]], 0.6, 2.3, 12.1, [3.9, 8.2], size=16, row_h=0.75)
+    table(s, [r[:2] for r in src[9]["tables"][0]], 0.6, 2.3, 12.1, [3.9, 8.2], size=16, row_h=0.68)
     text(s, 0.6, 5.9, 12.1, 0.9, "No STEG data. No operator has used the console. The Tunisia facts are sourced secondary press reports.",
          18, INK, True)
     notes(s, src[9]["ids"], say_for[9])

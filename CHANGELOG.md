@@ -16,6 +16,18 @@ built, what was tested and failed, and what was withdrawn.
   ([configs/demo_scenarios.yaml](configs/demo_scenarios.yaml), `results/demo/`), the operator queues, the
   meter-health lane, the Collective and Trust views, and live injection of a simulated event (only events the frozen
   detector can decide).
+- **Run on your own files** (`python -m shahid.run`, [docs/INTEGRATION.md](docs/INTEGRATION.md)): the frozen pipeline on
+  a utility's own Parquet or CSV files, one day at a time, behind the integration guard that the input contract
+  required (LIMITATIONS item 36): unknown meters and timestamps are dropped and reported, and a mapping error stops
+  the run before anything is scored. It calls the existing pipeline and changes no method code; `tests/test_run.py`
+  shows the same verdicts as the frozen detector on the committed dataset. SIMULATED data only.
+- **Research paper** ([submission/Research_Paper.pdf](submission/Research_Paper.pdf), source `docs/paper/`): the method, every
+  frozen evaluation and the robust balance (protocol 17, `scripts/paper_robust_balance.py`, `results/paper/`), a
+  post-hoc study on four networks, not in the console. Its numbers trace to ledger rows PAPER-01 to PAPER-12.
+- **Web demo** ([web/shahid_demo.html](web/shahid_demo.html), `shahid/web_demo.py`, `ui/web/`): one offline page with
+  no install. It replays the stored days on an animated 3D city map, offers a library of precomputed injected events (power cuts, concentrator
+  failures, one-meter data losses) computed by the Live injection pipeline, and re-checks the decision-log hash chain
+  in the browser. It computes no new verdict; `tests/test_web_demo.py` checks the page against the stored files.
 - **Decision log, format 2** (`shahid/explain.py`): hash-chained entries with a head anchor; every explanation is a
   template filled from the verdict record, with no generated text.
 - **Meter-health monitor** (protocol 12, `shahid/p12_meter_health.py`): half under-reporting is caught on
